@@ -1,10 +1,13 @@
-# Pune Metro lines. DRAFT, UNVERIFIED: please correct `opened` years and statuses before relying on the timeline.
-# Station and track GEOMETRY comes from OpenStreetMap; this file only says which OSM ways/stations belong to which
-# line, and when each line is considered in service. OSM's own open/construction tags are not used (Line 3 is
-# mapped as open subway in OSM even though it is still being built).
-#
-# Limitation: sections opened in stages (e.g. Purple/Aqua in 2022, then extended). Each line is modelled as fully in
-# service from `opened`, which overstates the earliest years. Use `station_open` to fix this per station.
+# Pune Metro lines with STAGED station openings (year granularity). Verified against press coverage (Nov 2026):
+#   Purple (Line 1): PCMC-Phugewadi 6 Mar 2022; Dapodi-Bopodi-Shivajinagar-District Court 1 Aug 2023;
+#                    Kasba Peth-Mahatma Phule Mandai-Swargate 29 Sep 2024; Khadki 21 Jun 2025; Range Hills not open.
+#   Aqua (Line 2):   Vanaz-Garware College 6 Mar 2022; Deccan Gymkhana..Ruby Hall Clinic 1 Aug 2023;
+#                    Bund Garden-Kalyani Nagar-Ramwadi 6 Mar 2024; Yerwada 21 Aug 2024.
+#   Pink (Line 3):   inaugurated 3 Nov 2026 (17 stations), Balewadi High Street + Balewadi Phata 25 Nov 2026.
+#                    Baner Gaon, Baner (Pashan Link Rd), RBI (Bhosale Nagar), Shivajinagar pending: expected ~Jan 2027.
+# Geometry comes from OSM; OSM open/construction tags are ignored. `opened` = first year any station is in service;
+# `station_open` overrides per station (names as they appear in OSM hubs). 2099 = not open / not modelled.
+# Station-name mapping OSM->news (Aqua): Paud Phata ~ Ideal Colony, SNDT College ~ Nal Stop (UNVERIFIED mapping).
 city: pune
 lines:
   - id: purple
@@ -13,16 +16,43 @@ lines:
     match: ["Purple", "Line 1"]
     status: open
     opened: 2022
+    station_open:
+      "Dapodi": 2023
+      "Bopodi": 2023
+      "Shivajinagar": 2023
+      "District Court (Aqua Line)": 2023
+      "Kasba Peth": 2024
+      "Mahatma Phule Mandai": 2024
+      "Swargate": 2024
+      "Khadki": 2025
+      "Range Hills": 2099
   - id: aqua
     name: "Aqua Line (Line 2)"
     color: "#2ec4f1"
     match: ["Aqua", "Line 2"]
     status: open
     opened: 2022
+    station_open:
+      "Deccan Gymkhana": 2023
+      "Chhatrapati Sambhaji Udyan": 2023
+      "PMC Bhavan": 2023
+      "District Court (Aqua Line)": 2023
+      "Mangalwar Peth": 2023
+      "Pune Railway Station": 2023
+      "Ruby Hall Clinic": 2023
+      "Bund Garden": 2024
+      "Kalyani Nagar": 2024
+      "Ramwadi": 2024
+      "Yerwada": 2024
   - id: pink
     name: "Pink Line (Line 3, Hinjawadi-Shivajinagar)"
     color: "#ff6fb5"
     match: ["Pink", "Line 3"]
-    status: construction   # assumed planned opening year; placeholder
-    opened: 2028
-    # station_open: {"Shivajinagar": 2028}   # optional per-station overrides
+    status: open
+    opened: 2026
+    station_open:
+      "Baner Gaon": 2027
+      "Baner": 2027
+      "RBI": 2027
+      "Shivajinagar": 2027
+      "District Court (Aqua Line)": 2099   # shared Purple/Aqua hub; wrongly proximity-attached to Pink
