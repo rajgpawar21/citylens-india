@@ -6,7 +6,12 @@ var col = ee.ImageCollection('GOOGLE/Research/open-buildings-temporal/v1')
     .filterDate('2023-01-01', '2024-01-01').filterBounds(region);
 var proj = col.first().select('building_height').projection();
 var h = col.select('building_height').mosaic().setDefaultProjection(proj);
-var h100 = h.updateMask(h.gt(0))
+// Native pixels are ~0.5 m, so 100 m cells hold ~37,000 of them: more than one reduceResolution step may take.
+// Two steps keep each under the limit: 0.5 m -> 4 m (about 64 pixels per cell), then 4 m -> 100 m (about 625).
+var h4 = h.updateMask(h.gt(0))
+    .reduceResolution({reducer: ee.Reducer.mean(), maxPixels: 1024})
+    .reproject({crs: 'EPSG:4326', scale: 4});
+var h100 = h4
     .reduceResolution({reducer: ee.Reducer.mean(), maxPixels: 4096})
     .reproject({crs: 'EPSG:4326', scale: 100})
     .rename('height_m');
