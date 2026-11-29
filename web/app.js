@@ -5,7 +5,8 @@
  * afterwards in screen space, so text is never rotated, sheared or resized.
  */
 const $ = (id) => document.getElementById(id);
-const cv = $("map"), ctx = cv.getContext("2d");
+const cv = $("map");
+let ctx = cv.getContext("2d");
 const S = {
   city: null, meta: null, vec: null, F: null, cells: null,
   t: 1, snap: 0, mode: "map", metric: "M",
@@ -157,7 +158,7 @@ function draw() {
   ctx.setLineDash([]);
   ctx.strokeStyle = COL.metro; ctx.lineWidth = 2.4 * z; strokeLayer(S.vec.metro, vb, true);
 
-  drawCells();
+  drawCellsLayer();
 
   if ($("ghost").checked && S.t > 0.02) {
     ctx.setLineDash([2, 4]); ctx.strokeStyle = COL.ghost; ctx.lineWidth = 1;
@@ -208,6 +209,34 @@ function compositeColour(i) {
   return { c, a: Math.min(0.88, 0.1 + 0.8 * Math.max(...ch)) };
 }
 const CHANGE_GAIN = 5;
+
+/* Cluster tags are drawn through drawTag so that smoothing can blur the colours but keep the text crisp. */
+function drawTag(text, sx, sy) {
+  if (S.deferTags) { S.tagQueue.push([text, sx, sy]); return; }
+  ctx.font = "700 12px Inter,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.lineWidth = 3; ctx.strokeStyle = COL.halo; ctx.strokeText(text, sx, sy);
+  ctx.fillStyle = "#fff"; ctx.fillText(text, sx, sy);
+}
+/* Optional smoothing: render the cell colours at low resolution and scale up with bilinear filtering, which
+   interpolates between cell centres (works in every browser, unlike canvas blur filters). Display only: the scores
+   and rankings are still per cell. */
+function drawCellsLayer() {
+  if (!S.smooth || !S.cells) { drawCells(); return; }
+  const cellPx = Math.max(8, S.view.k * S.cells.w), f = Math.max(2, Math.min(40, cellPx / 3));
+  const off = S.off || (S.off = document.createElement("canvas"));
+  const ow = Math.ceil(cv.width / f), oh = Math.ceil(cv.height / f);
+  if (off.width !== ow || off.height !== oh) { off.width = ow; off.height = oh; }
+  const real = ctx, oc = off.getContext("2d");
+  oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, ow, oh); oc.setTransform(S.dpr / f, 0, 0, S.dpr / f, 0, 0);
+  ctx = oc; S.deferTags = true; S.tagQueue = [];
+  try { drawCells(); } finally { ctx = real; S.deferTags = false; }
+  real.save(); real.setTransform(1, 0, 0, 1, 0, 0);
+  real.imageSmoothingEnabled = true; real.imageSmoothingQuality = "high";
+  real.drawImage(off, 0, 0, ow, oh, 0, 0, ow * f, oh * f);
+  real.restore();
+  real.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  for (const [t, sx, sy] of S.tagQueue) drawTag(t, sx, sy);
+}
 function drawCells() {
   const C = S.cells, n = C.x.length;
   if (!S.centres || S.centres.length !== n * 2) S.centres = new Float32Array(n * 2);
@@ -239,13 +268,7 @@ function drawCells() {
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
   }
   if (S.mode === "micro") {
-    ctx.font = "700 12px Inter,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (const [cid, e] of labelCl) {
-      if (e.n < 3) continue;
-      const sx = e.sx / e.n, sy = e.sy / e.n;
-      ctx.lineWidth = 3; ctx.strokeStyle = COL.halo; ctx.strokeText("#" + cid, sx, sy);
-      ctx.fillStyle = "#fff"; ctx.fillText("#" + cid, sx, sy);
-    }
+    for (const [cid, e] of labelCl) { if (e.n < 3) continue; drawTag("#" + cid, e.sx / e.n, e.sy / e.n); }
   }
 }
 
@@ -298,9 +321,12 @@ function resize() {
 function fitView() {
   const [x0, y0, x1, y1] = S.meta.core;
   const phone = S.W < 720, padL = phone ? 0 : 330;
-  S.view.k = Math.min((S.W - padL) / ((x1 - x0) * 1.06), (S.H * (phone ? 0.42 : 1)) / ((y1 - y0) * 1.06));
+  const collapsed = $("panel").classList.contains("collapsed");
+  // on phones the panel covers the bottom 46% when open (56 px when collapsed): fit the city in what is left
+  const availH = phone ? (collapsed ? S.H - 60 : S.H * 0.54) : S.H;
+  S.view.k = Math.min((S.W - padL) / ((x1 - x0) * 1.06), availH / ((y1 - y0) * 1.06));
   S.view.cx = (x0 + x1) / 2 - padL / 2 / S.view.k;
-  S.view.cy = (y0 + y1) / 2 - (phone ? S.H * 0.14 / S.view.k : 0);
+  S.view.cy = (y0 + y1) / 2 - (S.H - availH) / (2 * S.view.k);
 }
 function zoomAt(sx, sy, factor) {
   const k0 = S.view.k, k1 = Math.max(5, Math.min(500, k0 * factor));
@@ -434,7 +460,7 @@ $("snap").oninput = (e) => { S.snap = +e.target.value; rebuildField(); updateUI(
 document.querySelectorAll("input[name=mode]").forEach((r) => r.onchange = () => setMode(r.value));
 $("metric").onchange = (e) => { S.metric = e.target.value; requestDraw(); };
 $("ghost").onchange = $("labels").onchange = requestDraw;
-$("collapse").onclick = () => { const p = $("panel"); p.classList.toggle("collapsed"); $("collapse").textContent = p.classList.contains("collapsed") ? "+" : "–"; };
+$("collapse").onclick = () => { const p = $("panel"); p.classList.toggle("collapsed"); $("collapse").textContent = p.classList.contains("collapsed") ? "+" : "–"; if (S.W < 720 && S.meta) { fitView(); requestDraw(); } };
 if (window.innerWidth <= 720) $("collapse").click();   // phones: start with the map visible
 $("city").onchange = (e) => loadCity(e.target.value);
 let anim = null;
@@ -467,3 +493,5 @@ window.addEventListener("resize", resize);
     $("loading").textContent = "Could not load data: " + err.message + ". Run `python -m traveltime.build` and serve /web over http.";
   }
 })();
+
+$("smooth").onchange = (e) => { S.smooth = e.target.checked; requestDraw(); };

@@ -217,6 +217,21 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
                    "dx": [r3(f["displacement"][:, 0]) for f in fields], "dy": [r3(f["displacement"][:, 1]) for f in fields]},
     }
     (out_dir / "proximity.json").write_text(json.dumps(export, separators=(",", ":")))
+    # ---- optional quoted-price points (few, quoted, one quarter: shown as dots, never interpolated)
+    pr = pc.get("prices_csv")
+    if pr and (root / pr).exists():
+        gx0, gx1 = grid_xy[:, 0].min() - cell[0] / 2, grid_xy[:, 0].max() + cell[0] / 2
+        gy0, gy1 = grid_xy[:, 1].min() - cell[1] / 2, grid_xy[:, 1].max() + cell[1] / 2
+        pts_out = []
+        for r in csv.DictReader(open(root / pr, encoding="utf-8")):
+            x, y = proj.fwd(float(r["lon"]), float(r["lat"]))
+            pts_out.append({"name": r["name"], "x": round(float(x), 3), "y": round(float(y), 3),
+                            "inside": bool(gx0 <= x <= gx1 and gy0 <= y <= gy1),
+                            "price_psf": float(r["price_psf"]), "yield_pct": float(r["yield_1000sf_pct"]),
+                            "qoq_pct": float(r["price_qoq_pct"]), "coord_source": r["coord_source"],
+                            "basis": r["basis"], "source": r["source"], "as_of": r["as_of"]})
+        (out_dir / "prices.json").write_text(json.dumps({"points": pts_out}, separators=(",", ":")))
+        print(f"[{key}] prices: {len(pts_out)} points ({sum(p['inside'] for p in pts_out)} inside the mapped area)")
 
     # ---- ranked CSV per persona (latest non-scenario year, change vs first year)
     last = max((i for i, s in enumerate(snaps) if not s["year"].get("scenario")), default=len(snaps) - 1)

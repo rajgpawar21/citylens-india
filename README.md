@@ -123,3 +123,9 @@ A year entry under `proximity.years` may carry `pbf: data/snapshots/pune-2021.os
 places for that year then come from that snapshot, while roads stay current (so travel times are not distorted
 by old, incomplete road mapping). Caveat: older OSM is less complete, so some "growth" in offices/malls is mapping
 growth. Treat early-year activity changes as indicative. Create snapshots with `scripts/prepare_snapshots.sh`.
+
+## Quoted-price layer (Pune, illustrative)
+`config/external/pune_prices.csv` holds five localities' quoted asking prices (Rs per sq ft of **carpet** area) and rental yields from Anarock's Pune Q3 2026 report, taken from the private `india-realestate-signals` repo, with the basis, source and coordinate provenance on every row. The viewer's "Quoted prices" layer draws them as dots (never interpolated) and ranks price against the proximity score for the points that fall inside the scored grid. Five points, one quarter and asking prices make this a prompt for questions, not a valuation or a back-test. To withdraw the layer, delete `prices_csv` from `config/cities.yaml` and `web/data/pune/prices.json`; the option disappears by itself.
+
+## Display options
+"Smooth colours" renders the cell colours at low resolution and scales them up with bilinear filtering. It is display only: scores, clusters and rankings stay per cell.

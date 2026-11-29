@@ -26,6 +26,7 @@ cities:
     proximity:
       metro_file: config/metro/pune.yaml          # staged opening dates, see file header
       sez_csv: config/external/sez_india_277.csv  # from rajgpawar21/india-sez-atlas (locality-level coordinates)
+      prices_csv: config/external/pune_prices.csv  # optional quoted prices (few points; see file for basis and source)
       sez_mass: 3000                              # headcount proxy of a full-weight (IT/ITES) SEZ; assumption
       peak_speed_factor: 0.5                      # peak road speed vs free-flow; TomTom 2025 Pune rush hour ~15 km/h; 0.6 as sensitivity
       half_life_work: 15                          # minutes

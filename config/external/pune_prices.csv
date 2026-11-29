@@ -1,0 +1,6 @@
+name,lat,lon,price_psf,yield_1000sf_pct,price_qoq_pct,coord_source,basis,source,as_of
+Hinjawadi,18.5928,73.7382,11353,3.14,2,OSM place node,quoted asking price per sq ft CARPET area,Anarock Pune Q3 2026 via rajgpawar21/india-realestate-signals pune_snapshot.csv,Q3 2026
+Wakad,18.6022,73.7644,12445,2.87,2,OSM place node,quoted asking price per sq ft CARPET area,Anarock Pune Q3 2026 via rajgpawar21/india-realestate-signals pune_snapshot.csv,Q3 2026
+Undri,18.4574,73.9100,8946,2.85,1,approximate (not from OSM),quoted asking price per sq ft CARPET area,Anarock Pune Q3 2026 via rajgpawar21/india-realestate-signals pune_snapshot.csv,Q3 2026
+Wagholi,18.5806,73.9833,9900,3.09,4,OSM place node,quoted asking price per sq ft CARPET area,Anarock Pune Q3 2026 via rajgpawar21/india-realestate-signals pune_snapshot.csv,Q3 2026
+Talegaon Dabhade,18.7350,73.6760,6628,2.67,4,approximate (not from OSM),quoted asking price per sq ft CARPET area,Anarock Pune Q3 2026 via rajgpawar21/india-realestate-signals pune_snapshot.csv,Q3 2026

@@ -8,7 +8,7 @@
 const P = {
   data: null, on: false, yf: 0, layer: "composite", persona: "buyer", rank: "score",
   w: { work: 0.4, lifestyle: 0.3, metro: 0.3 }, cw: {}, shape: "mm",
-  comp: null, cl: null, list: [], maxDisp: 0,
+  comp: null, cl: null, list: [], maxDisp: 0, prices: null,
 };
 S.lens = "classic";
 const orig = { loadCity, rebuildField, drawCells, drawLabels, hover, updateUI };
@@ -99,7 +99,7 @@ function layerValue(i, y) {
     case "lifestyle": return lifestyleAt(y, i);
     case "metro": return D.metro[y][i];
     case "premium": return Math.min(1, D.rel_gain[y][i] / 0.3);
-    default: return P.comp[y][i];
+    default: return P.comp[y][i];   // composite, and price (which shows the composite dimmed under the dots)
   }
 }
 function changeEnds() {   // [earliest, middle, latest] year indices; latest = the selected year, never past a scenario unless chosen
@@ -122,7 +122,9 @@ drawCells = function () {
     if (P.layer === "change") { const { c, a } = changeColour(i); fill = rgb(c, a); }
     else {
       const v = layerValue(i, y);
-      if (P.layer === "composite") {
+      if (P.layer === "price") {      // context only: the composite score, dimmed, under the price dots
+        if (v < 0.3) continue; fill = rgb(ramp(SEQ, (v - 0.3) / 0.7), 0.12 + 0.28 * (v - 0.3) / 0.7);
+      } else if (P.layer === "composite") {
         if (v < 0.3) continue; fill = rgb(ramp(SEQ, (v - 0.3) / 0.7), 0.25 + 0.6 * (v - 0.3) / 0.7);
       } else {
         const key = P.layer === "premium" ? "metro" : P.layer; if (v < 0.04) continue;
@@ -138,14 +140,12 @@ drawCells = function () {
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
     if (P.layer === "composite" && P.cl[i]) { const e = lab.get(P.cl[i]) || { sx: 0, sy: 0, n: 0 }; e.sx += S.centres[2 * i]; e.sy += S.centres[2 * i + 1]; e.n++; lab.set(P.cl[i], e); }
   }
-  if (P.layer === "composite") {
-    ctx.font = "700 12px Inter,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (const [id, e] of lab) { const sx = e.sx / e.n, sy = e.sy / e.n; ctx.lineWidth = 3; ctx.strokeStyle = COL.halo; ctx.strokeText("#" + id, sx, sy); ctx.fillStyle = "#fff"; ctx.fillText("#" + id, sx, sy); }
-  }
+  if (P.layer === "composite") for (const [id, e] of lab) drawTag("#" + id, e.sx / e.n, e.sy / e.n);
 };
 drawLabels = function () {
   if (S.lens !== "prox" || !P.data) return orig.drawLabels();
   drawMetro();
+  if (P.layer === "price") drawPrices();
   const keep = S.vec.stations; S.vec.stations = [];     // the classic OSM station dots would duplicate ours
   orig.drawLabels();
   S.vec.stations = keep;
@@ -180,10 +180,56 @@ function drawMetro() {
   });
 }
 
+
+/* ---------- quoted prices: a handful of dots, never interpolated ---------- */
+const PRICE_RAMP = [[60, 90, 160], [240, 200, 90], [255, 120, 70]];
+function priceBubbles() {
+  const pts = (P.prices && P.prices.points) || [], inside = pts;   // all dots; only those inside the grid get a score
+  const lo = Math.min(...pts.map((p) => p.price_psf)), hi = Math.max(...pts.map((p) => p.price_psf));
+  return inside.map((p) => {
+    warp(p.x, p.y); const t = hi > lo ? (p.price_psf - lo) / (hi - lo) : 0.5;
+    return { p, sx: toSX(WX), sy: toSY(WY), r: 9 + 8 * t, col: rgb(ramp(PRICE_RAMP, t), 1) };
+  });
+}
+function drawPrices() {
+  if (!P.prices) return;
+  for (const b of priceBubbles()) {
+    ctx.beginPath(); ctx.arc(b.sx, b.sy, b.r, 0, 6.3); ctx.fillStyle = b.col; ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.font = "700 11.5px Inter,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const t1 = b.p.name, t2 = "₹" + (b.p.price_psf / 1000).toFixed(1) + "k/sf · " + b.p.yield_pct.toFixed(1) + "%";
+    ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = "#fff";
+    ctx.strokeText(t1, b.sx, b.sy - b.r - 15); ctx.fillText(t1, b.sx, b.sy - b.r - 15);
+    ctx.font = "500 10.5px Inter,system-ui,sans-serif";
+    ctx.strokeText(t2, b.sx, b.sy - b.r - 3); ctx.fillStyle = "#ffe9b0"; ctx.fillText(t2, b.sx, b.sy - b.r - 3);
+  }
+}
+function nearestCell(x, y) {
+  const C = S.cells; let best = -1, bd = Infinity;
+  for (let i = 0; i < C.x.length; i++) { if (!C.valid[i]) continue; const d = (C.x[i] - x) ** 2 + (C.y[i] - y) ** 2; if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+function priceRows() {   // ranks are among the points that have a score (those inside the scored grid)
+  const y = yIdx(), pts = (P.prices && P.prices.points) || [];
+  const rows = pts.map((p) => { const i = p.inside ? nearestCell(p.x, p.y) : -1; return { p, score: i >= 0 ? P.comp[y][i] : null }; });
+  const scored = rows.filter((r) => r.score !== null);
+  const byPrice = [...scored].sort((a, b) => b.p.price_psf - a.p.price_psf), byScore = [...scored].sort((a, b) => b.score - a.score);
+  rows.forEach((r) => { r.pr = r.score === null ? null : byPrice.indexOf(r) + 1; r.sr = r.score === null ? null : byScore.indexOf(r) + 1; r.n = scored.length; });
+  return rows.sort((a, b) => b.p.price_psf - a.p.price_psf);
+}
+
 /* ---------- tooltip ---------- */
 hover = function (mx, my) {
   if (S.lens !== "prox" || !P.data) return orig.hover(mx, my);
   if (!S.centres) { $("tip").hidden = true; return; }
+  if (P.layer === "price" && P.prices) {
+    const hit = priceBubbles().find((b) => Math.hypot(b.sx - mx, b.sy - my) <= b.r + 4);
+    if (hit) {
+      const p = hit.p, tip = $("tip");
+      tip.innerHTML = `<b>${p.name}</b><br>₹${p.price_psf.toLocaleString()}/sf quoted (${p.as_of}), ${p.qoq_pct >= 0 ? "+" : ""}${p.qoq_pct}% QoQ<br>Yield ${p.yield_pct}% (1,000 sf rent basis)<br><small>${p.basis}<br>Location: ${p.coord_source}</small>`;
+      tip.hidden = false; tip.style.left = Math.min(mx + 14, S.W - 260) + "px"; tip.style.top = Math.min(my + 14, S.H - 150) + "px"; return;
+    }
+  }
   const C = S.cells; let best = -1, bd = (S.view.k * C.w * 0.7) ** 2;
   for (let i = 0; i < C.x.length; i++) {
     if (!C.valid[i]) continue;
@@ -242,6 +288,7 @@ function proxLegend() {
     work: [RAMP.work, `Jobs reachable quickly at peak hour (offices + SEZ boost), ${D.half_life.work}-min half-life, by road or metro.`],
     lifestyle: [RAMP.lifestyle, `Restaurants, bars, malls, cinemas, parks reachable quickly (${D.half_life.lifestyle}-min half-life), weighted by the category sliders.`],
     metro: [RAMP.metro, "Closeness to a station in service that year (65%) plus how many more jobs metro adds within reach (35%)."],
+    price: [PRICE_RAMP, "Dots are quoted asking prices per sq ft of CARPET area (Anarock, Q3 2026), colour and size = price, with the rental yield. Only a few localities exist, so nothing is interpolated: the shaded cells are the composite score for the selected persona and year, for context. Not comparable with super-built-up prices in other cities."],
     premium: [RAMP.metro, `Extra jobs reachable within ${D.job_horizon_min} min thanks to metro, relative to road only. Bright = large gain (saturates at +30%).`],
   };
   if (P.layer === "change") {
@@ -260,7 +307,17 @@ function proxAbout() {
     `<p><b>Offices and lifestyle places</b> for 2019-2025 come from historical OSM snapshots, while roads stay current. OSM was less complete in earlier years, so part of the apparent growth in offices and malls is mapping growth, not real growth: read early-year change as indicative.</p>` +
     `<p>Ranking is a hypothesis generator, not a price signal: back-test against rents or prices before acting.</p>`;
 }
+function priceList() {
+  $("pListTitle").textContent = "Quoted price vs proximity score"; $("pRank").hidden = true;
+  const rows = priceRows(); if (!rows.length) { $("pList").innerHTML = "<li>No price data</li>"; return; }
+  $("pList").innerHTML = rows.map((r) => {
+    const gap = r.sr === null ? "outside the scored grid, so no score (widen the city box to include it)" : r.n < 2 ? "" : r.pr - r.sr > 0 ? "score ranks higher than price: relatively cheap for its proximity" : r.pr - r.sr < 0 ? "price ranks higher than score: relatively dear for its proximity" : "price and score rank alike";
+    return `<li ${r.p.inside ? `data-x="${r.p.x}" data-y="${r.p.y}"` : ""}><b>${r.p.name}</b> ₹${r.p.price_psf.toLocaleString()}/sf · ${r.p.yield_pct}%<small>${r.score === null ? "" : "score " + r.score.toFixed(2) + " · price rank " + r.pr + ", score rank " + r.sr + " of " + r.n + "<br>"}${gap}</small></li>`;
+  }).join("") + `<li style="cursor:default"><small>Illustrative only: ${rows.length} localities, one quarter, quoted (asking) prices. Not a valuation or a back-test.</small></li>`;
+  $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
+}
 function proxList() {
+  if (P.layer === "price") return priceList();
   const D = P.data, N = D.years.length;
   $("pListTitle").textContent = "Top areas";
   $("pRank").hidden = N < 2;
@@ -296,6 +353,8 @@ loadCity = async function (key) {
   $("lensRow").hidden = true; $("classicCtl").hidden = false; $("proxCtl").hidden = true;
   if (!S.meta.has_proximity) return;
   try { P.data = await getJSON("data/" + key + "/proximity.json"); } catch (e) { return; }
+  P.prices = null; $("priceLab").hidden = true;
+  try { P.prices = await getJSON("data/" + key + "/prices.json"); $("priceLab").hidden = !(P.prices.points || []).length; } catch (e) { /* optional */ }
   buildProxUI(); applyPersona(P.persona); recompute();
   $("lensRow").hidden = false;
   document.querySelectorAll("#lensRow button").forEach((b) => b.classList.toggle("on", b.dataset.lens === "classic"));
