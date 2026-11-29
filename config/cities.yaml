@@ -24,6 +24,7 @@ cities:
       # Time-of-day or traffic-API matrices on the same grid (minutes, n x n .npy):
       # - {id: am-peak, label: "Weekday 09:00", matrix: data/pune-0900.npy}
     density:                                    # population, building coverage/height and the standard-of-living index
+      anchors: quantile                         # 'quantile' = relative to this city (10th-90th pct); 'absolute' = fixed cut-offs below/defaults
       rasters:                                  # optional GeoTIFFs clipped to the city (see scripts/clip_rasters.sh)
         population: data/rasters/pune_pop.tif   # WorldPop India 100 m constrained, 2020
         built_s: data/rasters/pune_built_s.tif  # GHS-BUILT-S 100 m (horizontal density); falls back to OSM footprints

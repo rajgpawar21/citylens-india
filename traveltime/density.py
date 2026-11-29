@@ -129,6 +129,17 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
         return None
     rasters = {k: root / v for k, v in (dc.get("rasters") or {}).items() if v and (root / v).exists()}
     m = measures(scan, proj, grid_xy, cell, rasters)
+    dc = dict(dc)
+    if dc.get("anchors") == "quantile":     # relative standard: 1 at the city's 10th percentile, 0 at its 90th
+        c0 = {**DEFAULTS, **dc}
+        res = np.isfinite(m["pop_km2"]) & (m["pop_km2"] >= c0["min_pop_km2"])
+        q = lambda a, p: float(np.nanquantile(np.where(res, a, np.nan), p))
+        if res.any():
+            dc.update(crowd_ok=q(m["pop_km2"], 0.10), crowd_bad=q(m["pop_km2"], 0.90))
+            if np.isfinite(m["fsi"][res]).any():
+                dc.update(fsi_ok=q(m["fsi"], 0.10), fsi_bad=q(m["fsi"], 0.90))
+            if np.isfinite(m["space_pp"][res]).any():
+                dc.update(space_lo=q(m["space_pp"], 0.10), space_hi=q(m["space_pp"], 0.90))
     comp = components(m, dc)
     w = {**DEFAULTS["weights"], **(dc.get("weights") or {})}
     parts = {"amenity": amenity, "activity": activity, "crowding": comp["crowding"], "intensity": comp["intensity"],
@@ -138,7 +149,7 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
 
     def r(a, d=3):
         return [None if not np.isfinite(v) else round(float(v), d) for v in np.asarray(a, float)]
-    export = {"weights": w, "anchors": {k: dc.get(k, DEFAULTS[k]) for k in DEFAULTS if k != "weights"},
+    export = {"weights": w, "anchors": {k: dc.get(k, DEFAULTS[k]) for k in DEFAULTS if k != "weights"}, "anchor_mode": dc.get("anchors", "absolute"),
               "provenance": m["provenance"], "storey_m": STOREY_M,
               "pop_km2": r(m["pop_km2"], 0), "cover": r(m["cover"]), "height_m": r(m["height_m"], 1),
               "floors": r(m["floors"], 1), "fsi": r(m["fsi"], 2), "space_pp": r(m["space_pp"], 1),
