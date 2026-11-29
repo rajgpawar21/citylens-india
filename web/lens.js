@@ -102,9 +102,12 @@ function layerValue(i, y) {
     default: return P.comp[y][i];
   }
 }
+function changeEnds() {   // [earliest, middle, latest] year indices; latest = the selected year, never past a scenario unless chosen
+  const last = Math.max(1, yIdx()), mid = Math.floor(last / 2);
+  return [0, mid, last];
+}
 function changeColour(i) {
-  const N = P.data.years.length, ys = [0, Math.floor((N - 1) / 2), N - 1];
-  const raw = ys.map((y) => P.comp[y][i]), m = (raw[0] + raw[1] + raw[2]) / 3, g = CHANGE_GAIN;
+  const ys = changeEnds(), raw = ys.map((y) => P.comp[y][i]), m = (raw[0] + raw[1] + raw[2]) / 3, g = CHANGE_GAIN;
   return { c: raw.map((v) => 255 * Math.max(0, Math.min(1, m + g * (v - m) * 1))), a: Math.min(0.88, 0.1 + 0.8 * Math.max(...raw)) };
 }
 drawCells = function () {
@@ -224,7 +227,7 @@ function buildProxUI() {
   }
   const N = D.years.length, sl = $("pyear"); sl.max = N - 1; sl.value = P.yf = N > 1 ? D.years.findIndex((y) => !y.scenario && /current/i.test(y.label)) : 0;
   if (P.yf < 0) P.yf = N - 1; sl.value = P.yf;
-  $("pyearTicks").innerHTML = D.years.map((y) => `<span>${y.label.split(" (")[0].replace("Planned: ", "")}</span>`).join("");
+  $("pyearTicks").innerHTML = D.years.map((y) => `<span class="${y.scenario ? "scn" : ""}" title="${y.label}">${y.scenario ? "'" + String(y.year).slice(2) + "*" : "'" + String(y.year).slice(2)}</span>`).join("");
   $("pyearSec").hidden = N < 2;
   P.f = D.fields;
   P.maxDisp = 0; for (const arr of [...P.f.dx, ...P.f.dy]) for (const v of arr) P.maxDisp = Math.max(P.maxDisp, Math.abs(v));
@@ -243,7 +246,7 @@ function proxLegend() {
   };
   if (P.layer === "change") {
     return `<div class="chips"><span class="chip"><i style="background:#fff"></i>stable</span><span class="chip"><i style="background:#3fa9ff"></i>rising</span><span class="chip"><i style="background:#ff4040"></i>fading</span></div>` +
-      `<p>Temporal RGB composite as in night-time-lights: red = ${D.years[0].label}, green = middle year, blue = ${D.years[D.years.length - 1].label}; composite score, differences amplified ×${CHANGE_GAIN}.</p>`;
+      `<p>Temporal RGB composite as in night-time-lights: red = ${D.years[changeEnds()[0]].year}, green = ${D.years[changeEnds()[1]].year}, blue = ${D.years[changeEnds()[2]].year} (the year on the slider; move it to change the end point). White = no change, blue = rose by the end year, red = faded after the start. Composite score, differences amplified ×${CHANGE_GAIN}.</p>`;
   }
   const [stops, text] = parts[P.layer];
   return `<div class="bar" style="background:${gradCss(stops)}"></div><div class="ends"><span>low</span><span>high</span></div><p>${text}</p>`;
@@ -253,7 +256,8 @@ function proxAbout() {
   return `<p><b>Proximity lens</b> scores every cell on three things people actually move for: <b>Work</b> (offices), <b>Lifestyle</b> (dining, nightlife, malls, cinemas, parks) and <b>Metro</b>. It sits beside the classic analysis and does not replace it.</p>` +
     `<p><b>Times</b> are peak-hour: road speeds are ${Math.round(D.peak_speed_factor * 100)}% of free-flow (an assumption); metro is unaffected by traffic and includes waiting, dwell and transfer time. Switch <i>Stretch map shape</i> to see the city reshaped by drive-only vs drive+metro times.</p>` +
     `<p><b>Offices</b> come from OSM (area-weighted headcount proxy) plus ${D.assumptions.sez_count} nearby SEZs from the SEZ atlas, each spread over ~${D.assumptions.sez_sigma_km} km because the atlas positions are locality-level. OSM office coverage in India is incomplete.</p>` +
-    `<p><b>Metro years</b> come from an editable draft file and are <b>unverified</b>; lines are modelled as fully in service from their first opening year. Years marked planned are scenarios, not history.</p>` +
+    `<p><b>Metro years</b> use the real staged station openings from press coverage (editable in config/metro/pune.yaml); a few OSM-to-news station-name mappings are unverified. Years marked <b>*</b> are planned scenarios, not history.</p>` +
+    `<p><b>Offices and lifestyle places</b> for 2019-2025 come from historical OSM snapshots, while roads stay current. OSM was less complete in earlier years, so part of the apparent growth in offices and malls is mapping growth, not real growth: read early-year change as indicative.</p>` +
     `<p>Ranking is a hypothesis generator, not a price signal: back-test against rents or prices before acting.</p>`;
 }
 function proxList() {

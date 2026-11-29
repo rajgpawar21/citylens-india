@@ -435,6 +435,7 @@ document.querySelectorAll("input[name=mode]").forEach((r) => r.onchange = () => 
 $("metric").onchange = (e) => { S.metric = e.target.value; requestDraw(); };
 $("ghost").onchange = $("labels").onchange = requestDraw;
 $("collapse").onclick = () => { const p = $("panel"); p.classList.toggle("collapsed"); $("collapse").textContent = p.classList.contains("collapsed") ? "+" : "–"; };
+if (window.innerWidth <= 720) $("collapse").click();   // phones: start with the map visible
 $("city").onchange = (e) => loadCity(e.target.value);
 let anim = null;
 function animate(btn, getV, setV, lo, hi, ms) {

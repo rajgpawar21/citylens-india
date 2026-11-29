@@ -77,9 +77,9 @@ Switch **Activity × connectivity → Proximity lens** in the viewer. Same map, 
 * **Years**: `proximity.years` in `config/cities.yaml`; lines open per `config/metro/<city>.yaml`. Stretch can use drive (free-flow), drive (peak) or drive + metro (peak).
 * Outputs: `web/data/<city>/proximity.json`, `outputs/<city>_proximity.csv` (ranked clusters per persona).
 
-Assumptions to challenge (all in config): peak road speed = 60 % of free-flow, SEZ mass 3000 headcount-units for an IT/ITES SEZ,
-half-lives 15 min (work) / 10 min (lifestyle). **`config/metro/pune.yaml` is an unverified draft**: OSM tags Line 3 as open
-subway although it is under construction, so opening years come from that file, and each line is modelled as fully open from its first year.
+Assumptions to challenge (all in config): peak road speed = 50 % of free-flow (TomTom 2025: Pune rush hour ~15 km/h; 60 % gives the same top clusters), SEZ mass 3000 headcount-units for an IT/ITES SEZ,
+half-lives 15 min (work) / 10 min (lifestyle). **`config/metro/pune.yaml`** holds staged station-opening years taken from press coverage (Purple, Aqua, Line 3 incl. the 4 pending stations as a 2027 scenario);
+OSM's own open/construction tags are ignored (OSM maps Line 3 as open). A few OSM-to-news station-name mappings are flagged unverified in that file.
 
 ## Concept notes (read before trusting a number)
 
