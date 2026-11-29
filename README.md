@@ -116,3 +116,10 @@ accessibility, percentile comparability and clustering.
 GitHub-Actions generator UI, left untouched (deps in `requirements-legacy.txt`).
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
+
+
+## Per-year OSM snapshots (proximity lens)
+A year entry under `proximity.years` may carry `pbf: data/snapshots/pune-2021.osm.pbf`. Offices and lifestyle
+places for that year then come from that snapshot, while roads stay current (so travel times are not distorted
+by old, incomplete road mapping). Caveat: older OSM is less complete, so some "growth" in offices/malls is mapping
+growth. Treat early-year activity changes as indicative. Create snapshots with `scripts/prepare_snapshots.sh`.
