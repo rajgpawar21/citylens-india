@@ -155,7 +155,7 @@ The viewer computes the index in the browser from exported raw measures, so it h
 
 ### Newer rasters (drop in, rebuild)
 `config/cities.yaml` lists raster candidates in priority order; the first file that exists is used, so adding a newer file switches the layer automatically.
-- **Population 2025:** WorldPop Global2 R2025A, 100 m constrained, annual 2015-2030 (CC BY 4.0). Expected file (path inferred from WorldPop's naming, not yet confirmed for India): `https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/100m/constrained/ind_pop_2025_CN_100m_R2025A_v1.tif`, then `./scripts/clip_rasters.sh <file> pop_2025`.
+- **Population 2025 (tested, not used by default):** in Pune the R2025A total over the scan box is 6.28 M against 7.63 M in the 2020 file (-18%) and its densest pixel is 165 people against 274, although Pune grew, so it looks like an under-estimate for Pune. `pune_pop_2025.tif` is kept for comparison; to use it, list it first in `density.rasters.population`. WorldPop Global2 R2025A, 100 m constrained, annual 2015-2030 (CC BY 4.0). Expected file (path inferred from WorldPop's naming, not yet confirmed for India): `https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/100m/constrained/ind_pop_2025_CN_100m_R2025A_v1.tif`, then `./scripts/clip_rasters.sh <file> pop_2025`.
 - **Building height 2023:** Google Open Buildings 2.5D Temporal (CC BY 4.0 or ODbL; modelled from Sentinel-2, so heights are estimates, not surveys). Run `scripts/gee_open_buildings_height.js` in the Earth Engine Code Editor (untested), download the GeoTIFF it exports, then `./scripts/clip_rasters.sh <file> height_ob2023`.
 - Population 2020 and GHS-BUILT-H 2018 stay as fallbacks. GHS-BUILT-S coverage stays at 2020.
 
