@@ -20,7 +20,7 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
 from . import embed, metrics, metro as metro_mod, router
-from .osm_scan import LIFESTYLE_CATEGORIES
+from .osm_scan import LIFESTYLE_CATEGORIES, cached_scan
 
 PERSONAS = {  # default pillar weights; the viewer lets the user move them
     "buyer": {"label": "Buyer who lives there", "work": 0.4, "lifestyle": 0.3, "metro": 0.3},
@@ -96,6 +96,20 @@ def pct_vs(ref, v):
     return np.searchsorted(ref, v, side="right") / max(len(ref), 1)
 
 
+def opportunities(scan, proj, grid_xy, cell, sez_csv, sez_mass):
+    """Per-cell work mass (OSM offices + soft SEZ boost) and per-category lifestyle mass from one OSM scan."""
+    n = len(grid_xy)
+    pts = [(*proj.fwd(lon, lat), w) for lon, lat, w in scan.offices]
+    office = bin_weights([(p[0], p[1]) for p in pts], [p[2] for p in pts], grid_xy, cell)
+    sez, used = sez_boost(sez_csv, proj, grid_xy, mass=sez_mass) if sez_csv else (np.zeros(n), [])
+    cat_w = {}
+    for cat in LIFESTYLE_CATEGORIES:
+        sel = [(lon, lat, w) for c, lon, lat, w in scan.lifestyle if c == cat]
+        xy = [proj.fwd(lon, lat) for lon, lat, _ in sel]
+        cat_w[cat] = bin_weights([(a, b) for a, b in xy], [w for *_, w in sel], grid_xy, cell)
+    return office + sez, cat_w, used
+
+
 def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, pad, scan, out_dir: Path, out_csv: Path,
           root: Path):
     pc = cfg["proximity"]
@@ -104,19 +118,20 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     n = len(grid_xy)
     vi = np.flatnonzero(valid)
 
-    # ---- opportunities per cell
-    pts = [(*proj.fwd(lon, lat), w) for lon, lat, w in scan.offices]
-    office = bin_weights([(p[0], p[1]) for p in pts], [p[2] for p in pts], grid_xy, cell)
-    sez, used = sez_boost(root / pc["sez_csv"], proj, grid_xy, mass=float(pc.get("sez_mass", 3000))) \
-        if pc.get("sez_csv") else (np.zeros(n), [])
-    work_w = office + sez
-    print(f"[{key}] offices: {len(pts)} OSM ({office.sum():.0f} headcount proxy) + {len(used)} SEZs ({sez.sum():.0f})")
-    cat_w = {}
-    for cat in LIFESTYLE_CATEGORIES:
-        sel = [(c, lon, lat, w) for c, lon, lat, w in scan.lifestyle if c == cat]
-        xy = [proj.fwd(lon, lat) for _, lon, lat, _ in sel]
-        cat_w[cat] = bin_weights([(a, b) for a, b in xy], [w for *_, w in sel], grid_xy, cell)
+    # ---- opportunities per cell (current OSM; a year with `pbf` uses that older snapshot, roads stay current)
+    def opp(sc):
+        return opportunities(sc, proj, grid_xy, cell, root / pc["sez_csv"] if pc.get("sez_csv") else None,
+                             float(pc.get("sez_mass", 3000)))
+    work_w, cat_w, used = opp(scan)
+    print(f"[{key}] offices: {len(scan.offices)} OSM + {len(used)} SEZs; total work mass {work_w.sum():.0f}")
     print(f"[{key}] lifestyle: " + ", ".join(f"{c} {int(round(v.sum()))}" for c, v in cat_w.items()))
+    year_opp = {}
+    for y in pc["years"]:
+        if y.get("pbf"):
+            ys = cached_scan(root / y["pbf"], root / ".cache" / key / ("snap-" + str(y["id"])), cfg.get("scan_margin"))
+            year_opp[y["id"]] = opp(ys)[:2]
+            print(f"[{key}] {y['id']}: activity from {y['pbf']}: work mass {year_opp[y['id']][0].sum():.0f}, "
+                  f"lifestyle {sum(v.sum() for v in year_opp[y['id']][1].values()):.0f}")
 
     # ---- graphs and matrices
     road = router.build_graph(scan, proj, {c: pf for c in router.SPEED_KMH})
@@ -145,6 +160,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     for yi, y in enumerate(years):
         g, hubs, Nroad = metro_mod.build_union(road.g, road.xy, M, int(y["year"]), with_ride=True)
         Tm = router.od_minutes(g, snap_node, snap_km)
+        work_y, cat_y = year_opp.get(y["id"], (work_w, cat_w))
         fy, X_prev = fit(Tm, X_prev)
         fields.append(fy)
         # station access (road + access edges only, no ride)
@@ -156,12 +172,12 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
             t_stn, stn15 = d_min.min(0), (d_min <= 15).sum(0)
         else:
             t_stn, stn15 = np.full(n, np.inf), np.zeros(n, int)
-        acc_w_mm, acc_w_drive = gravity(Tm, work_w, hl_w), gravity(T0, work_w, hl_w)
+        acc_w_mm, acc_w_drive = gravity(Tm, work_y, hl_w), gravity(T0, work_y, hl_w)
         gain = np.maximum(acc_w_mm - acc_w_drive, 0.0)
         H = float(pc.get("job_horizon_min", 45))
-        j30_mm, j30_d = ((Tm <= H) * work_w[None, :]).sum(1), ((T0 <= H) * work_w[None, :]).sum(1)
+        j30_mm, j30_d = ((Tm <= H) * work_y[None, :]).sum(1), ((T0 <= H) * work_y[None, :]).sum(1)
         rel = np.maximum(j30_mm - j30_d, 0.0) / (j30_d + 1000.0)
-        life = {c: gravity(Tm, w, hl_l) for c, w in cat_w.items()}
+        life = {c: gravity(Tm, w, hl_l) for c, w in cat_y.items()}
         if yi == 0:
             base = {"work": acc_w_mm[valid].copy(), **{c: life[c][valid].copy() for c in life}}
         pillars = {"work": pct_vs(base["work"], acc_w_mm),

@@ -106,3 +106,17 @@ def test_active_years_and_station_overrides():
     ln = metro.Line("l", "L", "#fff", "open", 2020, order=[0, 1, 2], station_open={"C": 2025})
     M = metro.Metro([ln], hubs)
     assert M.active(2019) == {} and M.active(2021) == {0: {0, 1}} and M.active(2025) == {0: {0, 1, 2}}
+
+
+def test_opportunities_differ_between_snapshots():
+    from traveltime.osm_scan import Scan
+    proj = Projection(73.85, 18.52)
+    grid = np.array([[0.0, 0.0], [1.0, 0.0], [2.0, 0.0]])
+    old, new = Scan(), Scan()
+    old.offices = [(73.85, 18.52, 30.0)]
+    new.offices = [(73.85, 18.52, 30.0), (73.86, 18.52, 30.0)]
+    new.lifestyle = [("malls", 73.85, 18.52, 40.0)]
+    w_old, c_old, _ = proximity.opportunities(old, proj, grid, (1.0, 1.0), None, 0.0)
+    w_new, c_new, _ = proximity.opportunities(new, proj, grid, (1.0, 1.0), None, 0.0)
+    assert w_new.sum() > w_old.sum() > 0
+    assert c_new["malls"].sum() > 0 and c_old["malls"].sum() == 0
