@@ -165,3 +165,11 @@ The viewer shows credits and a "Data sources and licences" panel for the dataset
 ### Change over years for every layer (v5)
 Under the layer list a **Show: Level | Change over years** switch applies the night-time-lights style temporal composite (red = start year, green = middle, blue = end year, white = no change, differences ×5) to any layer that has yearly values: Composite, Work, Lifestyle, Metro, Metro premium, Standard of living (amenity part only) and Connected activity. "Compare from" picks the start year; the end is the slider year, capped at the last observed year. The panel then lists the biggest risers and fallers. Old `?layer=change` links still work.
 **Connected activity** (formerly "Activity × connectivity", the original micro-market score: busy places that are also quick to reach) is now computed per year in `proximity.py` from each year's OSM snapshot on current free-flow times, with its percentile scale fixed to the latest year. Rises partly reflect OSM becoming more complete.
+
+### Population source test, Pune (window 73.65-74.07 E, 18.32-18.72 N)
+| raster | total | densest 1 km | median cell | correlation with WorldPop 2020 |
+|---|---|---|---|---|
+| WorldPop 2020 (default) | 7.63 M | 38k/km² | 2.7k/km² | 1 |
+| GHS-POP R2023A 2025 (modelled) | 7.25 M | 73k/km² | 1.1k/km² | 0.79 |
+| WorldPop R2025A 2025 | 6.28 M | 21k/km² | n/a | 0.92 |
+GHS-POP piles people into the built-up core and empties the fringe, so it leaves 573 residential cells instead of 711 and the standard-of-living ranking correlates only 0.44 with the WorldPop-2020 one. Neither is verified against census wards, so the default stays WorldPop 2020. To try another source, list its file first under `density.rasters.population` and rebuild; `scripts/compare_population.py` reproduces the table. A census-ward check (Pune Municipal Corporation / PCMC 2011 wards, scaled to 2025) is the way to decide properly.
