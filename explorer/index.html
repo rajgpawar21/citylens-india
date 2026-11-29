@@ -20,10 +20,6 @@
   </header>
   <div id="body">
     <label class="row"><span>City</span><select id="city"></select></label>
-    <div id="lensRow" class="seg" hidden role="radiogroup" aria-label="Analysis lens">
-      <button data-lens="classic" class="on">Activity × connectivity</button>
-      <button data-lens="prox">Proximity lens</button>
-    </div>
 
     <section>
       <div class="lab"><span>Stretch</span><output id="stretchOut">100%</output></div>
@@ -74,12 +70,14 @@
           <option value="peak">Drive, peak hour</option>
           <option value="mm" selected>Drive + metro, peak hour</option>
         </select>
+        <p id="shapeNote" class="note" hidden>Inflation and Activity × connectivity are measured on free-flow drive times, so they use that map shape.</p>
       </section>
       <section id="pyearSec">
         <div class="lab"><span>Year</span><output id="pyearOut"></output></div>
         <input id="pyear" type="range" min="0" max="0" step="0.02" value="0">
         <div id="pyearTicks" class="ends"></div>
         <div id="pScenario" class="badge" hidden>Planned / assumed, not observed</div>
+        <p id="yNote" class="note" hidden>Inflation and Activity × connectivity use the current OSM snapshot; the year slider does not change them.</p>
         <button id="pyearPlay" class="ghost">▶ Play years</button>
       </section>
       <section>
@@ -90,6 +88,9 @@
           <label><input type="radio" name="pmode" value="lifestyle"><span>Lifestyle</span></label>
           <label><input type="radio" name="pmode" value="metro"><span>Metro</span></label>
           <label><input type="radio" name="pmode" value="premium"><span>Metro premium</span></label>
+          <label id="priceLab" hidden><input type="radio" name="pmode" value="price"><span>Quoted prices</span></label>
+          <label><input type="radio" name="pmode" value="inflation"><span>Inflation</span></label>
+          <label><input type="radio" name="pmode" value="classic"><span>Activity × connectivity</span></label>
           <label><input type="radio" name="pmode" value="change"><span>Change over years</span></label>
         </div>
         <div id="pLegend" class="legendbox"></div>
@@ -103,6 +104,7 @@
     <section class="checks">
       <label><input id="ghost" type="checkbox" checked><span>Ghost of geographic roads</span></label>
       <label><input id="labels" type="checkbox" checked><span>Place labels</span></label>
+      <label><input id="smooth" type="checkbox"><span>Smooth colours (display only)</span></label>
     </section>
 
     <section id="listSec" hidden>
