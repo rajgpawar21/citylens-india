@@ -9,6 +9,8 @@ import pickle
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import re
+
 import numpy as np
 import osmium
 
@@ -39,6 +41,8 @@ class Scan:
     stations: list = field(default_factory=list)  # (name, is_metro, lon, lat)
     poi: list = field(default_factory=list)       # (lon, lat)
     buildings: list = field(default_factory=list)  # (lon, lat)
+    footprints: list = field(default_factory=list)  # (lon, lat, footprint m2, levels or 0)
+    workland: list = field(default_factory=list)   # (lon, lat, area m2, kind, name): commercial / industrial / park land
     offices: list = field(default_factory=list)    # (lon, lat, headcount proxy)
     lifestyle: list = field(default_factory=list)  # (category, lon, lat, weight)
     metro_ways: list = field(default_factory=list)  # (name, status, lonlat)
@@ -79,6 +83,47 @@ def office_weight(tags, area=0.0, is_way=False):
         return max(base, min(5000.0, area / 12.0)) if is_way else base
     if is_way and tags.get("building") == "commercial" and area > 0:
         return min(3000.0, area / 30.0)
+    return None
+
+
+PARK_NAME = re.compile(r"\b(it|i\.t\.|tech|techno|technology|software|info|infotech|infocity|business|corporate|sez|cyber|knowledge|"
+                       r"commerzone|magarpatta|eon|kharadi|hinjawadi|hinjewadi|megapolis|cybercity)\b.*\b(park|city|centre|center|hub|zone|campus|sez)\b|"
+                       r"\b(it park|tech park|business park|software park|infotech park|corporate park|cyber city|sez)\b", re.I)
+
+
+def levels_of(tags):
+    """Storeys above ground from building:levels, else height/3 m, else 0 (unknown)."""
+    for key in ("building:levels", "levels"):
+        v = tags.get(key)
+        if v:
+            try:
+                f = float(str(v).split(";")[0].replace(",", "."))
+                if 0 < f < 120:
+                    return f
+            except ValueError:
+                pass
+    h = tags.get("height") or tags.get("building:height")
+    if h:
+        try:
+            f = float(str(h).lower().replace("m", "").strip())
+            if 2 < f < 400:
+                return f / 3.0
+        except ValueError:
+            pass
+    return 0.0
+
+
+def workland_kind(tags):
+    """Land that holds jobs: named IT/corporate parks, commercial and industrial land use, office areas."""
+    name = (tags.get("name:en") or tags.get("name") or "")
+    if name and PARK_NAME.search(name) and tags.get("landuse") in (None, "commercial", "industrial", "retail", "construction") \
+            and not tags.get("highway") and tags.get("amenity") not in ("school", "college", "university", "hospital"):
+        return "park", name
+    lu = tags.get("landuse")
+    if lu in ("commercial", "industrial", "retail"):
+        return lu, name
+    if tags.get("office") and tags.get("office") not in OFFICE_SKIP:
+        return "office_area", name
     return None
 
 
@@ -194,6 +239,8 @@ def scan_pbf(path, bbox_margin=None) -> Scan:
                 scan.waterways.append(c)
             elif bld and inside(*mid):
                 scan.buildings.append((mid[0], mid[1]))
+                if len(c) >= 4:
+                    scan.footprints.append((mid[0], mid[1], area_m2(c), levels_of(tags)))
         elif o.is_area():
             if not tags:
                 continue
@@ -201,6 +248,16 @@ def scan_pbf(path, bbox_margin=None) -> Scan:
                 or tags.get("waterway") == "riverbank"
             green = tags.get("leisure") in GREEN_LEISURE or tags.get("landuse") in GREEN_LANDUSE \
                 or tags.get("natural") in GREEN_NATURAL
+            wk = None if (water or green) else workland_kind(tags)
+            if wk and not (tags.get("building") and not PARK_NAME.search(wk[1] or "")):
+                for ring in o.outer_rings():
+                    c = _coords(ring)
+                    if c is None or len(c) < 4 or not inside(*c.mean(axis=0)):
+                        continue
+                    a = area_m2(c)
+                    if a > 500:
+                        scan.workland.append((c[:, 0].mean(), c[:, 1].mean(), a, wk[0], wk[1]))
+                continue
             if not (water or green):
                 continue
             for ring in o.outer_rings():
@@ -216,7 +273,7 @@ def scan_pbf(path, bbox_margin=None) -> Scan:
 def cached_scan(pbf, cache_dir, bbox_margin=None) -> Scan:
     pbf, cache_dir = Path(pbf), Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = f"v2-{pbf.stem}-{pbf.stat().st_size}-{pbf.stat().st_mtime_ns}.pkl"
+    key = f"v3-{pbf.stem}-{pbf.stat().st_size}-{pbf.stat().st_mtime_ns}.pkl"
     cache = cache_dir / key
     if cache.exists():
         return pickle.loads(cache.read_bytes())

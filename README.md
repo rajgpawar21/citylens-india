@@ -132,3 +132,16 @@ growth. Treat early-year activity changes as indicative. Create snapshots with `
 
 ## One panel (v3 layout)
 The viewer has a single panel and one layer list: Composite, Work, Lifestyle, Metro, Metro premium, Quoted prices, Inflation, Activity × connectivity, Change over years. Inflation and Activity × connectivity (the original analysis) are ordinary layers on free-flow drive times and the current OSM snapshot. The original score can also be mixed into the composite with its own weight (default 0, so existing results are unchanged), and its ranking is listed beside "Top areas". "Change over years" uses the year slider and never blends in planned scenarios. Old links (`?lens=classic&mode=inflation|micro|change|map`) still work and land on the matching layer.
+
+## Jobs: several proxies, not one
+Work mass per cell = `max(offices, land) + SEZ + curated hubs` (`traveltime/proximity.py: work_factors`; the proximity.json file also carries each part separately).
+* **offices**: OSM offices and commercial buildings, headcount from tag and footprint.
+* **land**: named IT / business / tech parks (name match, e.g. "EON IT Park", "Blue Ridge SEZ") and commercial, retail and industrial land use, divided by assumed m² of land per head (25 / 60 / 80 / 120). Office buildings sit inside parks, so offices and land are taken as a max, not added.
+* **SEZ atlas**: soft Gaussian boost (locality-level coordinates).
+* **hubs**: optional `config/external/pune_work_hubs.csv` (name, lat, lon, headcount, source) for anything you can source (company campus headcounts, MIDC or STPI figures).
+No public ward-level employment table exists in usable form (Economic Census 2013 microdata is by enterprise and village), so the weights are relative assumptions: cells are scored by percentile.
+
+## Density and standard of living (needs three rasters you download once)
+`traveltime/density.py` aggregates, per 1 km cell: **people/km²** (WorldPop India 100 m constrained 2020), **horizontal density** = share of ground covered by buildings (GHS-BUILT-S 100 m) and **vertical density** = average building height (GHS-BUILT-H ANBH 100 m, 2018, about 3 m per storey). From these: FSI = coverage × storeys, and gross built floor area per resident.
+OSM is deliberately not a stand-in: only ~1 % of Pune's buildings carry building:levels, and mapped footprints miss most of the dense old city.
+**Standard of living** (residential cells only, ≥1,000 people/km²) is a weighted geometric mean of amenity access, activity × connectivity, comfortable crowding (1 at ≤10k people/km², 0 at ≥50k), building intensity (FSI 1 → 4) and floor space per resident (5 → 35 m²). Anchors and weights are assumptions in `config/cities.yaml` (`density`), not measured welfare; components with no data are left out rather than treated as zero. The layers appear in the viewer only when their data exist. Clip rasters with `scripts/clip_rasters.sh`.

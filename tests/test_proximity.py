@@ -120,3 +120,16 @@ def test_opportunities_differ_between_snapshots():
     w_new, c_new, _ = proximity.opportunities(new, proj, grid, (1.0, 1.0), None, 0.0)
     assert w_new.sum() > w_old.sum() > 0
     assert c_new["malls"].sum() > 0 and c_old["malls"].sum() == 0
+
+
+def test_work_factors_use_max_of_office_and_land():
+    from traveltime.osm_scan import Scan
+    proj = Projection(73.85, 18.52)
+    grid = np.array([[0.0, 0.0], [1.0, 0.0]])
+    sc = Scan()
+    sc.offices = [(73.85, 18.52, 100.0)]                    # cell 0: office mass 100
+    sc.workland = [(73.85, 18.52, 25 * 400.0, "park", "X IT Park")]   # land mass 400 in the same cell
+    wf = proximity.work_factors(sc, proj, grid, (1.0, 1.0), None, 0.0)
+    assert abs(wf["land"][0] - 400.0) < 1e-6 and wf["office"][0] == 100.0
+    assert abs(wf["work"][0] - 400.0) < 1e-6                 # max, not 500
+    assert wf["work"][1] == 0.0

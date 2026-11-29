@@ -23,9 +23,16 @@ cities:
       # - {id: osm-2018, label: "OSM 2018", pbf: data/snapshots/pune-2018.osm.pbf}
       # Time-of-day or traffic-API matrices on the same grid (minutes, n x n .npy):
       # - {id: am-peak, label: "Weekday 09:00", matrix: data/pune-0900.npy}
+    density:                                    # population, building coverage/height and the standard-of-living index
+      rasters:                                  # optional GeoTIFFs clipped to the city (see scripts/clip_rasters.sh)
+        population: data/rasters/pune_pop.tif   # WorldPop India 100 m constrained, 2020
+        built_s: data/rasters/pune_built_s.tif  # GHS-BUILT-S 100 m (horizontal density); falls back to OSM footprints
+        height: data/rasters/pune_height.tif    # GHS-BUILT-H ANBH 100 m, 2018 (vertical density); no fallback
+      weights: {amenity: 0.30, activity: 0.15, crowding: 0.20, intensity: 0.15, space: 0.20}
     proximity:
       metro_file: config/metro/pune.yaml          # staged opening dates, see file header
       sez_csv: config/external/sez_india_277.csv  # from rajgpawar21/india-sez-atlas (locality-level coordinates)
+      hubs_csv: config/external/pune_work_hubs.csv  # optional curated job hubs: name,lat,lon,headcount,source
       prices_csv: config/external/pune_prices.csv  # optional quoted prices (few points; see file for basis and source)
       sez_mass: 3000                              # headcount proxy of a full-weight (IT/ITES) SEZ; assumption
       peak_speed_factor: 0.5                      # peak road speed vs free-flow; TomTom 2025 Pune rush hour ~15 km/h; 0.6 as sensitivity

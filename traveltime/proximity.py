@@ -96,22 +96,53 @@ def pct_vs(ref, v):
     return np.searchsorted(ref, v, side="right") / max(len(ref), 1)
 
 
-def opportunities(scan, proj, grid_xy, cell, sez_csv, sez_mass):
-    """Per-cell work mass (OSM offices + soft SEZ boost) and per-category lifestyle mass from one OSM scan."""
+# Land that holds jobs, as m2 of land per head (assumptions, flagged in the README; cells are scored by percentile, so
+# only the RELATIVE weights between kinds matter): compact named IT/business parks are dense, industrial land sparse.
+LAND_M2_PER_HEAD = {"park": 25.0, "office_area": 25.0, "commercial": 60.0, "retail": 80.0, "industrial": 120.0}
+
+
+def work_factors(scan, proj, grid_xy, cell, sez_csv, sez_mass, hubs_csv=None):
+    """Job mass per cell from several independent proxies, kept separate so the viewer can show where it comes from.
+
+    office : OSM offices and commercial buildings (headcount proxy from tags and footprint)
+    land   : named IT / business parks and commercial, retail, industrial land use, area / m2-per-head
+    sez    : India SEZ atlas, soft Gaussian boost around each SEZ (coordinates are locality-level)
+    hubs   : optional curated list (name, lat, lon, headcount, source) you maintain
+    work = max(office, land) + sez + hubs   (office buildings sit INSIDE parks, so office and land are not added)
+    """
     n = len(grid_xy)
     pts = [(*proj.fwd(lon, lat), w) for lon, lat, w in scan.offices]
     office = bin_weights([(p[0], p[1]) for p in pts], [p[2] for p in pts], grid_xy, cell)
+    lw = [(*proj.fwd(lon, lat), a / LAND_M2_PER_HEAD[k]) for lon, lat, a, k, _ in scan.workland if k in LAND_M2_PER_HEAD]
+    land = bin_weights([(p[0], p[1]) for p in lw], [p[2] for p in lw], grid_xy, cell) if lw else np.zeros(n)
     sez, used = sez_boost(sez_csv, proj, grid_xy, mass=sez_mass) if sez_csv else (np.zeros(n), [])
+    hubs = np.zeros(n)
+    if hubs_csv and Path(hubs_csv).exists():
+        hp = []
+        for r in csv.DictReader(open(hubs_csv, encoding="utf-8-sig")):
+            try:
+                x, y = proj.fwd(float(r["lon"]), float(r["lat"])); hp.append((x, y, float(r["headcount"])))
+            except (ValueError, KeyError):
+                continue
+        if hp:
+            hubs = bin_weights([(a, b) for a, b, _ in hp], [w for *_, w in hp], grid_xy, cell)
+    return {"office": office, "land": land, "sez": sez, "hubs": hubs, "work": np.maximum(office, land) + sez + hubs,
+            "sez_used": used}
+
+
+def opportunities(scan, proj, grid_xy, cell, sez_csv, sez_mass, hubs_csv=None):
+    """Per-cell work mass (multi-factor, see work_factors) and per-category lifestyle mass from one OSM scan."""
+    wf = work_factors(scan, proj, grid_xy, cell, sez_csv, sez_mass, hubs_csv)
     cat_w = {}
     for cat in LIFESTYLE_CATEGORIES:
         sel = [(lon, lat, w) for c, lon, lat, w in scan.lifestyle if c == cat]
         xy = [proj.fwd(lon, lat) for lon, lat, _ in sel]
         cat_w[cat] = bin_weights([(a, b) for a, b in xy], [w for *_, w in sel], grid_xy, cell)
-    return office + sez, cat_w, used
+    return wf["work"], cat_w, wf["sez_used"]
 
 
 def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, pad, scan, out_dir: Path, out_csv: Path,
-          root: Path):
+          root: Path, classic_M=None):
     pc = cfg["proximity"]
     pf = float(pc.get("peak_speed_factor", 0.6))
     hl_w, hl_l = float(pc.get("half_life_work", 15)), float(pc.get("half_life_lifestyle", 10))
@@ -121,7 +152,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     # ---- opportunities per cell (current OSM; a year with `pbf` uses that older snapshot, roads stay current)
     def opp(sc):
         return opportunities(sc, proj, grid_xy, cell, root / pc["sez_csv"] if pc.get("sez_csv") else None,
-                             float(pc.get("sez_mass", 3000)))
+                             float(pc.get("sez_mass", 3000)), root / pc["hubs_csv"] if pc.get("hubs_csv") else None)
     work_w, cat_w, used = opp(scan)
     print(f"[{key}] offices: {len(scan.offices)} OSM + {len(used)} SEZs; total work mass {work_w.sum():.0f}")
     print(f"[{key}] lifestyle: " + ", ".join(f"{c} {int(round(v.sum()))}" for c, v in cat_w.items()))
@@ -209,6 +240,9 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
         "gain": [r3(s["gain"]) for s in snaps], "rel_gain": [r3(s["rel"]) for s in snaps],
         "jobs30": [r3(s["j30_mm"]) for s in snaps], "jobs30_drive": [r3(s["j30_d"]) for s in snaps],
         "office_mass": r3(work_w),
+        "work_parts": {k: r3(v) for k, v in work_factors(scan, proj, grid_xy, cell,
+                       root / pc["sez_csv"] if pc.get("sez_csv") else None, float(pc.get("sez_mass", 3000)),
+                       root / pc["hubs_csv"] if pc.get("hubs_csv") else None).items() if k != "sez_used" and k != "work"},
         "lines": [{"id": l.id, "name": l.name, "color": l.color, "status": l.status, "opened": l.opened,
                    "ways": [np.round(w.ravel(), 3).tolist() for w in l.ways],
                    "stations": [{"n": M.hubs[h]["name"], "x": round(M.hubs[h]["x"], 3), "y": round(M.hubs[h]["y"], 3)}
@@ -235,6 +269,12 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
 
     # ---- ranked CSV per persona (latest non-scenario year, change vs first year)
     last = max((i for i, s in enumerate(snaps) if not s["year"].get("scenario")), default=len(snaps) - 1)
+    # ---- physical density measures and the standard-of-living index (amenity = lifestyle access, latest observed year)
+    if cfg.get("density"):
+        from . import density
+        amen = lifestyle_score(snaps[last]["pillars"]["life"], CATEGORY_DEFAULTS)
+        density.build(key, cfg, proj, grid_xy, cell, valid, scan, amen,
+                      classic_M if classic_M is not None else np.full(len(grid_xy), np.nan), out_dir, out_csv, root)
     rows = []
     for pk, pw in PERSONAS.items():
         def score(i):
