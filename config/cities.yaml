@@ -32,11 +32,13 @@ cities:
       job_horizon_min: 45                         # horizon for the metro-premium jobs-reach measure
       cluster_quantile: 0.92                      # micro-market = contiguous cells in the top 8% of the composite
       half_life_lifestyle: 10
+      # activity (offices/lifestyle) per year comes from the latest OSM snapshot at or before that year; roads stay current.
       years:
-        - {id: y2021, label: "2021 (before metro)", year: 2021}
-        - {id: y2022, label: "2022 (Mar: first stretches)", year: 2022}
-        - {id: y2023, label: "2023 (Aug: core links)", year: 2023}
-        - {id: y2024, label: "2024 (Swargate, Ramwadi)", year: 2024}
-        - {id: y2025, label: "2025 (Khadki)", year: 2025}
+        - {id: y2019, label: "2019 (before metro)", year: 2019, pbf: data/snapshots/pune-2019.osm.pbf}
+        - {id: y2021, label: "2021 (before metro)", year: 2021, pbf: data/snapshots/pune-2021.osm.pbf}
+        - {id: y2022, label: "2022 (Mar: first stretches)", year: 2022, pbf: data/snapshots/pune-2021.osm.pbf}
+        - {id: y2023, label: "2023 (Aug: core links)", year: 2023, pbf: data/snapshots/pune-2023.osm.pbf}
+        - {id: y2024, label: "2024 (Swargate, Ramwadi)", year: 2024, pbf: data/snapshots/pune-2023.osm.pbf}
+        - {id: y2025, label: "2025 (Khadki)", year: 2025, pbf: data/snapshots/pune-2025.osm.pbf}
         - {id: y2026, label: "2026 (current: Line 3 opened)", year: 2026}
         - {id: y2027, label: "Planned: Line 3 last 4 stations (~Jan 2027)", year: 2027, scenario: true}

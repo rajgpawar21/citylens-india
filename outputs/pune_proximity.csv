@@ -1,7 +1,7 @@
 persona,cluster,areas,cells,area_km2,lat,lon,score,delta_vs_first,work,lifestyle,metro,year
-buyer,1,Shivajinagar; Mangalwar Peth; Kasba Peth,36,36.5,18.52934,73.85415,0.805,0.517,0.924,0.926,0.595,2026 (current: Line 3 opened)
-buyer,2,Balewadi High Street; Dasar; Ram Indu Park,5,5.1,18.57182,73.772,0.778,0.521,0.941,0.695,0.681,2026 (current: Line 3 opened)
-commercial,1,Shivajinagar; Mangalwar Peth; Kasba Peth,37,37.6,18.53265,73.85509,0.841,0.414,0.938,0.926,0.57,2026 (current: Line 3 opened)
-commercial,2,Balewadi High Street; Ram Indu Park; Shivneri Park,3,3.0,18.56697,73.77391,0.801,0.419,0.968,0.732,0.661,2026 (current: Line 3 opened)
-investor,1,Mangalwar Peth; Shivajinagar; Kasba Peth,33,33.5,18.53143,73.8571,0.811,0.52,0.94,0.93,0.59,2026 (current: Line 3 opened)
-investor,2,Balewadi High Street; Dasar; Ram Indu Park,7,7.1,18.5713,73.76981,0.784,0.522,0.925,0.672,0.664,2026 (current: Line 3 opened)
+buyer,1,Deccan Gymkhana; Model Colony; Navi Peth,32,32.5,18.52028,73.83878,0.86,0.585,0.987,0.975,0.638,2026 (current: Line 3 opened)
+buyer,2,Balewadi High Street; Dasar; Balewadi,6,6.1,18.57303,73.76913,0.837,0.607,1.0,0.819,0.677,2026 (current: Line 3 opened)
+commercial,1,Deccan Gymkhana; Narayan Peth; Shaniwar Peth,36,36.5,18.52076,73.84167,0.893,0.488,0.989,0.977,0.619,2026 (current: Line 3 opened)
+commercial,2,Balewadi High Street; Ram Indu Park; Dasar,3,3.0,18.57,73.77391,0.864,0.539,1.0,0.829,0.704,2026 (current: Line 3 opened)
+investor,1,Deccan Gymkhana; Erandwane; Model Colony,29,29.4,18.5189,73.83493,0.865,0.595,0.986,0.973,0.649,2026 (current: Line 3 opened)
+investor,2,Balewadi High Street; Dasar; Ram Indu Park,7,7.1,18.5713,73.76981,0.848,0.615,1.0,0.815,0.664,2026 (current: Line 3 opened)
