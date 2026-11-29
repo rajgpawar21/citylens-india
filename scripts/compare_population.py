@@ -30,7 +30,7 @@ if __name__ == "__main__":
         x, y, v = km_grid(p); inb = (x >= 73.65) & (x <= 74.07) & (y >= 18.32) & (y <= 18.72)
         x, y, v = x[inb], y[inb], v[inb]
         ix, iy = ((x - x0) / 0.01).astype(int), ((y - y0) / 0.01).astype(int)
-        g = np.zeros((42, 40)); np.add.at(g, (np.clip(iy, 0, 39), np.clip(ix, 0, 41)), v)
+        g = np.zeros((40, 42)); np.add.at(g, (np.clip(iy, 0, 39), np.clip(ix, 0, 41)), v)
         grids[p] = g
         print(f"{p}: total {v.sum():,.0f} people, densest 1 km bin {g.max():,.0f}")
     ps = list(grids)
