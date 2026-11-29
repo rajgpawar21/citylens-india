@@ -84,3 +84,5 @@ summary{cursor:pointer;color:var(--text)}
 
 #pyearTicks span,#snapTicks span{font-size:10.5px}
 #pyearTicks .scn{color:#ffcf8a}
+
+.note{margin:6px 0 0;color:var(--mute);font-size:11.5px;line-height:1.4}
