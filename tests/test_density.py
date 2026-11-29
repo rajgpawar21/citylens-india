@@ -47,7 +47,7 @@ def test_measures_from_synthetic_rasters(tmp_path):
     sc = Scan()
     m = density.measures(sc, proj, grid, cell, {"population": write("pop.tif", 300.0), "built_s": write("b.tif", 2500.0),
                                                 "height": write("h.tif", 12.0)})
-    assert m["provenance"]["height"] == "GHS-BUILT-H raster"
+    assert m["provenance"]["height"] == "raster h.tif"
     assert 0.2 < m["cover"][0] < 0.3 and abs(m["floors"][0] - 4.0) < 1e-6
     assert m["pop_km2"][0] > 20000 and np.isfinite(m["space_pp"][0])
     c = density.components(m)
@@ -59,3 +59,16 @@ def test_no_rasters_leaves_gaps_not_made_up_numbers():
     sc = Scan(); sc.footprints = [(73.85, 18.52, 5000.0, 0.0)]
     m = density.measures(sc, proj, np.array([[0.0, 0.0]]), (1.0, 1.0))
     assert np.isnan(m["pop_km2"][0]) and np.isnan(m["floors"][0]) and np.isnan(m["cover"][0])   # no raster: gaps, not OSM-footprint guesses
+
+
+def test_build_exports_both_scoring_bases(tmp_path):
+    import json
+    n = 6
+    proj = type("P", (), {"fwd": staticmethod(lambda lo, la: (lo, la)), "inv": staticmethod(lambda x, y: (x, y))})()
+    grid = np.array([[i, 0.0] for i in range(n)])
+    amen = np.linspace(0.2, 0.9, n); act = np.linspace(0.9, 0.2, n)
+    out = density.build("t", {"density": {"anchors": "relative"}}, proj, grid, (1.0, 1.0), np.ones(n, bool), None, amen, act,
+                        tmp_path, tmp_path / "o", tmp_path)
+    assert set(out["anchors"]) == {"relative", "absolute"} and out["default_mode"] == "relative"
+    assert len(out["sol_relative"]) == len(out["sol_absolute"]) == n
+    assert out["anchors"]["absolute"]["crowd_bad"] == 30000.0

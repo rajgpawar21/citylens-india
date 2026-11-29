@@ -30,10 +30,11 @@ from .proximity import bin_weights
 STOREY_M = 3.0
 DEFAULTS = {
     "weights": {"amenity": 0.30, "activity": 0.15, "crowding": 0.20, "intensity": 0.15, "space": 0.20},
-    "crowd_ok": 10000.0, "crowd_bad": 50000.0,      # people per km2
-    "fsi_ok": 1.0, "fsi_bad": 4.0,                  # floor area / land area
+    # ABSOLUTE norms (assumed, India-urban rules of thumb): people per km2, floor area / land area, m2 of floor per resident
+    "crowd_ok": 5000.0, "crowd_bad": 30000.0,
+    "fsi_ok": 0.5, "fsi_bad": 3.0,
     "cover_ok": 0.25, "cover_bad": 0.60,            # fallback when no height
-    "space_lo": 5.0, "space_hi": 35.0,              # m2 of built floor per resident
+    "space_lo": 10.0, "space_hi": 60.0,
     "min_pop_km2": 1000.0,
 }
 
@@ -78,9 +79,9 @@ def measures(scan, proj, grid_xy, cell, rasters: dict | None = None):
     area_km2 = cell[0] * cell[1]
     prov = {}
     pop = bin_raster(rasters["population"], proj, grid_xy, cell, "sum") if rasters.get("population") else None
-    prov["population"] = "WorldPop raster" if pop is not None else "missing"
+    prov["population"] = f"raster {Path(rasters['population']).name}" if pop is not None else "missing"
     if rasters.get("built_s"):
-        built = bin_raster(rasters["built_s"], proj, grid_xy, cell, "sum"); prov["coverage"] = "GHS-BUILT-S raster"
+        built = bin_raster(rasters["built_s"], proj, grid_xy, cell, "sum"); prov["coverage"] = f"raster {Path(rasters['built_s']).name}"
     else:
         # OSM footprints are NOT used as a stand-in: in Pune they miss most of the dense old city (the Peths look
         # empty), so a coverage map from them would be wrong exactly where it matters.
@@ -88,7 +89,7 @@ def measures(scan, proj, grid_xy, cell, rasters: dict | None = None):
         prov["coverage"] = "missing (needs the GHS-BUILT-S raster; OSM footprints are too incomplete)"
     cover = np.clip(built / (area_km2 * 1e6), 0.0, 1.0)
     if rasters.get("height"):
-        hgt = bin_raster(rasters["height"], proj, grid_xy, cell, "mean_pos"); prov["height"] = "GHS-BUILT-H raster"
+        hgt = bin_raster(rasters["height"], proj, grid_xy, cell, "mean_pos"); prov["height"] = f"raster {Path(rasters['height']).name}"
         floors = hgt / STOREY_M
     else:
         hgt = floors = np.full(len(grid_xy), np.nan); prov["height"] = "missing"
@@ -127,34 +128,43 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
     dc = cfg.get("density")
     if not dc:
         return None
-    rasters = {k: root / v for k, v in (dc.get("rasters") or {}).items() if v and (root / v).exists()}
+    rasters = {}
+    for k, v in (dc.get("rasters") or {}).items():      # a path or a list of paths in priority order: first one that exists wins
+        for cand in ([v] if isinstance(v, str) else (v or [])):
+            if (root / cand).exists():
+                rasters[k] = root / cand; break
     m = measures(scan, proj, grid_xy, cell, rasters)
     dc = dict(dc)
-    if dc.get("anchors") == "quantile":     # relative standard: 1 at the city's 10th percentile, 0 at its 90th
-        c0 = {**DEFAULTS, **dc}
-        res = np.isfinite(m["pop_km2"]) & (m["pop_km2"] >= c0["min_pop_km2"])
-        q = lambda a, p: float(np.nanquantile(np.where(res, a, np.nan), p))
-        if res.any():
-            dc.update(crowd_ok=q(m["pop_km2"], 0.10), crowd_bad=q(m["pop_km2"], 0.90))
-            if np.isfinite(m["fsi"][res]).any():
-                dc.update(fsi_ok=q(m["fsi"], 0.10), fsi_bad=q(m["fsi"], 0.90))
-            if np.isfinite(m["space_pp"][res]).any():
-                dc.update(space_lo=q(m["space_pp"], 0.10), space_hi=q(m["space_pp"], 0.90))
-    comp = components(m, dc)
+    c0 = {**DEFAULTS, **dc}
+    absolute = {k: c0[k] for k in DEFAULTS if k not in ("weights", "min_pop_km2")}
+    relative = dict(absolute)             # relative: 1 at the city's own 10th percentile, 0 at its 90th (residential cells)
+    res = np.isfinite(m["pop_km2"]) & (m["pop_km2"] >= c0["min_pop_km2"])
+    q = lambda a, p: float(np.nanquantile(np.where(res, a, np.nan), p))
+    if res.any():
+        relative.update(crowd_ok=q(m["pop_km2"], 0.10), crowd_bad=q(m["pop_km2"], 0.90))
+        if np.isfinite(m["fsi"][res]).any():
+            relative.update(fsi_ok=q(m["fsi"], 0.10), fsi_bad=q(m["fsi"], 0.90))
+        if np.isfinite(m["space_pp"][res]).any():
+            relative.update(space_lo=q(m["space_pp"], 0.10), space_hi=q(m["space_pp"], 0.90))
     w = {**DEFAULTS["weights"], **(dc.get("weights") or {})}
-    parts = {"amenity": amenity, "activity": activity, "crowding": comp["crowding"], "intensity": comp["intensity"],
-             "space": comp["space"]}
-    sol = standard_of_living(parts, w)
-    sol = np.where(comp["residential"] & valid, sol, np.nan)
+    default_mode = "relative" if dc.get("anchors", "relative") in ("relative", "quantile") else "absolute"
+    sols, comps = {}, {}
+    for mode, anc in (("relative", relative), ("absolute", absolute)):
+        comp = components(m, {**dc, **anc}); comps[mode] = comp
+        parts = {"amenity": amenity, "activity": activity, "crowding": comp["crowding"], "intensity": comp["intensity"],
+                 "space": comp["space"]}
+        sols[mode] = np.where(comp["residential"] & valid, standard_of_living(parts, w), np.nan)
+    comp, sol = comps[default_mode], sols[default_mode]
 
     def r(a, d=3):
         return [None if not np.isfinite(v) else round(float(v), d) for v in np.asarray(a, float)]
-    export = {"weights": w, "anchors": {k: dc.get(k, DEFAULTS[k]) for k in DEFAULTS if k != "weights"}, "anchor_mode": dc.get("anchors", "absolute"),
+    export = {"weights": w, "anchors": {"relative": relative, "absolute": absolute}, "default_mode": default_mode, "min_pop_km2": c0["min_pop_km2"],
               "provenance": m["provenance"], "storey_m": STOREY_M,
               "pop_km2": r(m["pop_km2"], 0), "cover": r(m["cover"]), "height_m": r(m["height_m"], 1),
               "floors": r(m["floors"], 1), "fsi": r(m["fsi"], 2), "space_pp": r(m["space_pp"], 1),
               "crowding": r(comp["crowding"]), "intensity": r(comp["intensity"]), "space": r(comp["space"]),
-              "residential": [bool(v) for v in comp["residential"]], "sol": r(sol)}
+              "residential": [bool(v) for v in comp["residential"]], "sol": r(sol),
+              "sol_relative": r(sols["relative"]), "sol_absolute": r(sols["absolute"])}
     (out_dir / "density.json").write_text(__import__("json").dumps(export, separators=(",", ":")))
     if m["provenance"]["population"] == "missing":   # without population the index would only echo amenity: no table
         print(f"[{key}] density: no population raster, so no standard-of-living table; provenance {m['provenance']}")
@@ -163,7 +173,7 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
     rows = []
     for i in np.argsort(-np.nan_to_num(sol, nan=-1)):
         lon, lat = proj.inv(*grid_xy[i])
-        rows.append({"lat": round(float(lat), 5), "lon": round(float(lon), 5), "standard_of_living": r(sol)[i],
+        rows.append({"lat": round(float(lat), 5), "lon": round(float(lon), 5), "standard_of_living": r(sol)[i], "sol_relative": r(sols["relative"])[i], "sol_absolute": r(sols["absolute"])[i],
                      "pop_per_km2": r(m["pop_km2"], 0)[i], "building_coverage": r(m["cover"])[i],
                      "storeys": r(m["floors"], 1)[i], "fsi": r(m["fsi"], 2)[i], "floor_m2_per_resident": r(m["space_pp"], 1)[i],
                      "amenity": r(amenity)[i], "activity": r(activity)[i]})

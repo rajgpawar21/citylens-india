@@ -144,4 +144,20 @@ No public ward-level employment table exists in usable form (Economic Census 201
 ## Density and standard of living (needs three rasters you download once)
 `traveltime/density.py` aggregates, per 1 km cell: **people/km²** (WorldPop India 100 m constrained 2020), **horizontal density** = share of ground covered by buildings (GHS-BUILT-S 100 m) and **vertical density** = average building height (GHS-BUILT-H ANBH 100 m, 2018, about 3 m per storey). From these: FSI = coverage × storeys, and gross built floor area per resident.
 OSM is deliberately not a stand-in: only ~1 % of Pune's buildings carry building:levels, and mapped footprints miss most of the dense old city.
-**Standard of living** (residential cells only, ≥1,000 people/km²) is a weighted geometric mean of amenity access, activity × connectivity, comfortable crowding (1 at ≤10k people/km², 0 at ≥50k), building intensity (FSI 1 → 4) and floor space per resident (5 → 35 m²). Anchors and weights are assumptions in `config/cities.yaml` (`density`), not measured welfare; components with no data are left out rather than treated as zero. The layers appear in the viewer only when their data exist. Clip rasters with `scripts/clip_rasters.sh`.
+**Standard of living** (residential cells only, ≥1,000 people/km²) is a weighted geometric mean of amenity access, activity × connectivity, low crowding, low building intensity (FSI) and floor space per resident. Components with no data are left out rather than treated as zero. Weights and cut-offs are assumptions (`density` in `config/cities.yaml`), not measured welfare.
+
+### Relative vs absolute, and live weights (v4)
+The viewer computes the index in the browser from exported raw measures, so it has (1) a **Scoring basis** toggle and (2) five **weight sliders** with presets.
+- *Relative to Pune* (default): each component is 1 at the city's own 10th percentile and 0 at its 90th, so it ranks areas inside Pune only.
+- *Absolute norms*: fixed cut-offs (crowding 5k to 30k people/km², FSI 0.5 to 3, floor space 10 to 60 m² per person), assumed urban rules of thumb. The same toggle switches the population and height layers between a Pune-stretched and a fixed colour scale. Work/Lifestyle/Metro scores are percentile ranks within the city by construction and are not affected.
+- `density.json` carries both anchor sets (`anchors.relative`, `anchors.absolute`); `outputs/pune_density.csv` has both scores.
+- Link parameter: `?scale=absolute` or `?scale=relative`.
+
+### Newer rasters (drop in, rebuild)
+`config/cities.yaml` lists raster candidates in priority order; the first file that exists is used, so adding a newer file switches the layer automatically.
+- **Population 2025:** WorldPop Global2 R2025A, 100 m constrained, annual 2015-2030 (CC BY 4.0). Expected file (path inferred from WorldPop's naming, not yet confirmed for India): `https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/100m/constrained/ind_pop_2025_CN_100m_R2025A_v1.tif`, then `./scripts/clip_rasters.sh <file> pop_2025`.
+- **Building height 2023:** Google Open Buildings 2.5D Temporal (CC BY 4.0 or ODbL; modelled from Sentinel-2, so heights are estimates, not surveys). Run `scripts/gee_open_buildings_height.js` in the Earth Engine Code Editor (untested), download the GeoTIFF it exports, then `./scripts/clip_rasters.sh <file> height_ob2023`.
+- Population 2020 and GHS-BUILT-H 2018 stay as fallbacks. GHS-BUILT-S coverage stays at 2020.
+
+### Data licences and attribution
+The viewer shows credits and a "Data sources and licences" panel for the datasets actually loaded. Summary: OpenStreetMap contributors (ODbL 1.0; derived databases stay under ODbL), WorldPop (CC BY 4.0), JRC Global Human Settlement Layer (CC BY 4.0, contains modified Copernicus Sentinel data), Google Open Buildings 2.5D Temporal (CC BY 4.0 or ODbL), SEZ locations from india-sez-atlas, quoted prices from Anarock (asking prices, illustrative). Scores are this project's own work and are not endorsed by any provider.
