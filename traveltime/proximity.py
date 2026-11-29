@@ -195,7 +195,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     r3 = lambda a: np.round(np.nan_to_num(np.asarray(a, float), nan=0.0, posinf=999.0), 3).tolist()
     export = {
         "nx": nx_, "ny": ny_, "personas": PERSONAS, "category_defaults": CATEGORY_DEFAULTS,
-        "categories": LIFESTYLE_CATEGORIES, "peak_speed_factor": pf,
+        "categories": LIFESTYLE_CATEGORIES, "peak_speed_factor": pf, "cluster_quantile": float(pc.get("cluster_quantile", 0.85)),
         "half_life": {"work": hl_w, "lifestyle": hl_l}, "job_horizon_min": float(pc.get("job_horizon_min", 45)),
         "assumptions": {"sez_mass": float(pc.get("sez_mass", 3000)), "sez_sigma_km": 2.0, "sez_count": len(used)},
         "years": [{"id": s["year"]["id"], "label": s["year"]["label"], "year": s["year"]["year"],

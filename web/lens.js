@@ -50,7 +50,7 @@ function buildClusters() {
   const D = P.data, y = yIdx(), a = P.comp[y], C = S.cells, n = C.x.length, nx = D.nx, ny = D.ny;
   const vals = []; for (let i = 0; i < n; i++) if (C.valid[i]) vals.push(a[i]);
   vals.sort((p, q) => p - q);
-  const thr = vals[Math.floor(vals.length * 0.92)] ?? 1;
+  const thr = vals[Math.floor(vals.length * (D.cluster_quantile ?? 0.92))] ?? 1;
   const lab = new Int32Array(n), groups = [];
   for (let s = 0; s < n; s++) {
     if (lab[s] || !C.valid[s] || a[s] < thr) continue;
@@ -287,7 +287,7 @@ function applyPersona(k) {
 }
 function proxLegend() {
   const D = P.data, y = yIdx(), parts = {
-    composite: [SEQ, "Composite of Work, Lifestyle and Metro (plus the original Activity × connectivity score if you give it a weight), as a weighted geometric mean: a place cannot score high with nothing in one pillar. Numbered blocks are contiguous clusters in the top 8% of cells."],
+    composite: [SEQ, `Composite of Work, Lifestyle and Metro (plus the original Activity × connectivity score if you give it a weight), as a weighted geometric mean: a place cannot score high with nothing in one pillar. Numbered blocks are contiguous clusters in the top ${Math.round((1 - (D.cluster_quantile ?? 0.92)) * 100)}% of cells.`],
     work: [RAMP.work, `Jobs reachable quickly at peak hour (offices + SEZ boost), ${D.half_life.work}-min half-life, by road or metro.`],
     lifestyle: [RAMP.lifestyle, `Restaurants, bars, malls, cinemas, parks reachable quickly (${D.half_life.lifestyle}-min half-life), weighted by the category sliders.`],
     metro: [RAMP.metro, "Closeness to a station in service that year (65%) plus how many more jobs metro adds within reach (35%)."],

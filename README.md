@@ -47,7 +47,7 @@ snapshots:
 * **Infrastructure history**: re-route older OSM snapshots (Geofabrik history/internal extracts,
   Overpass `[date:…]`, ohsome). Metro lines, flyovers and ring roads show up as connectivity change.
 * **Congestion**: supply peak/off-peak matrices from a traffic API (TomTom, HERE, Google, Mapbox). See "Concept notes".
-* **Scenarios**: `speed_scale: {primary: 1.4}` for what-ifs (flagged in the UI). `config/examples_whatif.yaml` is a demo of this, **not real history**.
+* **Scenarios**: `speed_scale: {primary: 1.4}` for what-ifs (flagged in the UI). `docs/examples_whatif.yaml` is a demo of this, **not real history**.
 
 ### Colour theory of the change layer
 

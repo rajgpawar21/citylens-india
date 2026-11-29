@@ -1,7 +1,6 @@
 persona,cluster,areas,cells,area_km2,lat,lon,score,delta_vs_first,work,lifestyle,metro,year
-buyer,1,Deccan Gymkhana; Model Colony; Navi Peth,32,32.5,18.52028,73.83878,0.86,0.585,0.987,0.975,0.638,2026 (current: Line 3 opened)
-buyer,2,Balewadi High Street; Dasar; Balewadi,6,6.1,18.57303,73.76913,0.837,0.607,1.0,0.819,0.677,2026 (current: Line 3 opened)
-commercial,1,Deccan Gymkhana; Narayan Peth; Shaniwar Peth,36,36.5,18.52076,73.84167,0.893,0.488,0.989,0.977,0.619,2026 (current: Line 3 opened)
-commercial,2,Balewadi High Street; Ram Indu Park; Dasar,3,3.0,18.57,73.77391,0.864,0.539,1.0,0.829,0.704,2026 (current: Line 3 opened)
-investor,1,Deccan Gymkhana; Erandwane; Model Colony,29,29.4,18.5189,73.83493,0.865,0.595,0.986,0.973,0.649,2026 (current: Line 3 opened)
-investor,2,Balewadi High Street; Dasar; Ram Indu Park,7,7.1,18.5713,73.76981,0.848,0.615,1.0,0.815,0.664,2026 (current: Line 3 opened)
+buyer,1,Panchawati; Model Colony; Sindh Colony,45,44.9,18.53566,73.82267,0.88,0.59,0.998,0.981,0.673,2026 (current: Line 3 opened)
+buyer,2,Hinjawadi Phase 1; Hinjawadi Phase 2; Hinjawadi,9,9.0,18.59162,73.72248,0.839,0.565,1.0,0.909,0.615,2026 (current: Line 3 opened)
+commercial,1,Panchawati; Model Colony; Sindh Colony,47,46.9,18.53464,73.82285,0.912,0.487,0.998,0.981,0.666,2026 (current: Line 3 opened)
+commercial,2,Hinjawadi Phase 1; Hinjawadi; Sakhare Vasti,6,6.0,18.59061,73.73137,0.885,0.478,1.0,0.938,0.62,2026 (current: Line 3 opened)
+investor,1,Pashan; Marutrao Gaikwad nagar; Pallod Farms,54,53.9,18.54599,73.80388,0.876,0.589,0.999,0.967,0.665,2026 (current: Line 3 opened)
