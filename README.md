@@ -47,7 +47,7 @@ snapshots:
 * **Infrastructure history**: re-route older OSM snapshots (Geofabrik history/internal extracts,
   Overpass `[date:…]`, ohsome). Metro lines, flyovers and ring roads show up as connectivity change.
 * **Congestion**: supply peak/off-peak matrices from a traffic API (TomTom, HERE, Google, Mapbox). See "Concept notes".
-* **Scenarios**: `speed_scale: {primary: 1.4}` for what-ifs (flagged in the UI). `config/examples_whatif.yaml` is a demo of this, **not real history**.
+* **Scenarios**: `speed_scale: {primary: 1.4}` for what-ifs (flagged in the UI). `docs/examples_whatif.yaml` is a demo of this, **not real history**.
 
 ### Colour theory of the change layer
 
@@ -77,9 +77,9 @@ Switch **Activity × connectivity → Proximity lens** in the viewer. Same map, 
 * **Years**: `proximity.years` in `config/cities.yaml`; lines open per `config/metro/<city>.yaml`. Stretch can use drive (free-flow), drive (peak) or drive + metro (peak).
 * Outputs: `web/data/<city>/proximity.json`, `outputs/<city>_proximity.csv` (ranked clusters per persona).
 
-Assumptions to challenge (all in config): peak road speed = 60 % of free-flow, SEZ mass 3000 headcount-units for an IT/ITES SEZ,
-half-lives 15 min (work) / 10 min (lifestyle). **`config/metro/pune.yaml` is an unverified draft**: OSM tags Line 3 as open
-subway although it is under construction, so opening years come from that file, and each line is modelled as fully open from its first year.
+Assumptions to challenge (all in config): peak road speed = 50 % of free-flow (TomTom 2025: Pune rush hour ~15 km/h; 60 % gives the same top clusters), SEZ mass 3000 headcount-units for an IT/ITES SEZ,
+half-lives 15 min (work) / 10 min (lifestyle). **`config/metro/pune.yaml`** holds staged station-opening years taken from press coverage (Purple, Aqua, Line 3 incl. the 4 pending stations as a 2027 scenario);
+OSM's own open/construction tags are ignored (OSM maps Line 3 as open). A few OSM-to-news station-name mappings are flagged unverified in that file.
 
 ## Concept notes (read before trusting a number)
 
@@ -123,3 +123,12 @@ A year entry under `proximity.years` may carry `pbf: data/snapshots/pune-2021.os
 places for that year then come from that snapshot, while roads stay current (so travel times are not distorted
 by old, incomplete road mapping). Caveat: older OSM is less complete, so some "growth" in offices/malls is mapping
 growth. Treat early-year activity changes as indicative. Create snapshots with `scripts/prepare_snapshots.sh`.
+
+## Quoted-price layer (Pune, illustrative)
+`config/external/pune_prices.csv` holds five localities' quoted asking prices (Rs per sq ft of **carpet** area) and rental yields from Anarock's Pune Q3 2026 report, taken from the private `india-realestate-signals` repo, with the basis, source and coordinate provenance on every row. The viewer's "Quoted prices" layer draws them as dots (never interpolated) and ranks price against the proximity score for the points that fall inside the scored grid. Five points, one quarter and asking prices make this a prompt for questions, not a valuation or a back-test. To withdraw the layer, delete `prices_csv` from `config/cities.yaml` and `web/data/pune/prices.json`; the option disappears by itself.
+
+## Display options
+"Smooth colours" renders the cell colours at low resolution and scales them up with bilinear filtering. It is display only: scores, clusters and rankings stay per cell.
+
+## One panel (v3 layout)
+The viewer has a single panel and one layer list: Composite, Work, Lifestyle, Metro, Metro premium, Quoted prices, Inflation, Activity × connectivity, Change over years. Inflation and Activity × connectivity (the original analysis) are ordinary layers on free-flow drive times and the current OSM snapshot. The original score can also be mixed into the composite with its own weight (default 0, so existing results are unchanged), and its ranking is listed beside "Top areas". "Change over years" uses the year slider and never blends in planned scenarios. Old links (`?lens=classic&mode=inflation|micro|change|map`) still work and land on the matching layer.

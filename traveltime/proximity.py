@@ -195,7 +195,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     r3 = lambda a: np.round(np.nan_to_num(np.asarray(a, float), nan=0.0, posinf=999.0), 3).tolist()
     export = {
         "nx": nx_, "ny": ny_, "personas": PERSONAS, "category_defaults": CATEGORY_DEFAULTS,
-        "categories": LIFESTYLE_CATEGORIES, "peak_speed_factor": pf,
+        "categories": LIFESTYLE_CATEGORIES, "peak_speed_factor": pf, "cluster_quantile": float(pc.get("cluster_quantile", 0.85)),
         "half_life": {"work": hl_w, "lifestyle": hl_l}, "job_horizon_min": float(pc.get("job_horizon_min", 45)),
         "assumptions": {"sez_mass": float(pc.get("sez_mass", 3000)), "sez_sigma_km": 2.0, "sez_count": len(used)},
         "years": [{"id": s["year"]["id"], "label": s["year"]["label"], "year": s["year"]["year"],
@@ -217,6 +217,21 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
                    "dx": [r3(f["displacement"][:, 0]) for f in fields], "dy": [r3(f["displacement"][:, 1]) for f in fields]},
     }
     (out_dir / "proximity.json").write_text(json.dumps(export, separators=(",", ":")))
+    # ---- optional quoted-price points (few, quoted, one quarter: shown as dots, never interpolated)
+    pr = pc.get("prices_csv")
+    if pr and (root / pr).exists():
+        gx0, gx1 = grid_xy[:, 0].min() - cell[0] / 2, grid_xy[:, 0].max() + cell[0] / 2
+        gy0, gy1 = grid_xy[:, 1].min() - cell[1] / 2, grid_xy[:, 1].max() + cell[1] / 2
+        pts_out = []
+        for r in csv.DictReader(open(root / pr, encoding="utf-8")):
+            x, y = proj.fwd(float(r["lon"]), float(r["lat"]))
+            pts_out.append({"name": r["name"], "x": round(float(x), 3), "y": round(float(y), 3),
+                            "inside": bool(gx0 <= x <= gx1 and gy0 <= y <= gy1),
+                            "price_psf": float(r["price_psf"]), "yield_pct": float(r["yield_1000sf_pct"]),
+                            "qoq_pct": float(r["price_qoq_pct"]), "coord_source": r["coord_source"],
+                            "basis": r["basis"], "source": r["source"], "as_of": r["as_of"]})
+        (out_dir / "prices.json").write_text(json.dumps({"points": pts_out}, separators=(",", ":")))
+        print(f"[{key}] prices: {len(pts_out)} points ({sum(p['inside'] for p in pts_out)} inside the mapped area)")
 
     # ---- ranked CSV per persona (latest non-scenario year, change vs first year)
     last = max((i for i, s in enumerate(snaps) if not s["year"].get("scenario")), default=len(snaps) - 1)

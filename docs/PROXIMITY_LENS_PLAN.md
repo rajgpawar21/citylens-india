@@ -9,7 +9,7 @@ unchanged. Same grid, same warp field, same time slider. Only the scoring layer 
 | Audience | Persona presets: **buyer who lives there**, **rental-yield investor**, **commercial / retail**. Each sets default pillar weights. |
 | Offices | OSM `office=*`, office/commercial buildings and commercial land use, **area-weighted** (footprint as headcount proxy), plus a **soft boost** from `india-sez-atlas` (277 points, locality-level accuracy, so each is spread as a ~2 km Gaussian, scaled by sector group, IT/ITES highest). |
 | Lifestyle | Tiered weights (malls and large venues > single cafes) with **category sliders**: dining, malls, nightlife, parks, cinemas. |
-| Metro | **Door-to-door multimodal** times and **planned lines** on the time slider. Timeline from an **editable curated YAML** (`config/metro/<city>.yaml`), flagged unverified until you correct it. Station geometry comes from OSM. |
+| Metro | **Door-to-door multimodal** times and **planned lines** on the time slider. Timeline from an **editable curated YAML** (`config/metro/<city>.yaml`), staged openings now filled in from press coverage. Station geometry comes from OSM. |
 | Score | **Live weight sliders** with a **weighted geometric mean** (a cell cannot score high with zero in one pillar). |
 | Map shape | Selector under Stretch: **drive** (default) or **drive + metro**. |
 
