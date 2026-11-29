@@ -142,7 +142,7 @@ def opportunities(scan, proj, grid_xy, cell, sez_csv, sez_mass, hubs_csv=None):
 
 
 def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, pad, scan, out_dir: Path, out_csv: Path,
-          root: Path, classic_M=None):
+          root: Path, classic_M=None, classic_sym=None, classic_half_life=10.0):
     pc = cfg["proximity"]
     pf = float(pc.get("peak_speed_factor", 0.6))
     hl_w, hl_l = float(pc.get("half_life_work", 15)), float(pc.get("half_life_lifestyle", 10))
@@ -156,11 +156,11 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     work_w, cat_w, used = opp(scan)
     print(f"[{key}] offices: {len(scan.offices)} OSM + {len(used)} SEZs; total work mass {work_w.sum():.0f}")
     print(f"[{key}] lifestyle: " + ", ".join(f"{c} {int(round(v.sum()))}" for c, v in cat_w.items()))
-    year_opp = {}
+    year_opp, year_scan = {}, {}
     for y in pc["years"]:
         if y.get("pbf"):
             ys = cached_scan(root / y["pbf"], root / ".cache" / key / ("snap-" + str(y["id"])), cfg.get("scan_margin"))
-            year_opp[y["id"]] = opp(ys)[:2]
+            year_opp[y["id"]] = opp(ys)[:2]; year_scan[y["id"]] = ys
             print(f"[{key}] {y['id']}: activity from {y['pbf']}: work mass {year_opp[y['id']][0].sum():.0f}, "
                   f"lifestyle {sum(v.sum() for v in year_opp[y['id']][1].values()):.0f}")
 
@@ -221,6 +221,21 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
         print(f"[{key}] {y['id']}: stations active {len(hubs)}, mean metro score {pillars['metro'][valid].mean():.3f}, "
               f"mean premium {gain[valid].mean():.3f}, fold-free alpha {fy['alpha']:.2f} minJ {fy['min_j']:.2f}")
 
+    # ---- "connected activity" (the original micro-market score) per year: that year's OSM activity, current free-flow times,
+    #      percentile scale fixed to the latest year so values are comparable across years
+    classic_years = None
+    if classic_sym is not None:
+        def act_of(sc):
+            raw = metrics.raw_activity(metrics.activity_counts(sc, proj, grid_xy, cell)); return raw, np.log1p(raw)
+        raw_n, act_n = act_of(scan); acc_n = metrics.gravity_accessibility(classic_sym, raw_n, classic_half_life, valid)
+        ref_a, ref_c = act_n[valid].copy(), acc_n[valid].copy()
+        classic_years = []
+        for s_ in snaps:
+            sc = year_scan.get(s_["year"]["id"], scan); raw, act = act_of(sc)
+            acc = metrics.gravity_accessibility(classic_sym, raw, classic_half_life, valid)
+            classic_years.append(np.sqrt(metrics.percentile_vs(ref_a, act) * metrics.percentile_vs(ref_c, acc)))
+        print(f"[{key}] connected activity per year (mean over valid cells): " + ", ".join(f"{s_['year']['year']} {v[valid].mean():.2f}" for s_, v in zip(snaps, classic_years)))
+
     # ---- export
     out_dir.mkdir(parents=True, exist_ok=True)
     r3 = lambda a: np.round(np.nan_to_num(np.asarray(a, float), nan=0.0, posinf=999.0), 3).tolist()
@@ -232,6 +247,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
         "years": [{"id": s["year"]["id"], "label": s["year"]["label"], "year": s["year"]["year"],
                    "scenario": bool(s["year"].get("scenario")), "median_trip_min": s["median_trip"],
                    "lines_active": s["active"]} for s in snaps],
+        "classic_m": [r3(v) for v in classic_years] if classic_years else None,
         "work": [r3(s["pillars"]["work"]) for s in snaps],
         "life": {c: [r3(s["pillars"]["life"][c]) for s in snaps] for c in LIFESTYLE_CATEGORIES},
         "metro": [r3(s["pillars"]["metro"]) for s in snaps],

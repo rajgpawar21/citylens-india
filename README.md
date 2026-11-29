@@ -67,7 +67,7 @@ there are ≥ 2 snapshots (otherwise by score).
 
 ## Proximity lens (second toggle, does not replace the above)
 
-Switch **Activity × connectivity → Proximity lens** in the viewer. Same map, warp and grid; different question:
+Switch **Connected activity → Proximity lens** in the viewer. Same map, warp and grid; different question:
 *how close is each place to jobs, lifestyle and metro?* Plan and decisions: [`docs/PROXIMITY_LENS_PLAN.md`](docs/PROXIMITY_LENS_PLAN.md).
 
 * **Work**: OSM offices (area-weighted headcount proxy) plus a soft boost from [india-sez-atlas](https://github.com/rajgpawar21/india-sez-atlas) (`config/external/sez_india_277.csv`; each SEZ spread over ~2 km because the coordinates are locality-level).
@@ -86,7 +86,7 @@ OSM's own open/construction tags are ignored (OSM maps Line 3 as open). A few OS
 1. **Which way "inflated" points depends on the data.** With free-flow speeds the dense, well-connected
    core is *compressed* (everything is close) and the periphery inflates. "Busy neighbourhoods inflate"
    is a *congestion* effect and only appears with peak-hour traffic matrices. Activity and inflation are
-   therefore kept as separate layers; the micro-market score uses activity × connectivity, which is
+   therefore kept as separate layers; the micro-market score uses connected activity, which is
    robust to either.
 2. **Fidelity is regional, not street-level.** Pune: map error vs travel time is 8 % beyond 8 km (plain
    geography: 24 %), 15 % at 3–8 km (18 %), but **31 % under 3 km (21 %)**: river crossings, one-ways and barriers can't
@@ -131,7 +131,7 @@ growth. Treat early-year activity changes as indicative. Create snapshots with `
 "Smooth colours" renders the cell colours at low resolution and scales them up with bilinear filtering. It is display only: scores, clusters and rankings stay per cell.
 
 ## One panel (v3 layout)
-The viewer has a single panel and one layer list: Composite, Work, Lifestyle, Metro, Metro premium, Quoted prices, Inflation, Activity × connectivity, Change over years. Inflation and Activity × connectivity (the original analysis) are ordinary layers on free-flow drive times and the current OSM snapshot. The original score can also be mixed into the composite with its own weight (default 0, so existing results are unchanged), and its ranking is listed beside "Top areas". "Change over years" uses the year slider and never blends in planned scenarios. Old links (`?lens=classic&mode=inflation|micro|change|map`) still work and land on the matching layer.
+The viewer has a single panel and one layer list: Composite, Work, Lifestyle, Metro, Metro premium, Quoted prices, Inflation, Connected activity, Change over years. Inflation and Connected activity (the original analysis) are ordinary layers on free-flow drive times and the current OSM snapshot. The original score can also be mixed into the composite with its own weight (default 0, so existing results are unchanged), and its ranking is listed beside "Top areas". "Change over years" uses the year slider and never blends in planned scenarios. Old links (`?lens=classic&mode=inflation|micro|change|map`) still work and land on the matching layer.
 
 ## Jobs: several proxies, not one
 Work mass per cell = `max(offices, land) + SEZ + curated hubs` (`traveltime/proximity.py: work_factors`; the proximity.json file also carries each part separately).
@@ -144,7 +144,7 @@ No public ward-level employment table exists in usable form (Economic Census 201
 ## Density and standard of living (needs three rasters you download once)
 `traveltime/density.py` aggregates, per 1 km cell: **people/km²** (WorldPop India 100 m constrained 2020), **horizontal density** = share of ground covered by buildings (GHS-BUILT-S 100 m) and **vertical density** = average building height (GHS-BUILT-H ANBH 100 m, 2018, about 3 m per storey). From these: FSI = coverage × storeys, and gross built floor area per resident.
 OSM is deliberately not a stand-in: only ~1 % of Pune's buildings carry building:levels, and mapped footprints miss most of the dense old city.
-**Standard of living** (residential cells only, ≥1,000 people/km²) is a weighted geometric mean of amenity access, activity × connectivity, low crowding, low building intensity (FSI) and floor space per resident. Components with no data are left out rather than treated as zero. Weights and cut-offs are assumptions (`density` in `config/cities.yaml`), not measured welfare.
+**Standard of living** (residential cells only, ≥1,000 people/km²) is a weighted geometric mean of amenity access, connected activity, low crowding, low building intensity (FSI) and floor space per resident. Components with no data are left out rather than treated as zero. Weights and cut-offs are assumptions (`density` in `config/cities.yaml`), not measured welfare.
 
 ### Relative vs absolute, and live weights (v4)
 The viewer computes the index in the browser from exported raw measures, so it has (1) a **Scoring basis** toggle and (2) five **weight sliders** with presets.
@@ -161,3 +161,7 @@ The viewer computes the index in the browser from exported raw measures, so it h
 
 ### Data licences and attribution
 The viewer shows credits and a "Data sources and licences" panel for the datasets actually loaded. Summary: OpenStreetMap contributors (ODbL 1.0; derived databases stay under ODbL), WorldPop (CC BY 4.0), JRC Global Human Settlement Layer (CC BY 4.0, contains modified Copernicus Sentinel data), Google Open Buildings 2.5D Temporal (CC BY 4.0 or ODbL), SEZ locations from india-sez-atlas, quoted prices from Anarock (asking prices, illustrative). Scores are this project's own work and are not endorsed by any provider.
+
+### Change over years for every layer (v5)
+Under the layer list a **Show: Level | Change over years** switch applies the night-time-lights style temporal composite (red = start year, green = middle, blue = end year, white = no change, differences ×5) to any layer that has yearly values: Composite, Work, Lifestyle, Metro, Metro premium, Standard of living (amenity part only) and Connected activity. "Compare from" picks the start year; the end is the slider year, capped at the last observed year. The panel then lists the biggest risers and fallers. Old `?layer=change` links still work.
+**Connected activity** (formerly "Activity × connectivity", the original micro-market score: busy places that are also quick to reach) is now computed per year in `proximity.py` from each year's OSM snapshot on current free-flow times, with its percentile scale fixed to the latest year. Rises partly reflect OSM becoming more complete.

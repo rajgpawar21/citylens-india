@@ -11,7 +11,8 @@ const P = {
   comp: null, cl: null, list: [], maxDisp: 0, prices: null, dens: null,
 };
 S.lens = "classic";   // internal: "classic" while an Inflation / Activity x connectivity layer is shown, else "prox"
-const CLASSIC_LAYERS = { inflation: "inflation", classic: "micro" };   // unified layer -> classic engine mode
+const CLASSIC_LAYERS = { inflation: "inflation", classic: "micro" };
+const engMode = (l) => (l === "classic" && P.chg && P.data && P.data.classic_m ? null : CLASSIC_LAYERS[l]);   // Connected activity in change view is drawn by this file, from per-year values   // unified layer -> classic engine mode
 const orig = { loadCity, rebuildField, drawCells, drawLabels, hover, updateUI };
 const yIdx = () => Math.max(0, Math.min(P.data.years.length - 1, Math.round(P.yf)));
 const pq = (q) => document.querySelector(q);
@@ -139,14 +140,32 @@ function layerValue(i, y) {
     default: return P.comp[y][i];   // composite, and price (which shows the composite dimmed under the dots)
   }
 }
-function changeEnds() {   // [earliest, middle, latest] year indices; latest = the selected year, capped at the last observed year
+const CHG_LAYERS = new Set(["composite", "work", "lifestyle", "metro", "premium", "sol", "classic"]);   // layers that have values per year
+const chgOn = () => P.chg && CHG_LAYERS.has(P.layer) && (P.layer !== "classic" || !!(P.data && P.data.classic_m));
+const LAYER_NAME = { composite: "Composite", work: "Work", lifestyle: "Lifestyle", metro: "Metro", premium: "Metro premium", sol: "Standard of living", classic: "Connected activity" };
+function yearVal(l, y, i) {   // 0-1 value of a layer in year index y (null = no value for that cell)
+  const D = P.data;
+  switch (l) {
+    case "composite": return P.comp[y][i];
+    case "work": return D.work[y][i];
+    case "lifestyle": return lifestyleAt(y, i);
+    case "metro": return D.metro[y][i];
+    case "premium": return Math.min(1, D.rel_gain[y][i] / 0.3);
+    case "sol": return P.dens ? solAt(y, i) : null;
+    case "classic": return D.classic_m ? D.classic_m[y][i] : null;
+  }
+  return null;
+}
+function changeEnds() {   // [start, middle, end] year indices; end = the year on the slider, capped at the last observed year
   const ys = P.data.years; let lastObs = ys.length - 1; while (lastObs > 1 && ys[lastObs].scenario) lastObs--;
-  const last = Math.max(1, Math.min(yIdx(), lastObs)), mid = Math.floor(last / 2);
-  return [0, mid, last];
+  const last = Math.max(1, Math.min(yIdx(), lastObs)), start = Math.max(0, Math.min(P.chgFrom, last - 1));
+  return [start, Math.floor((start + last) / 2), last];
 }
 function changeColour(i) {
-  const ys = changeEnds(), raw = ys.map((y) => P.comp[y][i]), m = (raw[0] + raw[1] + raw[2]) / 3, g = CHANGE_GAIN;
-  return { c: raw.map((v) => 255 * Math.max(0, Math.min(1, m + g * (v - m) * 1))), a: Math.min(0.88, 0.1 + 0.8 * Math.max(...raw)) };
+  const ys = changeEnds(), raw = ys.map((y) => yearVal(P.layer, y, i));
+  if (raw.some((v) => v === null || v === undefined || !isFinite(v))) return null;
+  const m = (raw[0] + raw[1] + raw[2]) / 3, g = CHANGE_GAIN;
+  return { c: raw.map((v) => 255 * Math.max(0, Math.min(1, m + g * (v - m)))), a: Math.min(0.88, 0.1 + 0.8 * Math.max(...raw)) };
 }
 drawCells = function () {
   if (S.lens !== "prox" || !P.data) return orig.drawCells();
@@ -157,7 +176,7 @@ drawCells = function () {
   for (let i = 0; i < n; i++) {
     if (!C.valid[i]) continue;
     let fill;
-    if (P.layer === "change") { const { c, a } = changeColour(i); fill = rgb(c, a); }
+    if (chgOn()) { const cc = changeColour(i); if (!cc) continue; fill = rgb(cc.c, cc.a); }
     else if (DENS_LAYERS.has(P.layer)) {
       const v = densValue(i, y); if (v === null || v === undefined || v < 0.02) continue;
       fill = rgb(ramp(SEQ, v), 0.2 + 0.65 * v);
@@ -179,9 +198,9 @@ drawCells = function () {
     warp(x + hw, yy + hh); ctx.lineTo(toSX(WX), toSY(WY));
     warp(x - hw, yy + hh); ctx.lineTo(toSX(WX), toSY(WY));
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-    if (P.layer === "composite" && P.cl[i]) { const e = lab.get(P.cl[i]) || { sx: 0, sy: 0, n: 0 }; e.sx += S.centres[2 * i]; e.sy += S.centres[2 * i + 1]; e.n++; lab.set(P.cl[i], e); }
+    if (P.layer === "composite" && !chgOn() && P.cl[i]) { const e = lab.get(P.cl[i]) || { sx: 0, sy: 0, n: 0 }; e.sx += S.centres[2 * i]; e.sy += S.centres[2 * i + 1]; e.n++; lab.set(P.cl[i], e); }
   }
-  if (P.layer === "composite") for (const [id, e] of lab) drawTag("#" + id, e.sx / e.n, e.sy / e.n);
+  if (P.layer === "composite" && !chgOn()) for (const [id, e] of lab) drawTag("#" + id, e.sx / e.n, e.sy / e.n);
 };
 drawLabels = function () {
   if (S.lens !== "prox" || !P.data) return orig.drawLabels();
@@ -289,7 +308,8 @@ hover = function (mx, my) {
     html += `<br><small>Pop ${f(d.pop_km2[i], (v) => Math.round(v).toLocaleString() + "/km²")} · ground cover ${f(d.cover[i], (v) => Math.round(v * 100) + "%")} · ${f(d.floors[i], (v) => v.toFixed(1) + " storeys")} · ${f(d.space_pp[i], (v) => Math.round(v) + " m²/person")}` +
       `<br>Standard of living ${f(solAt(y, i), (v) => v.toFixed(2))}</small>`;
   }
-  if (N > 1) { const d = P.comp[y][i] - P.comp[0][i]; html += `<br>Since ${D.years[0].label}: ${d >= 0 ? "+" : ""}${d.toFixed(2)}`; }
+  if (chgOn()) { const e = changeEnds(), a = yearVal(P.layer, e[0], i), b = yearVal(P.layer, e[2], i); if (nz(a) && nz(b)) html += `<br><b>${LAYER_NAME[P.layer]} ${D_year(e[0])} → ${D_year(e[2])}: ${a.toFixed(2)} → ${b.toFixed(2)} (${b - a >= 0 ? "+" : ""}${(b - a).toFixed(2)})</b>`; }
+  else if (N > 1) { const d = P.comp[y][i] - P.comp[0][i]; html += `<br>Since ${D.years[0].label}: ${d >= 0 ? "+" : ""}${d.toFixed(2)}`; }
   tip.innerHTML = html; tip.hidden = false;
   tip.style.left = Math.min(mx + 14, S.W - 250) + "px"; tip.style.top = Math.min(my + 14, S.H - 150) + "px";
 };
@@ -308,7 +328,7 @@ function buildProxUI() {
   const D = P.data;
   $("persona").innerHTML = Object.entries(D.personas).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("") + `<option value="custom">Custom</option>`;
   $("pillars").innerHTML = ""; $("cats").innerHTML = "";
-  for (const [k, label] of [["work", "Work"], ["lifestyle", "Lifestyle"], ["metro", "Metro"], ["classic", "Act.×conn."]]) {
+  for (const [k, label] of [["work", "Work"], ["lifestyle", "Lifestyle"], ["metro", "Metro"], ["classic", "Conn. activity"]]) {
     pillarRows[k] = sliderRow(label, k, Math.round(P.w[k] * 100), 100, (v) => { P.w[k] = v / 100; $("persona").value = "custom"; refresh(); });
     $("pillars").appendChild(pillarRows[k]);
   }
@@ -335,7 +355,7 @@ const provNote = () => { const p = P.dens.provenance, m = []; if (p.population =
 const basisNote = () => P.sMode === "relative" ? "Relative: 1 = best tenth of Pune's residential cells, 0 = worst tenth, so it ranks areas within Pune only." : "Absolute: fixed cut-offs from assumed urban norms, so scores can be compared with other places and years once those are scored the same way.";
 function proxLegend() {
   const D = P.data, y = yIdx(), parts = {
-    composite: [SEQ, `Composite of Work, Lifestyle and Metro (plus the original Activity × connectivity score if you give it a weight), as a weighted geometric mean: a place cannot score high with nothing in one pillar. Numbered blocks are contiguous clusters in the top ${Math.round((1 - (D.cluster_quantile ?? 0.92)) * 100)}% of cells.`],
+    composite: [SEQ, `Composite of Work, Lifestyle and Metro (plus the original Connected activity score if you give it a weight), as a weighted geometric mean: a place cannot score high with nothing in one pillar. Numbered blocks are contiguous clusters in the top ${Math.round((1 - (D.cluster_quantile ?? 0.92)) * 100)}% of cells.`],
     work: [RAMP.work, `Jobs reachable quickly at peak hour (offices + SEZ boost), ${D.half_life.work}-min half-life, by road or metro.`],
     lifestyle: [RAMP.lifestyle, `Restaurants, bars, malls, cinemas, parks reachable quickly (${D.half_life.lifestyle}-min half-life), weighted by the category sliders.`],
     metro: [RAMP.metro, "Closeness to a station in service that year (65%) plus how many more jobs metro adds within reach (35%)."],
@@ -346,11 +366,12 @@ function proxLegend() {
     price: [PRICE_RAMP, "Dots are quoted asking prices per sq ft of CARPET area (Anarock, Q3 2026), colour and size = price, with the rental yield. Only a few localities exist, so nothing is interpolated: the shaded cells are the composite score for the selected persona and year, for context. Not comparable with super-built-up prices in other cities."],
     premium: [RAMP.metro, `Extra jobs reachable within ${D.job_horizon_min} min thanks to metro, relative to road only. Bright = large gain (saturates at +30%).`],
   };
-  if (P.layer === "change") {
-    return `<div class="chips"><span class="chip"><i style="background:#fff"></i>stable</span><span class="chip"><i style="background:#3fa9ff"></i>rising</span><span class="chip"><i style="background:#ff4040"></i>fading</span></div>` +
-      `<p>Temporal RGB composite as in night-time-lights: red = ${D.years[changeEnds()[0]].year}, green = ${D.years[changeEnds()[1]].year}, blue = ${D.years[changeEnds()[2]].year} (the year on the slider, capped at the last observed year: planned scenarios are never blended in). White = no change, blue = rose by the end year, red = faded after the start. Composite score, differences amplified ×${CHANGE_GAIN}.</p>`;
+  if (chgOn()) {
+    const e = changeEnds().map((k) => D.years[k].year);
+    return `<div class="chips"><span class="chip"><i style="background:#fff"></i>stable</span><span class="chip"><i style="background:#3fa9ff"></i>rising</span><span class="chip"><i style="background:#ff4040"></i>fading</span><span class="chip"><i style="background:#ff4"></i>mid-period peak</span></div>` +
+      `<p>${LAYER_NAME[P.layer]}, change over years as a night-time-lights style RGB composite: red = ${e[0]}, green = ${e[1]}, blue = ${e[2]} (the slider year, capped at the last observed year, so planned scenarios are never blended in). White = no change, blue = rose, red = faded. Differences amplified ×${CHANGE_GAIN}.${["composite", "work", "lifestyle", "sol", "classic"].includes(P.layer) ? " Part of any rise is OSM mapping getting more complete, so read early-year change as indicative." : ""}${P.layer === "sol" ? " Only the amenity part of the standard of living varies by year; population and buildings are single snapshots." : ""}</p>`;
   }
-  if (CLASSIC_LAYERS[P.layer]) return $("legend").innerHTML;   // legend written by the classic engine for this layer
+  if (engMode(P.layer)) return $("legend").innerHTML;   // legend written by the classic engine for this layer
   let [stops, text] = parts[P.layer]; if (typeof text === "function") text = text();
   return `<div class="bar" style="background:${gradCss(stops)}"></div><div class="ends"><span>low</span><span>high</span></div><p>${text}</p>`;
 }
@@ -361,7 +382,7 @@ function proxAbout() {
     `<p><b>Offices</b> come from OSM (area-weighted headcount proxy) plus ${D.assumptions.sez_count} nearby SEZs from the SEZ atlas, each spread over ~${D.assumptions.sez_sigma_km} km because the atlas positions are locality-level. OSM office coverage in India is incomplete.</p>` +
     `<p><b>Metro years</b> use the real staged station openings from press coverage (editable in config/metro/pune.yaml); a few OSM-to-news station-name mappings are unverified. Years marked <b>*</b> are planned scenarios, not history.</p>` +
     `<p><b>Offices and lifestyle places</b> for 2019-2025 come from historical OSM snapshots, while roads stay current. OSM was less complete in earlier years, so part of the apparent growth in offices and malls is mapping growth, not real growth: read early-year change as indicative.</p>` +
-    `<p><b>Inflation</b> and <b>Activity × connectivity</b> are the original layers: how much each patch of ground grows or shrinks in the travel-time map (free-flow times), and the score of busy places that are also quickly reachable from other busy places (current OSM snapshot). The latter can also be mixed into the composite with its own slider (default 0).</p>` +
+    `<p><b>Inflation</b> and <b>Connected activity</b> are the original layers: how much each patch of ground grows or shrinks in the travel-time map (free-flow times), and the score of busy places that are also quickly reachable from other busy places (current OSM snapshot). The latter can also be mixed into the composite with its own slider (default 0).</p>` +
     `<p><b>Quoted prices</b> are a handful of Anarock asking prices, shown as dots only.</p>` +
     `<p>Ranking is a hypothesis generator, not a price signal: back-test against rents or prices before acting.</p>` + (P.aboutClassic || "");
 }
@@ -390,8 +411,23 @@ function densList() {
   $("pList").innerHTML = out.map((r, k) => `<li data-x="${S.cells.x[r.i]}" data-y="${S.cells.y[r.i]}">${r.nm}<small>${P.layer === "sol" ? "score " + r.v.toFixed(2) + " · " : ""}${f(d.pop_km2[r.i], (v) => Math.round(v).toLocaleString() + "/km²")} · ${f(d.floors[r.i], (v) => v.toFixed(1) + " storeys")} · ${f(d.space_pp[r.i], (v) => Math.round(v) + " m²/person")}</small></li>`).join("") + `<li style="cursor:default"><small>Best-scoring 1 km² cell per named area.</small></li>`;
   $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
 }
+function changeList() {
+  const C = S.cells, ys = changeEnds(), rows = [];
+  for (let i = 0; i < C.x.length; i++) {
+    if (!C.valid[i]) continue; const a = yearVal(P.layer, ys[0], i), b = yearVal(P.layer, ys[2], i);
+    if (nz(a) && nz(b)) rows.push({ i, d: b - a, a, b });
+  }
+  const pick = (arr) => { const seen = new Set(), out = []; for (const r of arr) { const nm = nearName(C.x[r.i], C.y[r.i]); if (seen.has(nm)) continue; seen.add(nm); out.push({ ...r, nm }); if (out.length >= 5) break; } return out; };
+  const up = pick([...rows].sort((p, q) => q.d - p.d)), dn = pick([...rows].sort((p, q) => p.d - q.d)).filter((r) => r.d < 0);
+  const li = (r) => `<li data-x="${C.x[r.i]}" data-y="${C.y[r.i]}">${r.nm}<small>${r.a.toFixed(2)} → ${r.b.toFixed(2)} (${r.d >= 0 ? "+" : ""}${r.d.toFixed(2)})</small></li>`;
+  $("pListTitle").textContent = `${LAYER_NAME[P.layer]}: biggest changes ${D_year(ys[0])}-${D_year(ys[2])}`; $("pRank").hidden = true;
+  $("pList").innerHTML = up.map(li).join("") + (dn.length ? `<li style="cursor:default;list-style:none"><small><b>Fading</b></small></li>` + dn.map(li).join("") : "");
+  $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
+}
+const D_year = (k) => P.data.years[k].year;
 function proxList() {
   if (P.layer === "price") return priceList();
+  if (chgOn()) return changeList();
   if (DENS_LAYERS.has(P.layer) && P.dens) return densList();
   const D = P.data, N = D.years.length;
   $("pListTitle").textContent = "Top areas";
@@ -406,7 +442,7 @@ function refresh() {
 }
 function setLayer(l) {
   P.layer = l;
-  const cm = CLASSIC_LAYERS[l];
+  const cm = engMode(l);
   S.lens = cm ? "classic" : "prox"; S.mode = cm || "map";
   const r = document.querySelector(`input[name=pmode][value=${l}]`); if (r) r.checked = true;
   if (!cm) { S.maxDisp = Math.max(S.maxDisp, P.maxDisp); recompute(); } else { S.snap = S.meta.snapshots.length - 1; }
@@ -417,9 +453,13 @@ updateUI = function () {
   const uni = !!P.data;
   $("classicCtl").hidden = uni; $("proxCtl").hidden = !uni;
   if (!uni) return;
-  const cm = !!CLASSIC_LAYERS[P.layer];
+  const cm = !!engMode(P.layer);
   const y = yIdx(), sn = P.data.years[y];
   $("pyearOut").textContent = sn.label; $("pScenario").hidden = !sn.scenario;
+  $("chgSec").hidden = !CHG_LAYERS.has(P.layer) || P.data.years.length < 2 || (P.layer === "classic" && !P.data.classic_m);
+  document.querySelectorAll("#chgMode button").forEach((b) => b.classList.toggle("on", (b.dataset.m === "change") === !!P.chg));
+  $("chgFromRow").hidden = !chgOn();
+  if (chgOn()) { const e = changeEnds(); $("chgFrom").value = e[0]; }
   $("yNote").hidden = !cm; $("shape").disabled = cm; $("shapeNote").hidden = !cm;
   $("pLegend").innerHTML = proxLegend(); $("aboutBody").innerHTML = proxAbout(); proxList();
   const dl = !!P.dens && DENS_LAYERS.has(P.layer) && P.layer !== "cover";
@@ -428,11 +468,11 @@ updateUI = function () {
   $("persona").hidden = $("pillars").hidden = P.layer === "sol";   // persona/pillar weights do not enter the standard of living; the lifestyle categories do
   $("viewSec").hidden = ["pop", "cover", "height", "price", "inflation", "classic"].includes(P.layer);
   $("licBody").innerHTML = licenceHtml(); $("licLink").previousSibling.textContent = creditText();
-  buildList(); $("listSec").hidden = P.layer !== "classic"; $("listTitle").textContent = "By activity × connectivity (current snapshot)";
+  buildList(); $("listSec").hidden = P.layer !== "classic" || chgOn(); $("listTitle").textContent = "By connected activity (current snapshot)";
 };
 
 /* ---------- standard-of-living controls ---------- */
-const SOL_LABELS = [["amenity", "Amenities", "Restaurants, malls, parks... reachable quickly"], ["activity", "Activity", "Original activity × connectivity score"],
+const SOL_LABELS = [["amenity", "Amenities", "Restaurants, malls, parks... reachable quickly"], ["activity", "Activity", "Original connected activity score"],
   ["crowding", "Low crowding", "Fewer people per km² is better"], ["intensity", "Low density", "Less built floor area per land area is better"], ["space", "Space/person", "More built floor area per resident is better"]];
 const SOL_PRESETS = { default: ["Default balance", null], convenience: ["Convenience first", { amenity: .40, activity: .30, crowding: .10, intensity: .10, space: .10 }],
   spacious: ["Spacious and calm", { amenity: .15, activity: .05, crowding: .30, intensity: .20, space: .30 }] };
@@ -483,6 +523,15 @@ function creditText() {
   return " contributors · " + t.map((x) => x + " · ").join("");
 }
 
+/* ---------- change-over-years switch (any layer with yearly values) ---------- */
+function buildChgUI() {
+  const ys = P.data.years; let lastObs = ys.length - 1; while (lastObs > 1 && ys[lastObs].scenario) lastObs--;
+  $("chgFrom").innerHTML = ys.slice(0, lastObs).map((y, k) => `<option value="${k}">${y.year}${/before/i.test(y.label) ? " (before metro)" : ""}</option>`).join("");
+  P.chg = false; P.chgFrom = 0;
+}
+$("chgMode").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; P.chg = b.dataset.m === "change"; if (CLASSIC_LAYERS[P.layer]) setLayer(P.layer); else { updateUI(); requestDraw(); } };
+$("chgFrom").onchange = (e) => { P.chgFrom = +e.target.value; updateUI(); requestDraw(); };
+
 /* ---------- wiring ---------- */
 loadCity = async function (key) {
   P.data = null; S.lens = "classic";
@@ -500,7 +549,7 @@ loadCity = async function (key) {
     $("grpHood").hidden = ["sol", "pop", "cover", "height"].every((k) => $("dl_" + k).hidden) && $("priceLab").hidden;
   } catch (e) { /* optional */ }
   P.dcCache = null; P.sMode = P.dens ? P.dens.default_mode : "relative"; buildSolUI();
-  buildProxUI(); applyPersona(P.persona); recompute();
+  buildProxUI(); buildChgUI(); applyPersona(P.persona); recompute();
   buildAbout(); P.aboutClassic = "<hr>" + $("aboutBody").innerHTML;
   const q = new URLSearchParams(location.search);
   if (P.dens && (q.get("scale") === "absolute" || q.get("scale") === "relative")) P.sMode = q.get("scale");
@@ -509,7 +558,8 @@ loadCity = async function (key) {
   if (q.get("y") !== null && q.get("y") !== "") { P.yf = +q.get("y"); $("pyear").value = P.yf; }
   // old links: ?lens=classic&mode=inflation|micro|change|map still land on the matching unified layer
   const oldMode = { inflation: "inflation", micro: "classic", change: "change", map: "composite" };
-  const want = q.get("layer") || (q.get("lens") === "classic" ? oldMode[q.get("mode")] : null) || "composite";
+  let want = q.get("layer") || (q.get("lens") === "classic" ? oldMode[q.get("mode")] : null) || "composite";
+  if (want === "change" || q.get("change") === "1") { P.chg = true; if (want === "change") want = "composite"; }   // old "Change over years" links
   setLayer(document.querySelector(`input[name=pmode][value=${want}]`) && !document.querySelector(`input[name=pmode][value=${want}]`).closest("label").hidden ? want : "composite");
 };
 $("persona").onchange = (e) => { if (e.target.value !== "custom") applyPersona(e.target.value); refresh(); };
