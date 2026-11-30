@@ -57,7 +57,7 @@ if __name__ == "__main__":
     proxy = voters * PMC[2011] / voters.sum()
     print(f"PMC wards with voters: {len(have)} of {len(polys)}; PCMC polygon area {pcmc.area * 111.2 * 105:.0f} km2")
     for path in sys.argv[2:]:
-        year = 2025 if "2025" in Path(path).name else 2020
+        import re; m = re.search(r"(20\d\d)", Path(path).name); year = int(m.group(1)) if m else 2020
         x, y, v = read_raster_points(path)
         per = np.array([v[contains_xy(polys[i], x, y)].sum() for i in have])
         pmc_tot = v[contains_xy(unary_union(polys), x, y)].sum(); pc_tot = v[contains_xy(pcmc, x, y)].sum()
