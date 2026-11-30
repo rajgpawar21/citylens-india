@@ -86,3 +86,11 @@ summary{cursor:pointer;color:var(--text)}
 #pyearTicks .scn{color:#ffcf8a}
 
 .note{margin:6px 0 0;color:var(--mute);font-size:11.5px;line-height:1.4}
+
+#pmodes .grp{grid-column:1/-1;margin-top:6px;color:var(--mute);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase}
+#pmodes .grp:first-child{margin-top:0}
+.sl.wide{grid-template-columns:92px 1fr 36px;cursor:help}
+.lic{margin:8px 0 0;padding-left:18px}.lic li{margin:6px 0}.lic a{color:var(--accent)}
+#licences summary{color:var(--mute)}
+#credit a{text-decoration:underline}
+#solPreset{padding:2px 6px;font-size:11px;max-width:150px}

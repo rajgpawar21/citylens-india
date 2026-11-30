@@ -58,10 +58,55 @@
     </div>
     <div id="proxCtl" hidden>
       <section>
+        <div class="lab"><span>Layer</span></div>
+        <div id="pmodes" role="radiogroup">
+          <div class="grp">Access scores</div>
+          <label><input type="radio" name="pmode" value="composite" checked><span>Composite</span></label>
+          <label><input type="radio" name="pmode" value="work"><span>Work</span></label>
+          <label><input type="radio" name="pmode" value="lifestyle"><span>Lifestyle</span></label>
+          <label><input type="radio" name="pmode" value="metro"><span>Metro</span></label>
+          <label><input type="radio" name="pmode" value="premium"><span>Metro premium</span></label>
+          <div class="grp" id="grpHood">Neighbourhood and market</div>
+          <label id="dl_sol" hidden><input type="radio" name="pmode" value="sol"><span>Standard of living</span></label>
+          <label id="dl_pop" hidden><input type="radio" name="pmode" value="pop"><span>Population density</span></label>
+          <label id="dl_cover" hidden><input type="radio" name="pmode" value="cover"><span>Building coverage</span></label>
+          <label id="dl_height" hidden><input type="radio" name="pmode" value="height"><span>Building height</span></label>
+          <label id="priceLab" hidden><input type="radio" name="pmode" value="price"><span>Quoted prices</span></label>
+          <div class="grp">Original analysis</div>
+          <label><input type="radio" name="pmode" value="inflation"><span>Inflation</span></label>
+          <label><input type="radio" name="pmode" value="classic"><span>Connected activity</span></label>
+        </div>
+      </section>
+      <section id="chgSec" hidden>
+        <div class="lab"><span>Show</span></div>
+        <div id="chgMode" class="seg"><button data-m="level" class="on" title="This layer in the selected year">Level</button><button data-m="change" title="Colour-coded change between years">Change over years</button></div>
+        <label id="chgFromRow" class="row" hidden><span>Compare from</span><select id="chgFrom"></select></label>
+      </section>
+      <div id="pLegend" class="legendbox"></div>
+      <section id="scaleSec" hidden>
+        <div class="lab"><span>Scoring basis</span></div>
+        <div id="solMode" class="seg"><button data-m="relative" class="on" title="Scores compare areas within this city">Relative to Pune</button><button data-m="absolute" title="Scores use fixed norms">Absolute norms</button></div>
+        <p id="solModeNote" class="note"></p>
+        <div id="solW" hidden>
+          <div class="lab" style="margin-top:12px"><span>Weights</span>
+            <select id="solPreset" aria-label="Weight preset"></select></div>
+          <div id="solSliders" class="sliders"></div>
+          <p class="note">Weights are shares of the total; they rebalance automatically. Missing data is skipped, not counted as zero.</p>
+        </div>
+      </section>
+      <section id="viewSec">
         <div class="lab"><span>Viewpoint</span></div>
         <select id="persona" style="width:100%"></select>
         <div id="pillars" class="sliders"></div>
         <details id="catDetails"><summary>Lifestyle categories</summary><div id="cats" class="sliders"></div></details>
+      </section>
+      <section id="pyearSec">
+        <div class="lab"><span>Year</span><output id="pyearOut"></output></div>
+        <input id="pyear" type="range" min="0" max="0" step="0.02" value="0">
+        <div id="pyearTicks" class="ends"></div>
+        <div id="pScenario" class="badge" hidden>Planned / assumed, not observed</div>
+        <p id="yNote" class="note" hidden>Inflation and Connected activity use the current OSM snapshot; the year slider does not change them.</p>
+        <button id="pyearPlay" class="ghost">▶ Play years</button>
       </section>
       <section>
         <div class="lab"><span>Stretch map shape</span></div>
@@ -70,30 +115,7 @@
           <option value="peak">Drive, peak hour</option>
           <option value="mm" selected>Drive + metro, peak hour</option>
         </select>
-        <p id="shapeNote" class="note" hidden>Inflation and Activity × connectivity are measured on free-flow drive times, so they use that map shape.</p>
-      </section>
-      <section id="pyearSec">
-        <div class="lab"><span>Year</span><output id="pyearOut"></output></div>
-        <input id="pyear" type="range" min="0" max="0" step="0.02" value="0">
-        <div id="pyearTicks" class="ends"></div>
-        <div id="pScenario" class="badge" hidden>Planned / assumed, not observed</div>
-        <p id="yNote" class="note" hidden>Inflation and Activity × connectivity use the current OSM snapshot; the year slider does not change them.</p>
-        <button id="pyearPlay" class="ghost">▶ Play years</button>
-      </section>
-      <section>
-        <div class="lab"><span>Layer</span></div>
-        <div id="pmodes" role="radiogroup">
-          <label><input type="radio" name="pmode" value="composite" checked><span>Composite</span></label>
-          <label><input type="radio" name="pmode" value="work"><span>Work</span></label>
-          <label><input type="radio" name="pmode" value="lifestyle"><span>Lifestyle</span></label>
-          <label><input type="radio" name="pmode" value="metro"><span>Metro</span></label>
-          <label><input type="radio" name="pmode" value="premium"><span>Metro premium</span></label>
-          <label id="priceLab" hidden><input type="radio" name="pmode" value="price"><span>Quoted prices</span></label>
-          <label><input type="radio" name="pmode" value="inflation"><span>Inflation</span></label>
-          <label><input type="radio" name="pmode" value="classic"><span>Activity × connectivity</span></label>
-          <label><input type="radio" name="pmode" value="change"><span>Change over years</span></label>
-        </div>
-        <div id="pLegend" class="legendbox"></div>
+        <p id="shapeNote" class="note" hidden>Inflation and Connected activity are measured on free-flow drive times, so they use that map shape.</p>
       </section>
       <section id="pListSec">
         <div class="lab"><span id="pListTitle">Top areas</span>
@@ -112,6 +134,11 @@
       <ol id="list"></ol>
     </section>
 
+    <details id="licences">
+      <summary>Data sources and licences</summary>
+      <div id="licBody"></div>
+    </details>
+
     <details id="about">
       <summary>How to read this map</summary>
       <div id="aboutBody"></div>
@@ -126,7 +153,7 @@
   <button id="zout" aria-label="Zoom out">–</button>
   <button id="zreset" aria-label="Reset view" title="Reset view">⌂</button>
 </div>
-<div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+<div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="#licences" id="licLink">data and licences</a></div>
 <div id="loading">Loading…</div>
 <script src="app.js"></script>
 <script src="lens.js"></script>

@@ -207,7 +207,7 @@ def build_city(key, cfg, defaults, router_kind, out_web: Path, out_csv: Path):
 
     if cfg.get("proximity"):
         proximity.build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, pad, base_scan,
-                        city_dir, out_csv, ROOT)
+                        city_dir, out_csv, ROOT, classic_M=cells["M"][-1], classic_sym=sym[-1], classic_half_life=cfg["half_life_min"])
 
     # ---- ranked micro-market table
     out_csv.mkdir(parents=True, exist_ok=True)

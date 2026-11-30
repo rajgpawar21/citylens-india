@@ -67,7 +67,7 @@ there are ≥ 2 snapshots (otherwise by score).
 
 ## Proximity lens (second toggle, does not replace the above)
 
-Switch **Activity × connectivity → Proximity lens** in the viewer. Same map, warp and grid; different question:
+Switch **Connected activity → Proximity lens** in the viewer. Same map, warp and grid; different question:
 *how close is each place to jobs, lifestyle and metro?* Plan and decisions: [`docs/PROXIMITY_LENS_PLAN.md`](docs/PROXIMITY_LENS_PLAN.md).
 
 * **Work**: OSM offices (area-weighted headcount proxy) plus a soft boost from [india-sez-atlas](https://github.com/rajgpawar21/india-sez-atlas) (`config/external/sez_india_277.csv`; each SEZ spread over ~2 km because the coordinates are locality-level).
@@ -86,7 +86,7 @@ OSM's own open/construction tags are ignored (OSM maps Line 3 as open). A few OS
 1. **Which way "inflated" points depends on the data.** With free-flow speeds the dense, well-connected
    core is *compressed* (everything is close) and the periphery inflates. "Busy neighbourhoods inflate"
    is a *congestion* effect and only appears with peak-hour traffic matrices. Activity and inflation are
-   therefore kept as separate layers; the micro-market score uses activity × connectivity, which is
+   therefore kept as separate layers; the micro-market score uses connected activity, which is
    robust to either.
 2. **Fidelity is regional, not street-level.** Pune: map error vs travel time is 8 % beyond 8 km (plain
    geography: 24 %), 15 % at 3–8 km (18 %), but **31 % under 3 km (21 %)**: river crossings, one-ways and barriers can't
@@ -131,4 +131,61 @@ growth. Treat early-year activity changes as indicative. Create snapshots with `
 "Smooth colours" renders the cell colours at low resolution and scales them up with bilinear filtering. It is display only: scores, clusters and rankings stay per cell.
 
 ## One panel (v3 layout)
-The viewer has a single panel and one layer list: Composite, Work, Lifestyle, Metro, Metro premium, Quoted prices, Inflation, Activity × connectivity, Change over years. Inflation and Activity × connectivity (the original analysis) are ordinary layers on free-flow drive times and the current OSM snapshot. The original score can also be mixed into the composite with its own weight (default 0, so existing results are unchanged), and its ranking is listed beside "Top areas". "Change over years" uses the year slider and never blends in planned scenarios. Old links (`?lens=classic&mode=inflation|micro|change|map`) still work and land on the matching layer.
+The viewer has a single panel and one layer list: Composite, Work, Lifestyle, Metro, Metro premium, Quoted prices, Inflation, Connected activity, Change over years. Inflation and Connected activity (the original analysis) are ordinary layers on free-flow drive times and the current OSM snapshot. The original score can also be mixed into the composite with its own weight (default 0, so existing results are unchanged), and its ranking is listed beside "Top areas". "Change over years" uses the year slider and never blends in planned scenarios. Old links (`?lens=classic&mode=inflation|micro|change|map`) still work and land on the matching layer.
+
+## Jobs: several proxies, not one
+Work mass per cell = `max(offices, land) + SEZ + curated hubs` (`traveltime/proximity.py: work_factors`; the proximity.json file also carries each part separately).
+* **offices**: OSM offices and commercial buildings, headcount from tag and footprint.
+* **land**: named IT / business / tech parks (name match, e.g. "EON IT Park", "Blue Ridge SEZ") and commercial, retail and industrial land use, divided by assumed m² of land per head (25 / 60 / 80 / 120). Office buildings sit inside parks, so offices and land are taken as a max, not added.
+* **SEZ atlas**: soft Gaussian boost (locality-level coordinates).
+* **hubs**: optional `config/external/pune_work_hubs.csv` (name, lat, lon, headcount, source) for anything you can source (company campus headcounts, MIDC or STPI figures).
+No public ward-level employment table exists in usable form (Economic Census 2013 microdata is by enterprise and village), so the weights are relative assumptions: cells are scored by percentile.
+
+## Density and standard of living (needs three rasters you download once)
+`traveltime/density.py` aggregates, per 1 km cell: **people/km²** (WorldPop India 100 m constrained 2020), **horizontal density** = share of ground covered by buildings (GHS-BUILT-S 100 m) and **vertical density** = average building height (GHS-BUILT-H ANBH 100 m, 2018, about 3 m per storey). From these: FSI = coverage × storeys, and gross built floor area per resident.
+OSM is deliberately not a stand-in: only ~1 % of Pune's buildings carry building:levels, and mapped footprints miss most of the dense old city.
+**Standard of living** (residential cells only, ≥1,000 people/km²) is a weighted geometric mean of amenity access, connected activity, low crowding, low building intensity (FSI) and floor space per resident. Components with no data are left out rather than treated as zero. Weights and cut-offs are assumptions (`density` in `config/cities.yaml`), not measured welfare.
+
+### Relative vs absolute, and live weights (v4)
+The viewer computes the index in the browser from exported raw measures, so it has (1) a **Scoring basis** toggle and (2) five **weight sliders** with presets.
+- *Relative to Pune* (default): each component is 1 at the city's own 10th percentile and 0 at its 90th, so it ranks areas inside Pune only.
+- *Absolute norms*: fixed cut-offs (crowding 5k to 30k people/km², FSI 0.5 to 3, floor space 10 to 60 m² per person), assumed urban rules of thumb. The same toggle switches the population and height layers between a Pune-stretched and a fixed colour scale. Work/Lifestyle/Metro scores are percentile ranks within the city by construction and are not affected.
+- `density.json` carries both anchor sets (`anchors.relative`, `anchors.absolute`); `outputs/pune_density.csv` has both scores.
+- Link parameter: `?scale=absolute` or `?scale=relative`.
+
+### Newer rasters (drop in, rebuild)
+`config/cities.yaml` lists raster candidates in priority order; the first file that exists is used, so adding a newer file switches the layer automatically.
+- **Population 2025 (tested, not used by default):** in Pune the R2025A total over the scan box is 6.28 M against 7.63 M in the 2020 file (-18%) and its densest pixel is 165 people against 274, although Pune grew, so it looks like an under-estimate for Pune. `pune_pop_2025.tif` is kept for comparison; to use it, list it first in `density.rasters.population`. WorldPop Global2 R2025A, 100 m constrained, annual 2015-2030 (CC BY 4.0). Expected file (path inferred from WorldPop's naming, not yet confirmed for India): `https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/100m/constrained/ind_pop_2025_CN_100m_R2025A_v1.tif`, then `./scripts/clip_rasters.sh <file> pop_2025`.
+- **Building height 2023 (tested, not default):** in Pune it gives about half the GHS-BUILT-H height (Kasba Peth 6 m against 12 m, Kharadi 8 m against 17 m, 95th percentile 7 m against 14 m; rank correlation between the two 0.84), too low for the 3-4 storey Peth wadas, so GHS-BUILT-H 2018 stays the default and `pune_height_ob2023.tif` is kept for comparison (list it first in `density.rasters.height` to use it). Google Open Buildings 2.5D Temporal (CC BY 4.0 or ODbL; modelled from Sentinel-2, so heights are estimates, not surveys). Run `scripts/gee_open_buildings_height.js` in the Earth Engine Code Editor (untested), download the GeoTIFF it exports, then `./scripts/clip_rasters.sh <file> height_ob2023`.
+- Population 2020 and GHS-BUILT-H 2018 stay as fallbacks. GHS-BUILT-S coverage stays at 2020.
+
+### Data licences and attribution
+The viewer shows credits and a "Data sources and licences" panel for the datasets actually loaded. Summary: OpenStreetMap contributors (ODbL 1.0; derived databases stay under ODbL), WorldPop (CC BY 4.0), JRC Global Human Settlement Layer (CC BY 4.0, contains modified Copernicus Sentinel data), Google Open Buildings 2.5D Temporal (CC BY 4.0 or ODbL), SEZ locations from india-sez-atlas, quoted prices from Anarock (asking prices, illustrative). Scores are this project's own work and are not endorsed by any provider.
+
+### Change over years for every layer (v5)
+Under the layer list a **Show: Level | Change over years** switch applies the night-time-lights style temporal composite (red = start year, green = middle, blue = end year, white = no change, differences ×5) to any layer that has yearly values: Composite, Work, Lifestyle, Metro, Metro premium, Standard of living (amenity part only) and Connected activity. "Compare from" picks the start year; the end is the slider year, capped at the last observed year. The panel then lists the biggest risers and fallers. Old `?layer=change` links still work.
+**Connected activity** (formerly "Activity × connectivity", the original micro-market score: busy places that are also quick to reach) is now computed per year in `proximity.py` from each year's OSM snapshot on current free-flow times, with its percentile scale fixed to the latest year. Rises partly reflect OSM becoming more complete.
+
+### Population source test, Pune (window 73.65-74.07 E, 18.32-18.72 N)
+| raster | total | densest 1 km | median cell | correlation with WorldPop 2020 |
+|---|---|---|---|---|
+| WorldPop 2020 (default) | 7.63 M | 38k/km² | 2.7k/km² | 1 |
+| GHS-POP R2023A 2025 (modelled) | 7.25 M | 73k/km² | 1.1k/km² | 0.79 |
+| WorldPop R2025A 2025 | 6.28 M | 21k/km² | n/a | 0.92 |
+GHS-POP piles people into the built-up core and empties the fringe, so it leaves 573 residential cells instead of 711 and the standard-of-living ranking correlates only 0.44 with the WorldPop-2020 one. Neither is verified against census wards, so the default stays WorldPop 2020. To try another source, list its file first under `density.rasters.population` and rebuild; `scripts/compare_population.py` reproduces the table. A census-ward check (Pune Municipal Corporation / PCMC 2011 wards, scaled to 2025) is the way to decide properly.
+
+### Census check of the population rasters (PMC + PCMC)
+`scripts/census_check.py` compares each raster with Census 2001/2011 city totals (PMC 3,124,458; PCMC 1,727,692), projects them to the raster's year at the 2001-11 growth rates (PMC +2.1 %/yr; PCMC between that and its own +5.5 %/yr, giving a band), and compares the pattern across PMC's 76 electoral wards (DataMeet Pune, CC BY-SA 2.5 IN) with a 2012-voters proxy. Results, with the plausible band for the year in brackets:
+
+| raster | PMC | PCMC | PMC + PCMC | ward pattern vs voter proxy (Spearman) |
+|---|---|---|---|---|
+| WorldPop 2020 | 3.34 M | 2.00 M | 5.34 M (5.85-6.56 M) | 0.32 |
+| GHS-POP 2025 | 4.59 M | 1.09 M | 5.68 M (6.49-7.83 M) | 0.24 |
+| WorldPop R2025A 2025 | 2.34 M | 1.39 M | 3.73 M (6.49-7.83 M) | 0.36 |
+
+WorldPop R2025A is below even the 2011 census for PMC, so it is rejected. GHS-POP 2025 puts only 1.09 M in PCMC, below its 2011 census count, so it is rejected for Pune. WorldPop 2020 is 9 % under the band, the closest of the three, and stays the default. The ward pattern check is weak evidence: adult voters are only a rough proxy for residents, and the traced ward boundaries are approximate.
+
+GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010), 4.33 M (2015), 4.48 M (2020) against a census 2011 count of 3.12 M, and PCMC only 1.00 to 1.08 M against a census 2011 count of 1.73 M. The total over both is plausible but the split between them is wrong in every epoch, and the ward pattern is no better (Spearman 0.24 to 0.25). A consistent method does not fix a consistent bias, so GHS-POP is not used for Pune and there is no population-change layer. Built-up surface (GHS-BUILT-S, satellite-derived rather than census-allocated) is the candidate for a same-source growth layer.
+
+### Built-up growth (one source, three epochs)
+`density.built_series` in `config/cities.yaml` lists GHS-BUILT-S epochs (2010, 2015, 2020; satellite-derived, same method each time). When at least two exist the Building coverage layer gets the Change over years view (red = 2010, green = 2015, blue = 2020) and a risers list. This is built-up surface, not people. Clip the epochs with `./scripts/clip_rasters.sh "/vsicurl/https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-built-s/r2023a/54009/100m/<year>/GHS_BUILT_S_E<year>_GLOBE_R2023A_54009_100_V1_0.tif" built_s<year>`.
