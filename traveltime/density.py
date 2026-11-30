@@ -156,6 +156,12 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
         sols[mode] = np.where(comp["residential"] & valid, standard_of_living(parts, w), np.nan)
     comp, sol = comps[default_mode], sols[default_mode]
 
+    # built-up surface at several epochs from ONE source (GHS-BUILT-S, satellite-derived): a consistent growth series
+    series = {}
+    for yr, rel in sorted((dc.get("built_series") or {}).items()):
+        if (root / rel).exists():
+            series[int(yr)] = np.clip(bin_raster(root / rel, proj, grid_xy, cell, "sum") / (cell[0] * cell[1] * 1e6), 0.0, 1.0)
+
     def r(a, d=3):
         return [None if not np.isfinite(v) else round(float(v), d) for v in np.asarray(a, float)]
     export = {"weights": w, "anchors": {"relative": relative, "absolute": absolute}, "default_mode": default_mode, "min_pop_km2": c0["min_pop_km2"],
@@ -165,6 +171,9 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
               "crowding": r(comp["crowding"]), "intensity": r(comp["intensity"]), "space": r(comp["space"]),
               "residential": [bool(v) for v in comp["residential"]], "sol": r(sol),
               "sol_relative": r(sols["relative"]), "sol_absolute": r(sols["absolute"])}
+    if len(series) >= 2:
+        export["built_series"] = {"years": list(series), "cover": [r(v) for v in series.values()]}
+        print(f"[{key}] built-up series {list(series)}: mean coverage " + ", ".join(f"{np.nanmean(v[valid]):.3f}" for v in series.values()))
     (out_dir / "density.json").write_text(__import__("json").dumps(export, separators=(",", ":")))
     if m["provenance"]["population"] == "missing":   # without population the index would only echo amenity: no table
         print(f"[{key}] density: no population raster, so no standard-of-living table; provenance {m['provenance']}")

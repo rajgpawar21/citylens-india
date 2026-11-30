@@ -140,9 +140,11 @@ function layerValue(i, y) {
     default: return P.comp[y][i];   // composite, and price (which shows the composite dimmed under the dots)
   }
 }
-const CHG_LAYERS = new Set(["composite", "work", "lifestyle", "metro", "premium", "sol", "classic"]);   // layers that have values per year
-const chgOn = () => P.chg && CHG_LAYERS.has(P.layer) && (P.layer !== "classic" || !!(P.data && P.data.classic_m));
-const LAYER_NAME = { composite: "Composite", work: "Work", lifestyle: "Lifestyle", metro: "Metro", premium: "Metro premium", sol: "Standard of living", classic: "Connected activity" };
+const CHG_LAYERS = new Set(["composite", "work", "lifestyle", "metro", "premium", "sol", "classic", "cover"]);   // layers that have values per year
+const hasSeries = () => !!(P.dens && P.dens.built_series);
+const chgOn = () => P.chg && CHG_LAYERS.has(P.layer) && (P.layer !== "classic" || !!(P.data && P.data.classic_m)) && (P.layer !== "cover" || hasSeries());
+const yrLabel = (k) => (P.layer === "cover" ? P.dens.built_series.years[k] : P.data.years[k].year);   // year shown for end-point k
+const LAYER_NAME = { cover: "Built-up area", composite: "Composite", work: "Work", lifestyle: "Lifestyle", metro: "Metro", premium: "Metro premium", sol: "Standard of living", classic: "Connected activity" };
 function yearVal(l, y, i) {   // 0-1 value of a layer in year index y (null = no value for that cell)
   const D = P.data;
   switch (l) {
@@ -153,10 +155,12 @@ function yearVal(l, y, i) {   // 0-1 value of a layer in year index y (null = no
     case "premium": return Math.min(1, D.rel_gain[y][i] / 0.3);
     case "sol": return P.dens ? solAt(y, i) : null;
     case "classic": return D.classic_m ? D.classic_m[y][i] : null;
+    case "cover": { const v = P.dens.built_series.cover[y][i]; return v === null ? null : Math.min(1, v / 0.6); }
   }
   return null;
 }
 function changeEnds() {   // [start, middle, end] year indices; end = the year on the slider, capped at the last observed year
+  if (P.layer === "cover") { const last = P.dens.built_series.years.length - 1, st = Math.max(0, Math.min(P.chgFromC || 0, last - 1)); return [st, Math.floor((st + last) / 2), last]; }   // epochs, not slider years
   const ys = P.data.years; let lastObs = ys.length - 1; while (lastObs > 1 && ys[lastObs].scenario) lastObs--;
   const last = Math.max(1, Math.min(yIdx(), lastObs)), start = Math.max(0, Math.min(P.chgFrom, last - 1));
   return [start, Math.floor((start + last) / 2), last];
@@ -308,7 +312,7 @@ hover = function (mx, my) {
     html += `<br><small>Pop ${f(d.pop_km2[i], (v) => Math.round(v).toLocaleString() + "/km²")} · ground cover ${f(d.cover[i], (v) => Math.round(v * 100) + "%")} · ${f(d.floors[i], (v) => v.toFixed(1) + " storeys")} · ${f(d.space_pp[i], (v) => Math.round(v) + " m²/person")}` +
       `<br>Standard of living ${f(solAt(y, i), (v) => v.toFixed(2))}</small>`;
   }
-  if (chgOn()) { const e = changeEnds(), a = yearVal(P.layer, e[0], i), b = yearVal(P.layer, e[2], i); if (nz(a) && nz(b)) html += `<br><b>${LAYER_NAME[P.layer]} ${D_year(e[0])} → ${D_year(e[2])}: ${a.toFixed(2)} → ${b.toFixed(2)} (${b - a >= 0 ? "+" : ""}${(b - a).toFixed(2)})</b>`; }
+  if (chgOn()) { const e = changeEnds(), a = yearVal(P.layer, e[0], i), b = yearVal(P.layer, e[2], i); if (nz(a) && nz(b)) html += `<br><b>${LAYER_NAME[P.layer]} ${yrLabel(e[0])} → ${yrLabel(e[2])}: ${a.toFixed(2)} → ${b.toFixed(2)} (${b - a >= 0 ? "+" : ""}${(b - a).toFixed(2)})</b>`; }
   else if (N > 1) { const d = P.comp[y][i] - P.comp[0][i]; html += `<br>Since ${D.years[0].label}: ${d >= 0 ? "+" : ""}${d.toFixed(2)}`; }
   tip.innerHTML = html; tip.hidden = false;
   tip.style.left = Math.min(mx + 14, S.W - 250) + "px"; tip.style.top = Math.min(my + 14, S.H - 150) + "px";
@@ -367,9 +371,9 @@ function proxLegend() {
     premium: [RAMP.metro, `Extra jobs reachable within ${D.job_horizon_min} min thanks to metro, relative to road only. Bright = large gain (saturates at +30%).`],
   };
   if (chgOn()) {
-    const e = changeEnds().map((k) => D.years[k].year);
+    const e = changeEnds().map(yrLabel);
     return `<div class="chips"><span class="chip"><i style="background:#fff"></i>stable</span><span class="chip"><i style="background:#3fa9ff"></i>rising</span><span class="chip"><i style="background:#ff4040"></i>fading</span><span class="chip"><i style="background:#ff4"></i>mid-period peak</span></div>` +
-      `<p>${LAYER_NAME[P.layer]}, change over years as a night-time-lights style RGB composite: red = ${e[0]}, green = ${e[1]}, blue = ${e[2]} (the slider year, capped at the last observed year, so planned scenarios are never blended in). White = no change, blue = rose, red = faded. Differences amplified ×${CHANGE_GAIN}.${["composite", "work", "lifestyle", "sol", "classic"].includes(P.layer) ? " Part of any rise is OSM mapping getting more complete, so read early-year change as indicative." : ""}${P.layer === "sol" ? " Only the amenity part of the standard of living varies by year; population and buildings are single snapshots." : ""}</p>`;
+      `<p>${LAYER_NAME[P.layer]}, change over years as a night-time-lights style RGB composite: red = ${e[0]}, green = ${e[1]}, blue = ${e[2]} ${P.layer === "cover" ? "(satellite epochs of one dataset, GHS-BUILT-S; the year slider does not apply)" : "(the slider year, capped at the last observed year, so planned scenarios are never blended in)"}. White = no change, blue = rose, red = faded. Differences amplified ×${CHANGE_GAIN}.${["composite", "work", "lifestyle", "sol", "classic"].includes(P.layer) ? " Part of any rise is OSM mapping getting more complete, so read early-year change as indicative." : ""}${P.layer === "sol" ? " Only the amenity part of the standard of living varies by year; population and buildings are single snapshots." : ""}</p>`;
   }
   if (engMode(P.layer)) return $("legend").innerHTML;   // legend written by the classic engine for this layer
   let [stops, text] = parts[P.layer]; if (typeof text === "function") text = text();
@@ -420,11 +424,10 @@ function changeList() {
   const pick = (arr) => { const seen = new Set(), out = []; for (const r of arr) { const nm = nearName(C.x[r.i], C.y[r.i]); if (seen.has(nm)) continue; seen.add(nm); out.push({ ...r, nm }); if (out.length >= 5) break; } return out; };
   const up = pick([...rows].sort((p, q) => q.d - p.d)), dn = pick([...rows].sort((p, q) => p.d - q.d)).filter((r) => r.d < 0);
   const li = (r) => `<li data-x="${C.x[r.i]}" data-y="${C.y[r.i]}">${r.nm}<small>${r.a.toFixed(2)} → ${r.b.toFixed(2)} (${r.d >= 0 ? "+" : ""}${r.d.toFixed(2)})</small></li>`;
-  $("pListTitle").textContent = `${LAYER_NAME[P.layer]}: biggest changes ${D_year(ys[0])}-${D_year(ys[2])}`; $("pRank").hidden = true;
+  $("pListTitle").textContent = `${LAYER_NAME[P.layer]}: biggest changes ${yrLabel(ys[0])}-${yrLabel(ys[2])}`; $("pRank").hidden = true;
   $("pList").innerHTML = up.map(li).join("") + (dn.length ? `<li style="cursor:default;list-style:none"><small><b>Fading</b></small></li>` + dn.map(li).join("") : "");
   $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
 }
-const D_year = (k) => P.data.years[k].year;
 function proxList() {
   if (P.layer === "price") return priceList();
   if (chgOn()) return changeList();
@@ -456,7 +459,8 @@ updateUI = function () {
   const cm = !!engMode(P.layer);
   const y = yIdx(), sn = P.data.years[y];
   $("pyearOut").textContent = sn.label; $("pScenario").hidden = !sn.scenario;
-  $("chgSec").hidden = !CHG_LAYERS.has(P.layer) || P.data.years.length < 2 || (P.layer === "classic" && !P.data.classic_m);
+  $("chgSec").hidden = !CHG_LAYERS.has(P.layer) || P.data.years.length < 2 || (P.layer === "classic" && !P.data.classic_m) || (P.layer === "cover" && !hasSeries());
+  fillChgFrom();
   document.querySelectorAll("#chgMode button").forEach((b) => b.classList.toggle("on", (b.dataset.m === "change") === !!P.chg));
   $("chgFromRow").hidden = !chgOn();
   if (chgOn()) { const e = changeEnds(); $("chgFrom").value = e[0]; }
@@ -524,13 +528,19 @@ function creditText() {
 }
 
 /* ---------- change-over-years switch (any layer with yearly values) ---------- */
-function buildChgUI() {
+let chgFromFor = null;
+function fillChgFrom() {   // the start-year list belongs to the layer: slider years, or the built-up epochs
+  const cov = P.layer === "cover" && hasSeries(); if (chgFromFor === cov) return; chgFromFor = cov;
   const ys = P.data.years; let lastObs = ys.length - 1; while (lastObs > 1 && ys[lastObs].scenario) lastObs--;
-  $("chgFrom").innerHTML = ys.slice(0, lastObs).map((y, k) => `<option value="${k}">${y.year}${/before/i.test(y.label) ? " (before metro)" : ""}</option>`).join("");
+  $("chgFrom").innerHTML = cov ? P.dens.built_series.years.slice(0, -1).map((y, k) => `<option value="${k}">${y}</option>`).join("")
+    : ys.slice(0, lastObs).map((y, k) => `<option value="${k}">${y.year}</option>`).join("");
+}
+function buildChgUI() {
+  chgFromFor = null; fillChgFrom();
   P.chg = false; P.chgFrom = 0;
 }
 $("chgMode").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; P.chg = b.dataset.m === "change"; if (CLASSIC_LAYERS[P.layer]) setLayer(P.layer); else { updateUI(); requestDraw(); } };
-$("chgFrom").onchange = (e) => { P.chgFrom = +e.target.value; updateUI(); requestDraw(); };
+$("chgFrom").onchange = (e) => { if (P.layer === "cover") P.chgFromC = +e.target.value; else P.chgFrom = +e.target.value; updateUI(); requestDraw(); };
 
 /* ---------- wiring ---------- */
 loadCity = async function (key) {
