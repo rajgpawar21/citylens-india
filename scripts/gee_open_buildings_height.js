@@ -5,14 +5,12 @@ var region = ee.Geometry.Rectangle([73.65, 18.32, 74.07, 18.72]);
 var col = ee.ImageCollection('GOOGLE/Research/open-buildings-temporal/v1')
     .filterDate('2023-01-01', '2024-01-01').filterBounds(region);
 var proj = col.first().select('building_height').projection();
-var h = col.select('building_height').mosaic().setDefaultProjection(proj);
-// Native pixels are ~0.5 m, so 100 m cells hold ~37,000 of them: more than one reduceResolution step may take.
-// Two steps keep each under the limit: 0.5 m -> 4 m (about 64 pixels per cell), then 4 m -> 100 m (about 625).
-var h4 = h.updateMask(h.gt(0))
-    .reduceResolution({reducer: ee.Reducer.mean(), maxPixels: 1024})
-    .reproject({crs: 'EPSG:4326', scale: 4});
+// The layer is stored on a ~0.5 m grid, but the information in it is ~4 m. Working at 0.5 m over a 46 x 44 km window
+// needs ~8 billion pixels (limit 2^31), so sample it at 4 m first (1/64 of the pixels), then average to 100 m.
+var h4 = col.select('building_height').mosaic().setDefaultProjection(proj).reproject(proj.atScale(4));
+h4 = h4.updateMask(h4.gt(0));
 var h100 = h4
-    .reduceResolution({reducer: ee.Reducer.mean(), maxPixels: 4096})
+    .reduceResolution({reducer: ee.Reducer.mean(), maxPixels: 1024})
     .reproject({crs: 'EPSG:4326', scale: 100})
     .rename('height_m');
 Map.centerObject(region, 10);
