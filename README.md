@@ -173,3 +173,14 @@ Under the layer list a **Show: Level | Change over years** switch applies the ni
 | GHS-POP R2023A 2025 (modelled) | 7.25 M | 73k/km² | 1.1k/km² | 0.79 |
 | WorldPop R2025A 2025 | 6.28 M | 21k/km² | n/a | 0.92 |
 GHS-POP piles people into the built-up core and empties the fringe, so it leaves 573 residential cells instead of 711 and the standard-of-living ranking correlates only 0.44 with the WorldPop-2020 one. Neither is verified against census wards, so the default stays WorldPop 2020. To try another source, list its file first under `density.rasters.population` and rebuild; `scripts/compare_population.py` reproduces the table. A census-ward check (Pune Municipal Corporation / PCMC 2011 wards, scaled to 2025) is the way to decide properly.
+
+### Census check of the population rasters (PMC + PCMC)
+`scripts/census_check.py` compares each raster with Census 2001/2011 city totals (PMC 3,124,458; PCMC 1,727,692), projects them to the raster's year at the 2001-11 growth rates (PMC +2.1 %/yr; PCMC between that and its own +5.5 %/yr, giving a band), and compares the pattern across PMC's 76 electoral wards (DataMeet Pune, CC BY-SA 2.5 IN) with a 2012-voters proxy. Results, with the plausible band for the year in brackets:
+
+| raster | PMC | PCMC | PMC + PCMC | ward pattern vs voter proxy (Spearman) |
+|---|---|---|---|---|
+| WorldPop 2020 | 3.34 M | 2.00 M | 5.34 M (5.85-6.56 M) | 0.32 |
+| GHS-POP 2025 | 4.59 M | 1.09 M | 5.68 M (6.49-7.83 M) | 0.24 |
+| WorldPop R2025A 2025 | 2.34 M | 1.39 M | 3.73 M (6.49-7.83 M) | 0.36 |
+
+WorldPop R2025A is below even the 2011 census for PMC, so it is rejected. GHS-POP 2025 puts only 1.09 M in PCMC, below its 2011 census count, so it is rejected for Pune. WorldPop 2020 is 9 % under the band, the closest of the three, and stays the default. The ward pattern check is weak evidence: adult voters are only a rough proxy for residents, and the traced ward boundaries are approximate.
