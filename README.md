@@ -192,3 +192,6 @@ GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010)
 
 ### Data, harmonisation and research notes
 `docs/data_harmonisation.md` (why the datasets disagree, literature, transformations with a measured test, next steps), `docs/DATA_SOURCES.md` (what is kept and how to refetch the originals) and `docs/data_manifest.csv` (checksums). Transformations live in `traveltime/harmonise.py`.
+
+### Population change 2011 → 2020 (as is)
+Population density has a "Change over years" view: red = Census 2011 (CIESIN 1 km grid), blue = WorldPop 2020, green = their average. The two are **not harmonised** (census count vs satellite model), so read it as indicative: WorldPop caps very dense cores (densest cell ~26k/km² vs 64k in the census), so some "fading" in the old city is the method, not people leaving. Totals inside the mapped area: 5.37M (2011) → 6.91M (2020). Configured by `density.pop_series` in `config/cities.yaml`.

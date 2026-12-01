@@ -73,6 +73,30 @@ def bin_raster(path, proj, grid_xy, cell, how="sum"):
         return np.where(npos > 0, tot / np.maximum(npos, 1), np.nan)
 
 
+def census_grid_density(path, proj, grid_xy, cell, sub=5):
+    """People per km2 from a census-count grid (CIESIN 1 km): average the density of the census cells under a
+    sub x sub set of points inside each model cell, so the two grids need not line up. Cells outside the grid are NaN."""
+    import rasterio
+    with rasterio.open(path) as ds:
+        a = ds.read(1, masked=True).astype(float); a = np.ma.filled(a, np.nan); a = np.where(a < 0, np.nan, a); T = ds.transform
+    off = (np.arange(sub) + 0.5) / sub - 0.5
+    out = np.full(len(grid_xy), np.nan)
+    for i, (x, y) in enumerate(grid_xy):
+        px = x + off[:, None] * cell[0] * 1000 * np.ones((1, sub)); py = y + off[None, :] * cell[1] * 1000 * np.ones((sub, 1))
+        lon, lat = proj.inv(px.ravel(), py.ravel())
+        lon, lat = np.asarray(lon), np.asarray(lat)
+        col = np.floor((lon - T.c) / T.a).astype(int); row = np.floor((lat - T.f) / T.e).astype(int)
+        ok = (col >= 0) & (col < a.shape[1]) & (row >= 0) & (row < a.shape[0])
+        if not ok.any():
+            continue
+        v = a[row[ok], col[ok]]
+        area = abs(T.a) * 111.32 * np.cos(np.radians(lat[ok])) * abs(T.e) * 110.57       # km2 of each census pixel
+        d = v / area
+        if np.isfinite(d).any():
+            out[i] = np.nanmean(d)
+    return out
+
+
 def measures(scan, proj, grid_xy, cell, rasters: dict | None = None):
     """Physical per-cell measures plus a provenance record. Missing inputs give NaN, never an invented number."""
     rasters = rasters or {}
@@ -171,6 +195,19 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
               "crowding": r(comp["crowding"]), "intensity": r(comp["intensity"]), "space": r(comp["space"]),
               "residential": [bool(v) for v in comp["residential"]], "sol": r(sol),
               "sol_relative": r(sols["relative"]), "sol_absolute": r(sols["absolute"])}
+    # population at two dates, UNADJUSTED and from different sources (census-based 2011, modelled 2020): shown as a change view
+    pser = []
+    for e in dc.get("pop_series") or []:
+        f = root / e["raster"]
+        if not f.exists():
+            continue
+        dens = census_grid_density(f, proj, grid_xy, cell) if e.get("kind") == "census_grid" else bin_raster(f, proj, grid_xy, cell, "sum") / (cell[0] * cell[1])
+        pser.append((e, dens))
+    if len(pser) >= 2:
+        allv = np.concatenate([np.where(valid, d, np.nan) for _, d in pser]); full = float(np.nanquantile(allv, 0.99))
+        export["pop_series"] = {"years": [int(e["year"]) for e, _ in pser], "labels": [e.get("label", str(e["year"])) for e, _ in pser],
+                                "pop_km2": [r(d, 0) for _, d in pser], "full": round(full)}
+        print(f"[{key}] population series {export['pop_series']['labels']}: totals " + ", ".join(f"{np.nansum(np.where(valid, d, 0)) * cell[0] * cell[1]:,.0f}" for _, d in pser))
     if len(series) >= 2:
         export["built_series"] = {"years": list(series), "cover": [r(v) for v in series.values()]}
         print(f"[{key}] built-up series {list(series)}: mean coverage " + ", ".join(f"{np.nanmean(v[valid]):.3f}" for v in series.values()))
