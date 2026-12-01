@@ -4,7 +4,7 @@
 # Example (Bengaluru): scripts/prepare_city.sh bengaluru 77.38 12.70 77.90 13.20 southern-zone-latest.osm.pbf
 #
 # Getting a source extract (run on your machine, these hosts are not reachable from the cloud session):
-#   Geofabrik : https://download.geofabrik.de/india/southern-zone-latest.osm.pbf  (~600 MB, covers Bengaluru)
+#   Geofabrik : https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf  (~600 MB, covers Bengaluru)
 #   or BBBike : https://extract.bbbike.org/  -> pick the bounding box, format "Protocolbuffer (PBF)"
 set -euo pipefail
 city=$1; w=$2; s=$3; e=$4; n=$5; src=${6:-}

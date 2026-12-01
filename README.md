@@ -225,7 +225,7 @@ Pune is the only city with data and a live map. Bengaluru is fully configured in
 - `scripts/prepare_city.sh`, city-aware `scripts/clip_rasters.sh`, `tests/test_bengaluru_config.py`.
 
 **You download on your Mac (the cloud session cannot reach these hosts):**
-1. OSM: `https://download.geofabrik.de/india/southern-zone-latest.osm.pbf` (about 600 MB), then `scripts/prepare_city.sh bengaluru 77.38 12.70 77.90 13.20 southern-zone-latest.osm.pbf` (needs `osmium-tool`). Result: `data/bengaluru-latest.osm.pbf`.
+1. OSM: `https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf` (about 600 MB), then `scripts/prepare_city.sh bengaluru 77.38 12.70 77.90 13.20 southern-zone-latest.osm.pbf` (needs `osmium-tool`). Result: `data/bengaluru-latest.osm.pbf`.
 2. Rasters, clipped with `CITY=bengaluru BBOX="77.38 12.70 77.90 13.20" ./scripts/clip_rasters.sh <source> <name>`: WorldPop India 2020 constrained (`pop`), GHS-BUILT-S E2020 (`built_s`) and E2010/E2015 (`built_s2010`, `built_s2015`), GHS-BUILT-H 2018 (`height`), CIESIN census 2011 Karnataka grid from the SEDAC states folder (`census2011_pop`). Use the same URLs and steps as Pune (see "Built-up growth" above).
 3. Then `git add -f data/bengaluru-latest.osm.pbf data/rasters/bengaluru_*.tif`, commit and push, and ask for the build and checks.
 4. Optional: yearly OSM snapshots with `scripts/prepare_snapshots.sh` (needs a Geofabrik OSM login and `BBOX` set to the Bengaluru scan margin) for per-year activity change; add `pbf:` to the `years` entries.
