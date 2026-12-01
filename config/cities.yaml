@@ -56,3 +56,13 @@ cities:
         - {id: y2025, label: "2025 (Khadki)", year: 2025, pbf: data/snapshots/pune-2025.osm.pbf}
         - {id: y2026, label: "2026 (current: Line 3 opened)", year: 2026}
         - {id: y2027, label: "Planned: Line 3 last 4 stations (~Jan 2027)", year: 2027, scenario: true}
+
+  bengaluru:
+    name: Bengaluru
+    tier: 1
+    bbox: [77.50, 12.86, 77.76, 13.08]       # ORR / core; ~28 x 24 km
+    scan_margin: [77.40, 12.76, 77.86, 13.18]
+    snapshots:
+      - id: osm-2026
+        label: "OSM extract (current)"
+        pbf: data/bengaluru-latest.osm.pbf
