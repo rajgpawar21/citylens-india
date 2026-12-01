@@ -141,7 +141,7 @@ Work mass per cell = `max(offices, land) + SEZ + curated hubs` (`traveltime/prox
 * **hubs**: optional `config/external/pune_work_hubs.csv` (name, lat, lon, headcount, source) for anything you can source (company campus headcounts, MIDC or STPI figures).
 No public ward-level employment table exists in usable form (Economic Census 2013 microdata is by enterprise and village), so the weights are relative assumptions: cells are scored by percentile.
 
-## Density and standard of living (needs three rasters you download once)
+## Density and standard of living (rasters are already in `data/rasters/`)
 `traveltime/density.py` aggregates, per 1 km cell: **people/km²** (WorldPop India 100 m constrained 2020), **horizontal density** = share of ground covered by buildings (GHS-BUILT-S 100 m) and **vertical density** = average building height (GHS-BUILT-H ANBH 100 m, 2018, about 3 m per storey). From these: FSI = coverage × storeys, and gross built floor area per resident.
 OSM is deliberately not a stand-in: only ~1 % of Pune's buildings carry building:levels, and mapped footprints miss most of the dense old city.
 **Standard of living** (residential cells only, ≥1,000 people/km²) is a weighted geometric mean of amenity access, connected activity, low crowding, low building intensity (FSI) and floor space per resident. Components with no data are left out rather than treated as zero. Weights and cut-offs are assumptions (`density` in `config/cities.yaml`), not measured welfare.
@@ -163,7 +163,7 @@ The viewer computes the index in the browser from exported raw measures, so it h
 The viewer shows credits and a "Data sources and licences" panel for the datasets actually loaded. Summary: OpenStreetMap contributors (ODbL 1.0; derived databases stay under ODbL), WorldPop (CC BY 4.0), JRC Global Human Settlement Layer (CC BY 4.0, contains modified Copernicus Sentinel data), Google Open Buildings 2.5D Temporal (CC BY 4.0 or ODbL), SEZ locations from india-sez-atlas, quoted prices from Anarock (asking prices, illustrative). Scores are this project's own work and are not endorsed by any provider.
 
 ### Change over years for every layer (v5)
-Under the layer list a **Show: Level | Change over years** switch applies the night-time-lights style temporal composite (red = start year, green = middle, blue = end year, white = no change, differences ×5) to any layer that has yearly values: Composite, Work, Lifestyle, Metro, Metro premium, Standard of living (amenity part only) and Connected activity. "Compare from" picks the start year; the end is the slider year, capped at the last observed year. The panel then lists the biggest risers and fallers. Old `?layer=change` links still work.
+Under the layer list a **Show: Level | Change over years** switch applies the night-time-lights style temporal composite (red = start year, green = middle, blue = end year, white = no change, differences ×5) to any layer that has yearly values: Composite, Work, Lifestyle, Metro, Metro premium, Standard of living (amenity part only), Connected activity, plus Building coverage (GHS-BUILT-S epochs) and Population density (census 2011 to WorldPop 2020, as is; see below). "Compare from" picks the start year; the end is the slider year, capped at the last observed year. The panel then lists the biggest risers and fallers. Old `?layer=change` links still work.
 **Connected activity** (formerly "Activity × connectivity", the original micro-market score: busy places that are also quick to reach) is now computed per year in `proximity.py` from each year's OSM snapshot on current free-flow times, with its percentile scale fixed to the latest year. Rises partly reflect OSM becoming more complete.
 
 ### Population source test, Pune (window 73.65-74.07 E, 18.32-18.72 N)
@@ -185,7 +185,7 @@ GHS-POP piles people into the built-up core and empties the fringe, so it leaves
 
 WorldPop R2025A is below even the 2011 census for PMC, so it is rejected. GHS-POP 2025 puts only 1.09 M in PCMC, below its 2011 census count, so it is rejected for Pune. WorldPop 2020 is 9 % under the band, the closest of the three, and stays the default. The ward pattern check is weak evidence: adult voters are only a rough proxy for residents, and the traced ward boundaries are approximate.
 
-GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010), 4.33 M (2015), 4.48 M (2020) against a census 2011 count of 3.12 M, and PCMC only 1.00 to 1.08 M against a census 2011 count of 1.73 M. The total over both is plausible but the split between them is wrong in every epoch, and the ward pattern is no better (Spearman 0.24 to 0.25). A consistent method does not fix a consistent bias, so GHS-POP is not used for Pune and there is no population-change layer. Built-up surface (GHS-BUILT-S, satellite-derived rather than census-allocated) is the candidate for a same-source growth layer.
+GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010), 4.33 M (2015), 4.48 M (2020) against a census 2011 count of 3.12 M, and PCMC only 1.00 to 1.08 M against a census 2011 count of 1.73 M. The total over both is plausible but the split between them is wrong in every epoch, and the ward pattern is no better (Spearman 0.24 to 0.25). A consistent method does not fix a consistent bias, so GHS-POP is not used for Pune so GHS-POP is not used for a change layer. Built-up surface (GHS-BUILT-S, satellite-derived rather than census-allocated) is the candidate for a same-source growth layer.
 
 ### Built-up growth (one source, three epochs)
 `density.built_series` in `config/cities.yaml` lists GHS-BUILT-S epochs (2010, 2015, 2020; satellite-derived, same method each time). When at least two exist the Building coverage layer gets the Change over years view (red = 2010, green = 2015, blue = 2020) and a risers list. This is built-up surface, not people. Clip the epochs with `./scripts/clip_rasters.sh "/vsicurl/https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-built-s/r2023a/54009/100m/<year>/GHS_BUILT_S_E<year>_GLOBE_R2023A_54009_100_V1_0.tif" built_s<year>`.
@@ -195,3 +195,21 @@ GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010)
 
 ### Population change 2011 → 2020 (as is)
 Population density has a "Change over years" view: red = Census 2011 (CIESIN 1 km grid), blue = WorldPop 2020, green = their average. The two are **not harmonised** (census count vs satellite model), so read it as indicative: WorldPop caps very dense cores (densest cell ~26k/km² vs 64k in the census), so some "fading" in the old city is the method, not people leaving. Totals inside the mapped area: 5.37M (2011) → 6.91M (2020). Configured by `density.pop_series` in `config/cities.yaml`.
+
+## Status and repository map (December 2026)
+**Live:** https://rajgpawar21.github.io/pune-traveltime-maps/explorer/ (published from `main` by `publish-explorer.yml`). **Cities:** Pune only; Bengaluru is on hold (its one commit is saved as `docs/parked/bengaluru_feature_branch.patch`, see `docs/parked/README.md`).
+
+| path | what it holds |
+|---|---|
+| `traveltime/` | pipeline: `build.py`, `density.py` (population, coverage, height, standard of living, `pop_series`, `built_series`), `proximity.py`, `metro.py`, `harmonise.py` (ratio_to_total, zone_rescale, quantile_map, loglinear_calibrate, rank01, ensemble_median) |
+| `web/` | explorer (`lens.js` holds layers, scoring toggle, weight sliders, change-over-years view, licence panel) |
+| `config/cities.yaml` | per-city settings, raster priority lists, `built_series`, `pop_series`, weights |
+| `data/rasters/` | every raster gathered, committed to main (force-added; `data/` is gitignored): WorldPop 2020 and R2025A 2025, GHS-POP 2010/2015/2020/2025, GHS-BUILT-S 2010/2015/2020, GHS-BUILT-H 2018, Open Buildings height 2023, CIESIN census 2011 grid |
+| `data/census/`, `data/snapshots/` | ward/city census inputs; yearly OSM snapshots |
+| `scripts/` | `clip_rasters.sh`, `compare_population.py`, `census_check.py`, `compare_to_census_grid.py`, `harmonise_evidence.py`, `make_manifest.py`, `gee_open_buildings_height.js` |
+| `docs/` | `data_harmonisation.md`, `DATA_SOURCES.md`, `data_manifest.csv`, `parked/` |
+| `tests/` | `python -m pytest -q` (32 pass) |
+
+**Decisions in force:** population default WorldPop 2020 (closest to the census band; R2025A and GHS-POP 2025 rejected for Pune); height default GHS-BUILT-H 2018 (Open Buildings 2023 reads about half as tall); scoring default *relative to Pune*, absolute toggle available; weights amenity .30, activity .15, crowding .20, intensity .15, space .20.
+**Constraints worth knowing:** the build sandbox cannot reach the OSM, GHSL, WorldPop or SEDAC hosts, so those rasters are downloaded locally and clipped with `scripts/clip_rasters.sh`; OSM-derived change partly reflects mapping completeness; the 2011 to 2020 population view mixes two methods.
+**Open items:** census-anchored hybrid population (scale WorldPop 2020 inside each census cell); ward-level 2011 census totals and a height ground truth; commit `pune.osh.pbf` to `data/history/` from the local machine; Bengaluru; delete old remote branches (`data/pune-rasters`, `feature/density-sol`, `feature/bengaluru`) once happy, as main holds everything.
