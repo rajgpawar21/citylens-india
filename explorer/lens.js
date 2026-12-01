@@ -295,7 +295,7 @@ hover = function (mx, my) {
     const hit = priceBubbles().find((b) => Math.hypot(b.sx - mx, b.sy - my) <= b.r + 4);
     if (hit) {
       const p = hit.p, tip = $("tip");
-      tip.innerHTML = `<b>${p.name}</b><br>₹${p.price_psf.toLocaleString()}/sf quoted (${p.as_of}), ${p.qoq_pct >= 0 ? "+" : ""}${p.qoq_pct}% QoQ<br>Yield ${p.yield_pct}% (1,000 sf rent basis)<br><small>${p.basis}<br>Location: ${p.coord_source}</small>`;
+      tip.innerHTML = `<b>${p.name}</b><br>₹${p.price_psf.toLocaleString()}/sf quoted (${p.as_of}), ${p.qoq_pct != null ? (p.qoq_pct >= 0 ? "+" : "") + p.qoq_pct + "% QoQ" : p.yoy_pct != null ? (p.yoy_pct >= 0 ? "+" : "") + p.yoy_pct + "% YoY" : ""}<br>Yield ${p.yield_pct}% (1,000 sf rent basis)<br><small>${p.basis}<br>Location: ${p.coord_source}</small>`;
       tip.hidden = false; tip.style.left = Math.min(mx + 14, S.W - 260) + "px"; tip.style.top = Math.min(my + 14, S.H - 150) + "px"; return;
     }
   }
