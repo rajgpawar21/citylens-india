@@ -189,3 +189,6 @@ GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010)
 
 ### Built-up growth (one source, three epochs)
 `density.built_series` in `config/cities.yaml` lists GHS-BUILT-S epochs (2010, 2015, 2020; satellite-derived, same method each time). When at least two exist the Building coverage layer gets the Change over years view (red = 2010, green = 2015, blue = 2020) and a risers list. This is built-up surface, not people. Clip the epochs with `./scripts/clip_rasters.sh "/vsicurl/https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-built-s/r2023a/54009/100m/<year>/GHS_BUILT_S_E<year>_GLOBE_R2023A_54009_100_V1_0.tif" built_s<year>`.
+
+### Data, harmonisation and research notes
+`docs/data_harmonisation.md` (why the datasets disagree, literature, transformations with a measured test, next steps), `docs/DATA_SOURCES.md` (what is kept and how to refetch the originals) and `docs/data_manifest.csv` (checksums). Transformations live in `traveltime/harmonise.py`.

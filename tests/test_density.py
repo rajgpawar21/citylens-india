@@ -72,3 +72,18 @@ def test_build_exports_both_scoring_bases(tmp_path):
     assert set(out["anchors"]) == {"relative", "absolute"} and out["default_mode"] == "relative"
     assert len(out["sol_relative"]) == len(out["sol_absolute"]) == n
     assert out["anchors"]["absolute"]["crowd_bad"] == 30000.0
+
+
+def test_harmonise_helpers():
+    from traveltime import harmonise as h
+    x = np.array([1.0, 2.0, 3.0, np.nan])
+    assert np.isclose(np.nansum(h.ratio_to_total(x, 12.0)), 12.0)
+    z = h.zone_rescale(np.array([1.0, 1.0, 2.0, 2.0]), np.array([0, 0, 1, 1]), {0: 10.0, 1: 8.0})
+    assert z.tolist() == [5.0, 5.0, 4.0, 4.0]
+    rng = np.random.default_rng(0); ref = rng.gamma(2.0, 4.0, 3000); src = 0.5 * ref * rng.lognormal(0, 0.05, 3000)
+    q = h.quantile_map(src, ref)
+    assert abs(np.median(q) - np.median(ref)) < 0.5 and np.corrcoef(np.argsort(np.argsort(q)), np.argsort(np.argsort(src)))[0, 1] > 0.999
+    cal, a, b = h.loglinear_calibrate(src, ref)
+    assert abs(np.median(cal) / np.median(ref) - 1) < 0.1
+    r = h.rank01(np.array([5.0, 1.0, 3.0, np.nan])); assert r[1] == 0 and r[0] == 1 and np.isnan(r[3])
+    med, spread = h.ensemble_median([np.array([1.0, 2.0]), np.array([3.0, 2.0])]); assert med.tolist() == [2.0, 2.0] and spread.tolist() == [2.0, 0.0]
