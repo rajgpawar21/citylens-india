@@ -1,4 +1,9 @@
 persona,cluster,areas,cells,area_km2,lat,lon,score,delta_vs_first,work,lifestyle,metro,year
-buyer,1,Cubbonpet; Sampangirama Nagar; D'Souza Layout,47,46.9,12.97186,77.58962,0.872,0.04,0.947,0.952,0.721,2026 (current: Pink elevated opened)
-commercial,1,Sampangirama Nagar; D'Souza Layout; Cubbonpet,51,50.9,12.97228,77.59088,0.894,0.031,0.951,0.954,0.702,2026 (current: Pink elevated opened)
-investor,1,Shanthala Nagar; D'Souza Layout; Tasker Town,50,49.9,12.97509,77.59959,0.873,0.075,0.953,0.942,0.72,2026 (current: Pink elevated opened)
+buyer,3,Venkata Reddy Layout; Srinidhi Layout; ISRO Layout,3,3.0,12.88939,77.56381,0.915,0.194,0.945,0.97,0.828,2026 (current: Pink elevated opened)
+buyer,2,Pai Layout; Udaya Nagar; Gangappa Layout,4,4.0,12.99773,77.66743,0.907,0.199,1.0,0.965,0.749,2026 (current: Pink elevated opened)
+buyer,1,Mamulpete; Old Tharagupete; Ganigarpet,40,39.9,12.96705,77.5792,0.906,0.07,0.998,0.989,0.731,2026 (current: Pink elevated opened)
+commercial,1,Cubbonpet; Ganigarpet; Sampangirama Nagar,47,46.9,12.96896,77.58553,0.932,0.077,0.998,0.988,0.725,2026 (current: Pink elevated opened)
+investor,4,Venkata Reddy Layout; Srinidhi Layout; ISRO Layout,3,3.0,12.88939,77.56381,0.913,0.217,0.945,0.97,0.828,2026 (current: Pink elevated opened)
+investor,2,Pai Layout; Udaya Nagar; Gangappa Layout,4,4.0,12.99773,77.66743,0.91,0.196,1.0,0.965,0.749,2026 (current: Pink elevated opened)
+investor,1,Mamulpete; Old Tharagupete; Chikkapete,38,37.9,12.9677,77.57889,0.909,0.078,0.998,0.989,0.737,2026 (current: Pink elevated opened)
+investor,3,Kadugodi Colony; Prashanth Extension; Maithri Layout,3,3.0,12.98939,77.74971,0.899,0.636,0.997,0.867,0.777,2026 (current: Pink elevated opened)

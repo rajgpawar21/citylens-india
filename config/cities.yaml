@@ -89,12 +89,12 @@ cities:
       job_horizon_min: 45
       cluster_quantile: 0.95
       half_life_lifestyle: 10
-      # Yearly OSM snapshots are not cut yet (needs the Geofabrik history file), so every year uses the current extract; only the
-      # metro staging varies. When data/snapshots/bengaluru-<year>.osm.pbf exist, add `pbf:` to the matching entries.
+      # Yearly OSM snapshots (2019, 2021, 2023, 2025) cut from india-internal.osh.pbf; 2026 and the 2027 scenario use the current extract.
+      # Caution: OSM mapping in Bengaluru grew a lot over these years, so part of any early-year rise is mapping completeness.
       years:
-        - {id: y2019, label: "2019 (Purple/Green core only)", year: 2019}
-        - {id: y2021, label: "2021 (Kengeri, Silk Institute)", year: 2021}
-        - {id: y2023, label: "2023 (Whitefield, Challaghatta)", year: 2023}
-        - {id: y2025, label: "2025 (Yellow Line)", year: 2025}
+        - {id: y2019, label: "2019 (Purple/Green core only)", year: 2019, pbf: data/snapshots/bengaluru-2019.osm.pbf}
+        - {id: y2021, label: "2021 (Kengeri, Silk Institute)", year: 2021, pbf: data/snapshots/bengaluru-2021.osm.pbf}
+        - {id: y2023, label: "2023 (Whitefield, Challaghatta)", year: 2023, pbf: data/snapshots/bengaluru-2023.osm.pbf}
+        - {id: y2025, label: "2025 (Yellow Line)", year: 2025, pbf: data/snapshots/bengaluru-2025.osm.pbf}
         - {id: y2026, label: "2026 (current: Pink elevated opened)", year: 2026}
         - {id: y2027, label: "Planned: Pink underground (H1 2027)", year: 2027, scenario: true}
