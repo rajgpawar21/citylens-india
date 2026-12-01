@@ -1,0 +1,76 @@
+From 05e51018b886e32788f12f36edd8b01ee6909c2d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 16:26:22 +0530
+Subject: [PATCH] Add Bengaluru config and PBF preparation script
+
+The build now fails fast with instructions when a city's PBF is missing.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TaNgkAvyoXrTwgW1eZN1Te
+---
+ config/cities.yaml      | 10 ++++++++++
+ scripts/prepare_city.sh | 20 ++++++++++++++++++++
+ traveltime/build.py     |  2 ++
+ 3 files changed, 32 insertions(+)
+ create mode 100755 scripts/prepare_city.sh
+
+diff --git a/config/cities.yaml b/config/cities.yaml
+index 0cb0db5..573d436 100644
+--- a/config/cities.yaml
++++ b/config/cities.yaml
+@@ -23,3 +23,13 @@ cities:
+       # - {id: osm-2018, label: "OSM 2018", pbf: data/snapshots/pune-2018.osm.pbf}
+       # Time-of-day or traffic-API matrices on the same grid (minutes, n x n .npy):
+       # - {id: am-peak, label: "Weekday 09:00", matrix: data/pune-0900.npy}
++
++  bengaluru:
++    name: Bengaluru
++    tier: 1
++    bbox: [77.50, 12.86, 77.76, 13.08]       # ORR / core; ~28 x 24 km
++    scan_margin: [77.40, 12.76, 77.86, 13.18]
++    snapshots:
++      - id: osm-2026
++        label: "OSM extract (current)"
++        pbf: data/bengaluru-latest.osm.pbf
+diff --git a/scripts/prepare_city.sh b/scripts/prepare_city.sh
+new file mode 100755
+index 0000000..4686c0b
+--- /dev/null
++++ b/scripts/prepare_city.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++# Usage: scripts/prepare_city.sh <city-key> <west> <south> <east> <north> [source.osm.pbf]
++# Cuts a city PBF out of a larger extract and places it where config/cities.yaml expects it.
++# Example (Bengaluru): scripts/prepare_city.sh bengaluru 77.40 12.76 77.86 13.18 southern-zone-latest.osm.pbf
++#
++# Getting a source extract (run on your machine, these hosts are not reachable from the cloud session):
++#   Geofabrik : https://download.geofabrik.de/india/southern-zone-latest.osm.pbf  (~600 MB, covers Bengaluru)
++#   or BBBike : https://extract.bbbike.org/  -> pick the bounding box, format "Protocolbuffer (PBF)"
++set -euo pipefail
++city=$1; w=$2; s=$3; e=$4; n=$5; src=${6:-}
++out="data/${city}-latest.osm.pbf"
++mkdir -p data
++if [[ -n "$src" ]]; then
++  command -v osmium >/dev/null || { echo "install osmium-tool (apt install osmium-tool / brew install osmium-tool)"; exit 1; }
++  osmium extract -b "$w,$s,$e,$n" --strategy=smart "$src" -o "$out" --overwrite
++else
++  echo "Download a PBF covering $w,$s,$e,$n and save it as $out"; exit 1
++fi
++ls -lh "$out"
++echo "Next: python -m traveltime.build --city $city"
+diff --git a/traveltime/build.py b/traveltime/build.py
+index 420d446..3f9b449 100644
+--- a/traveltime/build.py
++++ b/traveltime/build.py
+@@ -103,6 +103,8 @@ def build_city(key, cfg, defaults, router_kind, out_web: Path, out_csv: Path):
+     snaps = []
+     for s in cfg["snapshots"]:
+         scan = None
++        if s.get("pbf") and not (ROOT / s["pbf"]).exists():
++            raise SystemExit(f"[{key}] missing {s['pbf']}. See scripts/prepare_city.sh for how to create it.")
+         if s.get("pbf"):
+             scan = cached_scan(ROOT / s["pbf"], ROOT / ".cache" / key, cfg.get("scan_margin"))
+         if s.get("matrix"):
+-- 
+2.43.0
+
