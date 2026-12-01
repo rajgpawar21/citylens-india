@@ -1,0 +1,104 @@
+# Namma Metro lines with STAGED section openings (year granularity). Compiled 1 Dec 2026 from Wikipedia "List of Namma Metro stations"
+# (snapshot dated Aug 2025) and press coverage of the Pink Line (Free Press Journal, 13 Nov 2026). Re-verify before relying on a year.
+#   Purple: Baiyappanahalli-MG Road 20 Oct 2011; Mysuru Road-Magadi Road 16 Nov 2015; Majestic-Cubbon Park 29 Apr 2016 (full MG Road link);
+#           Kengeri-Pantharapalya 31 Aug 2021; KR Puram-Whitefield 26 Mar 2023; Benniganahalli + Challaghatta 9 Oct 2023.
+#   Green:  Peenya Industry-Sampige Road 1 Mar 2014; Nagasandra-Dasarahalli 1 May 2015; Majestic-Yelachenahalli 18 Jun 2017;
+#           Konanakunte Cross-Silk Institute 15 Jan 2021; Madavara-Manjunathanagara 7 Nov 2024.
+#   Yellow: RV Road-Bommasandra, all 16 stations, 10 Aug 2025.
+#   Pink:   elevated Kalena Agrahara-SG Palya (6 stations) opened to public 14 Nov 2026; underground Dairy Circle-Nagawara
+#           targeted H1 2027 (shown as a 2027 scenario). Blue (ORR / airport) is not open and not modelled.
+# Station names below are best guesses at OSM names and are UNVERIFIED: a key that matches no OSM station is ignored and that
+# station then takes the line's `opened` year, so check build output ("stations active") after the first run.
+# `opened` = first year any station is in service; 2099 = not open / not modelled.
+city: bengaluru
+lines:
+  - id: purple
+    name: "Purple Line"
+    color: "#a66cff"
+    match: ["Purple"]
+    status: open
+    opened: 2011
+    station_open:
+      "Mysuru Road": 2015
+      "Deepanjali Nagar": 2015
+      "Attiguppe": 2015
+      "Vijayanagar": 2015
+      "Hosahalli": 2015
+      "Magadi Road": 2015
+      "Majestic": 2016
+      "Sir M. Visvesvaraya": 2016
+      "Vidhana Soudha": 2016
+      "Cubbon Park": 2016
+      "Kengeri": 2021
+      "Pattanagere": 2021
+      "Jnanabharathi": 2021
+      "Rajarajeshwari Nagar": 2021
+      "Nayandahalli": 2021
+      "Challaghatta": 2023
+      "Benniganahalli": 2023
+      "Krishnarajapura": 2023
+      "Singayyanapalya": 2023
+      "Garudacharpalya": 2023
+      "Hoodi": 2023
+      "Seetharamapalya": 2023
+      "Kundalahalli": 2023
+      "Nallurhalli": 2023
+      "Sri Sathya Sai Hospital": 2023
+      "Pattandur Agrahara": 2023
+      "Kadugodi Tree Park": 2023
+      "Hopefarm Channasandra": 2023
+      "Whitefield": 2023
+  - id: green
+    name: "Green Line"
+    color: "#2db36b"
+    match: ["Green"]
+    status: open
+    opened: 2014
+    station_open:
+      "Nagasandra": 2015
+      "Dasarahalli": 2015
+      "Jalahalli": 2015
+      "Majestic": 2017
+      "Chickpete": 2017
+      "Krishna Rajendra Market": 2017
+      "National College": 2017
+      "Lalbagh": 2017
+      "South End Circle": 2017
+      "Jayanagar": 2017
+      "Rashtreeya Vidyalaya Road": 2017
+      "Banashankari": 2017
+      "Jaya Prakash Nagar": 2017
+      "Yelachenahalli": 2017
+      "Konanakunte Cross": 2021
+      "Doddakallasandra": 2021
+      "Vajarahalli": 2021
+      "Thalaghattapura": 2021
+      "Silk Institute": 2021
+      "Madavara": 2024
+      "Chikkabidarakallu": 2024
+      "Manjunathanagara": 2024
+  - id: yellow
+    name: "Yellow Line"
+    color: "#f5c518"
+    match: ["Yellow"]
+    status: open
+    opened: 2025
+  - id: pink
+    name: "Pink Line"
+    color: "#ff6fb5"
+    match: ["Pink"]
+    status: open
+    opened: 2026
+    station_open:
+      "Dairy Circle": 2027
+      "Lakkasandra": 2027
+      "Langford Town": 2027
+      "National Military School": 2027
+      "Shivajinagar": 2027
+      "Cantonment": 2027
+      "Pottery Town": 2027
+      "Tannery Road": 2027
+      "Venkateshpura": 2027
+      "Kadugundanahalli": 2027
+      "Nagawara": 2027
+      "Mahatma Gandhi Road": 2027

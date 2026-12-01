@@ -1,0 +1,6 @@
+name,lat,lon,price_psf,yield_1000sf_pct,price_yoy_pct,coord_source,basis,source,as_of
+Whitefield,12.9698,77.7500,11030,4.19,8.1,approximate (not from OSM),quoted asking price per sq ft SUPER BUILT-UP area,Anarock Residential Market Viewpoint Q3 2026 via rajgpawar21/india-realestate-signals bengaluru_scorecard_v0.csv,Q3 2026
+Sarjapur Road,12.9100,77.6870,11730,4.14,6.6,approximate (not from OSM),quoted asking price per sq ft SUPER BUILT-UP area,Anarock Residential Market Viewpoint Q3 2026 via rajgpawar21/india-realestate-signals bengaluru_scorecard_v0.csv,Q3 2026
+Electronic City,12.8452,77.6602,7570,4.08,8.1,approximate (not from OSM),quoted asking price per sq ft SUPER BUILT-UP area,Anarock Residential Market Viewpoint Q3 2026 via rajgpawar21/india-realestate-signals bengaluru_scorecard_v0.csv,Q3 2026
+Thanisandra Main Road,13.0560,77.6400,10550,4.04,8.2,approximate (not from OSM),quoted asking price per sq ft SUPER BUILT-UP area,Anarock Residential Market Viewpoint Q3 2026 via rajgpawar21/india-realestate-signals bengaluru_scorecard_v0.csv,Q3 2026
+Mysore Road,12.9500,77.5200,8180,3.37,7.6,approximate (not from OSM),quoted asking price per sq ft SUPER BUILT-UP area,Anarock Residential Market Viewpoint Q3 2026 via rajgpawar21/india-realestate-signals bengaluru_scorecard_v0.csv,Q3 2026

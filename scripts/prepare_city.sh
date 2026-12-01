@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: scripts/prepare_city.sh <city-key> <west> <south> <east> <north> [source.osm.pbf]
 # Cuts a city PBF out of a larger extract and places it where config/cities.yaml expects it.
-# Example (Bengaluru): scripts/prepare_city.sh bengaluru 77.40 12.76 77.86 13.18 southern-zone-latest.osm.pbf
+# Example (Bengaluru): scripts/prepare_city.sh bengaluru 77.38 12.70 77.90 13.20 southern-zone-latest.osm.pbf
 #
 # Getting a source extract (run on your machine, these hosts are not reachable from the cloud session):
 #   Geofabrik : https://download.geofabrik.de/india/southern-zone-latest.osm.pbf  (~600 MB, covers Bengaluru)

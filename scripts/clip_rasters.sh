@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Clip a big GeoTIFF down to the Pune scan area so it is small enough for GitHub (a few MB).
 #   ./scripts/clip_rasters.sh <source.tif> <name>     name = pop | built_s | height
-# City: CITY=bengaluru BBOX="77.40 12.76 77.86 13.18" ./scripts/clip_rasters.sh <src.tif> <name>  (default Pune)
+# City: CITY=bengaluru BBOX="77.38 12.70 77.90 13.20" ./scripts/clip_rasters.sh <src.tif> <name>  (default Pune)
 # Output: data/rasters/<city>_<name>.tif (any source CRS is fine, e.g. WorldPop WGS84 or GHSL Mollweide).
 # Requires GDAL:  brew install gdal   (Mac)   |   conda install -c conda-forge gdal
 set -euo pipefail

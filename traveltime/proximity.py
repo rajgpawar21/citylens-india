@@ -35,6 +35,14 @@ SEZ_SECTOR_SCALE = {  # share of `sez_mass` a SEZ of this sector group is assume
 }
 
 
+def _opt(v):
+    """Optional numeric CSV cell: blank or missing gives None."""
+    try:
+        return float(v) if v not in (None, "") else None
+    except ValueError:
+        return None
+
+
 def bin_weights(xy_pts, weights, grid_xy, cell):
     """Sum weights of points falling in each (cell-sized) grid cell."""
     x0, y0 = grid_xy[:, 0].min() - cell[0] / 2, grid_xy[:, 1].min() - cell[1] / 2
@@ -278,7 +286,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
             pts_out.append({"name": r["name"], "x": round(float(x), 3), "y": round(float(y), 3),
                             "inside": bool(gx0 <= x <= gx1 and gy0 <= y <= gy1),
                             "price_psf": float(r["price_psf"]), "yield_pct": float(r["yield_1000sf_pct"]),
-                            "qoq_pct": float(r["price_qoq_pct"]), "coord_source": r["coord_source"],
+                            "qoq_pct": _opt(r.get("price_qoq_pct")), "yoy_pct": _opt(r.get("price_yoy_pct")), "coord_source": r["coord_source"],
                             "basis": r["basis"], "source": r["source"], "as_of": r["as_of"]})
         (out_dir / "prices.json").write_text(json.dumps({"points": pts_out}, separators=(",", ":")))
         print(f"[{key}] prices: {len(pts_out)} points ({sum(p['inside'] for p in pts_out)} inside the mapped area)")
