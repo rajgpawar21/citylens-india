@@ -197,7 +197,7 @@ GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010)
 Population density has a "Change over years" view: red = Census 2011 (CIESIN 1 km grid), blue = WorldPop 2020, green = their average. The two are **not harmonised** (census count vs satellite model), so read it as indicative: WorldPop caps very dense cores (densest cell ~26k/km² vs 64k in the census), so some "fading" in the old city is the method, not people leaving. Totals inside the mapped area: 5.37M (2011) → 6.91M (2020). Configured by `density.pop_series` in `config/cities.yaml`.
 
 ## Status and repository map (December 2026)
-**Live:** https://rajgpawar21.github.io/pune-traveltime-maps/explorer/ (published from `main` by `publish-explorer.yml`). **Cities:** Pune only; Bengaluru is on hold (its one commit is saved as `docs/parked/bengaluru_feature_branch.patch`, see `docs/parked/README.md`).
+**Live:** https://rajgpawar21.github.io/pune-traveltime-maps/explorer/ (published from `main` by `publish-explorer.yml`). **Cities:** Pune is built and live. Bengaluru is started (config entry and tooling in main, inputs not downloaded, nothing built; see the Bengaluru section below). The old branch commit is also kept as `docs/parked/bengaluru_feature_branch.patch`.
 
 | path | what it holds |
 |---|---|
@@ -206,13 +206,13 @@ Population density has a "Change over years" view: red = Census 2011 (CIESIN 1 k
 | `config/cities.yaml` | per-city settings, raster priority lists, `built_series`, `pop_series`, weights |
 | `data/rasters/` | every raster gathered, committed to main (force-added; `data/` is gitignored): WorldPop 2020 and R2025A 2025, GHS-POP 2010/2015/2020/2025, GHS-BUILT-S 2010/2015/2020, GHS-BUILT-H 2018, Open Buildings height 2023, CIESIN census 2011 grid |
 | `data/census/`, `data/snapshots/` | ward/city census inputs; yearly OSM snapshots |
-| `scripts/` | `clip_rasters.sh`, `compare_population.py`, `census_check.py`, `compare_to_census_grid.py`, `harmonise_evidence.py`, `make_manifest.py`, `gee_open_buildings_height.js` |
+| `scripts/` | `prepare_city.sh` (cut a city PBF), `prepare_snapshots.sh` (yearly OSM from a history file), `clip_rasters.sh` (city-aware via `CITY=`/`BBOX=`), `compare_population.py`, `census_check.py`, `compare_to_census_grid.py`, `harmonise_evidence.py`, `make_manifest.py`, `gee_open_buildings_height.js` |
 | `docs/` | `data_harmonisation.md`, `DATA_SOURCES.md`, `data_manifest.csv`, `parked/` |
 | `tests/` | `python -m pytest -q` (32 pass) |
 
 **Decisions in force:** population default WorldPop 2020 (closest to the census band; R2025A and GHS-POP 2025 rejected for Pune); height default GHS-BUILT-H 2018 (Open Buildings 2023 reads about half as tall); scoring default *relative to Pune*, absolute toggle available; weights amenity .30, activity .15, crowding .20, intensity .15, space .20.
 **Constraints worth knowing:** the build sandbox cannot reach the OSM, GHSL, WorldPop or SEDAC hosts, so those rasters are downloaded locally and clipped with `scripts/clip_rasters.sh`; OSM-derived change partly reflects mapping completeness; the 2011 to 2020 population view mixes two methods.
-**Open items:** census-anchored hybrid population (scale WorldPop 2020 inside each census cell); ward-level 2011 census totals and a height ground truth; commit `pune.osh.pbf` to `data/history/` from the local machine; Bengaluru; delete old remote branches (`data/pune-rasters`, `feature/density-sol`, `feature/bengaluru`) once happy, as main holds everything.
+**Open items:** census-anchored hybrid population (scale WorldPop 2020 inside each census cell); ward-level 2011 census totals and a height ground truth; commit `pune.osh.pbf` to `data/history/` from the local machine; Bengaluru inputs and metro file (see its section); delete old remote branches (`data/pune-rasters`, `feature/density-sol`, `feature/bengaluru`) once happy, as main holds everything.
 
 ## Bengaluru (started 1 Dec 2026, not built yet)
 Pune is the only city with data. Bengaluru has a config entry (`bbox` 77.50-77.76 E, 12.86-13.08 N, scan margin 77.40-77.86 E, 12.76-13.18 N) and a build that stops with instructions if the OSM file is missing. Note `python -m traveltime.build` with no `--city` builds every city, so use `--city pune` until Bengaluru's inputs exist.
