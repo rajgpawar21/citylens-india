@@ -82,6 +82,22 @@ def load_metro(yaml_path, scan, proj) -> Metro:
                 x, y = proj.fwd(ll[:, 0], ll[:, 1])
                 lines[li].ways.append(np.column_stack((x, y)))
                 break
+    # Ways whose OSM name carries no line name (Bengaluru: "Namma Metro - Reach 2") go to the line whose listed `stations`
+    # are nearest, within 0.6 km of any vertex of the way. Lines without a `stations` list are not touched.
+    hint = [(li, np.array([proj.fwd(lon, lat) for nm, lon, lat in scan.metro_nodes if nm in set(l.get("stations") or [])]))
+            for li, l in enumerate(cfg["lines"]) if l.get("stations")]
+    hint = [(li, a) for li, a in hint if len(a)]
+    if hint:
+        used = {id(w) for ln in lines for w in ln.ways}
+        for name, _status, ll in scan.metro_ways:
+            low = name.lower()
+            if (low and any(m in low for ms in matches for m in ms)) or "depot" in low or "test track" in low \
+                    or "phase 2a" in low or "phase 2b" in low:   # Bengaluru Blue Line (ORR/airport), not open and not modelled
+                continue
+            x, y = proj.fwd(ll[:, 0], ll[:, 1]); xy = np.column_stack((x, y))
+            best = min(((cKDTree(a).query(xy)[0].min(), li) for li, a in hint), default=(9e9, None))
+            if best[0] <= 0.6 and best[1] is not None:
+                lines[best[1]].ways.append(xy)
     # cluster station nodes into hubs (union within STATION_MERGE_KM)
     pts = []
     for nm, lon, lat in scan.metro_nodes:

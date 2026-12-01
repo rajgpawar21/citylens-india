@@ -3,5 +3,10 @@
   "key": "pune",
   "name": "Pune",
   "tier": 1
+ },
+ {
+  "key": "bengaluru",
+  "name": "Bengaluru",
+  "tier": 1
  }
 ]

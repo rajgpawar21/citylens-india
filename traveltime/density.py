@@ -82,7 +82,7 @@ def census_grid_density(path, proj, grid_xy, cell, sub=5):
     off = (np.arange(sub) + 0.5) / sub - 0.5
     out = np.full(len(grid_xy), np.nan)
     for i, (x, y) in enumerate(grid_xy):
-        px = x + off[:, None] * cell[0] * 1000 * np.ones((1, sub)); py = y + off[None, :] * cell[1] * 1000 * np.ones((sub, 1))
+        px = x + off[:, None] * cell[0] * np.ones((1, sub)); py = y + off[None, :] * cell[1] * np.ones((sub, 1))
         lon, lat = proj.inv(px.ravel(), py.ravel())
         lon, lat = np.asarray(lon), np.asarray(lat)
         col = np.floor((lon - T.c) / T.a).astype(int); row = np.floor((lat - T.f) / T.e).astype(int)

@@ -10,8 +10,10 @@ import rasterio
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from traveltime.density import read_raster_points  # noqa: E402
 
-CENSUS = "data/rasters/pune_census2011_pop.tif"
-DEFAULT = ["pune_pop_ghs2010", "pune_pop_ghs2015", "pune_pop", "pune_pop_ghs2020", "pune_pop_2025", "pune_pop_ghs2025"]
+import os
+CITY = os.environ.get("CITY", "pune")
+CENSUS = f"data/rasters/{CITY}_census2011_pop.tif"
+DEFAULT = ["pop_ghs2010", "pop_ghs2015", "pop", "pop_ghs2020", "pop_2025", "pop_ghs2025"]
 
 
 def rank(a):
@@ -19,7 +21,7 @@ def rank(a):
 
 
 if __name__ == "__main__":
-    paths = sys.argv[1:] or [f"data/rasters/{n}.tif" for n in DEFAULT]
+    paths = sys.argv[1:] or [f"data/rasters/{CITY}_{n}.tif" for n in DEFAULT]
     with rasterio.open(CENSUS) as ds:
         c = ds.read(1, masked=True).astype(float).filled(np.nan); T = ds.transform; H, W = c.shape
     c = np.where(c < 0, np.nan, c)
