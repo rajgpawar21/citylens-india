@@ -11,6 +11,7 @@ Files and checksums: `docs/data_manifest.csv` (regenerate with `python3 -I scrip
 | `data/rasters/pune_built_s{,2010,2015}.tif` | GHS-BUILT-S 2020, 2010, 2015 | same bucket, `ghs-built-s/.../GHS_BUILT_S_E<year>_GLOBE_R2023A_54009_100_V1_0.tif` |
 | `data/rasters/pune_height.tif` | GHS-BUILT-H ANBH 2018 (default height) | same bucket, `ghs-built-h/...` (list with `aws s3 ls --no-sign-request s3://jrc-ghsl/ghs-built-h/ --recursive`) |
 | `data/rasters/pune_height_ob2023.tif` | Open Buildings 2.5D Temporal 2023 | `scripts/gee_open_buildings_height.js` in the Earth Engine Code Editor |
+| `data/rasters/pune_census2011_pop.tif` | CIESIN/SEDAC India census 2011 population grid, 1 km, CC BY 4.0 | doi.org/10.7927/gya1-wp91, file `india-spatial-india-census-2011-population-states-geotiff.zip`, state `mh`, clip with `scripts/clip_rasters.sh <file> census2011_pop` |
 | `data/census/*` | PMC/PCMC ward boundaries, 2012 voters, admin wards | DataMeet `Pune_wards` and `Municipal_Spatial_Data` on GitHub (CC BY-SA 2.5 India); see `data/census/README.md` |
 | `data/snapshots/pune-{2019,2021,2023,2025}.osm.pbf`, `data/pune-latest.osm.pbf` | yearly OSM extracts | Geofabrik full history `india-internal.osh.pbf`, cut with `scripts/prepare_snapshots.sh` |
 | `config/external/*` | quoted prices, SEZ list, work hubs | see README |

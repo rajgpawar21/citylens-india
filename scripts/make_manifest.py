@@ -17,6 +17,7 @@ SRC = {   # file -> (what it is, source, epoch, licence)
     "pune_built_s.tif": ("built-up surface, m2 per pixel", "GHS-BUILT-S R2023A 100 m", "2020", "CC BY 4.0"),
     "pune_built_s2010.tif": ("built-up surface, m2 per pixel", "GHS-BUILT-S R2023A 100 m", "2010", "CC BY 4.0"),
     "pune_built_s2015.tif": ("built-up surface, m2 per pixel", "GHS-BUILT-S R2023A 100 m", "2015", "CC BY 4.0"),
+    "pune_census2011_pop.tif": ("population, people per ~1 km cell (census-based)", "CIESIN/SEDAC India Census 2011 population grid, doi:10.7927/gya1-wp91", "2011", "CC BY 4.0"),
     "pune_height.tif": ("average net building height, m", "GHS-BUILT-H R2023A ANBH 100 m", "2018", "CC BY 4.0"),
     "pune_height_ob2023.tif": ("mean height of pixels with height>0, m, 100 m", "Google Open Buildings 2.5D Temporal via Earth Engine, scripts/gee_open_buildings_height.js", "2023", "CC BY 4.0 or ODbL"),
 }

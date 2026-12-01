@@ -68,9 +68,26 @@ Rank correlation of the two stays 0.84 under any monotone transformation. **This
 
 Both read low there, Open Buildings much lower, but it orders cells better. **Caveats:** only 57 cells, and people tag levels on taller, newer apartment blocks, so this sample is biased tall. So the evidence says: GHSL has the better level, Open Buildings the better pattern. A quantile-mapped Open Buildings (its pattern, GHSL's level) is a sensible next candidate, but needs a bigger, unbiased height sample (building permits, PMC property records, a few hundred field or Street View heights) before it replaces the default.
 
+## 4b. Against the census 2011 grid (CIESIN, 1 km, ours: `scripts/compare_to_census_grid.py`)
+
+Census total in the Pune window 5.97 M, densest cell 63,656 people, 37 cells at 20,000 or more. Each raster summed into the census cells:
+
+| raster | total (ratio to census) | Spearman | dense-cell median error* | densest cell (census 63,656) |
+|---|---|---|---|---|
+| GHS-POP 2010 | 6.20 M (1.04) | 0.69 | 42% | 56,615 |
+| GHS-POP 2015 | 6.79 M (1.14) | 0.69 | 48% | 59,302 |
+| **WorldPop 2020** | **7.63 M (1.28)** | **0.73** | **32%** | 26,453 |
+| GHS-POP 2020 | 7.07 M (1.18) | 0.70 | 49% | 61,573 |
+| WorldPop R2025A 2025 | 6.28 M (1.05) | 0.70 | 43% | 14,626 |
+| GHS-POP 2025 | 7.25 M (1.21) | 0.70 | 50% | 63,003 |
+
+*cells with 10,000+ census residents, after rescaling each raster to the census total. Pearson is 0.67-0.74 for all.
+
+Reading: growth of about 28% in nine years fits PMC and PCMC's 2001-11 trend, so **WorldPop 2020's level is the most plausible**, and it has the best 1 km pattern. **WorldPop 2025 is back at 2011 levels (1.05), so it is wrong in level.** GHS-POP gets the dense core right (56-63k vs 64k) where WorldPop caps at 26k, but it under-grows (1.18 in 2020, 1.21 in 2025). The two are complementary: WorldPop for the overall level and pattern, GHS-POP for the peak densities. A census-anchored hybrid (rescale WorldPop 2020 inside each census cell, `zone_rescale`) would fix the core but would also freeze the 2011 pattern, losing the fast peripheral growth, so it is a choice for the owner, not made here.
+
 ## 5. Recommended next steps (in this order)
 
-1. Download the CIESIN India census 1 km grid, clip Pune, and rerun the check at 1 km against census 2011 (replaces the voter proxy). Then pick the population raster by error, and ward/zone-rescale it.
+1. (Done, see 4b) CIESIN census 2011 grid compared at 1 km; WorldPop 2020 stays the default. Open decision: a census-anchored core correction.
 2. Decide the population default with that result; then apply `zone_rescale` to match PMC and PCMC totals grown from census.
 3. Collect height ground truth (see section 4); fit a quantile or log-linear map per dataset; use `ensemble_median` and expose the spread as an "uncertainty" layer.
 4. Keep the explorer's relative mode as the default: it is the only view that is immune to baseline disagreements.
