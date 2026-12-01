@@ -206,7 +206,8 @@ def build(key, cfg, proj, grid_xy, cell, valid, scan, amenity, activity, out_dir
     if len(pser) >= 2:
         allv = np.concatenate([np.where(valid, d, np.nan) for _, d in pser]); full = float(np.nanquantile(allv, 0.99))
         export["pop_series"] = {"years": [int(e["year"]) for e, _ in pser], "labels": [e.get("label", str(e["year"])) for e, _ in pser],
-                                "pop_km2": [r(d, 0) for _, d in pser], "full": round(full)}
+                                "pop_km2": [r(d, 0) for _, d in pser], "full": round(full),
+                                "mixed": len({e.get("kind", "counts") for e, _ in pser}) > 1}
         print(f"[{key}] population series {export['pop_series']['labels']}: totals " + ", ".join(f"{np.nansum(np.where(valid, d, 0)) * cell[0] * cell[1]:,.0f}" for _, d in pser))
     if len(series) >= 2:
         export["built_series"] = {"years": list(series), "cover": [r(v) for v in series.values()]}
