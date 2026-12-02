@@ -90,8 +90,11 @@ def load_metro(yaml_path, scan, proj) -> Metro:
     hint = [(li, a) for li, a in hint if len(a)]
     if hint:
         used = {id(w) for ln in lines for w in ln.ways}
+        skip_uc = bool(cfg.get("fallback_skip_construction"))
         for name, _status, ll in scan.metro_ways:
             low = name.lower()
+            if skip_uc and _status == "construction":
+                continue
             if (low and any(m in low for ms in matches for m in ms)) or "depot" in low or "test track" in low \
                     or "phase 2a" in low or "phase 2b" in low:   # Bengaluru Blue Line (ORR/airport), not open and not modelled
                 continue

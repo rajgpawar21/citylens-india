@@ -4,22 +4,21 @@
 #   Blue (Corridor 3, Nagole-Raidurg):   Nagole-Ameerpet 29 Nov 2017; Ameerpet-HITEC City 20 Mar 2019 (stations opened 20 Mar-18 May 2019); Raidurg 29 Nov 2019.
 #   Green (Corridor 2, JBS Parade Ground-MG Bus Station): all 10 stations 7 Feb 2020 (Parade Ground and MG Bus Station are interchanges).
 # NOT modelled: Phase 2 (airport, Old City and other extensions): not open. Check the OSM names with scripts/inspect_metro_osm.py first.
-# Station names below are the Wikipedia spellings, NOT yet checked against OSM. Matching to OSM ways/nodes ignores case, spaces and punctuation
-# but not different spellings (Yousufguda / Yusufguda). A `station_open` name that finds no OSM station simply falls back to the line's `opened` year.
+# Station names are the exact OSM spellings (checked 3 Dec 2026 with scripts/inspect_metro_osm.py). OSM names the ways 'Hyderabad Metro Line 1 (red)', 'Line 3 (blue)',
+# 'Line 2 (green)'; 78 ways have no name and are assigned by their `stations`. Under-construction (u/c) ways are skipped in that assignment (`fallback_skip_construction`).
 city: hyderabad
+fallback_skip_construction: true
 lines:
 - id: red
   name: Red Line
   color: '#e53935'
   match:
+  - Line 1 (red)
   - Red Line
-  - Corridor 1
-  - Corridor-1
-  - Corridor I
   status: open
   opened: 2017
   station_open:
-    Punjagutta: 2018
+    Panjagutta: 2018
     Irrum Manzil: 2018
     Khairatabad: 2018
     Lakdi-ka-pul: 2018
@@ -27,25 +26,22 @@ lines:
     Nampally: 2018
     Gandhi Bhavan: 2018
     Osmania Medical College: 2018
-    M.G. Bus Station: 2018
+    Mahatma Gandhi Bus Station (Red Line): 2018
+    Mahatma Gandhi Bus Station (Green Line): 2018
     Malakpet: 2018
     New Market: 2018
     Musarambagh: 2018
-    Dilsukhnagar: 2018
+    Dilsukh Nagar: 2018
     Chaitanyapuri: 2018
     Victoria Memorial: 2018
-    L.B. Nagar: 2018
-  stations: [Miyapur, J.N.T.U College, K.P.H.B. Colony, Kukatpally, Balanagar, Moosapet, Bharat Nagar, Erragadda, ESI Hospital, S.R. Nagar, Ameerpet,
-    Punjagutta, Irrum Manzil, Khairatabad, Lakdi-ka-pul, Assembly, Nampally, Gandhi Bhavan, Osmania Medical College, M.G. Bus Station, Malakpet,
-    New Market, Musarambagh, Dilsukhnagar, Chaitanyapuri, Victoria Memorial, L.B. Nagar]
+    L. B. Nagar Metro Station: 2018
+  stations: [Miyapur, miyapur metro, JNTU College, KPHB Colony, Kukatpally, Kukatpally Metro, Balanagar, Balanagar Metro, Moosapet, Bharat Nagar, Erragadda, ESI Hospital, S. R. Nagar, Ameerpet (Red Line), Panjagutta, Irrum Manzil, Khairatabad, Lakdi-ka-pul, Assembly, Nampally, Gandhi Bhavan, Osmania Medical College, Mahatma Gandhi Bus Station (Red Line), Mahatma Gandhi Bus Station (Green Line), Malakpet, New Market, Musarambagh, Dilsukh Nagar, Chaitanyapuri, Victoria Memorial, L. B. Nagar Metro Station]
 - id: blue
   name: Blue Line
   color: '#1e66d0'
   match:
+  - Line 3 (blue)
   - Blue Line
-  - Corridor 3
-  - Corridor-3
-  - Corridor III
   status: open
   opened: 2017
   station_open:
@@ -53,23 +49,18 @@ lines:
     Durgam Cheruvu: 2019
     Madhapur: 2019
     Peddamma Gudi: 2019
-    Jubilee Hills Check Post: 2019
-    Jubilee Hills Road No. 5: 2019
-    Yousufguda: 2019
+    Jubilee Hills Checkpost: 2019
+    Road No 5 Jubilee Hills: 2019
+    Yusufguda: 2019
     Madhura Nagar: 2019
     Raidurg: 2019
-  stations: [Nagole, Uppal, Stadium, NGRI, Habsiguda, Tarnaka, Mettuguda, Secunderabad East, Parade Ground, Paradise, Rasoolpura, Prakash Nagar,
-    Begumpet, Ameerpet, Madhura Nagar, Yousufguda, Jubilee Hills Road No. 5, Jubilee Hills Check Post, Peddamma Gudi, Madhapur, Durgam Cheruvu,
-    HITEC City, Raidurg]
+  stations: [Nagole, Uppal, Stadium, NGRI, Habsiguda, Tarnaka, Mettuguda, Secunderabad East, Parade Grounds (Blue Line), Paradise, Rasoolpura, Prakash Nagar, Begumpet, Ameerpet (Blue Line), Madhura Nagar, Yusufguda, Road No 5 Jubilee Hills, Jubilee Hills Checkpost, Peddamma Gudi, Madhapur, Durgam Cheruvu, HITEC City, Raidurg]
 - id: green
   name: Green Line
   color: '#2e9e4f'
   match:
+  - Line 2 (green)
   - Green Line
-  - Corridor 2
-  - Corridor-2
-  - Corridor II
   status: open
   opened: 2020
-  stations: [JBS Parade Ground, Parade Ground, Secunderabad West, Gandhi Hospital, Musheerabad, R.T.C. Cross Roads, Chikkadpally, Narayanguda,
-    Sultan Bazaar, M.G. Bus Station]
+  stations: [JBS, Parade Grounds (Green Line), Secunderabad West, Gandhi Hospital, Musheerabad, RTC Cross Roads, Chikkadpally, Narayanaguda, Sultan Bazar, Mahatma Gandhi Bus Station (Green Line)]
