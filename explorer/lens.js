@@ -128,7 +128,9 @@ function densFull() {   // value drawn at full colour
 }
 function densValue(i, y) {
   if (P.layer === "sol") return solAt(y, i);
-  const v = densRaw(i); return nz(v) ? Math.min(1, v / densFull()) : null;
+  const v = densRaw(i); if (!nz(v)) return null;
+  const t = Math.min(1, v / densFull());
+  return P.layer === "pop" ? Math.sqrt(t) : t;   // population: square-root stretch so sparse areas stay visible next to a dense core
 }
 function layerValue(i, y) {
   const D = P.data;
@@ -370,7 +372,7 @@ function proxLegend() {
     lifestyle: [RAMP.lifestyle, `Restaurants, bars, malls, cinemas, parks reachable quickly (${D.half_life.lifestyle}-min half-life), weighted by the category sliders.`],
     metro: [RAMP.metro, "Closeness to a station in service that year (65%) plus how many more jobs metro adds within reach (35%)."],
     sol: [SEQ, () => `Standard of living, residential cells only (at least ${P.dens.min_pop_km2.toLocaleString()} people/km²): weighted geometric mean of amenities ${pctw("amenity")}, activity ${pctw("activity")}, low crowding ${pctw("crowding")}, low building intensity ${pctw("intensity")} and floor space per resident ${pctw("space")}. ${basisNote()} Weights and cut-offs are assumptions, not measured welfare.${provNote()}`],
-    pop: [SEQ, () => `People per km² (${SRC(P.dens.provenance.population)}), full colour = ${Math.round(densFull()).toLocaleString()} (${P.sMode === "relative" ? `${cityName()}'s 95th percentile` : "fixed scale"}).`],
+    pop: [SEQ, () => `People per km² (${SRC(P.dens.provenance.population)}), full colour = ${Math.round(densFull()).toLocaleString()}; colour follows the square root of density so sparse outer areas stay visible, e.g. a quarter of full colour already means ${Math.round(densFull() / 16).toLocaleString()} people/km² (${P.sMode === "relative" ? `${cityName()}'s 95th percentile` : "fixed scale"}).`],
     cover: [SEQ, () => `Horizontal density: share of ground covered by buildings, full colour = 60% (${SRC(P.dens.provenance.coverage)}).`],
     height: [SEQ, () => `Vertical density: average building height (${SRC(P.dens.provenance.height)}), full colour = ${Math.round(densFull())} m (${P.sMode === "relative" ? `${cityName()}'s 95th percentile` : "fixed scale"}); about ${P.dens.storey_m} m per storey.`],
     price: [PRICE_RAMP, () => `Dots are quoted asking prices per sq ft (${((P.prices && P.prices.points[0] && P.prices.points[0].basis) || "area basis varies").replace(/^quoted asking price per sq ft /, "")}; Anarock, Q3 2026), colour and size = price, with the rental yield. Only a few localities exist, so nothing is interpolated: the shaded cells are the composite score for the selected persona and year, for context. Carpet-area and super-built-up prices are not comparable with each other, so do not compare cities by price.`],
