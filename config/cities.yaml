@@ -122,6 +122,7 @@ cities:
     proximity:
       metro_file: config/metro/hyderabad.yaml
       sez_csv: config/external/sez_india_277.csv
+      prices_csv: config/external/hyderabad_prices.csv    # 4 quoted zones inside the mapped area (Adibatla, 5th in the report, lies south of it); no YoY in the source
       sez_mass: 3000
       peak_speed_factor: 0.57                     # TomTom 2025: congestion 66.4% morning, 85.7% evening => free-flow/rush = 1/(1+c) = 0.60 / 0.54, mean 0.57 (Bengaluru used the same rule: 0.50/0.46 -> 0.48)
       half_life_work: 15

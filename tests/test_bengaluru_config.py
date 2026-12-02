@@ -44,3 +44,12 @@ def test_hyderabad_config_and_metro():
     for l in m["lines"]:
         assert min([l["opened"], *l.get("station_open", {}).values()]) == l["opened"], l["id"]
         assert l["stations"]
+
+
+def test_hyderabad_prices_inside_area():
+    cfg = yaml.safe_load(open(ROOT / "config" / "cities.yaml"))["cities"]["hyderabad"]
+    w, s, e, n = cfg["bbox"]
+    rows = list(csv.DictReader(open(ROOT / cfg["proximity"]["prices_csv"], encoding="utf-8")))
+    assert len(rows) == 4 and all(w < float(r["lon"]) < e and s < float(r["lat"]) < n for r in rows)
+    from traveltime.proximity import _opt
+    assert _opt(rows[0]["price_yoy_pct"]) is None and _opt(rows[0]["price_qoq_pct"]) == 2.0
