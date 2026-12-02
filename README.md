@@ -7,11 +7,11 @@ use the result to find *micro-markets*: active neighbourhoods that are also quic
 from other active neighbourhoods.
 
 ```
-python -m traveltime.build --city pune          # ~30 s per snapshot, no Docker needed
+python -m traveltime.build --city pune          # or --city bengaluru; ~30 s per snapshot, no Docker needed
 cd web && python -m http.server 8000            # open http://localhost:8000
 ```
 
-The hosted copy is published to `gh-pages` under `/explorer/` by `.github/workflows/publish-explorer.yml`
+Cities in the explorer: **Pune** and **Bengaluru** (City dropdown, or `?city=bengaluru`). The hosted copy is published to `gh-pages` under `/explorer/` by `.github/workflows/publish-explorer.yml`
 (runs on merge to `main` when `web/` changes, or manually from the Actions tab).
 
 ## What changed from v1 (raster warp)
@@ -100,7 +100,7 @@ OSM's own open/construction tags are ignored (OSM maps Line 3 as open). A few OS
 
 ## Scaling to all T1/T2 cities
 
-Add one block per city to `config/cities.yaml` (`bbox`, `tier`, snapshots). Cities are independent, so
+**Checklist for a new city** (Bengaluru is the worked example, see its section): (1) add a block to `config/cities.yaml` (`bbox`, `scan_margin`, `density`, `proximity`); (2) cut the OSM file with `scripts/prepare_city.sh`; (3) clip the rasters with `CITY=<key> BBOX="<scan margin>" scripts/clip_rasters.sh`; (4) write `config/metro/<key>.yaml` (check how OSM names the lines: if ways are not named after the line, list each line's `stations`); (5) optional yearly snapshots with `CITY=<key> scripts/prepare_snapshots.sh`; (6) build, then run `scripts/compare_to_census_grid.py` and check the new rasters before trusting the ranks; (7) `git add -f` the data files and `python3 -I scripts/make_manifest.py`. Cities are independent, so
 run them in parallel (a CI matrix over `--city`). Cut per-city PBFs from state extracts with
 `osmium extract -b W,S,E,N`. ~500 cells and one snapshot take ~30 s; 0.5 km grids for dense cores are ~4× cells.
 `web/data/index.json` feeds the city selector automatically.
@@ -124,8 +124,8 @@ places for that year then come from that snapshot, while roads stay current (so 
 by old, incomplete road mapping). Caveat: older OSM is less complete, so some "growth" in offices/malls is mapping
 growth. Treat early-year activity changes as indicative. Create snapshots with `scripts/prepare_snapshots.sh`.
 
-## Quoted-price layer (Pune, illustrative)
-`config/external/pune_prices.csv` holds five localities' quoted asking prices (Rs per sq ft of **carpet** area) and rental yields from Anarock's Pune Q3 2026 report, taken from the private `india-realestate-signals` repo, with the basis, source and coordinate provenance on every row. The viewer's "Quoted prices" layer draws them as dots (never interpolated) and ranks price against the proximity score for the points that fall inside the scored grid. Five points, one quarter and asking prices make this a prompt for questions, not a valuation or a back-test. To withdraw the layer, delete `prices_csv` from `config/cities.yaml` and `web/data/pune/prices.json`; the option disappears by itself.
+## Quoted-price layer (illustrative)
+`config/external/pune_prices.csv` holds five Pune localities' quoted asking prices (Rs per sq ft of **carpet** area) and rental yields from Anarock's Pune Q3 2026 report, taken from the private `india-realestate-signals` repo, with the basis, source and coordinate provenance on every row. `config/external/bengaluru_prices.csv` does the same for five Bengaluru zones, but on **super built-up** area with year-on-year change (Anarock Q3 2026, approximate coordinates), so the two cities' prices must not be compared. The viewer's "Quoted prices" layer draws them as dots (never interpolated) and ranks price against the proximity score for the points that fall inside the scored grid. Five points, one quarter and asking prices make this a prompt for questions, not a valuation or a back-test. To withdraw the layer for a city, delete `prices_csv` from its block in `config/cities.yaml` and `web/data/<city>/prices.json`; the option disappears by itself.
 
 ## Display options
 "Smooth colours" renders the cell colours at low resolution and scales them up with bilinear filtering. It is display only: scores, clusters and rankings stay per cell.
@@ -148,7 +148,7 @@ OSM is deliberately not a stand-in: only ~1 % of Pune's buildings carry building
 
 ### Relative vs absolute, and live weights (v4)
 The viewer computes the index in the browser from exported raw measures, so it has (1) a **Scoring basis** toggle and (2) five **weight sliders** with presets.
-- *Relative to Pune* (default): each component is 1 at the city's own 10th percentile and 0 at its 90th, so it ranks areas inside Pune only.
+- *Relative to city* (default): each component is 1 at the city's own 10th percentile and 0 at its 90th, so it ranks areas inside that city only.
 - *Absolute norms*: fixed cut-offs (crowding 5k to 30k people/km², FSI 0.5 to 3, floor space 10 to 60 m² per person), assumed urban rules of thumb. The same toggle switches the population and height layers between a Pune-stretched and a fixed colour scale. Work/Lifestyle/Metro scores are percentile ranks within the city by construction and are not affected.
 - `density.json` carries both anchor sets (`anchors.relative`, `anchors.absolute`); `outputs/pune_density.csv` has both scores.
 - Link parameter: `?scale=absolute` or `?scale=relative`.
@@ -193,7 +193,7 @@ GHS-POP R2023A, all epochs (same method, tested the same way): PMC 4.00 M (2010)
 ### Data, harmonisation and research notes
 `docs/data_harmonisation.md` (why the datasets disagree, literature, transformations with a measured test, next steps), `docs/DATA_SOURCES.md` (what is kept and how to refetch the originals) and `docs/data_manifest.csv` (checksums). Transformations live in `traveltime/harmonise.py`.
 
-### Population change 2011 → 2020 (as is)
+### Population change 2011 → 2020 (as is, Pune)
 Population density has a "Change over years" view: red = Census 2011 (CIESIN 1 km grid), blue = WorldPop 2020, green = their average. The two are **not harmonised** (census count vs satellite model), so read it as indicative: The two sources disagree most in the dense core (Pune: densest cell ~26k/km² in WorldPop vs 64k in the census), so some "fading" there is the method, not people leaving. Totals inside the mapped area: Pune 5.42M (2011) → 6.91M (2020); Bengaluru 8.74M → 11.91M. Configured by `density.pop_series` in `config/cities.yaml`.
 
 ## Status and repository map (December 2026)
@@ -204,15 +204,15 @@ Population density has a "Change over years" view: red = Census 2011 (CIESIN 1 k
 | `traveltime/` | pipeline: `build.py`, `density.py` (population, coverage, height, standard of living, `pop_series`, `built_series`), `proximity.py`, `metro.py`, `harmonise.py` (ratio_to_total, zone_rescale, quantile_map, loglinear_calibrate, rank01, ensemble_median) |
 | `web/` | explorer (`lens.js` holds layers, scoring toggle, weight sliders, change-over-years view, licence panel) |
 | `config/cities.yaml` | per-city settings, raster priority lists, `built_series`, `pop_series`, weights |
-| `data/rasters/` | every raster gathered, committed to main (force-added; `data/` is gitignored): WorldPop 2020 and R2025A 2025, GHS-POP 2010/2015/2020/2025, GHS-BUILT-S 2010/2015/2020, GHS-BUILT-H 2018, Open Buildings height 2023, CIESIN census 2011 grid |
-| `data/census/`, `data/snapshots/` | ward/city census inputs; yearly OSM snapshots |
+| `data/rasters/` | every raster gathered, committed to main (force-added; `data/` is gitignored): WorldPop 2020 and R2025A 2025, GHS-POP 2010/2015/2020/2025, GHS-BUILT-S 2010/2015/2020, GHS-BUILT-H 2018, Open Buildings height 2023 (Pune only), CIESIN census 2011 grid; Bengaluru has its own `bengaluru_*` set (no Open Buildings height or WorldPop 2025) |
+| `data/census/`, `data/snapshots/`, `data/*-latest.osm.pbf` | Pune ward census inputs; yearly OSM snapshots (Pune and Bengaluru 2019, 2021, 2023, 2025); current OSM extracts |
 | `scripts/` | `prepare_city.sh` (cut a city PBF), `prepare_snapshots.sh` (yearly OSM from a history file), `clip_rasters.sh` (city-aware via `CITY=`/`BBOX=`), `compare_population.py`, `census_check.py`, `compare_to_census_grid.py`, `harmonise_evidence.py`, `make_manifest.py`, `gee_open_buildings_height.js` |
 | `docs/` | `data_harmonisation.md`, `DATA_SOURCES.md`, `data_manifest.csv`, `parked/` |
-| `tests/` | `python -m pytest -q` (32 pass) |
+| `tests/` | `python -m pytest -q` (35 pass) |
 
-**Decisions in force:** population default WorldPop 2020 (closest to the census band; R2025A and GHS-POP 2025 rejected for Pune); height default GHS-BUILT-H 2018 (Open Buildings 2023 reads about half as tall); scoring default *relative to Pune*, absolute toggle available; weights amenity .30, activity .15, crowding .20, intensity .15, space .20.
+**Decisions in force:** population default WorldPop 2020 (closest to the census band; R2025A and GHS-POP 2025 rejected for Pune); height default GHS-BUILT-H 2018 (Open Buildings 2023 reads about half as tall); scoring default *relative to the city*, absolute toggle available; weights amenity .30, activity .15, crowding .20, intensity .15, space .20.
 **Constraints worth knowing:** the build sandbox cannot reach the OSM, GHSL, WorldPop or SEDAC hosts, so those rasters are downloaded locally and clipped with `scripts/clip_rasters.sh`; OSM-derived change partly reflects mapping completeness; the 2011 to 2020 population view mixes two methods.
-**Open items:** census-anchored hybrid population (scale WorldPop 2020 inside each census cell); ward-level 2011 census totals and a height ground truth; commit `pune.osh.pbf` to `data/history/` from the local machine; Bengaluru items (see its section); delete old remote branches (`data/pune-rasters`, `feature/density-sol`, `feature/bengaluru`) once happy, as main holds everything.
+**Open items:** census-anchored hybrid population (scale WorldPop 2020 inside each census cell); ward-level 2011 census totals and a height ground truth; Bengaluru items (see its section); the full-history file `india-internal.osh.pbf` stays on your computer (several GB); delete old remote branches (`data/pune-rasters`, `feature/density-sol`, `feature/bengaluru`) once happy, as main holds everything.
 
 ## Bengaluru (built 2 Dec 2026)
 Bengaluru is built and in the explorer (City dropdown). Same pipeline, sources and views as Pune: access scores, metro by year (2019 to 2026, plus a 2027 Pink-underground scenario), quoted prices, population, building coverage and height, standard of living, and change over years for every layer.
