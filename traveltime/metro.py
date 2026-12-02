@@ -84,7 +84,8 @@ def load_metro(yaml_path, scan, proj) -> Metro:
                 break
     # Ways whose OSM name carries no line name (Bengaluru: "Namma Metro - Reach 2") go to the line whose listed `stations`
     # are nearest, within 0.6 km of any vertex of the way. Lines without a `stations` list are not touched.
-    hint = [(li, np.array([proj.fwd(lon, lat) for nm, lon, lat in scan.metro_nodes if nm in set(l.get("stations") or [])]))
+    _n = lambda t: "".join(ch for ch in t.lower() if ch.isalnum())      # spelling-tolerant: "J.N.T.U College" == "JNTU College"
+    hint = [(li, np.array([proj.fwd(lon, lat) for nm, lon, lat in scan.metro_nodes if _n(nm) in {_n(t) for t in l.get("stations") or []}]))
             for li, l in enumerate(cfg["lines"]) if l.get("stations")]
     hint = [(li, a) for li, a in hint if len(a)]
     if hint:

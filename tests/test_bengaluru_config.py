@@ -33,3 +33,14 @@ def test_bengaluru_work_hubs_file():
     rows = list(csv.DictReader(open(ROOT / "config" / "external" / "bengaluru_work_hubs.csv", encoding="utf-8-sig")))
     assert rows and all(float(r["headcount"]) > 0 and r["source"] for r in rows)        # every hub carries a source
     assert all(12.7 < float(r["lat"]) < 13.2 and 77.38 < float(r["lon"]) < 77.9 for r in rows)
+
+
+def test_hyderabad_config_and_metro():
+    cfg = yaml.safe_load(open(ROOT / "config" / "cities.yaml"))["cities"]["hyderabad"]
+    w, s, e, n = cfg["bbox"]; sw, ss, se, sn = cfg["scan_margin"]
+    assert sw < w < e < se and ss < s < n < sn
+    m = yaml.safe_load(open(ROOT / "config" / "metro" / "hyderabad.yaml"))
+    assert m["city"] == "hyderabad" and {l["id"] for l in m["lines"]} == {"red", "blue", "green"}
+    for l in m["lines"]:
+        assert min([l["opened"], *l.get("station_open", {}).values()]) == l["opened"], l["id"]
+        assert l["stations"]
