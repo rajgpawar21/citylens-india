@@ -129,7 +129,11 @@ cities:
       job_horizon_min: 45
       cluster_quantile: 0.95
       half_life_lifestyle: 10
-      # Yearly snapshots (2019, 2021, 2023, 2025) from india-internal.osh.pbf: after scripts/prepare_snapshots.sh, add entries with
-      # `pbf: data/snapshots/hyderabad-<year>.osm.pbf` before the 2026 one (metro stages 2017, 2018, 2019, 2020 make 2019 and 2021 the useful years).
+      # Yearly OSM snapshots (1 January of 2019, 2021, 2023, 2025) cut from india-internal.osh.pbf; 2026 uses the current extract.
+      # Caution: OSM mapping in Hyderabad grew a lot over these years, so part of any early-year rise is mapping completeness.
       years:
+        - {id: y2019, label: "2019 (Red, Blue; Green not yet)", year: 2019, pbf: data/snapshots/hyderabad-2019.osm.pbf}
+        - {id: y2021, label: "2021 (adds Green)", year: 2021, pbf: data/snapshots/hyderabad-2021.osm.pbf}
+        - {id: y2023, label: "2023", year: 2023, pbf: data/snapshots/hyderabad-2023.osm.pbf}
+        - {id: y2025, label: "2025", year: 2025, pbf: data/snapshots/hyderabad-2025.osm.pbf}
         - {id: y2026, label: "2026 (current)", year: 2026}
