@@ -141,6 +141,7 @@ function layerValue(i, y) {
   }
 }
 const CHG_LAYERS = new Set(["composite", "work", "lifestyle", "metro", "premium", "sol", "classic", "cover", "pop"]);   // layers that have values per year
+const cityName = () => { const o = $("city") && $("city").selectedOptions[0]; return o ? o.text.split(" · ")[0] : "this city"; };
 const SER_KEY = { cover: "built_series", pop: "pop_series" };   // layers whose epochs come from the density file, not the year slider
 const serOf = () => (SER_KEY[P.layer] && P.dens ? P.dens[SER_KEY[P.layer]] || null : null);
 const isSer = () => !!SER_KEY[P.layer];
@@ -361,7 +362,7 @@ const SRC = (p) => /pop_2025/.test(p) ? "WorldPop R2025A, 2025" : /pop/.test(p) 
   : /height/.test(p) ? "GHS-BUILT-H, 2018" : /built_s/.test(p) ? "GHS-BUILT-S, 2020" : p;
 const pctw = (k) => { const t = Object.values(P.sw).reduce((a, b) => a + b, 0) || 1; return Math.round(100 * (P.sw[k] || 0) / t) + "%"; };
 const provNote = () => { const p = P.dens.provenance, m = []; if (p.population === "missing") m.push("population"); if (p.coverage.startsWith("missing")) m.push("building coverage"); if (p.height === "missing") m.push("building height"); return m.length ? ` Missing data: ${m.join(", ")} (not yet downloaded).` : ""; };
-const basisNote = () => P.sMode === "relative" ? "Relative: 1 = best tenth of Pune's residential cells, 0 = worst tenth, so it ranks areas within Pune only." : "Absolute: fixed cut-offs from assumed urban norms, so scores can be compared with other places and years once those are scored the same way.";
+const basisNote = () => P.sMode === "relative" ? `Relative: 1 = best tenth of ${cityName()}'s residential cells, 0 = worst tenth, so it ranks areas within ${cityName()} only.` : "Absolute: fixed cut-offs from assumed urban norms, so scores can be compared with other places and years once those are scored the same way.";
 function proxLegend() {
   const D = P.data, y = yIdx(), parts = {
     composite: [SEQ, `Composite of Work, Lifestyle and Metro (plus the original Connected activity score if you give it a weight), as a weighted geometric mean: a place cannot score high with nothing in one pillar. Numbered blocks are contiguous clusters in the top ${Math.round((1 - (D.cluster_quantile ?? 0.92)) * 100)}% of cells.`],
@@ -369,10 +370,10 @@ function proxLegend() {
     lifestyle: [RAMP.lifestyle, `Restaurants, bars, malls, cinemas, parks reachable quickly (${D.half_life.lifestyle}-min half-life), weighted by the category sliders.`],
     metro: [RAMP.metro, "Closeness to a station in service that year (65%) plus how many more jobs metro adds within reach (35%)."],
     sol: [SEQ, () => `Standard of living, residential cells only (at least ${P.dens.min_pop_km2.toLocaleString()} people/km²): weighted geometric mean of amenities ${pctw("amenity")}, activity ${pctw("activity")}, low crowding ${pctw("crowding")}, low building intensity ${pctw("intensity")} and floor space per resident ${pctw("space")}. ${basisNote()} Weights and cut-offs are assumptions, not measured welfare.${provNote()}`],
-    pop: [SEQ, () => `People per km² (${SRC(P.dens.provenance.population)}), full colour = ${Math.round(densFull()).toLocaleString()} (${P.sMode === "relative" ? "Pune's 95th percentile" : "fixed scale"}).`],
+    pop: [SEQ, () => `People per km² (${SRC(P.dens.provenance.population)}), full colour = ${Math.round(densFull()).toLocaleString()} (${P.sMode === "relative" ? `${cityName()}'s 95th percentile` : "fixed scale"}).`],
     cover: [SEQ, () => `Horizontal density: share of ground covered by buildings, full colour = 60% (${SRC(P.dens.provenance.coverage)}).`],
-    height: [SEQ, () => `Vertical density: average building height (${SRC(P.dens.provenance.height)}), full colour = ${Math.round(densFull())} m (${P.sMode === "relative" ? "Pune's 95th percentile" : "fixed scale"}); about ${P.dens.storey_m} m per storey.`],
-    price: [PRICE_RAMP, "Dots are quoted asking prices per sq ft of CARPET area (Anarock, Q3 2026), colour and size = price, with the rental yield. Only a few localities exist, so nothing is interpolated: the shaded cells are the composite score for the selected persona and year, for context. Not comparable with super-built-up prices in other cities."],
+    height: [SEQ, () => `Vertical density: average building height (${SRC(P.dens.provenance.height)}), full colour = ${Math.round(densFull())} m (${P.sMode === "relative" ? `${cityName()}'s 95th percentile` : "fixed scale"}); about ${P.dens.storey_m} m per storey.`],
+    price: [PRICE_RAMP, () => `Dots are quoted asking prices per sq ft (${((P.prices && P.prices.points[0] && P.prices.points[0].basis) || "area basis varies").replace(/^quoted asking price per sq ft /, "")}; Anarock, Q3 2026), colour and size = price, with the rental yield. Only a few localities exist, so nothing is interpolated: the shaded cells are the composite score for the selected persona and year, for context. Carpet-area and super-built-up prices are not comparable with each other, so do not compare cities by price.`],
     premium: [RAMP.metro, `Extra jobs reachable within ${D.job_horizon_min} min thanks to metro, relative to road only. Bright = large gain (saturates at +30%).`],
   };
   if (chgOn()) {
@@ -389,7 +390,7 @@ function proxAbout() {
   return `<p><b>Proximity lens</b> scores every cell on three things people actually move for: <b>Work</b> (offices), <b>Lifestyle</b> (dining, nightlife, malls, cinemas, parks) and <b>Metro</b>. It sits beside the classic analysis and does not replace it.</p>` +
     `<p><b>Times</b> are peak-hour: road speeds are ${Math.round(D.peak_speed_factor * 100)}% of free-flow (an assumption); metro is unaffected by traffic and includes waiting, dwell and transfer time. Switch <i>Stretch map shape</i> to see the city reshaped by drive-only vs drive+metro times.</p>` +
     `<p><b>Offices</b> come from OSM (area-weighted headcount proxy) plus ${D.assumptions.sez_count} nearby SEZs from the SEZ atlas, each spread over ~${D.assumptions.sez_sigma_km} km because the atlas positions are locality-level. OSM office coverage in India is incomplete.</p>` +
-    `<p><b>Metro years</b> use the real staged station openings from press coverage (editable in config/metro/pune.yaml); a few OSM-to-news station-name mappings are unverified. Years marked <b>*</b> are planned scenarios, not history.</p>` +
+    `<p><b>Metro years</b> use the real staged station openings from press coverage (editable in config/metro/${$("city").value}.yaml); a few OSM-to-news station-name mappings are unverified. Years marked <b>*</b> are planned scenarios, not history.</p>` +
     `<p><b>Offices and lifestyle places</b> for 2019-2025 come from historical OSM snapshots, while roads stay current. OSM was less complete in earlier years, so part of the apparent growth in offices and malls is mapping growth, not real growth: read early-year change as indicative.</p>` +
     `<p><b>Inflation</b> and <b>Connected activity</b> are the original layers: how much each patch of ground grows or shrinks in the travel-time map (free-flow times), and the score of busy places that are also quickly reachable from other busy places (current OSM snapshot). The latter can also be mixed into the composite with its own slider (default 0).</p>` +
     `<p><b>Quoted prices</b> are a handful of Anarock asking prices, shown as dots only.</p>` +
@@ -473,7 +474,7 @@ updateUI = function () {
   $("pLegend").innerHTML = proxLegend(); $("aboutBody").innerHTML = proxAbout(); proxList();
   const dl = !!P.dens && DENS_LAYERS.has(P.layer) && P.layer !== "cover";
   $("scaleSec").hidden = !dl; $("solW").hidden = !(dl && P.layer === "sol");
-  if (dl) { document.querySelectorAll("#solMode button").forEach((b) => b.classList.toggle("on", b.dataset.m === P.sMode)); $("solModeNote").textContent = P.layer === "sol" ? basisNote() : (P.sMode === "relative" ? "Colour scale stretched to Pune's own range." : "Colour scale fixed, not stretched to Pune."); }
+  if (dl) { document.querySelectorAll("#solMode button").forEach((b) => b.classList.toggle("on", b.dataset.m === P.sMode)); $("solModeNote").textContent = P.layer === "sol" ? basisNote() : (P.sMode === "relative" ? `Colour scale stretched to ${cityName()}'s own range.` : "Colour scale fixed, not stretched to Pune."); }
   $("persona").hidden = $("pillars").hidden = P.layer === "sol";   // persona/pillar weights do not enter the standard of living; the lifestyle categories do
   $("viewSec").hidden = ["pop", "cover", "height", "price", "inflation", "classic"].includes(P.layer);
   $("licBody").innerHTML = licenceHtml(); $("licLink").previousSibling.textContent = creditText();
