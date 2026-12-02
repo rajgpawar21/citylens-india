@@ -9,6 +9,7 @@ import rasterio
 
 SRC = {   # file name without the city prefix (pune_, bengaluru_) -> (what it is, source, epoch, licence)
     "pop.tif": ("population, people per pixel", "WorldPop India 100 m constrained (ind_ppp_2020_constrained.tif), Global_2000_2020_Constrained", "2020", "CC BY 4.0"),
+    "pop_anchored.tif": ("population, people per pixel (derived)", "WorldPop 2020 constrained rescaled inside each 1 km census cell to the CIESIN 2011 grid x local GHS-POP 2010-2020 growth; scripts/anchor_population.py", "2020 level, 2011 spread", "CC BY 4.0 (derived)"),
     "pop_2025.tif": ("population, people per pixel", "WorldPop Global2 R2025A 100 m constrained, ind_pop_2025_CN_100m_R2025A_v1.tif", "2025", "CC BY 4.0"),
     "pop_ghs2010.tif": ("population", "GHS-POP R2023A 100 m Mollweide (EPSG:54009), jrc-ghsl S3", "2010", "CC BY 4.0"),
     "pop_ghs2015.tif": ("population", "GHS-POP R2023A 100 m Mollweide", "2015", "CC BY 4.0"),

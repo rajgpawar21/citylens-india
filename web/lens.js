@@ -360,7 +360,7 @@ function applyPersona(k) {
   const pr = P.data.personas[k]; if (!pr) return;
   P.persona = k; for (const key of ["work", "lifestyle", "metro", "classic"]) { P.w[key] = pr[key] ?? 0; pillarRows[key]._set(Math.round(P.w[key] * 100)); }
 }
-const SRC = (p) => /pop_2025/.test(p) ? "WorldPop R2025A, 2025" : /pop/.test(p) ? "WorldPop, 2020" : /ob2023/.test(p) ? "Google Open Buildings 2.5D Temporal, 2023"
+const SRC = (p) => /anchored/.test(p) ? "WorldPop 2020 rescaled to the 2011 census grid" : /pop_2025/.test(p) ? "WorldPop R2025A, 2025" : /pop/.test(p) ? "WorldPop, 2020" : /ob2023/.test(p) ? "Google Open Buildings 2.5D Temporal, 2023"
   : /height/.test(p) ? "GHS-BUILT-H, 2018" : /built_s/.test(p) ? "GHS-BUILT-S, 2020" : p;
 const pctw = (k) => { const t = Object.values(P.sw).reduce((a, b) => a + b, 0) || 1; return Math.round(100 * (P.sw[k] || 0) / t) + "%"; };
 const provNote = () => { const p = P.dens.provenance, m = []; if (p.population === "missing") m.push("population"); if (p.coverage.startsWith("missing")) m.push("building coverage"); if (p.height === "missing") m.push("building height"); return m.length ? ` Missing data: ${m.join(", ")} (not yet downloaded).` : ""; };
