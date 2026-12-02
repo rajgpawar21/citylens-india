@@ -8,5 +8,10 @@
   "key": "bengaluru",
   "name": "Bengaluru",
   "tier": 1
+ },
+ {
+  "key": "hyderabad",
+  "name": "Hyderabad",
+  "tier": 1
  }
 ]
