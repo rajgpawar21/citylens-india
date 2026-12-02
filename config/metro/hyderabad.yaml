@@ -7,7 +7,7 @@
 # Station names are the exact OSM spellings (checked 3 Dec 2026 with scripts/inspect_metro_osm.py). OSM names the ways 'Hyderabad Metro Line 1 (red)', 'Line 3 (blue)',
 # 'Line 2 (green)'; 78 ways have no name and are assigned by their `stations`. Under-construction (u/c) ways are skipped in that assignment (`fallback_skip_construction`).
 city: hyderabad
-fallback_skip_construction: true
+fallback_skip_construction: true   # skips under-construction ways everywhere in this file (named or not)
 lines:
 - id: red
   name: Red Line

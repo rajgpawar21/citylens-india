@@ -110,7 +110,7 @@ cities:
     density:                                    # same sources and method as Pune and Bengaluru; rasters NOT downloaded yet (see README, Hyderabad)
       anchors: relative
       rasters:
-        population: [data/rasters/hyderabad_pop.tif]          # WorldPop India 100 m constrained 2020; put hyderabad_pop_anchored.tif first after scripts/anchor_population.py
+        population: [data/rasters/hyderabad_pop_anchored.tif, data/rasters/hyderabad_pop.tif]   # anchored = WorldPop 2020 rescaled to the 2011 census grid (scripts/anchor_population.py)
         built_s: data/rasters/hyderabad_built_s.tif           # GHS-BUILT-S E2020 100 m
         height: [data/rasters/hyderabad_height.tif]           # GHS-BUILT-H 2018
       built_series: {2010: data/rasters/hyderabad_built_s2010.tif, 2015: data/rasters/hyderabad_built_s2015.tif, 2020: data/rasters/hyderabad_built_s.tif}

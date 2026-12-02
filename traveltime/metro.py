@@ -75,8 +75,11 @@ def load_metro(yaml_path, scan, proj) -> Metro:
                   station_open={k: int(v) for k, v in (l.get("station_open") or {}).items()})
              for l in cfg["lines"]]
     matches = [[m.lower() for m in l.get("match", [])] for l in cfg["lines"]]
-    for name, _status, ll in scan.metro_ways:   # OSM status deliberately ignored
+    skip_uc = bool(cfg.get("fallback_skip_construction"))   # Hyderabad: Phase 2 ways are tagged construction and must not attach to open lines
+    for name, _status, ll in scan.metro_ways:   # OSM status ignored unless the yaml asks to skip construction
         low = name.lower()
+        if skip_uc and _status == "construction":
+            continue
         for li, ms in enumerate(matches):
             if low and any(m in low for m in ms):
                 x, y = proj.fwd(ll[:, 0], ll[:, 1])
@@ -90,7 +93,6 @@ def load_metro(yaml_path, scan, proj) -> Metro:
     hint = [(li, a) for li, a in hint if len(a)]
     if hint:
         used = {id(w) for ln in lines for w in ln.ways}
-        skip_uc = bool(cfg.get("fallback_skip_construction"))
         for name, _status, ll in scan.metro_ways:
             low = name.lower()
             if skip_uc and _status == "construction":

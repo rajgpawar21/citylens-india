@@ -1,0 +1,4 @@
+cluster,areas,cells,area_km2,lat,lon,micro_market_score,delta_score,delta_accessibility,delta_activity,mean_inflation_J
+1,Gandhi Nagar; Jawahar Nagar; Aravinda Nagar,231,231.4,17.4114,78.48882,0.859,,,,0.56
+3,Laxmi Nagar; Indiranagar; Venkatapuram,3,3.0,17.49527,78.50824,0.778,,,,0.57
+2,Studiorigin - Interior Designer in Hyderabad; J V Colony; Anjaiah Nagar,3,3.0,17.4471,78.36343,0.773,,,,0.45
