@@ -21,8 +21,15 @@ def test_bengaluru_metro_file():
         assert first == l["opened"], l["id"]             # `opened` is the earliest station year
 
 
-def test_bengaluru_prices_parse_with_yoy_only():
+def test_bengaluru_prices_parse_and_optional_columns():
     rows = list(csv.DictReader(open(ROOT / "config" / "external" / "bengaluru_prices.csv", encoding="utf-8")))
-    assert len(rows) == 5 and all(r["price_qoq_pct"] if "price_qoq_pct" in r else True for r in rows)
+    assert len(rows) == 5
     from traveltime.proximity import _opt
-    assert _opt(rows[0].get("price_qoq_pct")) is None and _opt(rows[0]["price_yoy_pct"]) == 8.1
+    assert _opt(rows[0]["price_qoq_pct"]) == 2.0 and _opt(rows[0]["price_yoy_pct"]) == 8.1
+    assert _opt("") is None and _opt(None) is None and _opt("n/a") is None      # blank or missing optional cells give None
+
+
+def test_bengaluru_work_hubs_file():
+    rows = list(csv.DictReader(open(ROOT / "config" / "external" / "bengaluru_work_hubs.csv", encoding="utf-8-sig")))
+    assert rows and all(float(r["headcount"]) > 0 and r["source"] for r in rows)        # every hub carries a source
+    assert all(12.7 < float(r["lat"]) < 13.2 and 77.38 < float(r["lon"]) < 77.9 for r in rows)

@@ -81,10 +81,10 @@ cities:
     proximity:
       metro_file: config/metro/bengaluru.yaml
       sez_csv: config/external/sez_india_277.csv
-      hubs_csv: config/external/bengaluru_work_hubs.csv   # empty for now: curated hub headcounts still to source
+      hubs_csv: config/external/bengaluru_work_hubs.csv   # one sourced top-up (Manyata); others have no published headcount
       prices_csv: config/external/bengaluru_prices.csv    # 5 quoted zones, Anarock Q3 2026, coordinates approximate
       sez_mass: 3000
-      peak_speed_factor: 0.4                      # ASSUMPTION: Bengaluru rush-hour speeds are lower than Pune's; replace with a sourced figure
+      peak_speed_factor: 0.48                     # TomTom 2025: free-flow time / rush-hour time per 10 km = 0.50 morning, 0.46 evening (Pune 0.51 / 0.47, config 0.5)
       half_life_work: 15
       job_horizon_min: 45
       cluster_quantile: 0.95
