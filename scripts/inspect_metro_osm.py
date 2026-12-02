@@ -1,5 +1,5 @@
 """List what OSM calls the metro in a city extract, and check config/metro/<city>.yaml against it.
-Usage: python3 -I scripts/inspect_metro_osm.py <city>        (needs data/<city>-latest.osm.pbf; reads scan_margin from config/cities.yaml)
+Usage: python scripts/inspect_metro_osm.py <city>        (needs data/<city>-latest.osm.pbf; reads scan_margin from config/cities.yaml)
 Prints (1) metro way names with counts, (2) station node names, (3) names in the yaml's `stations`/`station_open` that OSM does not have.
 Paste the output back if names do not match: fix the yaml spellings, not the code."""
 import collections
