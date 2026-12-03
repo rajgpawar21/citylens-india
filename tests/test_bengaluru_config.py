@@ -53,3 +53,19 @@ def test_hyderabad_prices_inside_area():
     assert len(rows) == 4 and all(w < float(r["lon"]) < e and s < float(r["lat"]) < n for r in rows)
     from traveltime.proximity import _opt
     assert _opt(rows[0]["price_yoy_pct"]) is None and _opt(rows[0]["price_qoq_pct"]) == 2.0
+
+
+def test_new_cities_cover_airports_and_follow_pattern():
+    cities = yaml.safe_load(open(ROOT / "config" / "cities.yaml"))["cities"]
+    airports = {"prayagraj": (81.7339, 25.4401), "delhi_ncr": (77.1031, 28.5562)}      # Bamrauli, Indira Gandhi International
+    gurugram, noida, faridabad, ghaziabad = (77.03, 28.46), (77.39, 28.57), (77.31, 28.41), (77.43, 28.67)
+    for k in ("delhi_ncr", "prayagraj", "jhansi"):
+        c = cities[k]; w, s, e, n = c["bbox"]; sw, ss, se, sn = c["scan_margin"]
+        assert sw < w < e < se and ss < s < n < sn, k
+        assert (ROOT / c["proximity"]["metro_file"]).exists() and len(c["proximity"]["years"]) == 5
+    for k, (x, y) in airports.items():
+        w, s, e, n = cities[k]["bbox"]
+        assert w + 0.05 < x < e - 0.05 and s + 0.05 < y < n - 0.05, k          # airport and its surroundings inside the mapped area
+    w, s, e, n = cities["delhi_ncr"]["bbox"]
+    for x, y in (gurugram, noida, faridabad, ghaziabad):
+        assert w < x < e and s < y < n

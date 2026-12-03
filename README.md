@@ -248,6 +248,13 @@ GHS-POP 2010 matches the census total (1.01x), so the level is right at the star
 
 **Still open for Bengaluru:** the quoted prices cover five zones only.
 
+## Delhi NCR, Prayagraj, Jhansi (configured 4 Dec 2026, data not yet downloaded)
+Configs are in `config/cities.yaml` (`delhi_ncr`, `prayagraj`, `jhansi`); the build fails until the OSM extract and rasters exist. OSM comes from your own `india-internal.osh.pbf` (so no Geofabrik zone file is needed), rasters are clipped over the web from the global GHSL files and from the 2011 census grids.
+- **Delhi NCR** (76.85-77.58 E, 28.30-28.88 N, 1 km cells, ~4,600): Delhi, Gurugram, Faridabad, Noida, Greater Noida, Ghaziabad, with IGI airport; Jewar airport (28.17 N) is outside. The 2011 census grid is a mosaic of three state files (Delhi, Haryana, Uttar Pradesh). Peak-speed factor 0.53 from TomTom 2025 Delhi (71.7% morning, 107.4% evening congestion). The metro file is a placeholder until OSM names are inspected.
+- **Prayagraj** (81.64-82.02 E, 25.28-25.62 N, 0.5 km cells): includes Bamrauli airport (25.44 N, 81.73 E), 9 km inside the west edge. No metro in service. Peak-speed factor 0.65 is an assumption (no TomTom figure; Jaipur is 0.54).
+- **Jhansi** (78.45-78.70 E, 25.35-25.55 N, 0.5 km cells): no metro; same assumed factor 0.65.
+- **Cutting OSM**: `CITY=<key> BBOX="<scan margin W,S,E,N with commas>" LATEST=2026-11-15 scripts/prepare_snapshots.sh india-internal.osh.pbf 2019 2021 2023 2025` writes `data/snapshots/<key>-<year>.osm.pbf` and `data/<key>-latest.osm.pbf`.
+
 ## Hyderabad (built 3 Dec 2026)
 Third city, same pipeline: `python -m traveltime.build --city hyderabad`. Mapped area 78.28-78.62 E, 17.28-17.56 N (36 x 31 km, 1,116 cells); scan margin 78.18-78.72 E, 17.18-17.66 N.
 - **Data** (all in `data/`): `hyderabad-latest.osm.pbf` (Geofabrik southern zone); rasters `hyderabad_{pop,pop_anchored,built_s,built_s2010,built_s2015,height,pop_ghs2010,pop_ghs2015,pop_ghs2020,census2011_pop}.tif`. The GHSL rasters were clipped straight from the global files without downloading them (`/vsicurl/https://jrc-ghsl.s3.eu-central-1.amazonaws.com/<ghs-pop|ghs-built-s|ghs-built-h-anbh>/r2023a/54009/100m/<year>/<GHS_..._GLOBE_R2023A_54009_100_V1_0.tif>` as the source of `scripts/clip_rasters.sh`). The census grid is the 2011 Andhra Pradesh file (`...population-ap.tif`; Telangana did not exist in 2011).

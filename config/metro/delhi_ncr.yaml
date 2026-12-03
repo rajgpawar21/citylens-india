@@ -1,0 +1,3 @@
+# PLACEHOLDER until OSM names are inspected (python3 scripts/inspect_metro_osm.py delhi_ncr)
+city: delhi_ncr
+lines: []

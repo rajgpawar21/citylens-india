@@ -137,3 +137,114 @@ cities:
         - {id: y2023, label: "2023", year: 2023, pbf: data/snapshots/hyderabad-2023.osm.pbf}
         - {id: y2025, label: "2025", year: 2025, pbf: data/snapshots/hyderabad-2025.osm.pbf}
         - {id: y2026, label: "2026 (current)", year: 2026}
+  delhi_ncr:
+    name: Delhi NCR
+    tier: 1
+    grid_km: 1.0
+    bbox: [76.85, 28.30, 77.58, 28.88]       # Delhi, Gurugram, Faridabad, Noida, Greater Noida, Ghaziabad; ~72 x 64 km (~4,600 cells at 1 km); IGI airport inside, Jewar airport (28.17 N) outside
+    scan_margin: [76.75, 28.20, 77.68, 28.98]
+    snapshots:
+      - id: osm-2026
+        label: "OSM extract (current)"
+        pbf: data/delhi_ncr-latest.osm.pbf
+    density:
+      anchors: relative
+      rasters:
+        population: [data/rasters/delhi_ncr_pop_anchored.tif, data/rasters/delhi_ncr_pop.tif]   # anchored = WorldPop 2020 rescaled to the 2011 census grid (scripts/anchor_population.py); create it after the census clip
+        built_s: data/rasters/delhi_ncr_built_s.tif
+        height: [data/rasters/delhi_ncr_height.tif]
+      built_series: {2010: data/rasters/delhi_ncr_built_s2010.tif, 2015: data/rasters/delhi_ncr_built_s2015.tif, 2020: data/rasters/delhi_ncr_built_s.tif}
+      pop_series:
+        - {year: 2010, raster: data/rasters/delhi_ncr_pop_ghs2010.tif, kind: counts, label: "GHS-POP 2010"}
+        - {year: 2015, raster: data/rasters/delhi_ncr_pop_ghs2015.tif, kind: counts, label: "GHS-POP 2015"}
+        - {year: 2020, raster: data/rasters/delhi_ncr_pop_ghs2020.tif, kind: counts, label: "GHS-POP 2020"}
+      weights: {amenity: 0.30, activity: 0.15, crowding: 0.20, intensity: 0.15, space: 0.20}
+    proximity:
+      metro_file: config/metro/delhi_ncr.yaml
+      sez_csv: config/external/sez_india_277.csv
+      sez_mass: 3000
+      peak_speed_factor: 0.53   # TomTom 2025 Delhi: congestion 71.7% morning, 107.4% evening => 1/(1+c) = 0.58 / 0.48, mean 0.53 (same rule as Bengaluru, Hyderabad)
+      half_life_work: 15
+      job_horizon_min: 45
+      cluster_quantile: 0.95
+      half_life_lifestyle: 10
+      years:
+        - {id: y2019, label: "2019", year: 2019, pbf: data/snapshots/delhi_ncr-2019.osm.pbf}
+        - {id: y2021, label: "2021", year: 2021, pbf: data/snapshots/delhi_ncr-2021.osm.pbf}
+        - {id: y2023, label: "2023", year: 2023, pbf: data/snapshots/delhi_ncr-2023.osm.pbf}
+        - {id: y2025, label: "2025", year: 2025, pbf: data/snapshots/delhi_ncr-2025.osm.pbf}
+        - {id: y2026, label: "2026 (current)", year: 2026}
+  prayagraj:
+    name: Prayagraj
+    tier: 2
+    grid_km: 0.5
+    bbox: [81.64, 25.28, 82.02, 25.62]       # city, Civil Lines, Naini, Jhunsi, Phaphamau; Bamrauli airport (25.44 N, 81.73 E) sits 9 km inside the west edge; ~38 x 38 km
+    scan_margin: [81.54, 25.18, 82.12, 25.72]
+    snapshots:
+      - id: osm-2026
+        label: "OSM extract (current)"
+        pbf: data/prayagraj-latest.osm.pbf
+    density:
+      anchors: relative
+      rasters:
+        population: [data/rasters/prayagraj_pop_anchored.tif, data/rasters/prayagraj_pop.tif]   # anchored = WorldPop 2020 rescaled to the 2011 census grid (scripts/anchor_population.py); create it after the census clip
+        built_s: data/rasters/prayagraj_built_s.tif
+        height: [data/rasters/prayagraj_height.tif]
+      built_series: {2010: data/rasters/prayagraj_built_s2010.tif, 2015: data/rasters/prayagraj_built_s2015.tif, 2020: data/rasters/prayagraj_built_s.tif}
+      pop_series:
+        - {year: 2010, raster: data/rasters/prayagraj_pop_ghs2010.tif, kind: counts, label: "GHS-POP 2010"}
+        - {year: 2015, raster: data/rasters/prayagraj_pop_ghs2015.tif, kind: counts, label: "GHS-POP 2015"}
+        - {year: 2020, raster: data/rasters/prayagraj_pop_ghs2020.tif, kind: counts, label: "GHS-POP 2020"}
+      weights: {amenity: 0.30, activity: 0.15, crowding: 0.20, intensity: 0.15, space: 0.20}
+    proximity:
+      metro_file: config/metro/prayagraj.yaml
+      sez_csv: config/external/sez_india_277.csv
+      sez_mass: 3000
+      peak_speed_factor: 0.65   # ASSUMPTION: no TomTom figure for Prayagraj; Jaipur (tier 2) is 0.54, free flow is 1.0
+      half_life_work: 15
+      job_horizon_min: 45
+      cluster_quantile: 0.95
+      half_life_lifestyle: 10
+      years:
+        - {id: y2019, label: "2019", year: 2019, pbf: data/snapshots/prayagraj-2019.osm.pbf}
+        - {id: y2021, label: "2021", year: 2021, pbf: data/snapshots/prayagraj-2021.osm.pbf}
+        - {id: y2023, label: "2023", year: 2023, pbf: data/snapshots/prayagraj-2023.osm.pbf}
+        - {id: y2025, label: "2025", year: 2025, pbf: data/snapshots/prayagraj-2025.osm.pbf}
+        - {id: y2026, label: "2026 (current)", year: 2026}
+  jhansi:
+    name: Jhansi
+    tier: 3
+    grid_km: 0.5
+    bbox: [78.45, 25.35, 78.70, 25.55]       # Jhansi city, cantonment, railway junction; ~25 x 22 km
+    scan_margin: [78.35, 25.25, 78.80, 25.65]
+    snapshots:
+      - id: osm-2026
+        label: "OSM extract (current)"
+        pbf: data/jhansi-latest.osm.pbf
+    density:
+      anchors: relative
+      rasters:
+        population: [data/rasters/jhansi_pop_anchored.tif, data/rasters/jhansi_pop.tif]   # anchored = WorldPop 2020 rescaled to the 2011 census grid (scripts/anchor_population.py); create it after the census clip
+        built_s: data/rasters/jhansi_built_s.tif
+        height: [data/rasters/jhansi_height.tif]
+      built_series: {2010: data/rasters/jhansi_built_s2010.tif, 2015: data/rasters/jhansi_built_s2015.tif, 2020: data/rasters/jhansi_built_s.tif}
+      pop_series:
+        - {year: 2010, raster: data/rasters/jhansi_pop_ghs2010.tif, kind: counts, label: "GHS-POP 2010"}
+        - {year: 2015, raster: data/rasters/jhansi_pop_ghs2015.tif, kind: counts, label: "GHS-POP 2015"}
+        - {year: 2020, raster: data/rasters/jhansi_pop_ghs2020.tif, kind: counts, label: "GHS-POP 2020"}
+      weights: {amenity: 0.30, activity: 0.15, crowding: 0.20, intensity: 0.15, space: 0.20}
+    proximity:
+      metro_file: config/metro/jhansi.yaml
+      sez_csv: config/external/sez_india_277.csv
+      sez_mass: 3000
+      peak_speed_factor: 0.65   # ASSUMPTION: no TomTom figure for Jhansi; see Prayagraj
+      half_life_work: 15
+      job_horizon_min: 45
+      cluster_quantile: 0.95
+      half_life_lifestyle: 10
+      years:
+        - {id: y2019, label: "2019", year: 2019, pbf: data/snapshots/jhansi-2019.osm.pbf}
+        - {id: y2021, label: "2021", year: 2021, pbf: data/snapshots/jhansi-2021.osm.pbf}
+        - {id: y2023, label: "2023", year: 2023, pbf: data/snapshots/jhansi-2023.osm.pbf}
+        - {id: y2025, label: "2025", year: 2025, pbf: data/snapshots/jhansi-2025.osm.pbf}
+        - {id: y2026, label: "2026 (current)", year: 2026}
