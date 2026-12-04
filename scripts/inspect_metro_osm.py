@@ -14,7 +14,7 @@ from traveltime.osm_scan import scan_pbf  # noqa: E402
 
 city = sys.argv[1]
 cfg = yaml.safe_load(open(ROOT / "config" / "cities.yaml"))["cities"][city]
-sc = scan_pbf(str(ROOT / cfg["snapshots"][0]["pbf"]), tuple(cfg["scan_margin"]))
+sc = scan_pbf(str(ROOT / cfg["snapshots"][0]["pbf"]), tuple(cfg["scan_margin"]), bool(cfg.get("scan_metro_stops")))
 print("METRO WAYS (name: count)")
 for k, v in collections.Counter(n for n, _s, _c in sc.metro_ways).most_common():
     print(f"  {k!r}: {v}")

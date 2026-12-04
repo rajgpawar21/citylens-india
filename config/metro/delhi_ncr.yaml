@@ -1,3 +1,131 @@
-# PLACEHOLDER until OSM names are inspected (python3 scripts/inspect_metro_osm.py delhi_ncr)
+# Delhi NCR rail: Delhi Metro (DMRC), Noida Aqua Line, Rapid Metro Gurugram, Namo Bharat (Delhi-Meerut RRTS). 4 Dec 2026.
+# Ways are matched by the OSM names listed by scripts/inspect_metro_osm.py (e.g. 'Delhi Metro Yellow Line', 'Blue Line', 'Aqua Line'); the 1,100+ unnamed
+# ways are depot yards, sidings and crossovers and are ignored. Under-construction (Phase 4/5) ways are skipped (fallback_skip_construction).
+# Branches are separate lines sharing OSM ways (`ways_from`) and hub membership is set with `only` / `exclude` because the ride model is a single chain per line.
+# Opening years: only openings from 2019 matter (the first snapshot year). A station counts as active in its opening year (as for Hyderabad).
+#   Red Dilshad Garden-Shaheed Sthal 8 Mar 2019; Blue Noida City Centre-Electronic City 9 Mar 2019; Aqua 25 Jan 2019; Grey Dwarka-Najafgarh 4 Oct 2019, Dhansa Bus Stand 18 Sep 2021;
+#   Green Punjabi Bagh West 29 Mar 2022; Airport Express Yashobhoomi Dwarka Sector 25 17 Sep 2023; Magenta Krishna Park Extension 5 Jan 2025, Deepali Chowk-Majlis Park 8 Mar 2026;
+#   Pink Majlis Park-Maujpur 8 Mar 2026 (closes the ring); Namo Bharat Sahibabad-Duhai Depot 20 Oct 2023, to Modinagar North Mar 2024, Anand Vihar-New Ashok Nagar 5 Jan 2025, Sarai Kale Khan 22 Feb 2026.
+# Sources: Wikipedia 'List of Delhi Metro stations', Outlook Traveller (10 Mar 2026), meerutmetro.in (unofficial; confirm with NCRTC). NOT modelled: Golden Line, Phase 4/5 sections not open, Meerut Metro.
 city: delhi_ncr
-lines: []
+fallback_skip_construction: true
+lines:
+- id: red
+  name: Red Line
+  color: '#e53935'
+  match: ['delhi metro red line']
+  status: open
+  opened: 2002
+- id: yellow
+  name: Yellow Line
+  color: '#f2c200'
+  match: ['delhi metro yellow line']
+  status: open
+  opened: 2004
+- id: blue
+  name: Blue Line (Dwarka to Noida Electronic City)
+  color: '#1e66d0'
+  match: ['blue line']
+  status: open
+  opened: 2005
+  exclude: [Laxmi Nagar, Nirman Vihar, Preet Vihar, Karkarduma, Anand Vihar, Kaushambi, Vaishali]
+- id: blue_vaishali
+  name: Blue Line branch (Yamuna Bank to Vaishali)
+  color: '#1e66d0'
+  ways_from: blue
+  status: open
+  opened: 2005
+  only: [Yamuna Bank, Laxmi Nagar, Nirman Vihar, Preet Vihar, Karkarduma, Anand Vihar, Kaushambi, Vaishali]
+- id: green_branch
+  name: Green Line branch (Ashok Park Main to Kirti Nagar)
+  color: '#2e9e4f'
+  match: ['green line branch']
+  status: open
+  opened: 2010
+  only: [Ashok Park Main, Satguru Ramsingh Marg, Kirti Nagar]
+- id: green
+  name: Green Line
+  color: '#2e9e4f'
+  match: ['delhi metro green line']
+  status: open
+  opened: 2010
+  station_open:
+    Punjabi Bagh West: 2022
+  exclude: [Satguru Ramsingh Marg, Kirti Nagar]
+- id: violet
+  name: Violet Line
+  color: '#7e57c2'
+  match: ['delhi metro violet line']
+  status: open
+  opened: 2010
+- id: airport
+  name: Airport Express
+  color: '#ff8c00'
+  match: ['airport express']
+  status: open
+  opened: 2011
+  station_open:
+    Yashobhoomi Dwarka Sector 25: 2023
+- id: pink
+  name: Pink Line (Majlis Park to Shiv Vihar)
+  color: '#ec6fa8'
+  match: ['delhi metro pink line', 'yamuna vihar to mukundpur']
+  status: open
+  opened: 2018
+  exclude: [Jharoda Majra, Burari, Jagatpur - Wazirabad, Khajuri Khas, Bhajanpura, Yamuna Vihar, Nanaksar - Sonia Vihar]
+- id: pink_north
+  name: Pink Line north (Majlis Park to Maujpur)
+  color: '#ec6fa8'
+  ways_from: pink
+  status: open
+  opened: 2026
+  only: [Majlis Park, Maujpur-Babarpur, Jharoda Majra, Burari, Jagatpur - Wazirabad, Khajuri Khas, Bhajanpura, Yamuna Vihar, Nanaksar - Sonia Vihar]
+- id: magenta
+  name: Magenta Line
+  color: '#c2185b'
+  match: ['delhi metro magenta line', 'ashram marg to krishna park extension']
+  status: open
+  opened: 2017
+  station_open:
+    Krishna Park Extension: 2025
+  exclude: [Deepali Chowk, Madhuban Chowk, North Pitampura - Prashant Vihar, Haiderpur Village, Haiderpur Badli Mor, Bhalaswa, Majlis Park]
+- id: magenta_north
+  name: Magenta Line north (Deepali Chowk to Majlis Park)
+  color: '#c2185b'
+  ways_from: magenta
+  status: open
+  opened: 2026
+  only: [Deepali Chowk, Madhuban Chowk, North Pitampura - Prashant Vihar, Haiderpur Village, Haiderpur Badli Mor, Bhalaswa, Majlis Park]
+- id: grey
+  name: Grey Line
+  color: '#838996'
+  match: ['delhi metro grey line']
+  status: open
+  opened: 2019
+  station_open:
+    Dhansa Bus Stand: 2021
+- id: aqua
+  name: Noida Aqua Line
+  color: '#20b2aa'
+  match: ['aqua line']
+  status: open
+  opened: 2019
+- id: rapid
+  name: Rapid Metro Gurugram
+  color: '#607d8b'
+  match: ['rapid metrorail gurgaon']
+  status: open
+  opened: 2013
+- id: namo_bharat
+  name: Namo Bharat (Delhi-Meerut RRTS)
+  color: '#f0631e'
+  match: ['meerut rrts']
+  status: open
+  opened: 2023
+  station_open:
+    New Ashok Nagar: 2025
+    Anand Vihar: 2025
+    Murad Nagar: 2024
+    Modinagar South: 2024
+    Modinagar North: 2024
+    Sarai Kale Khan - Nizamuddin: 2026

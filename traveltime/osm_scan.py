@@ -158,8 +158,9 @@ def _oneway(tags, cls):
     return 0
 
 
-def scan_pbf(path, bbox_margin=None) -> Scan:
-    """bbox_margin = (west, south, east, north) lon/lat filter for what is kept."""
+def scan_pbf(path, bbox_margin=None, metro_stops=False) -> Scan:
+    """bbox_margin = (west, south, east, north) lon/lat filter for what is kept.
+    metro_stops=True also counts stop_position nodes (railway=stop + subway=yes) as stations: Delhi maps most stations that way."""
     scan = Scan()
 
     def inside(lon, lat):
@@ -183,9 +184,10 @@ def scan_pbf(path, bbox_margin=None) -> Scan:
             ls = lifestyle_of(tags)
             if ls:
                 scan.lifestyle.append((ls[0], lon, lat, ls[1]))
-            if tags.get("railway") in ("station", "halt") and (
+            if (tags.get("railway") in ("station", "halt") and (
                     tags.get("station") in ("subway", "light_rail") or
-                    "metro" in (tags.get("network", "") + tags.get("operator", "")).lower()):
+                    "metro" in (tags.get("network", "") + tags.get("operator", "")).lower())) or \
+                    (metro_stops and tags.get("railway") == "stop" and tags.get("subway") == "yes" and tags.get("name")):
                 scan.metro_nodes.append((tags.get("name:en") or tags.get("name") or "Station", lon, lat))
             place = tags.get("place")
             if place in PLACE_RANK and tags.get("name"):
@@ -216,6 +218,8 @@ def scan_pbf(path, bbox_margin=None) -> Scan:
             mid = c.mean(axis=0)
             if is_metro:
                 nm = tags.get("name") or tags.get("name:en") or tags.get("ref") or ""
+                if not nm and tags.get("service"):
+                    nm = "service:" + tags["service"]       # yards, sidings, crossovers: never part of a passenger line (Delhi has ~950)
                 scan.metro_ways.append((nm, "open" if rw in METRO_RAIL else "construction", c))
             if (bld or prox) and len(c) >= 4 and inside(*mid):
                 a = area_m2(c)
@@ -270,13 +274,13 @@ def scan_pbf(path, bbox_margin=None) -> Scan:
     return scan
 
 
-def cached_scan(pbf, cache_dir, bbox_margin=None) -> Scan:
+def cached_scan(pbf, cache_dir, bbox_margin=None, metro_stops=False) -> Scan:
     pbf, cache_dir = Path(pbf), Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = f"v3-{pbf.stem}-{pbf.stat().st_size}-{pbf.stat().st_mtime_ns}.pkl"
+    key = f"v3{'s' if metro_stops else ''}-{pbf.stem}-{pbf.stat().st_size}-{pbf.stat().st_mtime_ns}.pkl"
     cache = cache_dir / key
     if cache.exists():
         return pickle.loads(cache.read_bytes())
-    scan = scan_pbf(pbf, bbox_margin)
+    scan = scan_pbf(pbf, bbox_margin, metro_stops)
     cache.write_bytes(pickle.dumps(scan))
     return scan

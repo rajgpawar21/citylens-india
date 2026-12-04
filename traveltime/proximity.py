@@ -167,7 +167,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     year_opp, year_scan = {}, {}
     for y in pc["years"]:
         if y.get("pbf"):
-            ys = cached_scan(root / y["pbf"], root / ".cache" / key / ("snap-" + str(y["id"])), cfg.get("scan_margin"))
+            ys = cached_scan(root / y["pbf"], root / ".cache" / key / ("snap-" + str(y["id"])), cfg.get("scan_margin"), bool(cfg.get("scan_metro_stops")))
             year_opp[y["id"]] = opp(ys)[:2]; year_scan[y["id"]] = ys
             print(f"[{key}] {y['id']}: activity from {y['pbf']}: work mass {year_opp[y['id']][0].sum():.0f}, "
                   f"lifestyle {sum(v.sum() for v in year_opp[y['id']][1].values()):.0f}")

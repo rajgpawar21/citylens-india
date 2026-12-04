@@ -143,6 +143,7 @@ cities:
     grid_km: 1.0
     bbox: [76.85, 28.30, 77.58, 28.88]       # Delhi, Gurugram, Faridabad, Noida, Greater Noida, Ghaziabad; ~72 x 64 km (~4,600 cells at 1 km); IGI airport inside, Jewar airport (28.17 N) outside
     scan_margin: [76.75, 28.20, 77.68, 28.98]
+    scan_metro_stops: true      # Delhi maps most metro stations as stop_position nodes (railway=stop + subway=yes), not railway=station
     snapshots:
       - id: osm-2026
         label: "OSM extract (current)"

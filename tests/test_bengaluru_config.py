@@ -69,3 +69,14 @@ def test_new_cities_cover_airports_and_follow_pattern():
     w, s, e, n = cities["delhi_ncr"]["bbox"]
     for x, y in (gurugram, noida, faridabad, ghaziabad):
         assert w < x < e and s < y < n
+
+
+def test_chain_order_follows_u_shaped_line_and_keeps_straight_lines():
+    import numpy as np
+    from traveltime.metro import chain_order
+    straight = [(float(i), 0.0) for i in (3, 0, 4, 1, 2)]
+    assert [straight[i][0] for i in chain_order(straight)] in ([0, 1, 2, 3, 4], [4, 3, 2, 1, 0])
+    u = [(0, 0), (0, 1), (0, 2), (1, 2.1), (2, 2), (2, 1), (2, 0)]      # a U: ends (0,0) and (2,0)
+    o = chain_order(u)
+    assert o in (list(range(7)), list(range(7))[::-1])
+    assert sum(np.hypot(u[a][0] - u[b][0], u[a][1] - u[b][1]) for a, b in zip(o[:-1], o[1:])) < 7.0

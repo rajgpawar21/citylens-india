@@ -106,7 +106,7 @@ def build_city(key, cfg, defaults, router_kind, out_web: Path, out_csv: Path):
         if s.get("pbf") and not (ROOT / s["pbf"]).exists():
             raise SystemExit(f"[{key}] missing {s['pbf']}. See scripts/prepare_city.sh for how to create it.")
         if s.get("pbf"):
-            scan = cached_scan(ROOT / s["pbf"], ROOT / ".cache" / key, cfg.get("scan_margin"))
+            scan = cached_scan(ROOT / s["pbf"], ROOT / ".cache" / key, cfg.get("scan_margin"), bool(cfg.get("scan_metro_stops")))
         if s.get("matrix"):
             minutes, snap_km = np.load(ROOT / s["matrix"]), np.zeros(n)
         elif router_kind == "osrm":

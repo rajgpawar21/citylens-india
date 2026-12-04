@@ -48,14 +48,21 @@ class Metro:
         for li, ln in enumerate(self.lines):
             if ln.opened > year:
                 continue
-            hubs = {h for h in ln.order if ln.station_open.get(self.hubs[h]["name"], ln.opened) <= year}
+            so = {base_key(k): v for k, v in ln.station_open.items()}      # interchange hubs carry one of several names
+            hubs = {h for h in ln.order
+                    if ln.station_open.get(self.hubs[h]["name"], so.get(base_key(self.hubs[h]["name"]), ln.opened)) <= year}
             if len(hubs) >= 2:
                 out[li] = hubs
         return out
 
 
-def chain_order(xy):
-    """Order stations along a (roughly linear) line: nearest-neighbour from one extreme end."""
+def base_key(name: str) -> str:
+    """Station name without a ' (Blue Line)' style suffix, letters and digits only, lower case."""
+    return "".join(ch for ch in name.split(" (")[0].lower() if ch.isalnum())
+
+
+def chain_order_nn(xy):
+    """Old rule: nearest-neighbour from one extreme end (kept for comparison in tests)."""
     xy = np.asarray(xy, float)
     if len(xy) <= 2:
         return list(range(len(xy)))
@@ -67,6 +74,33 @@ def chain_order(xy):
         nxt = min(left, key=lambda j: ((xy[j] - xy[cur]) ** 2).sum())
         order.append(nxt); left.remove(nxt); cur = nxt
     return order
+
+
+def chain_order(xy):
+    """Order stations along a line: the longest path of the minimum spanning tree of the stations (its ends are the termini, a
+    U-shaped or looping line like Delhi's Pink Line stays in order), with any station off that path (a short branch) inserted
+    next to the path station it is nearest to."""
+    xy = np.asarray(xy, float)
+    n = len(xy)
+    if n <= 2:
+        return list(range(n))
+    from scipy.sparse.csgraph import minimum_spanning_tree, shortest_path
+    from scipy.spatial.distance import cdist
+    D = cdist(xy, xy)
+    T = minimum_spanning_tree(D + 1e-9)
+    T = T + T.T                                    # undirected tree, edge weights = km
+    hop, pred = shortest_path(T, directed=False, unweighted=False, return_predecessors=True)
+    a = int(np.argmax(hop.max(axis=1)))
+    b = int(np.argmax(hop[a]))
+    path, cur = [b], b
+    while cur != a:
+        cur = int(pred[a, cur]); path.append(cur)                 # pred[a, x] = node before x on the way from a
+    path = path[::-1]
+    off = [i for i in range(n) if i not in set(path)]
+    for i in sorted(off, key=lambda k: D[k, path].min()):
+        k = int(np.argmin(D[i, path]))
+        path.insert(k + 1, i)
+    return path
 
 
 def load_metro(yaml_path, scan, proj) -> Metro:
@@ -85,6 +119,12 @@ def load_metro(yaml_path, scan, proj) -> Metro:
                 x, y = proj.fwd(ll[:, 0], ll[:, 1])
                 lines[li].ways.append(np.column_stack((x, y)))
                 break
+    # A line can reuse another line's geometry (`ways_from: <id>`: Delhi's Blue Line main and its Vaishali branch share OSM ways
+    # named just "Blue Line"); `only` / `exclude` (station names, suffix-insensitive) then say which hubs belong to which line.
+    ids = [l["id"] for l in cfg["lines"]]
+    for li, l in enumerate(cfg["lines"]):
+        if l.get("ways_from"):
+            lines[li].ways = list(lines[ids.index(l["ways_from"])].ways)
     # Ways whose OSM name carries no line name (Bengaluru: "Namma Metro - Reach 2") go to the line whose listed `stations`
     # are nearest, within 0.6 km of any vertex of the way. Lines without a `stations` list are not touched.
     _n = lambda t: "".join(ch for ch in t.lower() if ch.isalnum())      # spelling-tolerant: "J.N.T.U College" == "JNTU College"
@@ -97,7 +137,7 @@ def load_metro(yaml_path, scan, proj) -> Metro:
             low = name.lower()
             if skip_uc and _status == "construction":
                 continue
-            if (low and any(m in low for ms in matches for m in ms)) or "depot" in low or "test track" in low \
+            if (low and any(m in low for ms in matches for m in ms)) or "depot" in low or "test track" in low or low.startswith("service:") \
                     or "phase 2a" in low or "phase 2b" in low:   # Bengaluru Blue Line (ORR/airport), not open and not modelled
                 continue
             x, y = proj.fwd(ll[:, 0], ll[:, 1]); xy = np.column_stack((x, y))
@@ -141,6 +181,13 @@ def load_metro(yaml_path, scan, proj) -> Metro:
     hubs = [h for h in hubs if h["lines"]]
     for li, ln in enumerate(lines):
         members = [hi for hi, h in enumerate(hubs) if li in h["lines"]]
+        lc = cfg["lines"][li]
+        if lc.get("only"):
+            keep = {base_key(n) for n in lc["only"]}
+            members = [m for m in members if base_key(hubs[m]["name"]) in keep]
+        if lc.get("exclude"):
+            drop = {base_key(n) for n in lc["exclude"]}
+            members = [m for m in members if base_key(hubs[m]["name"]) not in drop]
         if members:
             order = chain_order([(hubs[m]["x"], hubs[m]["y"]) for m in members])
             ln.order = [members[o] for o in order]
