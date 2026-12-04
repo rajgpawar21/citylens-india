@@ -13,5 +13,15 @@
   "key": "hyderabad",
   "name": "Hyderabad",
   "tier": 1
+ },
+ {
+  "key": "jhansi",
+  "name": "Jhansi",
+  "tier": 3
+ },
+ {
+  "key": "delhi_ncr",
+  "name": "Delhi NCR",
+  "tier": 1
  }
 ]

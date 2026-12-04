@@ -1,0 +1,3 @@
+cluster,areas,cells,area_km2,lat,lon,micro_market_score,delta_score,delta_accessibility,delta_activity,mean_inflation_J
+1,Pilanji; Laxmi Bai Nagar; Sarojini Nagar,1062,1069.5,28.57801,77.20197,0.861,,,,0.67
+2,Sector 81A; Sector 80; Industrial Modern Township Manesar,5,5.0,28.36797,76.94151,0.768,,,,0.58
