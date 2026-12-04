@@ -1,0 +1,57 @@
+# Corridors drawn by us from the metro lines, the work clusters (OSM offices + curated hubs) and named places.
+# spine = lon/lat waypoints; half_width_km = band either side; type = our own tag.
+# "public" = how brokers / consultancies group the same area, checked 5 Dec 2026 (see sources).
+city: pune
+sources:
+  jll: https://www.jllhomes.co.in/blogs/from-hinjewadi-to-kharadi-punes-submarkets-powering-the-housing-market
+  sqy: https://www.squareyards.com/blog/pmcs-infra-push-set-to-drive-real-estate-growth-across-punes-key-corridors
+corridors:
+  - id: hinjewadi_wakad
+    name: Hinjewadi–Wakad
+    type: IT belt
+    spine: [[73.7620,18.5990],[73.7400,18.5915],[73.7220,18.5820]]
+    half_width_km: 1.6
+    public: "North-West Pune (JLL); IT hub with high rental demand. Wakad named for rental demand."
+    note: "Metro Line 3 (Hinjewadi–Shivajinagar) opened in 2026 in the model; its last 4 stations are a planned scenario year."
+  - id: baner_balewadi
+    name: Baner–Balewadi–Aundh
+    type: Lifestyle + IT
+    spine: [[73.8085,18.5590],[73.7880,18.5600],[73.7790,18.5750]]
+    half_width_km: 1.4
+    public: "Baner called an IT hub with rental demand (JLL); Balewadi a PMAY 2.0 area (Square Yards); both grouped with the west/north-west side."
+  - id: kharadi_viman
+    name: Kharadi–Viman Nagar
+    type: IT belt
+    spine: [[73.9140,18.5670],[73.9380,18.5500],[73.9470,18.5530]]
+    half_width_km: 1.6
+    public: "North-East Pune (JLL); Kharadi called an IT hub, Viman Nagar an education/rental area; Kharadi sits in Square Yards' East Pune belt."
+  - id: hadapsar_magarpatta
+    name: Hadapsar–Magarpatta–Mundhwa
+    type: East belt
+    spine: [[73.9400,18.5050],[73.9260,18.5090],[73.9300,18.5330]]
+    half_width_km: 1.5
+    public: "East Pune belt (Square Yards: Kharadi, Mundhwa, Hadapsar); Hadapsar a PMAY 2.0 area."
+  - id: pcmc_belt
+    name: PCMC belt (Nigdi–Pimpri–Bhosari)
+    type: Industrial + residential, metro
+    spine: [[73.7740,18.6500],[73.7950,18.6360],[73.8010,18.6290],[73.8110,18.6000]]
+    half_width_km: 1.8
+    public: "Pimpri-Chinchwad is treated as its own submarket by brokers; Purple Line runs through it. JLL's North / North-West groups cover its northern and western parts."
+  - id: central_pune
+    name: Central Pune (Deccan–Camp–Koregaon Park)
+    type: CBD + core
+    spine: [[73.8410,18.5170],[73.8750,18.5200],[73.8930,18.5360]]
+    half_width_km: 1.5
+    public: "Core city and CBD, riverfront belt (Square Yards: Yerawada, Swargate, Bund Garden, Sangamvadi)."
+  - id: pashan_kothrud
+    name: Pashan–Kothrud–Warje
+    type: Established west
+    spine: [[73.7900,18.5400],[73.8090,18.5070],[73.8000,18.4850]]
+    half_width_km: 1.5
+    public: "West Pune belt (Square Yards: Kothrud, Pashan, Bhugaon)."
+  - id: kondhwa_undri
+    name: Kondhwa–Undri
+    type: Affordable south-east
+    spine: [[73.8800,18.4750],[73.8900,18.4500]]
+    half_width_km: 1.5
+    public: "Kondhwa called an affordable alternative / PMAY 2.0 area (Square Yards)."

@@ -117,6 +117,15 @@
         </select>
         <p id="shapeNote" class="note" hidden>Inflation and Connected activity are measured on free-flow drive times, so they use that map shape.</p>
       </section>
+      <section id="corrSec" hidden>
+        <div class="lab"><span>Corridors</span><label class="inl"><input id="corrOn" type="checkbox"><span>Show on map</span></label></div>
+        <select id="corrPreset" style="width:100%" aria-label="Corridor weight preset"></select>
+        <div id="corrSliders" class="sliders"></div>
+        <div id="corrAgg" class="seg"><button data-m="add" class="on" title="Weighted average: a weak factor can be offset by a strong one">Additive</button><button data-m="geo" title="Weighted geometric mean: a corridor cannot score high with nothing in one factor">Balanced</button></div>
+        <ol id="corrList"></ol>
+        <div id="corrDetail" hidden></div>
+        <p class="note">Corridors are our own, drawn from the metro lines, work clusters and named places, then checked against how brokers group the same areas. Each score is the weighted average of the 1 km cells in the band, so it follows the year slider and the Viewpoint weights.</p>
+      </section>
       <section id="pListSec">
         <div class="lab"><span id="pListTitle">Top areas</span>
           <select id="pRank"><option value="score">by score</option><option value="rise">by rise</option></select></div>
@@ -157,5 +166,6 @@
 <div id="loading">Loading…</div>
 <script src="app.js"></script>
 <script src="lens.js"></script>
+<script src="corridors.js"></script>
 </body>
 </html>

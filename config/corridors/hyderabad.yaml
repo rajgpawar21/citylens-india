@@ -1,0 +1,58 @@
+city: hyderabad
+sources:
+  cbre: https://mktgdocs.cbre.com/2299/4cd5bc88-2062-49d1-9c10-c7847de9187c-400823096/v032024/cbre-hyderabad-s-residential-renaissance-dissecting-the-city-s-housing-landscape.pdf
+corridors:
+  - id: hitec_gachibowli
+    name: HITEC City–Gachibowli
+    type: IT core
+    spine: [[78.3920,17.4490],[78.3772,17.4435],[78.3490,17.4400]]
+    half_width_km: 1.6
+    public: "West Zone (CBRE: HITEC City, Madhapur, Gachibowli, Raidurg, Khajaguda)."
+  - id: kondapur_miyapur
+    name: Kondapur–Miyapur
+    type: Residential + IT spill
+    spine: [[78.3640,17.4600],[78.3590,17.4810],[78.3570,17.4960]]
+    half_width_km: 1.6
+    public: "West Zone (CBRE: Kondapur, Miyapur, Nizampet, Bachupally)."
+  - id: kukatpally_kphb
+    name: Kukatpally–KPHB (Red Line west)
+    type: Dense residential, metro
+    spine: [[78.3910,17.4940],[78.4120,17.4850],[78.4260,17.4650]]
+    half_width_km: 1.6
+    public: "West Zone (CBRE: Kukatpally, Pragathi Nagar)."
+  - id: financial_district
+    name: Financial District–Nanakramguda–Kokapet
+    type: Emerging IT + luxury
+    spine: [[78.3480,17.4300],[78.3400,17.4170],[78.3300,17.4020]]
+    half_width_km: 1.8
+    public: "West Zone (CBRE: Nanakaramguda, Narsingi, Kokapet, Gandipet)."
+  - id: banjara_jubilee
+    name: Banjara Hills–Jubilee Hills
+    type: Premium established
+    spine: [[78.3990,17.4330],[78.4200,17.4300],[78.4420,17.4150]]
+    half_width_km: 1.5
+    public: "Central Zone (CBRE: Banjara Hills, Jubilee Hills, Somajiguda)."
+  - id: ameerpet_secunderabad
+    name: Ameerpet–Begumpet–Secunderabad
+    type: Core, metro
+    spine: [[78.4350,17.4370],[78.4670,17.4430],[78.5010,17.4400]]
+    half_width_km: 1.5
+    public: "Central Zone (CBRE: Ameerpet, Begumpet, Secunderabad)."
+  - id: uppal_nagole
+    name: Uppal–Nagole–Tarnaka (Blue Line east)
+    type: East, metro
+    spine: [[78.5640,17.3760],[78.5590,17.4010],[78.5400,17.4260]]
+    half_width_km: 1.6
+    public: "East Zone (CBRE: Uppal, Nagole, Tarnaka, Habsiguda)."
+  - id: lb_nagar_dilsukhnagar
+    name: LB Nagar–Dilsukhnagar
+    type: South-east, metro
+    spine: [[78.5520,17.3480],[78.5240,17.3690],[78.4960,17.3760]]
+    half_width_km: 1.5
+    public: "East Zone (CBRE: L. B. Nagar, Saroornagar, Saidabad)."
+  - id: bowenpally_kompally
+    name: Bowenpally–Kompally
+    type: Emerging north
+    spine: [[78.4770,17.4730],[78.4870,17.5000],[78.4890,17.5380]]
+    half_width_km: 1.8
+    public: "North Zone (CBRE: Bowenpally, Alwal, Kompally, Medchal Road)."

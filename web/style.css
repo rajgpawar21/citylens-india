@@ -94,3 +94,14 @@ summary{cursor:pointer;color:var(--text)}
 #licences summary{color:var(--mute)}
 #credit a{text-decoration:underline}
 #solPreset{padding:2px 6px;font-size:11px;max-width:150px}
+
+.inl{display:inline-flex;gap:6px;align-items:center;font-size:11.5px;color:var(--mute);font-weight:400}
+#corrList{margin:10px 0 0;padding:0;list-style:none}
+#corrList li{position:relative;margin:4px 0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;cursor:pointer;overflow:hidden;font-size:12.5px}
+#corrList li i{position:absolute;left:0;bottom:0;height:2px;background:var(--accent)}
+#corrList li.sel{border-color:var(--accent);background:#162036}
+#corrList small{display:block;color:var(--mute)}
+#corrDetail{margin-top:8px;font-size:12px}
+#corrDetail table{width:100%;border-collapse:collapse;margin:6px 0}
+#corrDetail td{padding:2px 4px 2px 0;border-bottom:1px solid var(--line)}
+#corrDetail .mute,#corrDetail small{color:var(--mute)}

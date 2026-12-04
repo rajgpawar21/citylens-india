@@ -1,0 +1,65 @@
+city: bengaluru
+sources:
+  jll: https://www.jllhomes.co.in/blogs/submarket-delineations-of-bangalore
+  aim: https://analyticsindiamag.com/gcc/how-one-bengaluru-road-turned-into-indias-hottest-economic-cluster/
+corridors:
+  - id: orr_east
+    name: ORR East (Silk Board–Bellandur–Marathahalli)
+    type: IT belt
+    spine: [[77.6230,12.9170],[77.6600,12.9230],[77.6790,12.9260],[77.6970,12.9380],[77.7010,12.9570]]
+    half_width_km: 1.6
+    public: "The East / South-East arc 'from Koramangala through Silk Board to Marathahalli' is the ORR tech corridor (Analytics India Magazine); Bellandur and HSR named as GCC areas."
+  - id: orr_north
+    name: ORR North (Hebbal–Manyata–Hennur)
+    type: IT belt
+    spine: [[77.5970,13.0360],[77.6200,13.0470],[77.6400,13.0340]]
+    half_width_km: 1.6
+    public: "North Bengaluru gaining on airport links and land (AIM); Bellary Road submarket (JLL) starts at Hebbal side."
+  - id: whitefield_itpl
+    name: Whitefield–ITPL
+    type: IT belt
+    spine: [[77.7160,12.9650],[77.7370,12.9855],[77.7510,12.9700]]
+    half_width_km: 1.8
+    public: "Whitefield is a JLL submarket (Kadugodi, Chennasandra) and a competing tech corridor (AIM)."
+  - id: sarjapur_road
+    name: Sarjapur Road
+    type: IT + residential
+    spine: [[77.6740,12.9200],[77.6870,12.9040],[77.7090,12.9000],[77.7400,12.8800]]
+    half_width_km: 1.6
+    public: "Hosur Road submarket includes Sarjapur Road (JLL); Sarjapur named by AIM as a GCC-driven micro-market."
+  - id: electronic_city
+    name: Hosur Road–Electronic City
+    type: IT + industrial
+    spine: [[77.6230,12.9070],[77.6350,12.8800],[77.6640,12.8450]]
+    half_width_km: 1.8
+    public: "Hosur Road submarket (JLL: Electronic City); South Bengaluru cost-focused occupiers (AIM)."
+  - id: yelahanka_bellary
+    name: Yelahanka–Bellary Road
+    type: Emerging north
+    spine: [[77.5970,13.0450],[77.6050,13.0750],[77.5960,13.1000]]
+    half_width_km: 1.8
+    public: "Bellary Road submarket: Yelahanka, Devanahalli, Hennur, Thanisandra Road (JLL)."
+  - id: koramangala_hsr
+    name: Koramangala–HSR
+    type: Lifestyle inner south-east
+    spine: [[77.6400,12.9610],[77.6270,12.9350],[77.6490,12.9120]]
+    half_width_km: 1.5
+    public: "Part of the Koramangala–Silk Board–Marathahalli arc (AIM); HSR Layout named separately."
+  - id: cbd_indiranagar
+    name: CBD–MG Road–Indiranagar
+    type: CBD + core
+    spine: [[77.5720,12.9770],[77.6070,12.9750],[77.6400,12.9780]]
+    half_width_km: 1.4
+    public: "Prime City submarket, the oldest residential area (JLL); CBD and SBD valued by finance and consulting occupiers (AIM)."
+  - id: kanakapura_road
+    name: Kanakapura Road (JP Nagar–Konanakunte)
+    type: Metro-led south
+    spine: [[77.5850,12.9100],[77.5750,12.8900],[77.5600,12.8820]]
+    half_width_km: 1.6
+    public: "Kanakapura Road submarket, developed linearly along a metro line (JLL)."
+  - id: mysore_road
+    name: Mysore Road (Nayandahalli–Kengeri)
+    type: Metro-led west
+    spine: [[77.5300,12.9430],[77.5000,12.9300],[77.4830,12.9170]]
+    half_width_km: 1.6
+    public: "Mysore Road submarket, developed along a metro line (JLL)."
