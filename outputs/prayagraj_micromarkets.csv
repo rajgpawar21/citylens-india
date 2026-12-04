@@ -1,0 +1,3 @@
+cluster,areas,cells,area_km2,lat,lon,micro_market_score,delta_score,delta_accessibility,delta_activity,mean_inflation_J
+1,Kalindipuram; Jhalwa; Harwara,1425,359.0,25.43893,81.78151,0.855,,,,0.79
+2,(unnamed),3,0.8,25.39107,81.65083,0.764,,,,0.64

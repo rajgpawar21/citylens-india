@@ -23,5 +23,10 @@
   "key": "delhi_ncr",
   "name": "Delhi NCR",
   "tier": 1
+ },
+ {
+  "key": "prayagraj",
+  "name": "Prayagraj",
+  "tier": 2
  }
 ]
