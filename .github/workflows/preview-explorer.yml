@@ -87,13 +87,14 @@ jobs:
             await page.setViewportSize({ width: 390, height: 844 });
             await page.locator('#insCompareTab').click();
             await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
-            await page.locator('#insClose').click();
-            await page.locator('#city').selectOption('jhansi');
+            await page.goto('https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite/?city=jhansi', { waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => {
               const loading = document.querySelector('#loading');
               const prox = document.querySelector('#proxCtl');
-              return loading && loading.hidden && prox && !prox.hidden;
+              const city = document.querySelector('#city');
+              return loading && loading.hidden && prox && !prox.hidden && city && city.value === 'jhansi';
             }, { timeout: 30000 });
+            if (await page.locator('#city').inputValue() !== 'jhansi') throw new Error('Second-city preview did not load Jhansi');
             await page.locator('#insightsBtn').click();
             await page.locator('#insA').waitFor();
             await page.screenshot({ path: 'screenshots/compare-jhansi.png', fullPage: true });
