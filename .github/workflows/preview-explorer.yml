@@ -100,6 +100,9 @@ jobs:
               page.locator('#insEquityExport').click()
             ]);
             if (!equityCsv.suggestedFilename().endsWith('.csv')) throw new Error('Equity export did not produce a CSV file');
+            const csvPath = await equityCsv.path();
+            const csvContent = require('fs').readFileSync(csvPath, 'utf8');
+            if (!csvContent.includes('Parks_access_score')) throw new Error('Equity CSV did not reflect the selected access indicator');
             await page.setViewportSize({ width: 390, height: 844 });
             await page.locator('#insCompareTab').click();
             await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
