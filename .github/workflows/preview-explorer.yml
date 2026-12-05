@@ -1,0 +1,95 @@
+name: Preview Urban Intelligence Explorer
+
+on:
+  push:
+    branches: ["feature/urban-intelligence-suite"]
+    paths:
+      - "web/**"
+      - ".github/workflows/preview-explorer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: citylens-urban-intelligence-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/urban-intelligence-suite
+
+      - name: Publish isolated branch preview
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: web
+          destination_dir: preview/urban-intelligence-suite
+          keep_files: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+
+      - name: Open deployed preview and capture screenshots
+        run: |
+          mkdir -p screenshots
+          cat > /tmp/citylens-smoke.cjs <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            const url = 'https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite/?city=pune';
+            let loaded = false;
+            for (let attempt = 0; attempt < 18; attempt++) {
+              try {
+                await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+                await page.waitForFunction(() => {
+                  const loading = document.querySelector('#loading');
+                  return loading && loading.hidden;
+                }, { timeout: 15000 });
+                loaded = true;
+                break;
+              } catch (error) {
+                if (attempt === 17) throw error;
+                await page.waitForTimeout(10000);
+              }
+            }
+            if (!loaded) throw new Error('Explorer did not finish loading');
+            await page.screenshot({ path: 'screenshots/explorer-desktop.png', fullPage: true });
+            await page.locator('#insightsBtn').click();
+            await page.locator('#insightModal:not([hidden])').waitFor();
+            await page.locator('#insA').waitFor();
+            await page.screenshot({ path: 'screenshots/compare-desktop.png', fullPage: true });
+            await page.locator('#insScenarioTab').click();
+            await page.locator('#insFrom').waitFor();
+            await page.screenshot({ path: 'screenshots/scenarios-desktop.png', fullPage: true });
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.locator('#insCompareTab').click();
+            await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
+            if (errors.length) throw new Error('Browser page errors: ' + errors.join(' | '));
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+          node /tmp/citylens-smoke.cjs
+
+      - name: Upload preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citylens-urban-intelligence-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
