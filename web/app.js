@@ -48,6 +48,7 @@ function pack(list) { // list of flat [x,y,x,y..] arrays -> {pts, start, bbox}
   return { pts, start, bbox, n: list.length };
 }
 async function loadCity(key) {
+  window.CITYLENS_EQUITY_CELLS = [];
   $("loading").hidden = false;
   const base = "data/" + key + "/";
   const [meta, vec, fields, cells] = await Promise.all(
@@ -169,9 +170,30 @@ function draw() {
     strokeLayer(S.vec.roads.major, vb, false); ctx.setLineDash([]);
   }
   ctx.strokeStyle = COL.major; ctx.lineWidth = 2.0 * z; strokeLayer(S.vec.roads.major, vb, true);
+  drawEquityOverlay();
 
   if ($("labels").checked) drawLabels();
   updateScale();
+}
+
+
+/* Optional priority-cell overlay supplied by the Urban Equity workspace. Cell centres
+   are already warped into screen coordinates by drawCellsLayer(). */
+function drawEquityOverlay() {
+  const ids = window.CITYLENS_EQUITY_CELLS;
+  if (!Array.isArray(ids) || !ids.length || !S.centres || !S.cells) return;
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ids.slice(0, 15).forEach((id, rank) => {
+    if (!Number.isInteger(id) || id < 0 || id >= S.cells.x.length) return;
+    const sx = S.centres[2 * id], sy = S.centres[2 * id + 1];
+    if (sx < -18 || sx > S.W + 18 || sy < -18 || sy > S.H + 18) return;
+    ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 190, 92, .94)"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#18243a"; ctx.stroke();
+    ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillStyle = "#172238";
+    ctx.fillText(String(rank + 1), sx, sy + .5);
+  });
+  ctx.restore();
 }
 
 /* ---------- colour scales ---------- */

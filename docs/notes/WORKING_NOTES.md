@@ -295,3 +295,83 @@ Layout follows what well-regarded map products do: the map fills the screen, one
 - Cities with no metro (Jhansi, Prayagraj) drop the metro pillar from Overall instead of scoring it zero (fixed 5 Dec 2026; earlier builds capped them near 0.31).
 
 Checks run on every city (headless browser): the Overall score in the viewer equals the formula recomputed outside the page (max error 3e-8); top-area scores match the build CSV; every tab and layer draws and has a legend; first and last year and change mode work; every data point lies inside the map grid and hovers with its name; corridor aggregates equal an independent recomputation from the JSON; putting all weight on one factor ranks corridors by that factor.
+
+
+## Urban Intelligence Suite — mobile QA follow-up (5 Dec 2026)
+
+**Observed:** The Chromium preview run passed on the v6 branch preview. Visual inspection of `compare-mobile.png` at 390 px showed that the comparison table is wider than the viewport, as intended, but the first indicator column was not consistently pinned for every table row type. The prior selector covered first-child header cells and body row headers only; scenario and equity rows can begin with a data cell.
+
+**Change:** The mobile CSS now pins the first cell of every table body row, regardless of whether that cell is a `th` or `td`, while retaining horizontal overflow and adding a subtle edge shadow. The first header cell remains above the body cells in the stacking order.
+
+**Regression guard:** The preview workflow now checks at a 390 px viewport that the comparison table actually overflows horizontally and that the first header cell's screen position remains fixed after setting the scroll container to its far-right position. The browser check resets the scroll position before saving the mobile screenshot.
+
+**Why:** Keep the row/indicator context visible while users inspect the second neighbourhood's values on narrow screens. This is a presentation-only change; it does not alter score calculations, cell rankings, source data or the production explorer.
+
+**Next:** Review the new workflow result and screenshot artifact. If the mobile test passes, continue with a multi-city coverage audit and clearer map-cell identification for equity candidates. Keep the branch isolated from `main` until the release checklist is complete.
+
+
+## Supported-city browser coverage (5 Dec 2026)
+
+The repository currently contains six supported city datasets with proximity outputs: Bengaluru, Delhi NCR, Hyderabad, Jhansi, Prayagraj and Pune. The existing browser smoke test covered Pune plus Jhansi. The preview workflow has now been expanded to open the remaining four cities in Chromium, verify the city selector and map layers finish loading, confirm at least two valid comparison choices, render the comparison and equity workspaces, capture city-specific screenshots and check that equity markers do not leak across city changes.
+
+This is a presentation and integration coverage check, not a validation that each city's source data is equally complete or comparable. The equity workspace is expected to show its explicit missing/insufficient-data message where population-density coverage is inadequate; the test checks that the view renders rather than forcing a positive candidate count.
+
+**Next:** Wait for the six-city preview run. Review any city-specific layout/data issue revealed by the screenshots. Keep all changes additive and the production explorer untouched.
+
+
+## Equity candidate map locator (5 Dec 2026)
+
+**Observed:** The six-city browser run rendered comparison and equity workspaces in Bengaluru, Delhi NCR, Hyderabad, Jhansi, Prayagraj and Pune. The candidate list is useful for ranking, but users still had to infer a candidate's position from the numbered top-15 map overlay. Some cells have no nearby named place, and several cities have multiple grid cells associated with the same nearby locality label. The cell index is therefore an important unique identifier.
+
+**Change:** Each equity candidate row now has a Locate action. It activates the ranked top-15 markers, recentres the map on the selected grid cell, applies a useful zoom floor and closes the analysis workspace so the user can inspect the map. The row retains its cell index even when the nearest-place label is absent or repeated.
+
+**Regression guard:** The preview workflow clicks the first candidate's Locate action, verifies that the analysis modal closes and that the selected cell remains in the marker set, then captures an equity-focused map screenshot. The action changes only map view state; it does not change access scores, candidate ranking or source data.
+
+**Next:** Review the locator screenshot and run syntax/Python/browser checks on the latest head. Keep the branch isolated from `main`.
+
+
+**QA refinement:** The first locator browser test selected the Parks indicator and assumed a Locate row would exist. That category did have candidates in the inspected Pune snapshot, but the test also needs to be robust when a category yields none. It now explicitly returns to Overall before testing the first candidate. The next run also reopens the analysis workspace after the Locate action closes it, before continuing with the mobile comparison test.
+
+**Cache correction:** The locator markup was present in the published `insights.js`, but the preview HTML still referenced the old static asset query string. The preview therefore served a cached older script. The analysis JavaScript now uses version query `20261205-20`, and the preview was moved to the fresh `urban-intelligence-suite-v6` path to invalidate stale HTML as well as script caches.
+
+
+**Locator verification result (5 Dec 2026):** The cache-busted preview run passed. Chromium successfully clicked a ranked candidate, verified the modal closed and the selected cell remained in the overlay, then captured `equity-focused-map.png`. Visual inspection confirms the map recentres and zooms to the selected north-eastern Pune candidate while preserving the numbered top-15 markers. The same run completed the 390 px sticky-column check and the comparison/equity checks for all six supported cities. The latest syntax and Python test workflow also passed. Preview workflow: run 47539567191. Validation: run 47539586874. Latest production code remains isolated on `feature/urban-intelligence-suite`; PR #3 is still draft and `main` is unchanged.
+
+**Coordinate follow-up:** The grid-centre coordinate reference was subsequently confirmed from `traveltime/geo.py` and added to the table and CSV. The cell index remains the unique identifier; coordinates are approximate cell centres, not named neighbourhoods or street addresses.
+
+
+## Equity candidate coordinate identification (5 Dec 2026)
+
+**Observed:** The locator zooms to a candidate, but cells with no nearby named place still show only a numeric cell index. That is not sufficient when a user wants to cite or independently revisit the grid cell.
+
+**Coordinate basis confirmed:** `traveltime/geo.py` defines the grid in a local equirectangular kilometre frame. Its inverse is `lon = lon0 + x / (111.320 × cos(lat0))` and `lat = lat0 + y / 110.574`, using the city's `meta.json lonlat0`. These are approximate WGS84 cell-centre coordinates, not street addresses or surveyed positions.
+
+**Change:** The equity candidate table now prints the cell-centre latitude and longitude alongside the cell index, rounded to three decimals to avoid implying street-level precision. The CSV export includes separate `cell_centre_latitude` and `cell_centre_longitude` columns for every evaluated cell.
+
+**Regression guard:** The preview browser workflow now checks that the exported Parks CSV contains both coordinate headers, in addition to the selected metric header. The existing Locate test continues to verify map recentering and ranked markers.
+
+**Verified:** Desktop and 390 px mobile screenshots both show approximate cell-centre coordinates. The browser test checks the coordinate label on mobile and both coordinate columns in the CSV. The six-city comparison/equity checks and map-locator interaction also pass.
+
+
+**Preview cache isolation:** The coordinate-display run showed that the deployed JavaScript could be newer than the HTML actually loaded by the headless browser. The Pages branch contained the coordinate-aware script and the HTML asset token had been bumped, but the v5 preview path still served an older HTML document at the CDN edge. The preview destination and test URL are therefore moving to a fresh `urban-intelligence-suite-v6` path. This invalidates the stale page-level cache as well as the script cache. The production `/explorer/` path remains untouched.
+
+
+**Latest v6 QA result (5 Dec 2026):** Preview workflow 47540644784 passed on the isolated `urban-intelligence-suite-v6` path. Its screenshots include `equity-desktop.png`, `equity-mobile.png`, `equity-focused-map.png`, and comparison/equity views for the four additional cities. The coordinate label is visible on desktop and mobile. The preview workflow also checks the exported CSV coordinate headers, mobile sticky first-column behaviour, the Locate action, and all six city datasets. Validation workflow 47540644818 passed JavaScript syntax checks and Python tests. Production `/explorer/` remains untouched; PR #3 remains draft.
+
+**Next iteration:** Consider a copy-coordinates affordance or a compact cell-detail panel, but keep the distinction between grid-cell references and named places explicit. No additional map or scoring assumptions should be introduced without checking the source data.
+
+
+## Equity candidate coordinate copy (5 Dec 2026)
+
+**User task:** Make approximate grid-cell coordinates easy to reuse outside CityLens without implying that they are postal addresses or named places.
+
+**Change:** Each ranked equity candidate now has a compact Copy control beside its displayed three-decimal cell-centre coordinate. The clipboard payload keeps six decimal places for a more useful map-search handoff while the visible label remains rounded to three decimals. If clipboard permission is unavailable, the UI displays the coordinate string in its existing notification area rather than claiming it was copied.
+
+**Regression guard:** The deployed Chromium preview grants clipboard permissions, clicks the first candidate's Copy control and reads the clipboard back. The test compares the copied value with the candidate's explicit data attribute before continuing to the Locate action and mobile checks.
+
+**Scope:** No scoring, ranking, projection or map geometry changes. The coordinate remains an approximate inverse-projected grid-cell centre. The branch preview stays isolated at `preview/urban-intelligence-suite-v6/`; production `/explorer/` and `main` remain untouched.
+
+**Next:** Review the browser run and inspect the updated equity desktop/mobile screenshots, including whether the compact Copy affordance wraps cleanly at 390 px.
+
+
+**Verification result (5 Dec 2026):** The first preview attempt exposed a literal escaped newline in the new handler; this was corrected before the successful run. The hardened browser workflow now waits for the insights module to register before opening the modal and reports startup diagnostics on failure. Preview run 47542350940 passed, including the clipboard round-trip assertion, candidate Locate action, six-city coverage, mobile sticky-column check and screenshot capture. Validation run 47542350869 passed JavaScript syntax checks and the Python test suite. The published v6 preview contains the updated `insights.js` and `insights.css`; production `/explorer/` and `main` remain untouched.

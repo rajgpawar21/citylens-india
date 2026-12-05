@@ -20,7 +20,7 @@ Redraw a city by how long it takes to get around, then see which neighbourhoods 
 | How has the city changed? | **Year** slider and *Change over years* (red = earliest, green = middle, blue = latest) |
 | What would the map look like by time, not distance? | **Map shape** slider: 0 % = geography, 100 % = travel time |
 
-Every view is shareable by URL (`?city=hyderabad&layer=jobs&y=2025&pts=sez,malls&corridors=1`). Light and dark themes are in the ⚙ menu.
+Every view is shareable by URL (`?city=hyderabad&layer=jobs&y=2025&pts=sez,malls&corridors=1`). Light and dark themes are in the ⚙ menu. The **Compare** workspace adds side-by-side neighbourhood profiles, metro and opportunity diagnostics, browser shortlists, CSV export, time-scenario gain/loss rankings across existing snapshots, and a population-exposure/access-gap screen where density data is available. See [the Urban Intelligence Suite notes](docs/URBAN_INTELLIGENCE_SUITE.md) for the product rationale, differences from `main`, methodology, limitations and execution steps.
 
 ## Quick start
 
