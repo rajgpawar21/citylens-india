@@ -92,6 +92,9 @@ jobs:
             if (equityText.includes('unnamed area')) throw new Error('Equity candidates must use an explicit no-nearby-place label');
             await page.screenshot({ path: 'screenshots/equity-desktop.png', fullPage: true });
             await page.locator('#insEquityExport').waitFor();
+            await page.locator('#insEquityMetric').selectOption('parks');
+            if (!(await page.locator('#insightCompare').innerText()).includes('Priority screening candidates · Parks')) throw new Error('Category-specific equity screen did not update to parks');
+            await page.screenshot({ path: 'screenshots/equity-parks-desktop.png', fullPage: true });
             const [equityCsv] = await Promise.all([
               page.waitForEvent('download'),
               page.locator('#insEquityExport').click()
