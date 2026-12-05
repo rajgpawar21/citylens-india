@@ -57,7 +57,7 @@
       '<div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>Indicator</th><th>'+esc(A.name)+' · Cell #'+a+'</th><th>'+esc(B.name)+' · Cell #'+b+'</th></tr></thead><tbody>'+
       ra.map((r,i)=>'<tr><th><span>'+esc(r[0])+'</span><small>'+esc(r[2])+'</small></th><td>'+esc(r[1])+'</td><td>'+esc(rb[i][1])+'</td></tr>').join("")+
       '</tbody></table></div><div class="ins-actions"><button id="insSave">＋ Save shortlist</button><button id="insExport">↓ Export CSV</button><button id="insShare">↗ Copy comparison link</button></div>'+
-      '<details class="ins-shortlist"><summary>Saved comparisons ('+saved.length+')</summary><div id="insSaved">'+saved.map((x,j)=>'<div class="ins-saved"><span>'+esc(x.city)+' · '+esc(x.nameA)+' (#'+x.a+') / '+esc(x.nameB)+' (#'+x.b+')+'</span><button data-open="'+j+'">Open</button><button data-remove="'+j+'">×</button></div>').join("")+'</div></details>'+
+      '<details class="ins-shortlist"><summary>Saved comparisons ('+saved.length+')</summary><div id="insSaved">'+saved.map((x,j)=>'<div class="ins-saved"><span>'+esc(x.city)+' · '+esc(x.nameA)+' (#'+x.a+') / '+esc(x.nameB)+' (#'+x.b+')</span><button data-open="'+j+'">Open</button><button data-remove="'+j+'">×</button></div>').join("")+'</div></details>'+
       '<p class="ins-foot">Jobs reachable is a modelled opportunity-mass measure, not a verified employment count. Missing source coverage is shown as unavailable. Metro uplift is the difference between multimodal and road-only model outputs.</p>';
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
