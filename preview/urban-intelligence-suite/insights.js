@@ -12,13 +12,13 @@
     if(!P.data||!S.cells||!P.comp)return [];
     const y=year(),n=S.cells.x.length;
     return Array.from({length:n},(_,i)=>({i,score:P.comp[y]?.[i],name:nearName(S.cells.x[i],S.cells.y[i])}))
-      .filter(x=>Number.isFinite(x.score)&&x.score>0).sort((a,b)=>b.score-a.score);
+      .filter(x=>Number.isFinite(x.score)&&x.score>0&&(!S.cells.valid||S.cells.valid[x.i])).sort((a,b)=>b.score-a.score);
   }
   function cityPercentile(i){const y=year(),score=P.comp?.[y]?.[i];if(!Number.isFinite(score))return 'Not available';let n=0,le=0;for(let j=0;j<S.cells.x.length;j++){if(S.cells.valid&&!S.cells.valid[j])continue;const v=P.comp[y]?.[j];if(Number.isFinite(v)){n++;if(v<=score)le++;}}return n?Math.round(100*le/n)+'th percentile in city':'Not available';}
   function coverage(label,values){if(!values||typeof values.length!=="number")return "<li>"+esc(label)+": unavailable</li>";let total=0,found=0;for(let i=0;i<S.cells.x.length;i++){if(S.cells.valid&&!S.cells.valid[i])continue;total++;if(Number.isFinite(values[i]))found++;}return "<li>"+esc(label)+": "+(total?Math.round(found/total*100):0)+"% ("+found.toLocaleString("en-IN")+"/"+total.toLocaleString("en-IN")+" cells)</li>";}
   function rows(i){
     const D=P.data,y=year(),d=P.dens,v=a=>Array.isArray(a?.[y])?a[y][i]:null;
-    const safe=x=>Number.isFinite(x)?x:null, jobs=safe(v(D.jobs30)),drive=safe(v(D.jobs30_drive));
+    const safe=x=>Number.isFinite(x)?x:null, jobs=safe(v(D.jobs30)),drive=safe(v(D.jobs30_drive)),station=safe(v(D.t_station));
     return [
       ["Overall access score",pct(safe(P.comp[y]?.[i])),"Weighted jobs, lifestyle and metro access"],
       ["Jobs access",pct(safe(v(D.work))),"Gravity-weighted access"],
@@ -27,7 +27,7 @@
       ["Jobs reachable · road",fmt(drive),"Modelled opportunity mass within 30 min"],
       ["Jobs reachable · road + metro",fmt(jobs),"Modelled opportunity mass within 30 min"],
       ["Metro uplift",jobs!==null&&drive!==null?(jobs-drive>=0?"+":"")+fmt(jobs-drive):"Not available","Difference between multimodal and road-only model outputs"],
-      ["Nearest operating metro",safe(v(D.t_station))!==null&&v(D.t_station)<900?Math.round(v(D.t_station))+" min":"No station","Door-to-door access time"],
+      ["Nearest operating metro",station===null?"Not available":station<900?Math.round(station)+" min":"No station","Door-to-door access time"],
       ["Stations within 15 min",fmt(safe(v(D.stn15))),"Operating stations only"],
       ["Population density",d&&safe(d.pop_km2?.[i])!==null?fmt(d.pop_km2[i])+" people/km²":"Not available","Modelled / harmonised estimate"],
       ["Average building height",d&&safe(d.height_m?.[i])!==null?d.height_m[i].toFixed(1)+" m":"Not available","Built-form proxy"],
