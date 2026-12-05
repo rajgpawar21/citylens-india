@@ -150,6 +150,7 @@ jobs:
             await page.locator('#insA').waitFor();
             await page.screenshot({ path: 'screenshots/compare-jhansi.png', fullPage: true });
             await page.locator('#insClose').click();
+            await page.setViewportSize({ width: 1440, height: 1000 });
 
             // Exercise every other supported city through the same analysis views.
             for (const city of ['bengaluru', 'delhi_ncr', 'hyderabad', 'prayagraj']) {
