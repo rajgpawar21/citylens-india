@@ -7,7 +7,7 @@
   const pct = v => Number.isFinite(v) ? Math.round(v*100)+" / 100" : "Not available";
   const KEY = "citylens-urban-intelligence-shortlist-v1";
   let activeView = "compare";
-  let equityMetric = "overall";
+  let equityMetric = "overall";\n  let returnFocus = null;
   function year(){return Math.max(0,Math.min((P.data?.years?.length||1)-1,Math.round(P.yf||0)));}
   function areas(){
     if(!P.data||!S.cells||!P.comp)return [];
@@ -45,7 +45,7 @@
   function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return [];}}
   function comparisonChart(ra,rb){
     const items=ra.slice(0,4).map((r,i)=>({label:r[0].replace(" access score",""),a:parseFloat(String(r[1]).split(" ")[0]),b:parseFloat(String(rb[i][1]).split(" ")[0])}));
-    return '<section class="ins-viz" aria-label="Pillar score comparison"><div class="ins-viz-head"><div><span class="ins-kicker">AT A GLANCE</span><h3>Access profile</h3></div><span class="ins-viz-unit">Score / 100</span></div>'+
+    return '<section class="ins-viz" role="img" aria-label="Horizontal bar comparison of overall, jobs, daily-life and metro scores for Place A and Place B"><div class="ins-viz-head"><div><span class="ins-kicker">AT A GLANCE</span><h3>Access profile</h3></div><span class="ins-viz-unit">Score / 100</span></div>'+
       items.map(x=>'<div class="ins-bar-row"><span>'+esc(x.label)+'</span><div class="ins-bars">'+
         '<div class="ins-bar-track"><i class="ins-bar-a" style="width:'+ (Number.isFinite(x.a)?Math.max(0,Math.min(100,x.a)):0)+'%"></i></div>'+
         '<div class="ins-bar-track"><i class="ins-bar-b" style="width:'+(Number.isFinite(x.b)?Math.max(0,Math.min(100,x.b)):0)+'%"></i></div></div>'+
@@ -57,9 +57,9 @@
     const vals=scored.map(x=>x.delta*100),min=Math.min(...vals),max=Math.max(...vals),bins=9,span=max-min||1,counts=Array(bins).fill(0);
     vals.forEach(v=>counts[Math.min(bins-1,Math.floor((v-min)/span*bins))]++);
     const peak=Math.max(1,...counts);
-    return '<section class="ins-viz ins-distribution"><div class="ins-viz-head"><div><span class="ins-kicker">DISTRIBUTION</span><h3>How widespread is the change?</h3></div><span class="ins-viz-unit">'+scored.length.toLocaleString('en-IN')+' cells</span></div>'+
+    return '<section class="ins-viz ins-distribution" role="img" aria-label="Histogram showing the distribution of accessibility score changes across evaluated cells"><div class="ins-viz-head"><div><span class="ins-kicker">DISTRIBUTION</span><h3>How widespread is the change?</h3></div><span class="ins-viz-unit">'+scored.length.toLocaleString('en-IN')+' cells</span></div>'+
       '<div class="ins-hist">'+counts.map((n,i)=>'<div class="ins-hist-col"><i style="height:'+Math.max(3,n/peak*100)+'%"></i><small>'+(min+(i+.5)*span/bins).toFixed(0)+'</small></div>').join('')+'</div>'+
-      '<div class="ins-axis"><span>'+min.toFixed(1)+' pts</span><span>Score change</span><span>+'+max.toFixed(1)+' pts</span></div></section>';
+      '<div class="ins-axis"><span>'+min.toFixed(1)+' pts</span><span>Score change</span><span>'+(max>=0?'+':'')+max.toFixed(1)+' pts</span></div></section>';
   }
   function render(){ if(activeView==="scenario") return renderScenario(); if(activeView==="equity") return renderEquity(); return renderCompare(); }
   function renderCompare(){
@@ -204,7 +204,17 @@
     if(!$("insightsBtn"))return;
     $("insightsBtn").onclick=open;
     $("insightModal").addEventListener("click",e=>{if(e.target===$("insightModal"))close();});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+    document.addEventListener("keydown",e=>{
+      const modal=$("insightModal");if(!modal||modal.hidden)return;
+      if(e.key==="Escape"){close();return;}
+      if(e.key==="Tab"){
+        const focusable=[...modal.querySelectorAll('button:not([disabled]),select:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+        if(!focusable.length)return;
+        const first=focusable[0],last=focusable[focusable.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+      }
+    });
     const params=new URLSearchParams(location.search);if(params.has("from")||params.has("to"))activeView="scenario";if(["cmp","from","to"].some(k=>params.has(k)))open();
   }
   if(typeof uiSync==="function"){const originalUiSync=uiSync;uiSync=function(){originalUiSync();render();};}
