@@ -308,3 +308,12 @@ Checks run on every city (headless browser): the Overall score in the viewer equ
 **Why:** Keep the row/indicator context visible while users inspect the second neighbourhood's values on narrow screens. This is a presentation-only change; it does not alter score calculations, cell rankings, source data or the production explorer.
 
 **Next:** Review the new workflow result and screenshot artifact. If the mobile test passes, continue with a multi-city coverage audit and clearer map-cell identification for equity candidates. Keep the branch isolated from `main` until the release checklist is complete.
+
+
+## Supported-city browser coverage (5 Dec 2026)
+
+The repository currently contains six supported city datasets with proximity outputs: Bengaluru, Delhi NCR, Hyderabad, Jhansi, Prayagraj and Pune. The existing browser smoke test covered Pune plus Jhansi. The preview workflow has now been expanded to open the remaining four cities in Chromium, verify the city selector and map layers finish loading, confirm at least two valid comparison choices, render the comparison and equity workspaces, capture city-specific screenshots and check that equity markers do not leak across city changes.
+
+This is a presentation and integration coverage check, not a validation that each city's source data is equally complete or comparable. The equity workspace is expected to show its explicit missing/insufficient-data message where population-density coverage is inadequate; the test checks that the view renders rather than forcing a positive candidate count.
+
+**Next:** Wait for the six-city preview run. Review any city-specific layout/data issue revealed by the screenshots. Keep all changes additive and the production explorer untouched.
