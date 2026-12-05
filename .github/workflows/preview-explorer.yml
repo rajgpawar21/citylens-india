@@ -86,6 +86,10 @@ jobs:
             await page.locator('#insScenarioTab').click();
             await page.locator('#insFrom').waitFor();
             await page.screenshot({ path: 'screenshots/scenarios-desktop.png', fullPage: true });
+            await page.locator('#insEquityTab').click();
+            await page.getByText('Urban equity & access gaps').waitFor();
+            await page.screenshot({ path: 'screenshots/equity-desktop.png', fullPage: true });
+            await page.locator('#insEquityExport').waitFor();
             await page.setViewportSize({ width: 390, height: 844 });
             await page.locator('#insCompareTab').click();
             await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
