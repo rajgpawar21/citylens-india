@@ -117,7 +117,7 @@
     const y=year(),dens=P.dens?.pop_km2,observed=[];
     const metricLabel=equityMetric==="overall"?"Overall accessibility":equityMetric.charAt(0).toUpperCase()+equityMetric.slice(1);
     const metricSeries=equityMetric==="overall"?P.comp?.[y]:P.data.life?.[equityMetric]?.[y];
-    const clearOverlay=()=>{if(Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length){window.CITYLENS_EQUITY_CELLS=[];if(typeof requestDraw==="function")requestDraw();}};
+    const clearOverlay=()=>{const hadOverlay=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;window.CITYLENS_EQUITY_CELLS=[];if(hadOverlay&&typeof requestDraw==="function")requestDraw();};
     if(!dens||!S.cells||!metricSeries){clearOverlay();host.innerHTML='<p class="ins-empty">Population exposure data or the selected access indicator is not available for this city. Equity-gap analysis is not shown rather than substituting another measure.</p>';return;}
     for(let i=0;i<S.cells.x.length;i++){
       const score=metricSeries?.[i],pop=dens[i];
@@ -147,7 +147,7 @@
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
-    $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;clearOverlay();renderEquity();};
+    $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;window.CITYLENS_EQUITY_CELLS=[];if(typeof requestDraw==="function")requestDraw();renderEquity();};
     $("insEquityMapToggle").onclick=()=>{
       const active=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
       window.CITYLENS_EQUITY_CELLS=active?[]:top.map(x=>x.i);
