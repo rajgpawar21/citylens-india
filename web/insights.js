@@ -38,7 +38,7 @@
     // Keep every valid scored cell selectable; do not silently restrict comparison
     // to the top 100 neighbourhoods.
     const all=areas();
-    return all.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+'>'+esc(x.name)+' · '+Math.round(x.score*100)+'/100</option>').join("");
+    return all.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+''>'+esc(x.name)+' · Cell #'+x.i+' · '+Math.round(x.score*100)+'/100</option>').join("");
   }
   function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return [];}}
   function render(){ if(activeView==="scenario") return renderScenario(); return renderCompare(); }
@@ -57,7 +57,7 @@
       '<div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>Indicator</th><th>'+esc(A.name)+'</th><th>'+esc(B.name)+'</th></tr></thead><tbody>'+
       ra.map((r,i)=>'<tr><th><span>'+esc(r[0])+'</span><small>'+esc(r[2])+'</small></th><td>'+esc(r[1])+'</td><td>'+esc(rb[i][1])+'</td></tr>').join("")+
       '</tbody></table></div><div class="ins-actions"><button id="insSave">＋ Save shortlist</button><button id="insExport">↓ Export CSV</button><button id="insShare">↗ Copy comparison link</button></div>'+
-      '<details class="ins-shortlist"><summary>Saved comparisons ('+saved.length+')</summary><div id="insSaved">'+saved.map((x,j)=>'<div class="ins-saved"><span>'+esc(x.city)+' · '+esc(x.nameA)+' / '+esc(x.nameB)+'</span><button data-open="'+j+'">Open</button><button data-remove="'+j+'">×</button></div>').join("")+'</div></details>'+
+      '<details class="ins-shortlist"><summary>Saved comparisons ('+saved.length+')</summary><div id="insSaved">'+saved.map((x,j)=>'<div class="ins-saved"><span>'+esc(x.city)+' · '+esc(x.nameA)+' (#'+x.a+') / '+esc(x.nameB)+' (#'+x.b+')+'</span><button data-open="'+j+'">Open</button><button data-remove="'+j+'">×</button></div>').join("")+'</div></details>'+
       '<p class="ins-foot">Jobs reachable is a modelled opportunity-mass measure, not a verified employment count. Missing source coverage is shown as unavailable. Metro uplift is the difference between multimodal and road-only model outputs.</p>';
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
@@ -65,7 +65,7 @@
     $("insA").onchange=()=>setPair(+$("insA").value,+$("insB").value);
     $("insB").onchange=()=>setPair(+$("insA").value,+$("insB").value);
     $("insSave").onclick=()=>{const arr=readSaved(),item={city:S.city||$("city")?.value||"",a:A.i,b:B.i,nameA:A.name,nameB:B.name};if(!arr.some(x=>x.city===item.city&&x.a===item.a&&x.b===item.b))arr.unshift(item);localStorage.setItem(KEY,JSON.stringify(arr.slice(0,30)));notify("Comparison saved to this browser");render();};
-    $("insExport").onclick=()=>{const data=[["Indicator",A.name,B.name],...ra.map((r,i)=>[r[0],r[1],rb[i][1]])];const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download="citylens-"+(S.city||"city")+"-comparison.csv";link.click();URL.revokeObjectURL(url);};
+    $("insExport").onclick=()=>{const data=[["Indicator",A.name+" (cell #"+a+")",B.name+" (cell #"+b+")"],...ra.map((r,i)=>[r[0],r[1],rb[i][1]])];const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download="citylens-"+(S.city||"city")+"-comparison.csv";link.click();URL.revokeObjectURL(url);};
     $("insShare").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("cmp",a+","+b);try{await navigator.clipboard.writeText(u.href);notify("Comparison link copied");}catch(e){notify("Copy the address bar to share this comparison");}};
     host.querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>setPair(saved[+btn.dataset.open].a,saved[+btn.dataset.open].b));
     host.querySelectorAll("[data-remove]").forEach(btn=>btn.onclick=()=>{const arr=readSaved(),idx=arr.findIndex((x,k)=>x.city===cityKey&&saved.indexOf(x)===+btn.dataset.remove);if(idx>=0)arr.splice(idx,1);localStorage.setItem(KEY,JSON.stringify(arr));render();});
