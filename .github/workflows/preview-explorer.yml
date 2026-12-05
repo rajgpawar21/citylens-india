@@ -156,6 +156,12 @@ jobs:
             }
             await mobileTable.evaluate(el => { el.scrollLeft = 0; });
             await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
+            await page.locator('#insEquityTab').click();
+            const mobileEquityCell = await page.locator('#insightCompare tbody tr').first().locator('th').innerText();
+            if (!/Cell #\d+ · -?\d+\.\d{3}, -?\d+\.\d{3}/.test(mobileEquityCell)) {
+              throw new Error('Mobile equity candidates must retain their cell-centre coordinates');
+            }
+            await page.screenshot({ path: 'screenshots/equity-mobile.png', fullPage: true });
             await page.goto('https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v6/?city=jhansi', { waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => {
               const loading = document.querySelector('#loading');
