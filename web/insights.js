@@ -145,7 +145,7 @@
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
-    $("insEquityMetric").onchange=()=>{equityMetric=$("insEquityMetric").value;render();};
+    $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;renderEquity();};
     $("insEquityExport").onclick=()=>{
       const data=[["cell_index","neighbourhood","population_density_per_km2",metricLabel+"_access_score","population_density_rank","screening_index","high_population_quartile","low_access_quartile"],...ranked.map(x=>[x.i,x.name,x.pop,x.score,x.popRank,x.priority,x.highPop,x.lowAccess])];
       const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
