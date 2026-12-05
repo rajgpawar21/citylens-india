@@ -162,7 +162,8 @@
       const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
       const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
     };
-    host.querySelectorAll("[data-copy-coords]").forEach(btn=>btn.onclick=async()=>{const value=btn.dataset.copyCoords;try{await navigator.clipboard.writeText(value);notify("Approximate cell-centre coordinates copied");}catch(e){notify("Clipboard unavailable; coordinates: "+value);}});\n    host.querySelectorAll("[data-equity-locate]").forEach(btn=>btn.onclick=()=>{
+    host.querySelectorAll("[data-copy-coords]").forEach(btn=>btn.onclick=async()=>{const value=btn.dataset.copyCoords;try{await navigator.clipboard.writeText(value);notify("Approximate cell-centre coordinates copied");}catch(e){notify("Clipboard unavailable; coordinates: "+value);}});
+    host.querySelectorAll("[data-equity-locate]").forEach(btn=>btn.onclick=()=>{
       const i=Number(btn.dataset.equityLocate);
       if(!Number.isInteger(i)||!S.cells||i<0||i>=S.cells.x.length)return;
       window.CITYLENS_EQUITY_CELLS=top.map(x=>x.i);
