@@ -332,12 +332,12 @@ This is a presentation and integration coverage check, not a validation that eac
 
 **QA refinement:** The first locator browser test selected the Parks indicator and assumed a Locate row would exist. That category did have candidates in the inspected Pune snapshot, but the test also needs to be robust when a category yields none. It now explicitly returns to Overall before testing the first candidate. The next run also reopens the analysis workspace after the Locate action closes it, before continuing with the mobile comparison test.
 
-**Cache correction:** The locator markup was present in the published `insights.js`, but the preview HTML still referenced the old static asset query string. The preview therefore served a cached older script. Both analysis CSS and JS references now use a new version query (`20261205-19`); the deployed HTML and published JS were checked through the Pages branch before rerunning browser QA.
+**Cache correction:** The locator markup was present in the published `insights.js`, but the preview HTML still referenced the old static asset query string. The preview therefore served a cached older script. The analysis JavaScript now uses version query `20261205-20`, and the preview was moved to the fresh `urban-intelligence-suite-v6` path to invalidate stale HTML as well as script caches.
 
 
 **Locator verification result (5 Dec 2026):** The cache-busted preview run passed. Chromium successfully clicked a ranked candidate, verified the modal closed and the selected cell remained in the overlay, then captured `equity-focused-map.png`. Visual inspection confirms the map recentres and zooms to the selected north-eastern Pune candidate while preserving the numbered top-15 markers. The same run completed the 390 px sticky-column check and the comparison/equity checks for all six supported cities. The latest syntax and Python test workflow also passed. Preview workflow: run 47539567191. Validation: run 47539586874. Latest production code remains isolated on `feature/urban-intelligence-suite`; PR #3 is still draft and `main` is unchanged.
 
-**Next iteration:** Improve the way cells without nearby place names are identified. Consider exposing their local grid coordinates or adding a compact cell-detail action, but only after confirming the coordinate reference and map projection. Do not imply that unnamed grid cells are named neighbourhoods.
+**Coordinate follow-up:** The grid-centre coordinate reference was subsequently confirmed from `traveltime/geo.py` and added to the table and CSV. The cell index remains the unique identifier; coordinates are approximate cell centres, not named neighbourhoods or street addresses.
 
 
 ## Equity candidate coordinate identification (5 Dec 2026)
@@ -350,7 +350,12 @@ This is a presentation and integration coverage check, not a validation that eac
 
 **Regression guard:** The preview browser workflow now checks that the exported Parks CSV contains both coordinate headers, in addition to the selected metric header. The existing Locate test continues to verify map recentering and ranked markers.
 
-**Next:** Review the coordinate display on desktop and mobile, verify the latest CSV and browser artifacts, and keep the branch isolated from `main`.
+**Verified:** Desktop and 390 px mobile screenshots both show approximate cell-centre coordinates. The browser test checks the coordinate label on mobile and both coordinate columns in the CSV. The six-city comparison/equity checks and map-locator interaction also pass.
 
 
 **Preview cache isolation:** The coordinate-display run showed that the deployed JavaScript could be newer than the HTML actually loaded by the headless browser. The Pages branch contained the coordinate-aware script and the HTML asset token had been bumped, but the v5 preview path still served an older HTML document at the CDN edge. The preview destination and test URL are therefore moving to a fresh `urban-intelligence-suite-v6` path. This invalidates the stale page-level cache as well as the script cache. The production `/explorer/` path remains untouched.
+
+
+**Latest v6 QA result (5 Dec 2026):** Preview workflow 47540644784 passed on the isolated `urban-intelligence-suite-v6` path. Its screenshots include `equity-desktop.png`, `equity-mobile.png`, `equity-focused-map.png`, and comparison/equity views for the four additional cities. The coordinate label is visible on desktop and mobile. The preview workflow also checks the exported CSV coordinate headers, mobile sticky first-column behaviour, the Locate action, and all six city datasets. Validation workflow 47540644818 passed JavaScript syntax checks and Python tests. Production `/explorer/` remains untouched; PR #3 remains draft.
+
+**Next iteration:** Consider a copy-coordinates affordance or a compact cell-detail panel, but keep the distinction between grid-cell references and named places explicit. No additional map or scoring assumptions should be introduced without checking the source data.
