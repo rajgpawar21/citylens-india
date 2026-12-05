@@ -1,0 +1,233 @@
+name: Preview Urban Intelligence UX
+
+on:
+  push:
+    branches: ["feature/urban-intelligence-ux"]
+    paths:
+      - "web/**"
+      - ".github/workflows/preview-explorer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: citylens-urban-intelligence-preview-v7
+  cancel-in-progress: true
+
+jobs:
+  deploy-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/urban-intelligence-ux
+
+      - name: Publish isolated branch preview
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: web
+          destination_dir: preview/urban-intelligence-ux-v7
+          keep_files: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+
+      - name: Open deployed preview and capture screenshots
+        run: |
+          mkdir -p screenshots
+          cat > /tmp/citylens-smoke.cjs <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'] });
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            const url = 'https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-ux-v7/?city=pune';
+            let loaded = false;
+            for (let attempt = 0; attempt < 18; attempt++) {
+              try {
+                await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+                await page.waitForFunction(() => {
+                  const loading = document.querySelector('#loading');
+                  const prox = document.querySelector('#proxCtl');
+                  const chips = document.querySelector('#chips');
+                  const list = document.querySelector('#pList');
+                  return loading && loading.hidden && prox && !prox.hidden && chips && chips.querySelector('button') && list && list.querySelector('li');
+                }, { timeout: 30000 });
+                loaded = true;
+                break;
+              } catch (error) {
+                if (attempt === 17) throw error;
+                await page.waitForTimeout(10000);
+              }
+            }
+            if (!loaded) throw new Error('Explorer did not finish loading');
+            if (await page.locator('#welcomeOk').isVisible()) await page.locator('#welcomeOk').click();
+            await page.screenshot({ path: 'screenshots/explorer-desktop.png', fullPage: true });
+            await page.waitForFunction(() => typeof window.CityLensInsights?.open === 'function', { timeout: 10000 });
+            await page.locator('#insightsBtn').click();
+            await page.waitForFunction(() => !document.querySelector('#insightModal')?.hidden, { timeout: 10000 }).catch(async () => {
+              throw new Error('Insights workspace did not open; page errors: ' + errors.join(' | ') + '; button=' + await page.locator('#insightsBtn').evaluate(el => el.outerHTML));
+            });
+            await page.locator('#insA').waitFor();
+            const first = await page.locator('#insA option').first().getAttribute('value');
+            const second = await page.locator('#insA option').nth(1).getAttribute('value');
+            if (await page.locator('#insA').inputValue() !== first) throw new Error('Default Place A is not the highest-scoring valid cell');
+            if (await page.locator('#insB').inputValue() !== second) throw new Error('Default Place B is not the second-highest valid cell');
+            const compareText = await page.locator('#insightCompare').innerText();
+            if (/\b0th percentile/.test(compareText)) throw new Error('Percentile rank must not display as zero');
+            await page.screenshot({ path: 'screenshots/compare-desktop.png', fullPage: true });
+            await page.locator('#insScenarioTab').click();
+            await page.locator('#insFrom').waitFor();
+            await page.screenshot({ path: 'screenshots/scenarios-desktop.png', fullPage: true });
+            await page.locator('#insEquityTab').click();
+            await page.getByText('Urban equity & access gaps').waitFor();
+            const equityText = await page.locator('#insightCompare').innerText();
+            const equityRows = await page.locator('#insightCompare tbody tr').allInnerTexts();
+            if (equityRows.some(row => row.toLowerCase().includes('unnamed area'))) throw new Error('Equity candidates must use an explicit no-nearby-place label');
+            await page.screenshot({ path: 'screenshots/equity-desktop.png', fullPage: true });
+            await page.locator('#insEquityMapToggle').click();
+            const overlayCount = await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0);
+            if (overlayCount < 1 || overlayCount > 15) throw new Error('Equity map overlay did not select the ranked top 15 cells');
+            await page.screenshot({ path: 'screenshots/equity-map-overlay.png', fullPage: true });
+            await page.locator('#insClose').click();
+            await page.screenshot({ path: 'screenshots/equity-map-visible.png', fullPage: true });
+            await page.locator('#insightsBtn').click();
+            await page.locator('#insEquityMetric').waitFor();
+            await page.locator('#insEquityExport').waitFor();
+            await page.locator('#insEquityMetric').selectOption('parks');
+            await page.waitForFunction(() => {
+              const heading = document.querySelector('#insightCompare .ins-subhead');
+              const markerCount = window.CITYLENS_EQUITY_CELLS?.length || 0;
+              return heading && heading.textContent.toLowerCase().includes('priority screening candidates · parks') && markerCount === 0;
+            }, { timeout: 5000 }).catch(async error => {
+              console.log('Selected equity metric:', await page.locator('#insEquityMetric').inputValue());
+              console.log('Equity heading:', await page.locator('#insightCompare .ins-subhead').innerText().catch(() => 'missing'));
+              console.log('Equity marker count:', await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0));
+              throw error;
+            });
+            await page.screenshot({ path: 'screenshots/equity-parks-desktop.png', fullPage: true });
+            const [equityCsv] = await Promise.all([
+              page.waitForEvent('download'),
+              page.locator('#insEquityExport').click()
+            ]);
+            if (!equityCsv.suggestedFilename().endsWith('.csv')) throw new Error('Equity export did not produce a CSV file');
+            const csvPath = await equityCsv.path();
+            const csvContent = require('fs').readFileSync(csvPath, 'utf8');
+            if (!csvContent.includes('Parks_access_score')) throw new Error('Equity CSV did not reflect the selected access indicator');
+            if (!csvContent.includes('cell_centre_latitude') || !csvContent.includes('cell_centre_longitude')) {
+              throw new Error('Equity CSV must include approximate cell-centre coordinates');
+            }
+            await page.locator('#insEquityMetric').selectOption('overall');
+            const firstEquityCell = await page.locator('#insightCompare tbody tr').first().locator('th').innerText();
+            if (!/Cell #\d+ · -?\d+\.\d{3}, -?\d+\.\d{3}/.test(firstEquityCell)) {
+              throw new Error('Equity candidates must display approximate cell-centre latitude and longitude');
+            }
+            const copyCoords = page.locator('[data-copy-coords]').first();
+            await copyCoords.waitFor();
+            const expectedCoords = await copyCoords.getAttribute('data-copy-coords');
+            await copyCoords.click();
+            const copiedCoords = await page.evaluate(() => navigator.clipboard.readText());
+            if (copiedCoords !== expectedCoords) throw new Error('Copy coordinates action did not copy the selected cell-centre coordinates');
+            await page.locator('[data-equity-locate]').first().waitFor();
+            const locateButton = page.locator('[data-equity-locate]').first();
+            await locateButton.waitFor();
+            const locatedCell = Number(await locateButton.getAttribute('data-equity-locate'));
+            await locateButton.click();
+            await page.waitForFunction((cell) => {
+              const modal = document.querySelector('#insightModal');
+              return modal?.hidden && window.CITYLENS_EQUITY_CELLS?.includes(cell);
+            }, locatedCell, { timeout: 5000 });
+            await page.waitForTimeout(250);
+            await page.screenshot({ path: 'screenshots/equity-focused-map.png', fullPage: true });
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.locator('#insightsBtn').click();
+            await page.locator('#insCompareTab').waitFor();
+            await page.locator('#insCompareTab').click();
+            const mobileTable = page.locator('.ins-tablewrap').first();
+            const mobileFirstHeader = mobileTable.locator('thead th').first();
+            const headerBeforeScroll = await mobileFirstHeader.boundingBox();
+            const hasHorizontalOverflow = await mobileTable.evaluate(el => el.scrollWidth > el.clientWidth);
+            if (!hasHorizontalOverflow) throw new Error('Mobile comparison table should expose horizontal scrolling');
+            await mobileTable.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+            const headerAfterScroll = await mobileFirstHeader.boundingBox();
+            if (!headerBeforeScroll || !headerAfterScroll || Math.abs(headerAfterScroll.x - headerBeforeScroll.x) > 2) {
+              throw new Error('The first comparison-table column must remain pinned during horizontal scrolling');
+            }
+            await mobileTable.evaluate(el => { el.scrollLeft = 0; });
+            await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
+            await page.locator('#insEquityTab').click();
+            const mobileEquityCell = await page.locator('#insightCompare tbody tr').first().locator('th').innerText();
+            if (!/Cell #\d+ · -?\d+\.\d{3}, -?\d+\.\d{3}/.test(mobileEquityCell)) {
+              throw new Error('Mobile equity candidates must retain their cell-centre coordinates');
+            }
+            await page.screenshot({ path: 'screenshots/equity-mobile.png', fullPage: true });
+            await page.goto('https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-ux-v7/?city=jhansi', { waitUntil: 'domcontentloaded' });
+            await page.waitForFunction(() => {
+              const loading = document.querySelector('#loading');
+              const prox = document.querySelector('#proxCtl');
+              const chips = document.querySelector('#chips');
+              const list = document.querySelector('#pList');
+              const city = document.querySelector('#city');
+              return loading && loading.hidden && prox && !prox.hidden && chips && chips.querySelector('button') && list && list.querySelector('li') && city && city.value === 'jhansi';
+            }, { timeout: 30000 });
+            if (await page.locator('#city').inputValue() !== 'jhansi') throw new Error('Second-city preview did not load Jhansi');
+            if (await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0) !== 0) throw new Error('Equity map markers must clear when changing cities');
+            await page.locator('#insightsBtn').click();
+            await page.locator('#insA').waitFor();
+            await page.screenshot({ path: 'screenshots/compare-jhansi.png', fullPage: true });
+            await page.locator('#insClose').click();
+            await page.setViewportSize({ width: 1440, height: 1000 });
+
+            // Exercise every other supported city through the same analysis views.
+            for (const city of ['bengaluru', 'delhi_ncr', 'hyderabad', 'prayagraj']) {
+              await page.goto(url.split('?')[0] + '?city=' + city, { waitUntil: 'domcontentloaded' });
+              await page.waitForFunction((expected) => {
+                const loading = document.querySelector('#loading');
+                const prox = document.querySelector('#proxCtl');
+                const chips = document.querySelector('#chips');
+                const list = document.querySelector('#pList');
+                const selector = document.querySelector('#city');
+                return loading && loading.hidden && prox && !prox.hidden && chips && chips.querySelector('button') &&
+                  list && list.querySelector('li') && selector && selector.value === expected;
+              }, city, { timeout: 30000 });
+              if (await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0) !== 0) {
+                throw new Error('Equity map markers must clear when loading ' + city);
+              }
+              await page.locator('#insightsBtn').click();
+              await page.locator('#insA').waitFor();
+              if (await page.locator('#insA option').count() < 2) {
+                throw new Error(city + ' did not expose enough valid neighbourhood cells for comparison');
+              }
+              await page.screenshot({ path: 'screenshots/compare-' + city + '.png', fullPage: true });
+              await page.locator('#insEquityTab').click();
+              await page.locator('#insEquityMetric').waitFor();
+              const cityEquityText = await page.locator('#insightCompare').innerText();
+              if (!cityEquityText.trim()) throw new Error(city + ' equity view rendered empty content');
+              await page.screenshot({ path: 'screenshots/equity-' + city + '.png', fullPage: true });
+              await page.locator('#insClose').click();
+            }
+            if (errors.length) throw new Error('Browser page errors: ' + errors.join(' | '));
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node /tmp/citylens-smoke.cjs
+
+      - name: Upload preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citylens-urban-intelligence-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
