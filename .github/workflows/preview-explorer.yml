@@ -94,7 +94,14 @@ jobs:
             await page.screenshot({ path: 'screenshots/equity-desktop.png', fullPage: true });
             await page.locator('#insEquityExport').waitFor();
             await page.locator('#insEquityMetric').selectOption('parks');
-            if (!(await page.locator('#insightCompare').innerText()).toLowerCase().includes('priority screening candidates · parks')) throw new Error('Category-specific equity screen did not update to parks');
+            await page.waitForFunction(() => {
+              const heading = document.querySelector('#insightCompare .ins-subhead');
+              return heading && heading.textContent.toLowerCase().includes('priority screening candidates · parks');
+            }, { timeout: 5000 }).catch(async error => {
+              console.log('Selected equity metric:', await page.locator('#insEquityMetric').inputValue());
+              console.log('Equity heading:', await page.locator('#insightCompare .ins-subhead').innerText().catch(() => 'missing'));
+              throw error;
+            });
             await page.screenshot({ path: 'screenshots/equity-parks-desktop.png', fullPage: true });
             const [equityCsv] = await Promise.all([
               page.waitForEvent('download'),
