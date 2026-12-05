@@ -14,7 +14,7 @@
     return Array.from({length:n},(_,i)=>({i,score:P.comp[y]?.[i],name:nearName(S.cells.x[i],S.cells.y[i])}))
       .filter(x=>Number.isFinite(x.score)&&x.score>0&&(!S.cells.valid||S.cells.valid[x.i])).sort((a,b)=>b.score-a.score);
   }
-  function cityPercentile(i){const y=year(),score=P.comp?.[y]?.[i];if(!Number.isFinite(score))return 'Not available';let n=0,le=0;for(let j=0;j<S.cells.x.length;j++){if(S.cells.valid&&!S.cells.valid[j])continue;const v=P.comp[y]?.[j];if(Number.isFinite(v)){n++;if(v<=score)le++;}}return n?Math.round(100*le/n)+'th percentile in city':'Not available';}
+  function cityPercentile(i){const y=year(),score=P.comp?.[y]?.[i];if(!Number.isFinite(score))return 'Not available';let n=0,le=0;for(let j=0;j<S.cells.x.length;j++){if(S.cells.valid&&!S.cells.valid[j])continue;const v=P.comp[y]?.[j];if(Number.isFinite(v)){n++;if(v<=score)le++;}}return n?Math.max(1,Math.round(100*le/n))+'th percentile in city':'Not available';}
   function coverage(label,values){if(!values||typeof values.length!=="number")return "<li>"+esc(label)+": unavailable</li>";let total=0,found=0;for(let i=0;i<S.cells.x.length;i++){if(S.cells.valid&&!S.cells.valid[i])continue;total++;if(Number.isFinite(values[i]))found++;}return "<li>"+esc(label)+": "+(total?Math.round(found/total*100):0)+"% ("+found.toLocaleString("en-IN")+"/"+total.toLocaleString("en-IN")+" cells)</li>";}
   function rows(i){
     const D=P.data,y=year(),d=P.dens,v=a=>Array.isArray(a?.[y])?a[y][i]:null;
@@ -46,7 +46,7 @@
     const host=$("insightCompare");if(!host)return;
     const all=areas();
     if(!all.length){host.innerHTML='<p class="ins-empty">This city has no proximity scores available for comparison.</p>';return;}
-    const q=new URLSearchParams(location.search),pair=(q.get("cmp")||"").split(",").map(Number);
+    const q=new URLSearchParams(location.search),rawPair=q.get("cmp"),pair=rawPair?rawPair.split(",").map(v=>v.trim()===""?NaN:Number(v)):[];
     const valid=i=>all.some(x=>x.i===i),a=valid(pair[0])?pair[0]:all[0].i,b=valid(pair[1])?pair[1]:(all.find(x=>x.i!==a)?.i??a);
     const A=all.find(x=>x.i===a),B=all.find(x=>x.i===b),ra=rows(a),rb=rows(b),cityKey=S.city||$("city")?.value||"",saved=readSaved().filter(x=>x.city===cityKey);
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Compare places</h2><p>Compare accessibility, metro advantage and built form using the same city model.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
@@ -85,7 +85,7 @@
     const winners=[...scored].sort((a,b)=>b.delta-a.delta).slice(0,10);
     const losers=[...scored].sort((a,b)=>a.delta-b.delta).slice(0,10);
     const select=(id,idx)=>'<select id="'+id+'">'+years.map((y,i)=>'<option value="'+i+'" '+(i===idx?'selected':'')+'>'+esc(y.label)+'</option>').join("")+'</select>';
-    const rowsHtml=arr=>arr.map((x,i)=>'<tr><td>'+(i+1)+'</td><th>'+esc(x.name)+'</th><td>'+Math.round(x.from*100)+'</td><td>'+Math.round(x.to*100)+'</td><td class="'+(x.delta>=0?'ins-positive':'ins-negative')+'">'+(x.delta>=0?'+':'')+(x.delta*100).toFixed(1)+'</td><td>'+(x.jobsDelta===null?'—':(x.jobsDelta>=0?'+':'')+fmt(x.jobsDelta))+'</td></tr>').join("");
+    const rowsHtml=arr=>arr.map((x,i)=>'<tr><td>'+(i+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+Math.round(x.from*100)+'</td><td>'+Math.round(x.to*100)+'</td><td class="'+(x.delta>=0?'ins-positive':'ins-negative')+'">'+(x.delta>=0?'+':'')+(x.delta*100).toFixed(1)+'</td><td>'+(x.jobsDelta===null?'—':(x.jobsDelta>=0?'+':'')+fmt(x.jobsDelta))+'</td></tr>').join("");
     const average=scored.reduce((n,x)=>n+x.delta,0)/Math.max(1,scored.length);
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Time-scenario analysis</h2><p>See which neighbourhood cells gain or lose accessibility between two modelled snapshots.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
       '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab" class="on">Time scenarios</button></div>'+
