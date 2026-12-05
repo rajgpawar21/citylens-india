@@ -13,6 +13,10 @@ const S = {
   view: { cx: 0, cy: 0, k: 30 }, W: 0, H: 0, dpr: 1,
   curDx: null, curDy: null, maxDisp: 0, centres: null, raf: 0,
 };
+const THEMES = {
+  dark: { bg: "#0a0f1c", water: "#0f2e47", waterway: "#1a5078", green: "#10261d", minor: "#27324d", tertiary: "#3a4766", secondary: "#6475a0", major: "#d9b25f", rail: "#6f5f9f", metro: "#2ec4b6", text: "#e3e9f7", halo: "rgba(10,15,28,.92)", ghost: "rgba(255,255,255,.16)" },
+  light: { bg: "#f4f1ea", water: "#b9d6ec", waterway: "#8fbbdb", green: "#d6e6cc", minor: "#e1ddd2", tertiary: "#cfc9ba", secondary: "#a9a38f", major: "#c9902c", rail: "#8a7bb8", metro: "#0f8f84", text: "#1b2438", halo: "rgba(244,241,234,.92)", ghost: "rgba(0,0,0,.18)" },
+};
 const COL = {
   bg: "#0a0f1c", water: "#0f2e47", waterway: "#1a5078", green: "#10261d",
   minor: "#27324d", tertiary: "#3a4766", secondary: "#6475a0", major: "#d9b25f",
@@ -215,7 +219,7 @@ function drawTag(text, sx, sy) {
   if (S.deferTags) { S.tagQueue.push([text, sx, sy]); return; }
   ctx.font = "700 12px Inter,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.lineWidth = 3; ctx.strokeStyle = COL.halo; ctx.strokeText(text, sx, sy);
-  ctx.fillStyle = "#fff"; ctx.fillText(text, sx, sy);
+  ctx.fillStyle = COL.text; ctx.fillText(text, sx, sy);
 }
 /* Optional smoothing: render the cell colours at low resolution and scale up with bilinear filtering, which
    interpolates between cell centres (works in every browser, unlike canvas blur filters). Display only: the scores
@@ -290,7 +294,7 @@ function drawLabels() {
   for (const p of S.vec.places) {
     if (k < minK[p.r]) continue;
     warp(p.x, p.y);
-    put(p.n, toSX(WX), toSY(WY), font[p.r], p.r === 0 ? 700 : 500, p.r === 0 ? "#fff" : COL.text);
+    put(p.n, toSX(WX), toSY(WY), font[p.r], p.r === 0 ? 700 : 500, p.r === 0 ? COL.text : COL.text);
   }
   if (k >= 60) for (const st of S.vec.stations) {
     warp(st.x, st.y);
@@ -495,3 +499,21 @@ window.addEventListener("resize", resize);
 })();
 
 $("smooth").onchange = (e) => { S.smooth = e.target.checked; requestDraw(); };
+
+/* ---------- theme ---------- */
+function setTheme(t, save) {
+  if (!THEMES[t]) t = "dark";
+  Object.assign(COL, THEMES[t]);
+  document.documentElement.dataset.theme = t;
+  const cb = document.getElementById("lightTheme"); if (cb) cb.checked = t === "light";
+  if (save) { try { localStorage.setItem("theme", t); } catch (e) {} }
+  if (typeof requestDraw === "function") requestDraw();
+}
+(function () {
+  let t = null;
+  try { t = localStorage.getItem("theme"); } catch (e) {}
+  if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  setTheme(t, false);
+  const cb = document.getElementById("lightTheme");
+  if (cb) cb.onchange = () => setTheme(cb.checked ? "light" : "dark", true);
+})();

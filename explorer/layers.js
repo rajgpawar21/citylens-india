@@ -81,7 +81,7 @@ function dpDraw() {
   const zoom = Math.min(1.8, Math.max(0.8, S.view.k / 40));
   const view = { x0: -40, y0: -40, x1: S.W + 40, y1: S.H + 40 };
   if (DP.on.has("rail") && S.vec) {
-    ctx.fillStyle = "#b39ddb"; ctx.strokeStyle = "#0a0f1c"; ctx.lineWidth = 1.2;
+    ctx.fillStyle = "#b39ddb"; ctx.strokeStyle = COL.bg; ctx.lineWidth = 1.2;
     S.vec.stations.forEach((s, k) => {
       if (s.m) return; warp(s.x, s.y); const sx = toSX(WX), sy = toSY(WY);
       if (sx < view.x0 || sx > view.x1 || sy < view.y0 || sy > view.y1) return;
@@ -111,7 +111,7 @@ function dpDraw() {
   }
   if (DP.focus) {
     const age = performance.now() - DP.focus.t; if (age < 5000) { warp(DP.focus.x, DP.focus.y); const sx = toSX(WX), sy = toSY(WY), r = 10 + 8 * ((age % 900) / 900);
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.2; ctx.globalAlpha = 1 - (age % 900) / 1200; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.strokeStyle = COL.text; ctx.lineWidth = 2.2; ctx.globalAlpha = 1 - (age % 900) / 1200; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
   }
 }
 const dpOrigMetro = drawMetro;

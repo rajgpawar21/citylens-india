@@ -268,10 +268,10 @@ function drawPrices() {
   if (!P.prices) return;
   for (const b of priceBubbles()) {
     ctx.beginPath(); ctx.arc(b.sx, b.sy, b.r, 0, 6.3); ctx.fillStyle = b.col; ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = COL.text; ctx.stroke();
     ctx.font = "700 11.5px Inter,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const t1 = b.p.name, t2 = "₹" + (b.p.price_psf / 1000).toFixed(1) + "k/sf · " + b.p.yield_pct.toFixed(1) + "%";
-    ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = "#fff";
+    ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text;
     const W = ctx.canvas.clientWidth || 800, lx = Math.max(70, Math.min(W - 70, b.sx)), below = b.sy - b.r - 32 < 12;   // keep labels on screen: flip under the dot near the top edge
     const y1 = below ? b.sy + b.r + 14 : b.sy - b.r - 15, y2 = below ? b.sy + b.r + 27 : b.sy - b.r - 3;
     ctx.strokeText(t1, lx, y1); ctx.fillText(t1, lx, y1);
