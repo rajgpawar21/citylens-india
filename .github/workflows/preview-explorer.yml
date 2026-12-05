@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: citylens-urban-intelligence-preview
+  group: citylens-urban-intelligence-preview-v2
   cancel-in-progress: true
 
 jobs:
