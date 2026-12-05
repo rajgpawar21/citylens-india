@@ -101,6 +101,7 @@
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
+    $("insEquityTab").onclick=()=>{activeView="equity";render();};
     $("insFrom").onchange=()=>setScenario(+$("insFrom").value,+$("insTo").value);
     $("insTo").onchange=()=>setScenario(+$("insFrom").value,+$("insTo").value);
     $("insScenarioExport").onclick=()=>{
