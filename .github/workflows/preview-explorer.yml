@@ -79,7 +79,7 @@ jobs:
             if (await page.locator('#insA').inputValue() !== first) throw new Error('Default Place A is not the highest-scoring valid cell');
             if (await page.locator('#insB').inputValue() !== second) throw new Error('Default Place B is not the second-highest valid cell');
             const compareText = await page.locator('#insightCompare').innerText();
-            if (/\\b0th percentile/.test(compareText)) throw new Error('Percentile rank must not display as zero');
+            if (/\b0th percentile/.test(compareText)) throw new Error('Percentile rank must not display as zero');
             await page.screenshot({ path: 'screenshots/compare-desktop.png', fullPage: true });
             await page.locator('#insScenarioTab').click();
             await page.locator('#insFrom').waitFor();
