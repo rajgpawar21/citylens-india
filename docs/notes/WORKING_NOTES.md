@@ -338,3 +338,16 @@ This is a presentation and integration coverage check, not a validation that eac
 **Locator verification result (5 Dec 2026):** The cache-busted preview run passed. Chromium successfully clicked a ranked candidate, verified the modal closed and the selected cell remained in the overlay, then captured `equity-focused-map.png`. Visual inspection confirms the map recentres and zooms to the selected north-eastern Pune candidate while preserving the numbered top-15 markers. The same run completed the 390 px sticky-column check and the comparison/equity checks for all six supported cities. The latest syntax and Python test workflow also passed. Preview workflow: run 47539567191. Validation: run 47539586874. Latest production code remains isolated on `feature/urban-intelligence-suite`; PR #3 is still draft and `main` is unchanged.
 
 **Next iteration:** Improve the way cells without nearby place names are identified. Consider exposing their local grid coordinates or adding a compact cell-detail action, but only after confirming the coordinate reference and map projection. Do not imply that unnamed grid cells are named neighbourhoods.
+
+
+## Equity candidate coordinate identification (5 Dec 2026)
+
+**Observed:** The locator zooms to a candidate, but cells with no nearby named place still show only a numeric cell index. That is not sufficient when a user wants to cite or independently revisit the grid cell.
+
+**Coordinate basis confirmed:** `traveltime/geo.py` defines the grid in a local equirectangular kilometre frame. Its inverse is `lon = lon0 + x / (111.320 × cos(lat0))` and `lat = lat0 + y / 110.574`, using the city's `meta.json lonlat0`. These are approximate WGS84 cell-centre coordinates, not street addresses or surveyed positions.
+
+**Change:** The equity candidate table now prints the cell-centre latitude and longitude alongside the cell index, rounded to three decimals to avoid implying street-level precision. The CSV export includes separate `cell_centre_latitude` and `cell_centre_longitude` columns for every evaluated cell.
+
+**Regression guard:** The preview browser workflow now checks that the exported Parks CSV contains both coordinate headers, in addition to the selected metric header. The existing Locate test continues to verify map recentering and ranked markers.
+
+**Next:** Review the coordinate display on desktop and mobile, verify the latest CSV and browser artifacts, and keep the branch isolated from `main`.
