@@ -299,7 +299,7 @@ Checks run on every city (headless browser): the Overall score in the viewer equ
 
 ## Urban Intelligence Suite — mobile QA follow-up (5 Dec 2026)
 
-**Observed:** The Chromium preview run passed on the v5 branch preview. Visual inspection of `compare-mobile.png` at 390 px showed that the comparison table is wider than the viewport, as intended, but the first indicator column was not consistently pinned for every table row type. The prior selector covered first-child header cells and body row headers only; scenario and equity rows can begin with a data cell.
+**Observed:** The Chromium preview run passed on the v6 branch preview. Visual inspection of `compare-mobile.png` at 390 px showed that the comparison table is wider than the viewport, as intended, but the first indicator column was not consistently pinned for every table row type. The prior selector covered first-child header cells and body row headers only; scenario and equity rows can begin with a data cell.
 
 **Change:** The mobile CSS now pins the first cell of every table body row, regardless of whether that cell is a `th` or `td`, while retaining horizontal overflow and adding a subtle edge shadow. The first header cell remains above the body cells in the stacking order.
 
@@ -351,3 +351,6 @@ This is a presentation and integration coverage check, not a validation that eac
 **Regression guard:** The preview browser workflow now checks that the exported Parks CSV contains both coordinate headers, in addition to the selected metric header. The existing Locate test continues to verify map recentering and ranked markers.
 
 **Next:** Review the coordinate display on desktop and mobile, verify the latest CSV and browser artifacts, and keep the branch isolated from `main`.
+
+
+**Preview cache isolation:** The coordinate-display run showed that the deployed JavaScript could be newer than the HTML actually loaded by the headless browser. The Pages branch contained the coordinate-aware script and the HTML asset token had been bumped, but the v5 preview path still served an older HTML document at the CDN edge. The preview destination and test URL are therefore moving to a fresh `urban-intelligence-suite-v6` path. This invalidates the stale page-level cache as well as the script cache. The production `/explorer/` path remains untouched.
