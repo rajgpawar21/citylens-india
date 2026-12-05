@@ -96,6 +96,10 @@ jobs:
             const overlayCount = await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0);
             if (overlayCount < 1 || overlayCount > 15) throw new Error('Equity map overlay did not select the ranked top 15 cells');
             await page.screenshot({ path: 'screenshots/equity-map-overlay.png', fullPage: true });
+            await page.locator('#insClose').click();
+            await page.screenshot({ path: 'screenshots/equity-map-visible.png', fullPage: true });
+            await page.locator('#insightsBtn').click();
+            await page.locator('#insEquityMetric').waitFor();
             await page.locator('#insEquityExport').waitFor();
             await page.locator('#insEquityMetric').selectOption('parks');
             await page.waitForFunction(() => {
