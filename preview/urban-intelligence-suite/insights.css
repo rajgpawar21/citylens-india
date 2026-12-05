@@ -32,3 +32,6 @@
 .ins-coverage p{color:#879bb5;line-height:1.45;margin:8px 0}
 .ins-coverage ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;padding-left:17px;margin:8px 0 2px}
 @media(max-width:650px){.ins-coverage ul{grid-template-columns:1fr}}
+
+#insightCompare button:focus-visible,#insightCompare select:focus-visible{outline:2px solid #79cfc3;outline-offset:2px}
+.ins-table tbody th small{font-variant-numeric:tabular-nums;letter-spacing:.02em}
