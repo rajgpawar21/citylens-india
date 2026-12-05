@@ -295,3 +295,16 @@ Layout follows what well-regarded map products do: the map fills the screen, one
 - Cities with no metro (Jhansi, Prayagraj) drop the metro pillar from Overall instead of scoring it zero (fixed 5 Dec 2026; earlier builds capped them near 0.31).
 
 Checks run on every city (headless browser): the Overall score in the viewer equals the formula recomputed outside the page (max error 3e-8); top-area scores match the build CSV; every tab and layer draws and has a legend; first and last year and change mode work; every data point lies inside the map grid and hovers with its name; corridor aggregates equal an independent recomputation from the JSON; putting all weight on one factor ranks corridors by that factor.
+
+
+## Urban Intelligence Suite — mobile QA follow-up (5 Dec 2026)
+
+**Observed:** The Chromium preview run passed on the v5 branch preview. Visual inspection of `compare-mobile.png` at 390 px showed that the comparison table is wider than the viewport, as intended, but the first indicator column was not consistently pinned for every table row type. The prior selector covered first-child header cells and body row headers only; scenario and equity rows can begin with a data cell.
+
+**Change:** The mobile CSS now pins the first cell of every table body row, regardless of whether that cell is a `th` or `td`, while retaining horizontal overflow and adding a subtle edge shadow. The first header cell remains above the body cells in the stacking order.
+
+**Regression guard:** The preview workflow now checks at a 390 px viewport that the comparison table actually overflows horizontally and that the first header cell's screen position remains fixed after setting the scroll container to its far-right position. The browser check resets the scroll position before saving the mobile screenshot.
+
+**Why:** Keep the row/indicator context visible while users inspect the second neighbourhood's values on narrow screens. This is a presentation-only change; it does not alter score calculations, cell rankings, source data or the production explorer.
+
+**Next:** Review the new workflow result and screenshot artifact. If the mobile test passes, continue with a multi-city coverage audit and clearer map-cell identification for equity candidates. Keep the branch isolated from `main` until the release checklist is complete.
