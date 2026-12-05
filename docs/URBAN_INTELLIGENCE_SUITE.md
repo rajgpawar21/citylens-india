@@ -96,6 +96,18 @@ Important caveats:
 - Coverage percentages indicate whether a value exists for a grid cell; they do not certify accuracy, freshness or representativeness.
 - Density and built-form coverage varies by city. Optional fields should not be presented as universally available.
 
+## 6. Previewing this branch
+
+The feature branch has an isolated GitHub Pages preview at:
+
+`https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite/`
+
+The preview workflow publishes only the `web/` directory from `feature/urban-intelligence-suite` into the `preview/urban-intelligence-suite/` folder on the Pages publishing branch. It does not update `main` or overwrite the production `/explorer/` path.
+
+Every relevant branch push also runs a Chromium smoke test against the deployed preview. The test captures desktop explorer, desktop comparison, desktop time-scenario and mobile comparison screenshots as a GitHub Actions artifact named `citylens-urban-intelligence-screenshots` (retained for 14 days). Open the Actions run for **Preview Urban Intelligence Explorer** and download that artifact to inspect the captured views.
+
+The browser check verifies that the explorer finishes loading, the comparison workspace opens, both place selectors render, the time-scenario view renders, and the page emits no uncaught JavaScript errors. It is a useful automated regression check, not a substitute for a human review of map quality, data interpretation or every supported city.
+
 ## 6. Execution steps
 
 ### Run locally
