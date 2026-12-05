@@ -6,6 +6,11 @@ on:
     paths:
       - "web/**"
       - ".github/workflows/preview-urban-intelligence-ux.yml"
+  pull_request:
+    branches: ["feature/urban-intelligence-suite"]
+    paths:
+      - "web/**"
+      - ".github/workflows/preview-urban-intelligence-ux.yml"
   workflow_dispatch:
 
 permissions:
