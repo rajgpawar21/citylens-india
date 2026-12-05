@@ -114,9 +114,9 @@ Important caveats:
 
 The feature branch has an isolated GitHub Pages preview at:
 
-`https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v5/`
+`https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v6/`
 
-The preview workflow publishes only the `web/` directory from `feature/urban-intelligence-suite` into the `preview/urban-intelligence-suite-v5/` folder on the Pages publishing branch. It does not update `main` or overwrite the production `/explorer/` path.
+The preview workflow publishes only the `web/` directory from `feature/urban-intelligence-suite` into the `preview/urban-intelligence-suite-v6/` folder on the Pages publishing branch. It does not update `main` or overwrite the production `/explorer/` path.
 
 Every relevant branch push also runs a Chromium smoke test against the deployed preview. The test captures desktop explorer, desktop comparison, desktop time-scenario and mobile comparison screenshots as a GitHub Actions artifact named `citylens-urban-intelligence-screenshots` (retained for 14 days). Open the Actions run for **Preview Urban Intelligence Explorer** and download that artifact to inspect the captured views.
 
