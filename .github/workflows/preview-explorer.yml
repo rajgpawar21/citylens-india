@@ -29,7 +29,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: web
-          destination_dir: preview/urban-intelligence-suite
+          destination_dir: preview/urban-intelligence-suite-v2
           keep_files: true
 
       - uses: actions/setup-node@v4
@@ -51,7 +51,7 @@ jobs:
             const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            const url = 'https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite/?city=pune';
+            const url = 'https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v2/?city=pune';
             let loaded = false;
             for (let attempt = 0; attempt < 18; attempt++) {
               try {
@@ -87,7 +87,7 @@ jobs:
             await page.setViewportSize({ width: 390, height: 844 });
             await page.locator('#insCompareTab').click();
             await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
-            await page.goto('https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite/?city=jhansi', { waitUntil: 'domcontentloaded' });
+            await page.goto('https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v2/?city=jhansi', { waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => {
               const loading = document.querySelector('#loading');
               const prox = document.querySelector('#proxCtl');
