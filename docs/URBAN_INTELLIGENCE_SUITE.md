@@ -77,7 +77,7 @@ This is a comparison of already computed snapshots, including snapshots marked a
 
 ### 4.3 Urban equity and access-gap screening
 
-- Evaluate cells with both a valid current access score and a positive population-density observation.
+- Evaluate cells with both a valid access score and a positive population-density observation. The access indicator can be the overall composite or an individual daily-life category such as dining, parks or malls.
 - Define high population exposure as the top quartile of observed population density and low access as the bottom quartile of the comparable CityLens score distribution.
 - Rank cells meeting both conditions using a transparent screening index: population-density rank × (1 − normalised access score).
 - Show the thresholds, evaluated-cell count and the highest-ranked candidates; export all evaluated cells with the underlying values and flags.
