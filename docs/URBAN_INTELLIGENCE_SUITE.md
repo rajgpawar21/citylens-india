@@ -204,7 +204,11 @@ These are potential next phases, not claims about current functionality:
 
 Do not add these as superficial UI toggles. Each should be implemented only when its data and method can support the claim.
 
-## 10. Release criteria
+## 10. UX refresh branch
+
+The dedicated presentation pass is tracked separately on `feature/urban-intelligence-ux`. It aligns the workspace with the main explorer visual system, introduces data-grounded comparison, scenario-distribution and equity-threshold charts, and provides an isolated v7 preview. See [Urban Intelligence UX refresh](URBAN_INTELLIGENCE_UX.md) for design references, visualisation inventory, preview URL and QA checklist. The UX branch does not change `main` or production `/explorer/`.
+
+## 11. Release criteria
 
 Before merging into \`main\`:
 
