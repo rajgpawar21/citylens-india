@@ -134,13 +134,13 @@
     const top=candidates.slice(0,15);
     const overlayActive=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
     const metricOptions=['overall',...(P.data.categories||[])].map(k=>'<option value="'+esc(k)+'" '+(k===equityMetric?'selected':'')+'>'+(k==='overall'?'Overall accessibility':esc(k.charAt(0).toUpperCase()+k.slice(1)))+'</option>').join('');
-    const rowsHtml=top.length?top.map((x,k)=>'<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td></tr>').join(""):'<tr><td colspan="5">No cells meet both thresholds for this snapshot.</td></tr>';
+    const rowsHtml=top.length?top.map((x,k)=>'<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td><td><button type="button" class="ins-locate" data-equity-locate="'+x.i+'" aria-label="Locate cell '+x.i+' on map">Locate</button></td></tr>').join(""):'<tr><td colspan="6">No cells meet both thresholds for this snapshot.</td></tr>';
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak '+(equityMetric==="overall"?"overall access to jobs, daily-life destinations and metro":"access to "+metricLabel.toLowerCase())+'.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
       '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab">Time scenarios</button><button id="insEquityTab" class="on">Equity gaps</button></div>'+
       '<div class="ins-selects"><label>Access indicator<select id="insEquityMetric">'+metricOptions+'</select></label></div>'+
       '<div class="ins-scoregrid"><article><span>High-exposure / low-access cells</span><strong>'+candidates.length.toLocaleString("en-IN")+'</strong><small>Top population-density quartile and bottom access-score quartile</small></article><article><span>Cells evaluated</span><strong>'+observed.length.toLocaleString("en-IN")+'</strong><small>Positive population-density values with valid access scores</small></article></div>'+
       '<div class="ins-meta"><span>Access snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population input: static density raster</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
-      '<h3 class="ins-subhead">Priority screening candidates · '+esc(metricLabel)+'</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
+      '<h3 class="ins-subhead">Priority screening candidates · '+esc(metricLabel)+'</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th><th>Map</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
       '<div class="ins-actions"><button id="insEquityMapToggle">'+(overlayActive?'Hide map markers':'Show top 15 on map')+'</button><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
       '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses the static population-density raster and the selected CityLens access indicator; population density is not re-estimated for each year. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
     $("insClose").onclick=close;
@@ -159,6 +159,18 @@
       const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
       const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
     };
+    host.querySelectorAll("[data-equity-locate]").forEach(btn=>btn.onclick=()=>{
+      const i=Number(btn.dataset.equityLocate);
+      if(!Number.isInteger(i)||!S.cells||i<0||i>=S.cells.x.length)return;
+      window.CITYLENS_EQUITY_CELLS=top.map(x=>x.i);
+      const k=S.view.k=Math.max(S.view.k,55),phone=S.W<720,padL=phone?0:368,topPad=phone?104:64,bottom=phone?0:84;
+      const collapsed=$("panel").classList.contains("collapsed");
+      const availH=phone?(collapsed?S.H-topPad-150:S.H*.5-topPad):S.H-topPad-bottom;
+      S.view.cx=S.cells.x[i]-padL/2/k;
+      S.view.cy=S.cells.y[i]+(topPad+availH/2-S.H/2)/k;
+      close();
+      if(typeof requestDraw==="function")requestDraw();
+    });
   }
   function setScenario(from,to){const u=new URL(location.href);u.searchParams.set("from",from);u.searchParams.set("to",to);history.replaceState(null,"",u);render();}
   function setPair(a,b){const u=new URL(location.href);u.searchParams.set("cmp",a+","+b);history.replaceState(null,"",u);render();}
