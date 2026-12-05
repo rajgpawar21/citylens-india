@@ -2,9 +2,24 @@ name: Validate explorer
 on:
   push:
     branches: ["**"]
+    paths:
+      - "web/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/validate-explorer.yml"
   pull_request:
+    paths:
+      - "web/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/validate-explorer.yml"
 permissions:
   contents: read
+concurrency:
+  group: explorer-validation-\${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
