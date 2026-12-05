@@ -137,7 +137,7 @@
     const coordText=x=>{const c=cellCoord(x);return c.lat.toFixed(3)+", "+c.lon.toFixed(3);};
     const overlayActive=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
     const metricOptions=['overall',...(P.data.categories||[])].map(k=>'<option value="'+esc(k)+'" '+(k===equityMetric?'selected':'')+'>'+(k==='overall'?'Overall accessibility':esc(k.charAt(0).toUpperCase()+k.slice(1)))+'</option>').join('');
-    const rowsHtml=top.length?top.map((x,k)=>'<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+' · '+coordText(x)+'</small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td><td><button type="button" class="ins-locate" data-equity-locate="'+x.i+'" aria-label="Locate cell '+x.i+' on map">Locate</button></td></tr>').join(""):'<tr><td colspan="6">No cells meet both thresholds for this snapshot.</td></tr>';
+    const rowsHtml=top.length?top.map((x,k)=>{const c=cellCoord(x),coords=c.lat.toFixed(3)+", "+c.lon.toFixed(3);return '<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+' · '+coordText(x)+' <button type="button" class="ins-copy-coords" data-copy-coords="'+c.lat.toFixed(6)+', '+c.lon.toFixed(6)+'" aria-label="Copy coordinates for cell '+x.i+'">Copy</button></small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td><td><button type="button" class="ins-locate" data-equity-locate="'+x.i+'" aria-label="Locate cell '+x.i+' on map">Locate</button></td></tr>';}).join(""):'<tr><td colspan="6">No cells meet both thresholds for this snapshot.</td></tr>';
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak '+(equityMetric==="overall"?"overall access to jobs, daily-life destinations and metro":"access to "+metricLabel.toLowerCase())+'.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
       '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab">Time scenarios</button><button id="insEquityTab" class="on">Equity gaps</button></div>'+
       '<div class="ins-selects"><label>Access indicator<select id="insEquityMetric">'+metricOptions+'</select></label></div>'+
@@ -162,7 +162,7 @@
       const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
       const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
     };
-    host.querySelectorAll("[data-equity-locate]").forEach(btn=>btn.onclick=()=>{
+    host.querySelectorAll("[data-copy-coords]").forEach(btn=>btn.onclick=async()=>{const value=btn.dataset.copyCoords;try{await navigator.clipboard.writeText(value);notify("Approximate cell-centre coordinates copied");}catch(e){notify("Clipboard unavailable; coordinates: "+value);}});\n    host.querySelectorAll("[data-equity-locate]").forEach(btn=>btn.onclick=()=>{
       const i=Number(btn.dataset.equityLocate);
       if(!Number.isInteger(i)||!S.cells||i<0||i>=S.cells.x.length)return;
       window.CITYLENS_EQUITY_CELLS=top.map(x=>x.i);
