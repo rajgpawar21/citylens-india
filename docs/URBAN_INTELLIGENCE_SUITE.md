@@ -12,7 +12,8 @@ Move CityLens from a map-first urban accessibility explorer towards a coherent u
 2. compare two neighbourhood cells on a consistent set of indicators;
 3. inspect how accessibility changes between modelled years and planned snapshots;
 4. retain and share useful comparisons;
-5. export transparent, reproducible tables for further analysis.
+5. export transparent, reproducible tables for further analysis;
+6. screen for populated neighbourhoods with relatively weak modelled accessibility.
 
 The product should remain grounded in CityLens's own data and methods. It should not become a collection of unrelated dashboards, speculative real-estate valuations or synthetic scenario outputs.
 
@@ -72,6 +73,17 @@ The feature's code is additive: \`web/insights.js\`, \`web/insights.css\`, a sma
 - Share the selected baseline and comparison snapshots in the URL.
 
 This is a comparison of already computed snapshots, including snapshots marked as planned/scenario in the source data. It is not a new transport simulation and does not estimate the impact of an arbitrary user-drawn station, road or amenity.
+
+
+### 4.3 Urban equity and access-gap screening
+
+- Evaluate cells with both a valid current access score and a positive population-density observation.
+- Define high population exposure as the top quartile of observed population density and low access as the bottom quartile of the comparable CityLens score distribution.
+- Rank cells meeting both conditions using a transparent screening index: population-density rank × (1 − normalised access score).
+- Show the thresholds, evaluated-cell count and the highest-ranked candidates; export all evaluated cells with the underlying values and flags.
+- Keep this view separate from any claim about poverty, deprivation, service quality or individual vulnerability.
+
+The screen is a relative prioritisation aid, not a population-weighted beneficiary estimate. Cells with zero or missing population-density values are excluded. Coverage and source quality therefore constrain interpretation, and the same thresholds are recalculated for each city and selected snapshot.
 
 ## 5. Metric definitions and interpretation
 
