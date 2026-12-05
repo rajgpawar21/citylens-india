@@ -59,7 +59,9 @@ jobs:
                 await page.waitForFunction(() => {
                   const loading = document.querySelector('#loading');
                   const prox = document.querySelector('#proxCtl');
-                  return loading && loading.hidden && prox && !prox.hidden;
+                  const chips = document.querySelector('#chips');
+                  const list = document.querySelector('#pList');
+                  return loading && loading.hidden && prox && !prox.hidden && chips && chips.querySelector('button') && list && list.querySelector('li');
                 }, { timeout: 30000 });
                 loaded = true;
                 break;
@@ -91,8 +93,10 @@ jobs:
             await page.waitForFunction(() => {
               const loading = document.querySelector('#loading');
               const prox = document.querySelector('#proxCtl');
+              const chips = document.querySelector('#chips');
+              const list = document.querySelector('#pList');
               const city = document.querySelector('#city');
-              return loading && loading.hidden && prox && !prox.hidden && city && city.value === 'jhansi';
+              return loading && loading.hidden && prox && !prox.hidden && chips && chips.querySelector('button') && list && list.querySelector('li') && city && city.value === 'jhansi';
             }, { timeout: 30000 });
             if (await page.locator('#city').inputValue() !== 'jhansi') throw new Error('Second-city preview did not load Jhansi');
             await page.locator('#insightsBtn').click();
