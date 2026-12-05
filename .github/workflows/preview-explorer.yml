@@ -58,8 +58,9 @@ jobs:
                 await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
                 await page.waitForFunction(() => {
                   const loading = document.querySelector('#loading');
-                  return loading && loading.hidden;
-                }, { timeout: 15000 });
+                  const prox = document.querySelector('#proxCtl');
+                  return loading && loading.hidden && prox && !prox.hidden;
+                }, { timeout: 30000 });
                 loaded = true;
                 break;
               } catch (error) {
