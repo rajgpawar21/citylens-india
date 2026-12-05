@@ -372,3 +372,6 @@ This is a presentation and integration coverage check, not a validation that eac
 **Scope:** No scoring, ranking, projection or map geometry changes. The coordinate remains an approximate inverse-projected grid-cell centre. The branch preview stays isolated at `preview/urban-intelligence-suite-v6/`; production `/explorer/` and `main` remain untouched.
 
 **Next:** Review the browser run and inspect the updated equity desktop/mobile screenshots, including whether the compact Copy affordance wraps cleanly at 390 px.
+
+
+**Verification result (5 Dec 2026):** The first preview attempt exposed a literal escaped newline in the new handler; this was corrected before the successful run. The hardened browser workflow now waits for the insights module to register before opening the modal and reports startup diagnostics on failure. Preview run 47542350940 passed, including the clipboard round-trip assertion, candidate Locate action, six-city coverage, mobile sticky-column check and screenshot capture. Validation run 47542350869 passed JavaScript syntax checks and the Python test suite. The published v6 preview contains the updated `insights.js` and `insights.css`; production `/explorer/` and `main` remain untouched.
