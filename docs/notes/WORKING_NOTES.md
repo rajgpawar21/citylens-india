@@ -359,3 +359,16 @@ This is a presentation and integration coverage check, not a validation that eac
 **Latest v6 QA result (5 Dec 2026):** Preview workflow 47540644784 passed on the isolated `urban-intelligence-suite-v6` path. Its screenshots include `equity-desktop.png`, `equity-mobile.png`, `equity-focused-map.png`, and comparison/equity views for the four additional cities. The coordinate label is visible on desktop and mobile. The preview workflow also checks the exported CSV coordinate headers, mobile sticky first-column behaviour, the Locate action, and all six city datasets. Validation workflow 47540644818 passed JavaScript syntax checks and Python tests. Production `/explorer/` remains untouched; PR #3 remains draft.
 
 **Next iteration:** Consider a copy-coordinates affordance or a compact cell-detail panel, but keep the distinction between grid-cell references and named places explicit. No additional map or scoring assumptions should be introduced without checking the source data.
+
+
+## Equity candidate coordinate copy (5 Dec 2026)
+
+**User task:** Make approximate grid-cell coordinates easy to reuse outside CityLens without implying that they are postal addresses or named places.
+
+**Change:** Each ranked equity candidate now has a compact Copy control beside its displayed three-decimal cell-centre coordinate. The clipboard payload keeps six decimal places for a more useful map-search handoff while the visible label remains rounded to three decimals. If clipboard permission is unavailable, the UI displays the coordinate string in its existing notification area rather than claiming it was copied.
+
+**Regression guard:** The deployed Chromium preview grants clipboard permissions, clicks the first candidate's Copy control and reads the clipboard back. The test compares the copied value with the candidate's explicit data attribute before continuing to the Locate action and mobile checks.
+
+**Scope:** No scoring, ranking, projection or map geometry changes. The coordinate remains an approximate inverse-projected grid-cell centre. The branch preview stays isolated at `preview/urban-intelligence-suite-v6/`; production `/explorer/` and `main` remain untouched.
+
+**Next:** Review the browser run and inspect the updated equity desktop/mobile screenshots, including whether the compact Copy affordance wraps cleanly at 390 px.
