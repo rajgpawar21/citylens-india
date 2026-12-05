@@ -163,13 +163,13 @@ function draw() {
   ctx.strokeStyle = COL.metro; ctx.lineWidth = 2.4 * z; strokeLayer(S.vec.metro, vb, true);
 
   drawCellsLayer();
-  drawEquityOverlay();
 
   if ($("ghost").checked && S.t > 0.02) {
     ctx.setLineDash([2, 4]); ctx.strokeStyle = COL.ghost; ctx.lineWidth = 1;
     strokeLayer(S.vec.roads.major, vb, false); ctx.setLineDash([]);
   }
   ctx.strokeStyle = COL.major; ctx.lineWidth = 2.0 * z; strokeLayer(S.vec.roads.major, vb, true);
+  drawEquityOverlay();
 
   if ($("labels").checked) drawLabels();
   updateScale();
