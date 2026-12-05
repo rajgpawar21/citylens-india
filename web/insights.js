@@ -64,7 +64,7 @@
     $("insExport").onclick=()=>{const data=[["Indicator",A.name,B.name],...ra.map((r,i)=>[r[0],r[1],rb[i][1]])];const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download="citylens-"+(S.city||"city")+"-comparison.csv";link.click();URL.revokeObjectURL(url);};
     $("insShare").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("cmp",a+","+b);try{await navigator.clipboard.writeText(u.href);notify("Comparison link copied");}catch(e){notify("Copy the address bar to share this comparison");}};
     host.querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>setPair(saved[+btn.dataset.open].a,saved[+btn.dataset.open].b));
-    host.querySelectorAll("[data-remove]").forEach(btn=>btn.onclick=()=>{const arr=readSaved();arr.splice(+btn.dataset.remove,1);localStorage.setItem(KEY,JSON.stringify(arr));render();});
+    host.querySelectorAll("[data-remove]").forEach(btn=>btn.onclick=()=>{const arr=readSaved(),idx=arr.findIndex((x,k)=>x.city===cityKey&&saved.indexOf(x)===+btn.dataset.remove);if(idx>=0)arr.splice(idx,1);localStorage.setItem(KEY,JSON.stringify(arr));render();});
   }
   function renderScenario(){
     const host=$("insightCompare");if(!host)return;
@@ -73,8 +73,8 @@
     const q=new URLSearchParams(location.search);
     const baseDefault=Math.max(0,years.findIndex(y=>!y.scenario));
     const futureDefault=Math.max(0,years.length-1);
-    const base=Math.max(0,Math.min(years.length-1,Number(q.get("from")??baseDefault)));
-    const future=Math.max(0,Math.min(years.length-1,Number(q.get("to")??futureDefault)));
+    const rawBase=Number(q.get("from")??baseDefault),base=Number.isFinite(rawBase)?Math.max(0,Math.min(years.length-1,Math.trunc(rawBase))):baseDefault;
+    const rawFuture=Number(q.get("to")??futureDefault),future=Number.isFinite(rawFuture)?Math.max(0,Math.min(years.length-1,Math.trunc(rawFuture))):futureDefault;
     const scored=all.map(x=>({ ...x,from:P.comp[base]?.[x.i],to:P.comp[future]?.[x.i],jobsFrom:D.jobs30?.[base]?.[x.i],jobsTo:D.jobs30?.[future]?.[x.i] }))
       .filter(x=>Number.isFinite(x.from)&&Number.isFinite(x.to))
       .map(x=>({...x,delta:x.to-x.from,jobsDelta:Number.isFinite(x.jobsFrom)&&Number.isFinite(x.jobsTo)?x.jobsTo-x.jobsFrom:null}));
@@ -114,7 +114,7 @@
     $("insightsBtn").onclick=open;
     $("insightModal").addEventListener("click",e=>{if(e.target===$("insightModal"))close();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
-    if(["cmp","from","to"].some(k=>new URLSearchParams(location.search).has(k)))open();
+    const params=new URLSearchParams(location.search);if(params.has("from")||params.has("to"))activeView="scenario";if(["cmp","from","to"].some(k=>params.has(k)))open();
   }
   if(typeof uiSync==="function"){const originalUiSync=uiSync;uiSync=function(){originalUiSync();render();};}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
