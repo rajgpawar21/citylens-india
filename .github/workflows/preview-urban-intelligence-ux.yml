@@ -5,7 +5,7 @@ on:
     branches: ["feature/urban-intelligence-ux"]
     paths:
       - "web/**"
-      - ".github/workflows/preview-explorer.yml"
+      - ".github/workflows/preview-urban-intelligence-ux.yml"
   workflow_dispatch:
 
 permissions:
