@@ -83,7 +83,7 @@ jobs:
             await browser.close();
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
-          node /tmp/citylens-smoke.cjs
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node /tmp/citylens-smoke.cjs
 
       - name: Upload preview screenshots
         if: always()
