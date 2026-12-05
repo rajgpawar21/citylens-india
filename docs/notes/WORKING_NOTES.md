@@ -317,3 +317,14 @@ The repository currently contains six supported city datasets with proximity out
 This is a presentation and integration coverage check, not a validation that each city's source data is equally complete or comparable. The equity workspace is expected to show its explicit missing/insufficient-data message where population-density coverage is inadequate; the test checks that the view renders rather than forcing a positive candidate count.
 
 **Next:** Wait for the six-city preview run. Review any city-specific layout/data issue revealed by the screenshots. Keep all changes additive and the production explorer untouched.
+
+
+## Equity candidate map locator (5 Dec 2026)
+
+**Observed:** The six-city browser run rendered comparison and equity workspaces in Bengaluru, Delhi NCR, Hyderabad, Jhansi, Prayagraj and Pune. The candidate list is useful for ranking, but users still had to infer a candidate's position from the numbered top-15 map overlay. Some cells have no nearby named place, and several cities have multiple grid cells associated with the same nearby locality label. The cell index is therefore an important unique identifier.
+
+**Change:** Each equity candidate row now has a Locate action. It activates the ranked top-15 markers, recentres the map on the selected grid cell, applies a useful zoom floor and closes the analysis workspace so the user can inspect the map. The row retains its cell index even when the nearest-place label is absent or repeated.
+
+**Regression guard:** The preview workflow clicks the first candidate's Locate action, verifies that the analysis modal closes and that the selected cell remains in the marker set, then captures an equity-focused map screenshot. The action changes only map view state; it does not change access scores, candidate ranking or source data.
+
+**Next:** Review the locator screenshot and run syntax/Python/browser checks on the latest head. Keep the branch isolated from `main`.
