@@ -41,3 +41,7 @@
   .ins-table thead th:first-child,.ins-table tbody tr > :first-child{position:sticky;left:0;z-index:1;background:#17253a;box-shadow:5px 0 8px -7px #000}
   .ins-table thead th:first-child{z-index:2;background:#1b2a40}
 }
+
+.ins-locate{background:#203a50;border:1px solid #4b7180;color:#b5f2e8;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ins-locate:hover{border-color:#79cfc3;background:#28495f}
+#insightCompare .ins-locate:focus-visible{outline:2px solid #79cfc3;outline-offset:2px}
