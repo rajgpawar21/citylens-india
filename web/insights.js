@@ -139,13 +139,19 @@
       '<div class="ins-scoregrid"><article><span>High-exposure / low-access cells</span><strong>'+candidates.length.toLocaleString("en-IN")+'</strong><small>Top population-density quartile and bottom access-score quartile</small></article><article><span>Cells evaluated</span><strong>'+observed.length.toLocaleString("en-IN")+'</strong><small>Positive population-density values with valid access scores</small></article></div>'+
       '<div class="ins-meta"><span>Access snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population input: static density raster</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
       '<h3 class="ins-subhead">Priority screening candidates · '+esc(metricLabel)+'</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
-      '<div class="ins-actions"><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
+      '<div class="ins-actions"><button id="insEquityMapToggle">Show top 15 on map</button><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
       '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses the static population-density raster and the selected CityLens access indicator; population density is not re-estimated for each year. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
     $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;renderEquity();};
+    $("insEquityMapToggle").onclick=()=>{
+      const active=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length;
+      window.CITYLENS_EQUITY_CELLS=active?[]:top.map(x=>x.i);
+      $("insEquityMapToggle").textContent=active?"Show top 15 on map":"Hide map markers";
+      if(typeof requestDraw==="function")requestDraw();
+    };
     $("insEquityExport").onclick=()=>{
       const data=[["cell_index","neighbourhood","population_density_per_km2",metricLabel+"_access_score","population_density_rank","screening_index","high_population_quartile","low_access_quartile"],...ranked.map(x=>[x.i,x.name,x.pop,x.score,x.popRank,x.priority,x.highPop,x.lowAccess])];
       const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
