@@ -149,6 +149,36 @@ jobs:
             await page.locator('#insightsBtn').click();
             await page.locator('#insA').waitFor();
             await page.screenshot({ path: 'screenshots/compare-jhansi.png', fullPage: true });
+            await page.locator('#insClose').click();
+
+            // Exercise every other supported city through the same analysis views.
+            for (const city of ['bengaluru', 'delhi_ncr', 'hyderabad', 'prayagraj']) {
+              await page.goto(url.split('?')[0] + '?city=' + city, { waitUntil: 'domcontentloaded' });
+              await page.waitForFunction((expected) => {
+                const loading = document.querySelector('#loading');
+                const prox = document.querySelector('#proxCtl');
+                const chips = document.querySelector('#chips');
+                const list = document.querySelector('#pList');
+                const selector = document.querySelector('#city');
+                return loading && loading.hidden && prox && !prox.hidden && chips && chips.querySelector('button') &&
+                  list && list.querySelector('li') && selector && selector.value === expected;
+              }, city, { timeout: 30000 });
+              if (await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0) !== 0) {
+                throw new Error('Equity map markers must clear when loading ' + city);
+              }
+              await page.locator('#insightsBtn').click();
+              await page.locator('#insA').waitFor();
+              if (await page.locator('#insA option').count() < 2) {
+                throw new Error(city + ' did not expose enough valid neighbourhood cells for comparison');
+              }
+              await page.screenshot({ path: 'screenshots/compare-' + city + '.png', fullPage: true });
+              await page.locator('#insEquityTab').click();
+              await page.locator('#insEquityMetric').waitFor();
+              const cityEquityText = await page.locator('#insightCompare').innerText();
+              if (!cityEquityText.trim()) throw new Error(city + ' equity view rendered empty content');
+              await page.screenshot({ path: 'screenshots/equity-' + city + '.png', fullPage: true });
+              await page.locator('#insClose').click();
+            }
             if (errors.length) throw new Error('Browser page errors: ' + errors.join(' | '));
             await browser.close();
           })().catch(error => { console.error(error); process.exit(1); });
