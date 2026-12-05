@@ -14,7 +14,8 @@
     return Array.from({length:n},(_,i)=>({i,score:P.comp[y]?.[i],name:nearName(S.cells.x[i],S.cells.y[i])}))
       .filter(x=>Number.isFinite(x.score)&&x.score>=0&&(!S.cells.valid||S.cells.valid[x.i])).sort((a,b)=>b.score-a.score);
   }
-  function cityPercentile(i){const y=year(),score=P.comp?.[y]?.[i];if(!Number.isFinite(score))return 'Not available';let n=0,le=0;for(let j=0;j<S.cells.x.length;j++){if(S.cells.valid&&!S.cells.valid[j])continue;const v=P.comp[y]?.[j];if(Number.isFinite(v)){n++;if(v<=score)le++;}}return n?Math.max(1,Math.floor(100*le/n))+'th percentile in city':'Not available';}
+  function ordinal(n){const v=n%100;return n+(v>=11&&v<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));}
+  function cityPercentile(i){const y=year(),score=P.comp?.[y]?.[i];if(!Number.isFinite(score))return 'Not available';let n=0,le=0;for(let j=0;j<S.cells.x.length;j++){if(S.cells.valid&&!S.cells.valid[j])continue;const v=P.comp[y]?.[j];if(Number.isFinite(v)){n++;if(v<=score)le++;}}return n?ordinal(Math.max(1,Math.floor(100*le/n)))+' percentile in city':'Not available';}
   function coverage(label,values){if(!values||typeof values.length!=="number")return "<li>"+esc(label)+": unavailable</li>";let total=0,found=0;for(let i=0;i<S.cells.x.length;i++){if(S.cells.valid&&!S.cells.valid[i])continue;total++;if(Number.isFinite(values[i]))found++;}return "<li>"+esc(label)+": "+(total?Math.round(found/total*100):0)+"% ("+found.toLocaleString("en-IN")+"/"+total.toLocaleString("en-IN")+" cells)</li>";}
   function rows(i){
     const D=P.data,y=year(),d=P.dens,v=a=>Array.isArray(a?.[y])?a[y][i]:null;
@@ -41,7 +42,7 @@
     return all.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+'>'+esc(x.name)+' · Cell #'+x.i+' · '+Math.round(x.score*100)+'/100</option>').join("");
   }
   function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return [];}}
-  function render(){ if(activeView==="scenario") return renderScenario(); return renderCompare(); }
+  function render(){ if(activeView==="scenario") return renderScenario(); if(activeView==="equity") return renderEquity(); return renderCompare(); }
   function renderCompare(){
     const host=$("insightCompare");if(!host)return;
     const all=areas();
@@ -50,7 +51,7 @@
     const valid=i=>all.some(x=>x.i===i),a=valid(pair[0])?pair[0]:all[0].i,b=valid(pair[1])?pair[1]:(all.find(x=>x.i!==a)?.i??a);
     const A=all.find(x=>x.i===a),B=all.find(x=>x.i===b),ra=rows(a),rb=rows(b),cityKey=S.city||$("city")?.value||"",saved=readSaved().filter(x=>x.city===cityKey);
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Compare places</h2><p>Compare accessibility, metro advantage and built form using the same city model.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
-      '<div class="ins-nav"><button id="insCompareTab" class="on">Compare places</button><button id="insScenarioTab">Time scenarios</button></div><div class="ins-selects"><label>Place A<select id="insA">'+options(a)+'</select></label><label>Place B<select id="insB">'+options(b)+'</select></label></div>'+
+      '<div class="ins-nav"><button id="insCompareTab" class="on">Compare places</button><button id="insScenarioTab">Time scenarios</button><button id="insEquityTab">Equity gaps</button></div><div class="ins-selects"><label>Place A<select id="insA">'+options(a)+'</select></label><label>Place B<select id="insB">'+options(b)+'</select></label></div>'+
       '<div class="ins-scoregrid"><article><span>'+esc(A.name)+' · Cell #'+a+'</span><strong>'+Math.round(A.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(a)+'</small><div class="ins-track"><i style="width:'+A.score*100+'%"></i></div></article><article><span>'+esc(B.name)+' · Cell #'+b+'</span><strong>'+Math.round(B.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(b)+'</small><div class="ins-track"><i style="width:'+B.score*100+'%"></i></div></article></div>'+
       '<div class="ins-meta"><span>'+esc(P.data.years[year()]?.label||"Selected year")+'</span><span>1 km² analysis cells</span><span>Modelled indicators, not property valuations</span></div>'+
       '<details class="ins-coverage"><summary>City data coverage</summary><p>Share of valid grid cells with numeric source values for the selected snapshot. Coverage varies by city and indicator.</p><ul>'+coverage("Jobs access",P.data.work?.[year()])+coverage("Metro access",P.data.metro?.[year()])+coverage("Nearest station time",P.data.t_station?.[year()])+coverage("Population density",P.dens?.pop_km2)+coverage("Building height",P.dens?.height_m)+coverage("Residential space per person",P.dens?.space_pp)+'</ul></details>'+
@@ -62,6 +63,7 @@
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
+    $("insEquityTab").onclick=()=>{activeView="equity";render();};
     $("insA").onchange=()=>setPair(+$("insA").value,+$("insB").value);
     $("insB").onchange=()=>setPair(+$("insA").value,+$("insB").value);
     $("insSave").onclick=()=>{const arr=readSaved(),item={city:S.city||$("city")?.value||"",a:A.i,b:B.i,nameA:A.name,nameB:B.name};if(!arr.some(x=>x.city===item.city&&x.a===item.a&&x.b===item.b))arr.unshift(item);localStorage.setItem(KEY,JSON.stringify(arr.slice(0,30)));notify("Comparison saved to this browser");render();};
@@ -88,7 +90,7 @@
     const rowsHtml=arr=>arr.map((x,i)=>'<tr><td>'+(i+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+Math.round(x.from*100)+'</td><td>'+Math.round(x.to*100)+'</td><td class="'+(x.delta>=0?'ins-positive':'ins-negative')+'">'+(x.delta>=0?'+':'')+(x.delta*100).toFixed(1)+'</td><td>'+(x.jobsDelta===null?'—':(x.jobsDelta>=0?'+':'')+fmt(x.jobsDelta))+'</td></tr>').join("");
     const average=scored.reduce((n,x)=>n+x.delta,0)/Math.max(1,scored.length);
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Time-scenario analysis</h2><p>See which neighbourhood cells gain or lose accessibility between two modelled snapshots.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
-      '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab" class="on">Time scenarios</button></div>'+
+      '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab" class="on">Time scenarios</button><button id="insEquityTab">Equity gaps</button></div>'+
       '<div class="ins-selects"><label>Baseline snapshot'+select("insFrom",base)+'</label><label>Comparison snapshot'+select("insTo",future)+'</label></div>'+
       '<div class="ins-scoregrid"><article><span>Average score movement</span><strong class="'+(average>=0?'ins-positive':'ins-negative')+'">'+(average>=0?'+':'')+(average*100).toFixed(1)+'</strong><small>Points per cell · current persona and weights</small></article><article><span>Cells evaluated</span><strong>'+scored.length.toLocaleString("en-IN")+'</strong><small>Cells with scores in both snapshots</small></article></div>'+
       '<div class="ins-meta"><span>Scenario flag: '+(years[future]?.scenario?'planned / scenario snapshot':'published model snapshot')+'</span><span>Ranking uses current CityLens persona and pillar weights</span></div>'+
@@ -99,6 +101,7 @@
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
+    $("insEquityTab").onclick=()=>{activeView="equity";render();};
     $("insFrom").onchange=()=>setScenario(+$("insFrom").value,+$("insTo").value);
     $("insTo").onchange=()=>setScenario(+$("insFrom").value,+$("insTo").value);
     $("insScenarioExport").onclick=()=>{
@@ -107,6 +110,40 @@
       const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-scenario-analysis.csv";a.click();URL.revokeObjectURL(url);
     };
     $("insScenarioShare").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("from",base);u.searchParams.set("to",future);u.searchParams.delete("cmp");try{await navigator.clipboard.writeText(u.href);notify("Scenario link copied");}catch(e){notify("Copy the address bar to share this scenario");}};
+  }
+  function renderEquity(){
+    const host=$("insightCompare");if(!host)return;
+    const y=year(),dens=P.dens?.pop_km2,observed=[];
+    if(!dens||!S.cells){host.innerHTML='<p class="ins-empty">Population exposure data is not available for this city. Equity-gap analysis is not shown rather than substituting another measure.</p>';return;}
+    for(let i=0;i<S.cells.x.length;i++){
+      const score=P.comp?.[y]?.[i],pop=dens[i];
+      if((S.cells.valid&&!S.cells.valid[i])||!Number.isFinite(score)||!Number.isFinite(pop)||pop<=0)continue;
+      observed.push({i,name:nearName(S.cells.x[i],S.cells.y[i]),score,pop});
+    }
+    if(observed.length<8){host.innerHTML='<p class="ins-empty">Too few cells have both a valid access score and positive population-density observations for a meaningful equity-gap screen.</p>';return;}
+    const quantile=(a,p)=>{const x=[...a].sort((u,v)=>u-v);return x[Math.max(0,Math.min(x.length-1,Math.ceil(p*x.length)-1))];};
+    const pop75=quantile(observed.map(x=>x.pop),.75),access25=quantile(observed.map(x=>x.score),.25);
+    const ranked=[...observed].sort((a,b)=>b.pop-a.pop);
+    ranked.forEach((x,k)=>{x.popRank=(ranked.length-k)/ranked.length;x.priority=x.popRank*(1-x.score);x.highPop=x.pop>=pop75;x.lowAccess=x.score<=access25;});
+    const candidates=ranked.filter(x=>x.highPop&&x.lowAccess).sort((a,b)=>b.priority-a.priority);
+    const top=candidates.slice(0,15);
+    const rowsHtml=top.length?top.map((x,k)=>'<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td></tr>').join(""):'<tr><td colspan="5">No cells meet both thresholds for this snapshot.</td></tr>';
+    host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak access to jobs, daily-life destinations and metro.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
+      '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab">Time scenarios</button><button id="insEquityTab" class="on">Equity gaps</button></div>'+
+      '<div class="ins-scoregrid"><article><span>High-exposure / low-access cells</span><strong>'+candidates.length.toLocaleString("en-IN")+'</strong><small>Top population-density quartile and bottom access-score quartile</small></article><article><span>Cells evaluated</span><strong>'+observed.length.toLocaleString("en-IN")+'</strong><small>Positive population-density values with valid access scores</small></article></div>'+
+      '<div class="ins-meta"><span>Snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
+      '<h3 class="ins-subhead">Priority screening candidates</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
+      '<div class="ins-actions"><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
+      '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses population-density and CityLens access-score distributions only. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
+    $("insClose").onclick=close;
+    $("insCompareTab").onclick=()=>{activeView="compare";render();};
+    $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
+    $("insEquityTab").onclick=()=>{activeView="equity";render();};
+    $("insEquityExport").onclick=()=>{
+      const data=[["cell_index","neighbourhood","population_density_per_km2","access_score","population_density_rank","screening_index","high_population_quartile","low_access_quartile"],...ranked.map(x=>[x.i,x.name,x.pop,x.score,x.popRank,x.priority,x.highPop,x.lowAccess])];
+      const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+      const url=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
+    };
   }
   function setScenario(from,to){const u=new URL(location.href);u.searchParams.set("from",from);u.searchParams.set("to",to);history.replaceState(null,"",u);render();}
   function setPair(a,b){const u=new URL(location.href);u.searchParams.set("cmp",a+","+b);history.replaceState(null,"",u);render();}
