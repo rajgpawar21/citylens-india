@@ -1,41 +1,184 @@
-# Urban Intelligence Suite
+# CityLens Urban Intelligence Suite
 
-This branch adds a focused neighbourhood-comparison workspace to the existing CityLens explorer. It is deliberately additive: the map renderer, travel-time warp, scoring engine, corridor analysis and source datasets remain unchanged.
+**Branch:** \`feature/urban-intelligence-suite\`  
+**Base:** \`main\`  
+**Status:** Active development; additive UI and analysis features. CI validation is configured. Do not treat this branch as merged or the production explorer as changed.
 
-## Included
+## 1. Goal
 
-- **Side-by-side neighbourhood comparison.** Select two scored 1 km² cells from the active city and compare the same set of indicators.
-- **Access profile.** Overall score, jobs access, daily-life access and metro access, all read from the existing proximity export.
-- **Opportunity and transit diagnostics.** Road-only and road-plus-metro opportunity mass, the modelled metro uplift, nearest operating station time and operating stations within 15 minutes.
-- **Built-form context.** Population density, average building height and residential space per person where those fields exist.
-- **Shortlist.** Save up to 30 comparisons in browser local storage, reopen them, or remove them.
-- **Portable outputs.** Export the active comparison to CSV and copy a URL that preserves the two selected cell indices.
-- **Responsive workspace.** A modal comparison surface with a compact mobile layout, without adding a mapping or charting dependency.
+Move CityLens from a map-first urban accessibility explorer towards a coherent urban-intelligence workspace. A user should be able to:
 
-## Design choices
+1. understand where accessibility is high or low;
+2. compare two neighbourhood cells on a consistent set of indicators;
+3. inspect how accessibility changes between modelled years and planned snapshots;
+4. retain and share useful comparisons;
+5. export transparent, reproducible tables for further analysis.
 
-This borrows product patterns rather than copying implementation code from related open projects: neighbourhood comparison and liveability framing (UrbanHabita), accessibility indicators (accessX and City Walkability), and the discipline of distinguishing source coverage from missing values (Bharatlas-style data provenance).
+The product should remain grounded in CityLens's own data and methods. It should not become a collection of unrelated dashboards, speculative real-estate valuations or synthetic scenario outputs.
 
-- https://github.com/r00tkat/UrbanHabita
-- https://github.com/TransformTransport/accessX
-- https://github.com/henryspatialanalysis/city_walkability
-- https://github.com/urbanmorph/geodata
+## 2. Product and engineering thinking
 
-No third-party repository code or data is vendored by this feature.
+The key design principle is **one analytical source of truth, multiple useful ways to interrogate it**.
 
-## Data interpretation
+- Keep the existing travel-time cartogram, map renderer, vector layers, proximity engine, corridor analysis, persona controls and city data pipeline intact.
+- Build analysis views as thin consumers of the existing model outputs.
+- Prefer comparable indicators, clear units and explicit missing-data treatment over adding many weakly sourced indicators.
+- Separate modelled accessibility from observed market prices and from causal claims.
+- Use existing time snapshots for scenario comparison. Do not imply that a proposed station or amenity has been routed through the network unless a new routing run actually exists.
+- Keep the application static and dependency-light. The current feature does not require a server, API key, map vendor or new JavaScript package.
+- Borrow interaction patterns from relevant open projects, not their code or datasets. Relevant references include UrbanHabita (neighbourhood comparison), accessX and City Walkability (accessibility analysis), and Bharatlas (Indian geospatial-data context).
 
-All metrics are sourced from the active city's existing \`proximity.json\` and optional \`density.json\`. The selected year follows the explorer's year slider. The score is the existing CityLens composite, not a new score. The job-reach fields represent modelled opportunity mass, not audited employee counts. Metro uplift is the difference between the existing multimodal and road-only estimates. Missing fields are displayed as unavailable rather than fabricated or imputed.
+## 3. What is different from \`main\`
 
-A comparison URL uses \`cmp=<cell-index-a>,<cell-index-b>\` alongside the explorer's existing city, layer and year parameters. Shortlists are stored locally in the current browser and are not synced to an account or server.
+The branch is based on the existing \`main\` and adds an analysis workspace; it does not replace the original experience.
 
-## Run and smoke-check
+| Area | \`main\` | This branch |
+|---|---|---|
+| Core map | Travel-time warped city map | Unchanged |
+| Existing layers and corridors | Existing CityLens layers and controls | Unchanged |
+| Scoring | Existing proximity/persona/weight model | Reused, not redefined |
+| Neighbourhood comparison | No dedicated side-by-side comparison workspace | Two-cell indicator comparison |
+| Saved analysis | No comparison shortlist | Browser-local saved comparisons |
+| Export | Existing map share behaviour | Comparison and scenario CSV exports |
+| Time analysis | Existing year slider and map snapshots | Ranked cell-level gain/loss analysis between two snapshots |
+| Shareability | Existing map URL parameters | Adds comparison pair or baseline/comparison year parameters |
+| Documentation and CI | Existing project documentation | Feature-specific product/method note and validation workflow |
+
+The feature's code is additive: \`web/insights.js\`, \`web/insights.css\`, a small integration in \`web/index.html\`, and this document. A validation workflow is added under \`.github/workflows/validate-explorer.yml\`.
+
+## 4. Features implemented in this branch
+
+### 4.1 Neighbourhood comparison
+
+- Select two valid scored 1 km² grid cells from the current city.
+- Compare the current CityLens composite score and its jobs, lifestyle and metro pillars.
+- Compare modelled job opportunity mass reachable by road and by road plus metro.
+- Inspect metro uplift, nearest operating station time and number of stations within 15 minutes.
+- Add optional density and built-form context when the city's density file provides it.
+- Save up to 30 comparisons in browser local storage, scoped to city when displayed.
+- Export the current comparison as CSV.
+- Share the selected pair using URL parameters.
+
+### 4.2 Time-scenario analysis
+
+- Select any two snapshots in the active city's existing proximity dataset.
+- Rank neighbourhood cells by composite accessibility-score movement.
+- Display the ten largest gains and ten largest declines.
+- Include the change in the existing \`jobs30\` modelled opportunity-mass output when present.
+- Export all comparable cells to CSV.
+- Share the selected baseline and comparison snapshots in the URL.
+
+This is a comparison of already computed snapshots, including snapshots marked as planned/scenario in the source data. It is not a new transport simulation and does not estimate the impact of an arbitrary user-drawn station, road or amenity.
+
+## 5. Metric definitions and interpretation
+
+| Metric | Source | Interpretation |
+|---|---|---|
+| Overall score | \`P.comp[year][cell]\` | Existing CityLens composite under the currently selected persona and weights |
+| Jobs access | \`proximity.work\` | Existing gravity-weighted jobs-access pillar |
+| Daily-life access | \`lifestyleAt(year, cell)\` | Existing weighted category access calculation |
+| Metro access | \`proximity.metro\` | Existing metro-access pillar |
+| Jobs reachable | \`jobs30\` / \`jobs30_drive\` | Modelled opportunity mass within the model's 30-minute horizon; not audited job counts |
+| Metro uplift | Difference between multimodal and road-only outputs | Modelled incremental opportunity mass associated with the metro-enabled journey model |
+| Station access | \`t_station\`, \`stn15\` | Existing nearest-station time and station-count indicators |
+| Built form | \`density.json\` | Population and built-form proxies, subject to source coverage |
+
+Important caveats:
+
+- A modelled opportunity-mass change is not the creation or destruction of jobs.
+- Accessibility scores are not property valuations, rent forecasts or investment recommendations.
+- A difference between snapshots is not automatically a causal estimate of metro impact. Other model assumptions and network conditions may differ.
+- Planned snapshots represent the assumptions encoded in the source dataset, not a guarantee of project completion.
+- Missing values should remain unavailable. Do not silently replace them with zero.
+- Density and built-form coverage varies by city. Optional fields should not be presented as universally available.
+
+## 6. Execution steps
+
+### Run locally
+
+From the repository root:
 
 \`\`\`bash
 python -m http.server 8000 --directory web
-# Open http://localhost:8000
 \`\`\`
 
-Choose a city with proximity data, select **Compare**, change either place selector, save a comparison, export CSV and copy a comparison link. The feature is a static client-side addition and requires no API key or backend.
+Open \`http://localhost:8000\`.
 
-The repository's Python pipeline tests remain the source of truth for the analytical build. A separate CI workflow checks JavaScript syntax and runs those tests.
+### Use the comparison workspace
+
+1. Select a city that has a proximity dataset.
+2. Select **Compare** in the top bar.
+3. Choose Place A and Place B.
+4. Review the score pillars, opportunity mass, transit and built-form indicators.
+5. Save the comparison, export CSV or copy the shareable URL.
+6. Use the saved-comparisons section to reopen or remove a saved pair.
+
+### Use time-scenario analysis
+
+1. Open **Compare**.
+2. Select **Time scenarios**.
+3. Choose a baseline and comparison snapshot.
+4. Inspect the largest accessibility gains and declines.
+5. Export the all-cell table or copy the scenario URL.
+
+The selected persona and pillar weights in CityLens are respected because the view reads the existing recomputed \`P.comp\` arrays.
+
+### Automated validation
+
+The workflow \`.github/workflows/validate-explorer.yml\` runs on branch pushes and pull requests. It checks JavaScript syntax for the explorer scripts and runs the repository's Python tests.
+
+\`\`\`bash
+node --check web/app.js
+node --check web/lens.js
+node --check web/corridors.js
+node --check web/layers.js
+node --check web/ui.js
+node --check web/insights.js
+python -m pytest -q
+\`\`\`
+
+### Manual smoke test checklist
+
+- [ ] Explorer loads on each supported city.
+- [ ] Compare modal opens and closes using the close button, backdrop and Escape key.
+- [ ] Changing either place selector refreshes the table.
+- [ ] Lifestyle score is populated from the same weighted category calculation as the map.
+- [ ] Missing density fields show as unavailable.
+- [ ] Saved comparisons remain after reload and are scoped to the active city.
+- [ ] CSV export downloads a valid file with headers and two place columns.
+- [ ] Comparison URL restores the same pair.
+- [ ] Time-scenario selectors render the correct snapshot labels.
+- [ ] Gain/loss ranking is consistent with the selected baseline and comparison.
+- [ ] Scenario CSV includes all cells with valid scores in both snapshots.
+- [ ] Scenario URL restores both selected snapshots.
+- [ ] Existing map controls, layer changes, year slider, corridor view and share URL still work.
+
+## 7. Code map
+
+- \`web/index.html\`: entry point and modal integration.
+- \`web/insights.js\`: comparison, shortlist, scenario ranking, URL state and CSV export.
+- \`web/insights.css\`: responsive workspace styles.
+- \`.github/workflows/validate-explorer.yml\`: syntax and Python test workflow.
+- \`docs/URBAN_INTELLIGENCE_SUITE.md\`: this product, method and execution note.
+
+## 8. Deliberately not included yet
+
+These are potential next phases, not claims about current functionality:
+
+1. **Arbitrary proposed-station / amenity scenario simulation.** Requires routing or an explicitly documented approximation and network recalculation.
+2. **Observed real-estate market intelligence.** Requires sourced, dated and geocoded transaction/listing data, coverage disclosure and a methodology separating asking prices from transactions.
+3. **Socioeconomic accessibility and equity.** Requires comparable ward/grid demographic data, careful denominator and boundary harmonisation, and privacy-aware aggregation.
+4. **Multi-city benchmarking.** Requires common metric definitions, compatible grids, comparable snapshot dates and documented source coverage.
+5. **Data provenance panel.** A central catalogue of dataset source, licence, vintage, spatial resolution, transformation and coverage should be added as source metadata is audited.
+
+Do not add these as superficial UI toggles. Each should be implemented only when its data and method can support the claim.
+
+## 9. Release criteria
+
+Before merging into \`main\`:
+
+- CI must pass on the latest branch head.
+- The manual smoke test should be completed in a real browser on at least one city with density data and one city with limited optional coverage.
+- The feature must not introduce errors in the original explorer.
+- The PR description and this document must match the actual shipped behaviour.
+- Any remaining limitations must be explicit. Do not merge solely because the code compiles.
