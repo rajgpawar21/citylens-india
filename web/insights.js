@@ -7,7 +7,8 @@
   const pct = v => Number.isFinite(v) ? Math.round(v*100)+" / 100" : "Not available";
   const KEY = "citylens-urban-intelligence-shortlist-v1";
   let activeView = "compare";
-  let equityMetric = "overall";\n  let returnFocus = null;
+  let equityMetric = "overall";
+  let returnFocus = null;
   function year(){return Math.max(0,Math.min((P.data?.years?.length||1)-1,Math.round(P.yf||0)));}
   function areas(){
     if(!P.data||!S.cells||!P.comp)return [];
