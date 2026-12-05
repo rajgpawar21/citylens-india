@@ -88,6 +88,8 @@ jobs:
             await page.screenshot({ path: 'screenshots/scenarios-desktop.png', fullPage: true });
             await page.locator('#insEquityTab').click();
             await page.getByText('Urban equity & access gaps').waitFor();
+            const equityText = await page.locator('#insightCompare').innerText();
+            if (equityText.includes('unnamed area')) throw new Error('Equity candidates must use an explicit no-nearby-place label');
             await page.screenshot({ path: 'screenshots/equity-desktop.png', fullPage: true });
             await page.locator('#insEquityExport').waitFor();
             const [equityCsv] = await Promise.all([
