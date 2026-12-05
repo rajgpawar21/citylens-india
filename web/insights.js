@@ -132,8 +132,7 @@
     ranked.forEach((x,k)=>{x.popRank=(ranked.length-k)/ranked.length;x.priority=x.popRank*(1-x.score);x.highPop=x.pop>=pop75;x.lowAccess=x.score<=access25;});
     const candidates=ranked.filter(x=>x.highPop&&x.lowAccess).sort((a,b)=>b.priority-a.priority);
     const top=candidates.slice(0,15);
-    let overlayActive=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
-    if(overlayActive){window.CITYLENS_EQUITY_CELLS=top.map(x=>x.i);overlayActive=window.CITYLENS_EQUITY_CELLS.length>0;if(typeof requestDraw==="function")requestDraw();}
+    const overlayActive=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
     const metricOptions=['overall',...(P.data.categories||[])].map(k=>'<option value="'+esc(k)+'" '+(k===equityMetric?'selected':'')+'>'+(k==='overall'?'Overall accessibility':esc(k.charAt(0).toUpperCase()+k.slice(1)))+'</option>').join('');
     const rowsHtml=top.length?top.map((x,k)=>'<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td></tr>').join(""):'<tr><td colspan="5">No cells meet both thresholds for this snapshot.</td></tr>';
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak '+(equityMetric==="overall"?"overall access to jobs, daily-life destinations and metro":"access to "+metricLabel.toLowerCase())+'.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
@@ -148,7 +147,7 @@
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
-    $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;renderEquity();};
+    $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;clearOverlay();renderEquity();};
     $("insEquityMapToggle").onclick=()=>{
       const active=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
       window.CITYLENS_EQUITY_CELLS=active?[]:top.map(x=>x.i);
