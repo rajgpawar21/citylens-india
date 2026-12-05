@@ -24,7 +24,7 @@
       ["Metro access",pct(safe(v(D.metro))),"Operating metro network in selected year"],
       ["Jobs reachable · road",fmt(drive),"Modelled opportunity mass within 30 min"],
       ["Jobs reachable · road + metro",fmt(jobs),"Modelled opportunity mass within 30 min"],
-      ["Metro uplift",jobs!==null&&drive!==null?fmt(Math.max(0,jobs-drive)):"Not available","Additional modelled opportunity mass"],
+      ["Metro uplift",jobs!==null&&drive!==null?(jobs-drive>=0?"+":"")+fmt(jobs-drive):"Not available","Difference between multimodal and road-only model outputs"],
       ["Nearest operating metro",safe(v(D.t_station))!==null&&v(D.t_station)<900?Math.round(v(D.t_station))+" min":"No station","Door-to-door access time"],
       ["Stations within 15 min",fmt(safe(v(D.stn15))),"Operating stations only"],
       ["Population density",d&&safe(d.pop_km2?.[i])!==null?fmt(d.pop_km2[i])+" people/km²":"Not available","Modelled / harmonised estimate"],
@@ -68,7 +68,7 @@
   }
   function renderScenario(){
     const host=$("insightCompare");if(!host)return;
-    const D=P.data,all=areas(),years=D?.years||[];
+    const D=P.data,years=D?.years||[],all=S.cells?Array.from({length:S.cells.x.length},(_,i)=>({i,name:nearName(S.cells.x[i],S.cells.y[i])})).filter(x=>!S.cells.valid||S.cells.valid[x.i]):[];
     if(!all.length||years.length<2){host.innerHTML='<p class="ins-empty">Time-scenario analysis needs at least two proximity snapshots for this city.</p>';return;}
     const q=new URLSearchParams(location.search);
     const baseDefault=Math.max(0,years.findIndex(y=>!y.scenario));
@@ -76,7 +76,7 @@
     const rawBase=Number(q.get("from")??baseDefault),base=Number.isFinite(rawBase)?Math.max(0,Math.min(years.length-1,Math.trunc(rawBase))):baseDefault;
     const rawFuture=Number(q.get("to")??futureDefault),future=Number.isFinite(rawFuture)?Math.max(0,Math.min(years.length-1,Math.trunc(rawFuture))):futureDefault;
     const scored=all.map(x=>({ ...x,from:P.comp[base]?.[x.i],to:P.comp[future]?.[x.i],jobsFrom:D.jobs30?.[base]?.[x.i],jobsTo:D.jobs30?.[future]?.[x.i] }))
-      .filter(x=>Number.isFinite(x.from)&&Number.isFinite(x.to))
+      .filter(x=>Number.isFinite(x.from)&&Number.isFinite(x.to)&&x.from>0&&x.to>0)
       .map(x=>({...x,delta:x.to-x.from,jobsDelta:Number.isFinite(x.jobsFrom)&&Number.isFinite(x.jobsTo)?x.jobsTo-x.jobsFrom:null}));
     const winners=[...scored].sort((a,b)=>b.delta-a.delta).slice(0,10);
     const losers=[...scored].sort((a,b)=>a.delta-b.delta).slice(0,10);
