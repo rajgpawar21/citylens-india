@@ -112,13 +112,13 @@ Important caveats:
 
 The feature branch has an isolated GitHub Pages preview at:
 
-`https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v3/`
+`https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v5/`
 
-The preview workflow publishes only the `web/` directory from `feature/urban-intelligence-suite` into the `preview/urban-intelligence-suite-v3/` folder on the Pages publishing branch. It does not update `main` or overwrite the production `/explorer/` path.
+The preview workflow publishes only the `web/` directory from `feature/urban-intelligence-suite` into the `preview/urban-intelligence-suite-v5/` folder on the Pages publishing branch. It does not update `main` or overwrite the production `/explorer/` path.
 
 Every relevant branch push also runs a Chromium smoke test against the deployed preview. The test captures desktop explorer, desktop comparison, desktop time-scenario and mobile comparison screenshots as a GitHub Actions artifact named `citylens-urban-intelligence-screenshots` (retained for 14 days). Open the Actions run for **Preview Urban Intelligence Explorer** and download that artifact to inspect the captured views.
 
-The browser check verifies that the explorer finishes loading, the comparison workspace opens, both place selectors render, the time-scenario view renders, and the page emits no uncaught JavaScript errors. It is a useful automated regression check, not a substitute for a human review of map quality, data interpretation or every supported city.
+The browser check verifies that the explorer finishes loading, the comparison workspace opens, both place selectors render, the time-scenario and equity views render, the top-15 equity overlay can be shown and cleared, category-specific equity selection updates correctly, the CSV reflects the selected indicator, a second city loads cleanly, and the page emits no uncaught JavaScript errors. It captures desktop and mobile screenshots. This is a useful automated regression check, not a substitute for a human review of map quality, data interpretation or every supported city.
 
 ## 7. Execution steps
 
