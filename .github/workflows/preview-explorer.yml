@@ -121,6 +121,9 @@ jobs:
             const csvPath = await equityCsv.path();
             const csvContent = require('fs').readFileSync(csvPath, 'utf8');
             if (!csvContent.includes('Parks_access_score')) throw new Error('Equity CSV did not reflect the selected access indicator');
+            if (!csvContent.includes('cell_centre_latitude') || !csvContent.includes('cell_centre_longitude')) {
+              throw new Error('Equity CSV must include approximate cell-centre coordinates');
+            }
             await page.locator('#insEquityMetric').selectOption('overall');
             await page.locator('[data-equity-locate]').first().waitFor();
             const locateButton = page.locator('[data-equity-locate]').first();
