@@ -38,7 +38,7 @@
     // Keep every valid scored cell selectable; do not silently restrict comparison
     // to the top 100 neighbourhoods.
     const all=areas();
-    return all.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+'>''+esc(x.name)+' · Cell #'+x.i+' · '+Math.round(x.score*100)+'/100</option>').join("");
+    return all.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+'>'+esc(x.name)+' · Cell #'+x.i+' · '+Math.round(x.score*100)+'/100</option>').join("");
   }
   function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return [];}}
   function render(){ if(activeView==="scenario") return renderScenario(); return renderCompare(); }
