@@ -118,7 +118,7 @@ The preview workflow publishes only the `web/` directory from `feature/urban-int
 
 Every relevant branch push also runs a Chromium smoke test against the deployed preview. The test captures desktop explorer, desktop comparison, desktop time-scenario and mobile comparison screenshots as a GitHub Actions artifact named `citylens-urban-intelligence-screenshots` (retained for 14 days). Open the Actions run for **Preview Urban Intelligence Explorer** and download that artifact to inspect the captured views.
 
-The browser check verifies that the explorer finishes loading, the comparison workspace opens, both place selectors render, the time-scenario and equity views render, the top-15 equity overlay can be shown and cleared, category-specific equity selection updates correctly, the CSV reflects the selected indicator, a second city loads cleanly, and the page emits no uncaught JavaScript errors. On the 390 px mobile viewport it also verifies that the comparison table genuinely overflows horizontally and that its first column remains pinned while the user scrolls across the remaining indicators. It captures desktop and mobile screenshots. This is a useful automated regression check, not a substitute for a human review of map quality, data interpretation or every supported city.
+The browser check verifies that the explorer finishes loading, the comparison workspace opens, both place selectors render, the time-scenario and equity views render, the top-15 equity overlay can be shown and cleared, category-specific equity selection updates correctly, the CSV reflects the selected indicator, all six supported cities (Bengaluru, Delhi NCR, Hyderabad, Jhansi, Prayagraj and Pune) load through the comparison and equity views, and the page emits no uncaught JavaScript errors. On the 390 px mobile viewport it also verifies that the comparison table genuinely overflows horizontally and that its first column remains pinned while the user scrolls across the remaining indicators. It captures desktop and mobile screenshots plus city-specific comparison and equity screenshots for the four additional cities. This is a useful automated regression check, not a substitute for a human review of map quality, data interpretation or every supported city.
 
 ## 7. Execution steps
 
@@ -167,7 +167,7 @@ python -m pytest -q
 
 ### Manual smoke test checklist
 
-- [ ] Explorer loads on each supported city.
+- [ ] Explorer and analysis views load on each supported city (Bengaluru, Delhi NCR, Hyderabad, Jhansi, Prayagraj and Pune).
 - [ ] Compare modal opens and closes using the close button, backdrop and Escape key.
 - [ ] Changing either place selector refreshes the table.
 - [ ] Lifestyle score is populated from the same weighted category calculation as the map.
