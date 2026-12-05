@@ -131,18 +131,18 @@
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak access to jobs, daily-life destinations and metro.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
       '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab">Time scenarios</button><button id="insEquityTab" class="on">Equity gaps</button></div>'+
       '<div class="ins-scoregrid"><article><span>High-exposure / low-access cells</span><strong>'+candidates.length.toLocaleString("en-IN")+'</strong><small>Top population-density quartile and bottom access-score quartile</small></article><article><span>Cells evaluated</span><strong>'+observed.length.toLocaleString("en-IN")+'</strong><small>Positive population-density values with valid access scores</small></article></div>'+
-      '<div class="ins-meta"><span>Snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
+      '<div class="ins-meta"><span>Access snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population input: static density raster</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
       '<h3 class="ins-subhead">Priority screening candidates</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
       '<div class="ins-actions"><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
-      '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses population-density and CityLens access-score distributions only. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
+      '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses the static population-density raster and the CityLens access score for the selected snapshot; population density is not re-estimated for each year. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
     $("insEquityExport").onclick=()=>{
       const data=[["cell_index","neighbourhood","population_density_per_km2","access_score","population_density_rank","screening_index","high_population_quartile","low_access_quartile"],...ranked.map(x=>[x.i,x.name,x.pop,x.score,x.popRank,x.priority,x.highPop,x.lowAccess])];
-      const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
-      const url=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
+      const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+      const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
     };
   }
   function setScenario(from,to){const u=new URL(location.href);u.searchParams.set("from",from);u.searchParams.set("to",to);history.replaceState(null,"",u);render();}
