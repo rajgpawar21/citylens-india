@@ -18,7 +18,7 @@ ZOOM = 13
 GRID_SIZE = 9
 OUTPUT_FILE = Path("map.png")
 BOUNDS_FILE = Path("map_bounds.json")
-USER_AGENT = "pune-traveltime-maps/1.0 (educational project)"
+USER_AGENT = "citylens-india/1.0 (educational project)"
 
 
 def lat_lon_to_tile(lat, lon, zoom):

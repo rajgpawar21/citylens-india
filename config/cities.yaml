@@ -1,5 +1,5 @@
 # One entry per city. Add all T1/T2 cities here; the pipeline is per-city and
-# embarrassingly parallel (see README "Scaling to all T1/T2 cities").
+# embarrassingly parallel (see docs/ADDING_A_CITY.md).
 defaults:
   grid_km: 1.0            # sampling spacing; use 0.5 for dense cores
   half_life_min: 10.0     # gravity decay: accessibility halves every 10 min

@@ -10,12 +10,12 @@ __pycache__/
 # Generated map and modelling outputs
 /data/
 .cache/
-map.png
-map_bounds.json
-coordinates.npy
-coordinates.csv
-travel_times.npy
-new_coordinates.npy
-pune_travel_time_map.html
-img/*.png
-!img/.gitkeep
+legacy/pune-cartogram/map.png
+legacy/pune-cartogram/map_bounds.json
+legacy/pune-cartogram/coordinates.npy
+legacy/pune-cartogram/coordinates.csv
+legacy/pune-cartogram/travel_times.npy
+legacy/pune-cartogram/new_coordinates.npy
+legacy/pune-cartogram/pune_travel_time_map.html
+legacy/pune-cartogram/img/*.png
+!legacy/pune-cartogram/img/.gitkeep

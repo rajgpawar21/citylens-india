@@ -104,7 +104,7 @@ def pct_vs(ref, v):
     return np.searchsorted(ref, v, side="right") / max(len(ref), 1)
 
 
-# Land that holds jobs, as m2 of land per head (assumptions, flagged in the README; cells are scored by percentile, so
+# Land that holds jobs, as m2 of land per head (assumptions, flagged in docs/notes/WORKING_NOTES.md; cells are scored by percentile, so
 # only the RELATIVE weights between kinds matter): compact named IT/business parks are dense, industrial land sparse.
 LAND_M2_PER_HEAD = {"park": 25.0, "office_area": 25.0, "commercial": 60.0, "retail": 80.0, "industrial": 120.0}
 

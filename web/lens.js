@@ -526,7 +526,7 @@ function licenceHtml() {
   else if (/pop/.test(p.population || "")) L.push(`<li><b>Population:</b> WorldPop (<a href="https://www.worldpop.org" target="_blank" rel="noopener">worldpop.org</a>), University of Southampton, India 100 m constrained estimate, 2020, CC BY 4.0.</li>`);
   if (/built_s/.test(p.coverage || "") || /GHS-BUILT-H/.test(SRC(p.height || ""))) L.push(`<li><b>Building coverage${/GHS-BUILT-H/.test(SRC(p.height || "")) ? " and height" : ""}:</b> European Commission, Joint Research Centre, Global Human Settlement Layer (GHS-BUILT-S R2023A${/GHS-BUILT-H/.test(SRC(p.height || "")) ? ", GHS-BUILT-H R2023A" : ""}; Pesaresi and Politis, 2023), <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL</a>, CC BY 4.0. Contains modified Copernicus Sentinel data.</li>`);
   if (/ob2023/.test(p.height || "")) L.push(`<li><b>Building height:</b> Google Research, <a href="https://sites.research.google/gr/open-buildings/temporal" target="_blank" rel="noopener">Open Buildings 2.5D Temporal Dataset</a>, 2023, CC BY 4.0; uses Copernicus Sentinel-2 data.</li>`);
-  if (P.prices && (P.prices.points || []).length) L.push(`<li><b>Quoted prices:</b> Anarock research, as cited in config/external/pune_prices.csv; asking prices, shown for illustration.</li>`);
+  if (P.prices && (P.prices.points || []).length) L.push(`<li><b>Quoted prices:</b> Anarock research, as cited in config/external/${$("city").value}_prices.csv; asking prices, shown for illustration.</li>`);
   return `<ul class="lic">${L.join("")}</ul><p class="note">Aggregated to 1 km² cells and resampled; the scores are this project's own and are not endorsed by any data provider.</p>`;
 }
 

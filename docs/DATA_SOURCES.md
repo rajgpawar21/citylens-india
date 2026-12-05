@@ -14,7 +14,7 @@ Files and checksums: `docs/data_manifest.csv` (regenerate with `python3 -I scrip
 | `data/rasters/pune_census2011_pop.tif` | CIESIN/SEDAC India census 2011 population grid, 1 km, CC BY 4.0 | doi.org/10.7927/gya1-wp91, file `india-spatial-india-census-2011-population-states-geotiff.zip`, state `mh`, clip with `scripts/clip_rasters.sh <file> census2011_pop` |
 | `data/census/*` | PMC/PCMC ward boundaries, 2012 voters, admin wards | DataMeet `Pune_wards` and `Municipal_Spatial_Data` on GitHub (CC BY-SA 2.5 India); see `data/census/README.md` |
 | `data/snapshots/pune-{2019,2021,2023,2025}.osm.pbf`, `data/pune-latest.osm.pbf` | yearly OSM extracts | Geofabrik full history `india-internal.osh.pbf`, cut with `scripts/prepare_snapshots.sh` |
-| `config/external/*` | quoted prices, SEZ list, work hubs | see README |
+| `config/external/*` | quoted prices, SEZ list, work hubs | see docs/notes/WORKING_NOTES.md and config/external/ headers |
 
 **Bengaluru** (same sources, same steps; `CITY=bengaluru BBOX="77.38 12.70 77.90 13.20"` with `scripts/clip_rasters.sh`): `data/rasters/bengaluru_{pop,built_s,built_s2010,built_s2015,height,census2011_pop,pop_ghs2010,pop_ghs2015,pop_ghs2020,pop_ghs2025}.tif`, `data/bengaluru-latest.osm.pbf` (Geofabrik `https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf`, cut with `scripts/prepare_city.sh`), `data/snapshots/bengaluru-{2019,2021,2023,2025}.osm.pbf` (cut from `india-internal.osh.pbf` with `CITY=bengaluru BBOX="77.38,12.70,77.90,13.20" scripts/prepare_snapshots.sh`). The census file is the Karnataka one (`...population-ka.tif`) in the same SEDAC folder.
 

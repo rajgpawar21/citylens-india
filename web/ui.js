@@ -112,7 +112,7 @@ function uiSync() {
   $("tabs").querySelectorAll(".tab").forEach((b) => {
     const k = b.dataset.k; b.classList.toggle("on", k === tab); b.setAttribute("aria-selected", String(k === tab));
     b.disabled = (k === "metro" && !hasMetro) || (k === "sol" && $("dl_sol").hidden) || (k === "corridors" && !CR.data);
-    b.title = b.disabled ? (k === "metro" ? "No metro in this city" : k === "corridors" ? "Corridors are defined for Pune, Bengaluru and Hyderabad" : "Needs population data") : "";
+    b.title = b.disabled ? (k === "metro" ? "No metro in this city" : k === "corridors" ? "No corridors are defined for this city yet" : "Needs population data") : "";
   });
   const premium = document.querySelector('#pmodes input[value="premium"]'); if (premium) premium.closest("label").hidden = !hasMetro;
   $("layersBtn").firstChild.textContent = !tab ? `${(COPY[P.layer] || [""])[0]} ` : "More layers ";

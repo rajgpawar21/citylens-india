@@ -1,6 +1,6 @@
 """Census-anchored population: keep WorldPop's 2020 city total and its pattern INSIDE each census cell, but take the spread
 BETWEEN 1 km census cells from the 2011 census grid (CIESIN). Fixes WorldPop's over-count of old dense cores and under-count
-of fast-growing outskirts at 1 km scale (see README, Bengaluru). Assumes growth since 2011 is uniform across the city: the
+of fast-growing outskirts at 1 km scale (see docs/notes/WORKING_NOTES.md, Bengaluru). Assumes growth since 2011 is uniform across the city: the
 census gives WHERE people were; growth since then is taken per census cell from the GHS-POP 2010 to 2020 ratio (one method,
 clipped to 0.8-3.5, city factor where GHS has nothing), then all targets are rescaled so the total stays WorldPop's 2020 total. Writes data/rasters/<city>_pop_anchored.tif.
 Usage: python3 -I scripts/anchor_population.py [city]   (default pune)"""

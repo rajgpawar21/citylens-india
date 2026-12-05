@@ -1,5 +1,5 @@
 const OWNER = "rajgpawar21";
-const REPO = "pune-traveltime-maps";
+const REPO = "citylens-india";
 const WORKFLOW = "generate-pune-map.yml";
 const API = "https://api.github.com";
 const encoder = new TextEncoder();
@@ -65,7 +65,7 @@ async function gh(path, env, options = {}) {
       "Accept": "application/vnd.github+json",
       "Authorization": "Bearer " + env.GITHUB_TOKEN,
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "pune-traveltime-maps",
+      "User-Agent": "citylens-india",
       ...(options.headers || {})
     }
   });
@@ -74,7 +74,7 @@ async function gh(path, env, options = {}) {
   return body;
 }
 async function githubUser(accessToken) {
-  const r = await fetch(API + "/user", { headers: { Authorization: "Bearer " + accessToken, Accept: "application/vnd.github+json", "User-Agent": "pune-traveltime-maps", "X-GitHub-Api-Version": "2022-11-28" } });
+  const r = await fetch(API + "/user", { headers: { Authorization: "Bearer " + accessToken, Accept: "application/vnd.github+json", "User-Agent": "citylens-india", "X-GitHub-Api-Version": "2022-11-28" } });
   if (!r.ok) throw new Error("GitHub could not verify your account.");
   return r.json();
 }

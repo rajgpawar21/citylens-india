@@ -51,5 +51,5 @@ def build(city):
 
 
 if __name__ == "__main__":
-    for c in sys.argv[1:] or ["pune", "bengaluru", "hyderabad"]:
+    for c in sys.argv[1:] or sorted(p.stem for p in (ROOT / "config/corridors").glob("*.yaml")):
         build(c)

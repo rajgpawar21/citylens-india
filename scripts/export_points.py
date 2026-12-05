@@ -135,5 +135,5 @@ def build(city):
 
 
 if __name__ == "__main__":
-    for c in sys.argv[1:] or ["pune", "bengaluru", "hyderabad", "jhansi", "prayagraj", "delhi_ncr"]:
+    for c in sys.argv[1:] or sorted(p.name for p in (ROOT / "web/data").iterdir() if (p / "meta.json").exists()):
         build(c)
