@@ -90,6 +90,11 @@ jobs:
             await page.getByText('Urban equity & access gaps').waitFor();
             await page.screenshot({ path: 'screenshots/equity-desktop.png', fullPage: true });
             await page.locator('#insEquityExport').waitFor();
+            const [equityCsv] = await Promise.all([
+              page.waitForEvent('download'),
+              page.locator('#insEquityExport').click()
+            ]);
+            if (!equityCsv.suggestedFilename().endsWith('.csv')) throw new Error('Equity export did not produce a CSV file');
             await page.setViewportSize({ width: 390, height: 844 });
             await page.locator('#insCompareTab').click();
             await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
