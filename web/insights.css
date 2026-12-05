@@ -26,3 +26,9 @@
 .ins-nav button.on{background:#203a50;border-color:#65bfb3;color:#b5f2e8}
 .ins-subhead{font-size:13px;color:#d9e5f3;margin:18px 0 8px}
 .ins-positive{color:#77d5b5!important}.ins-negative{color:#f19b9b!important}
+
+.ins-coverage{margin:12px 0;padding:11px 12px;border:1px solid #2b3d57;border-radius:10px;color:#b8c8dc;font-size:11px}
+.ins-coverage summary{cursor:pointer;font-weight:600;color:#c8d7e9}
+.ins-coverage p{color:#879bb5;line-height:1.45;margin:8px 0}
+.ins-coverage ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;padding-left:17px;margin:8px 0 2px}
+@media(max-width:650px){.ins-coverage ul{grid-template-columns:1fr}}
