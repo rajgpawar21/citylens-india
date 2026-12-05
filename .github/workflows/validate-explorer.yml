@@ -7,14 +7,14 @@ on:
       - "tests/**"
       - "requirements.txt"
       - "pyproject.toml"
-      - ".github/workflows/validate-explorer.yml"
+      - ".github/workflows/**"
   pull_request:
     paths:
       - "web/**"
       - "tests/**"
       - "requirements.txt"
       - "pyproject.toml"
-      - ".github/workflows/validate-explorer.yml"
+      - ".github/workflows/**"
 permissions:
   contents: read
 concurrency:
