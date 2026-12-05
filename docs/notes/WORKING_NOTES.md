@@ -328,3 +328,8 @@ This is a presentation and integration coverage check, not a validation that eac
 **Regression guard:** The preview workflow clicks the first candidate's Locate action, verifies that the analysis modal closes and that the selected cell remains in the marker set, then captures an equity-focused map screenshot. The action changes only map view state; it does not change access scores, candidate ranking or source data.
 
 **Next:** Review the locator screenshot and run syntax/Python/browser checks on the latest head. Keep the branch isolated from `main`.
+
+
+**QA refinement:** The first locator browser test selected the Parks indicator and assumed a Locate row would exist. That category did have candidates in the inspected Pune snapshot, but the test also needs to be robust when a category yields none. It now explicitly returns to Overall before testing the first candidate. The next run also reopens the analysis workspace after the Locate action closes it, before continuing with the mobile comparison test.
+
+**Cache correction:** The locator markup was present in the published `insights.js`, but the preview HTML still referenced the old static asset query string. The preview therefore served a cached older script. Both analysis CSS and JS references now use a new version query (`20261205-19`); the deployed HTML and published JS were checked through the Pages branch before rerunning browser QA.
