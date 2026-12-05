@@ -57,6 +57,8 @@ The feature's code is additive: \`web/insights.js\`, \`web/insights.css\`, a sma
 - Inspect metro uplift, nearest operating station time and number of stations within 15 minutes.
 - Add optional density and built-form context when the city's density file provides it.
 - Save up to 30 comparisons in browser local storage, scoped to city when displayed.
+- Show city-wide composite-score percentile context for each selected cell.
+- Disclose the percentage of valid cells with source values for core access and optional built-form indicators.
 - Export the current comparison as CSV.
 - Share the selected pair using URL parameters.
 
@@ -91,6 +93,7 @@ Important caveats:
 - A difference between snapshots is not automatically a causal estimate of metro impact. Other model assumptions and network conditions may differ.
 - Planned snapshots represent the assumptions encoded in the source dataset, not a guarantee of project completion.
 - Missing values should remain unavailable. Do not silently replace them with zero.
+- Coverage percentages indicate whether a value exists for a grid cell; they do not certify accuracy, freshness or representativeness.
 - Density and built-form coverage varies by city. Optional fields should not be presented as universally available.
 
 ## 6. Execution steps
