@@ -3,169 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Travel-Time Maps · micro-market signals</title>
+<title>Travel-Time Maps · micro-market signals for Indian cities</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="map" aria-label="Travel-time map"></canvas>
+<canvas id="map" aria-label="Travel-time map of the city"></canvas>
+
+<header id="top">
+  <div class="brand"><b>Travel-Time Maps</b><small>Where the city is close in <em>time</em></small></div>
+  <label class="citysel"><span class="sr">City</span><select id="city" aria-label="City"></select></label>
+  <nav id="tabs" aria-label="What to look at"></nav>
+  <div class="topr">
+    <div id="searchBox"><input id="search" type="search" placeholder="Search a place or point…" aria-label="Search a place, station, SEZ, mall or corridor" autocomplete="off"><div id="results" hidden></div></div>
+    <button id="dataBtn" class="tbtn" aria-haspopup="true" aria-expanded="false">Data points <i>▾</i></button>
+    <button id="layersBtn" class="tbtn txt" aria-haspopup="true" aria-expanded="false">More layers <i>▾</i></button>
+    <button id="shareBtn" class="tbtn txt" title="Copy a link to this exact view">Share</button>
+    <button id="helpBtn" class="tbtn round" title="How to read this map" aria-label="How to read this map">?</button>
+  </div>
+</header>
+
+<div id="dataMenu" class="pop" hidden>
+  <div class="pop-h">Show data points on the map</div>
+  <p class="note" style="margin:0 0 4px">Switch on anything the scores are built from. Hover a dot for its name; use the search box to jump to one.</p>
+  <div id="dataList"></div>
+  <div class="dact"><button id="dataClear">Clear all</button><button id="dataDone">Done</button></div>
+</div>
+
+<div id="layersMenu" class="pop" hidden>
+  <div class="pop-h">Other layers</div>
+  <div id="pmodes" role="radiogroup" aria-label="Other layers">
+    <div class="grp">Access</div>
+    <label data-lens="composite"><input type="radio" name="pmode" value="composite" checked><span>Overall</span></label>
+    <label data-lens="work"><input type="radio" name="pmode" value="work"><span>Jobs access</span></label>
+    <label data-lens="lifestyle"><input type="radio" name="pmode" value="lifestyle"><span>Daily life</span></label>
+    <label data-lens="metro"><input type="radio" name="pmode" value="metro"><span>Metro access</span></label>
+    <label title="Extra jobs within reach because of the metro"><input type="radio" name="pmode" value="premium"><span>Metro premium<small>extra jobs reachable thanks to metro</small></span></label>
+    <div class="grp" id="grpHood">Neighbourhood and market</div>
+    <label data-lens="sol" id="dl_sol" hidden><input type="radio" name="pmode" value="sol"><span>Standard of living</span></label>
+    <label id="dl_pop" hidden><input type="radio" name="pmode" value="pop"><span>Population density<small>people per km²</small></span></label>
+    <label id="dl_cover" hidden><input type="radio" name="pmode" value="cover"><span>Building coverage<small>share of ground built on</small></span></label>
+    <label id="dl_height" hidden><input type="radio" name="pmode" value="height"><span>Building height<small>average storeys</small></span></label>
+    <label id="priceLab" hidden><input type="radio" name="pmode" value="price"><span>Quoted prices<small>a few asking prices, for context</small></span></label>
+    <div class="grp">Original analysis</div>
+    <label><input type="radio" name="pmode" value="inflation"><span>Time-warp inflation<small>how much each patch stretches on the travel-time map</small></span></label>
+    <label><input type="radio" name="pmode" value="classic"><span>Connected activity<small>busy places that are quickly reachable</small></span></label>
+  </div>
+</div>
 
 <aside id="panel">
-  <header>
-    <div>
-      <h1>Travel-Time Maps</h1>
-      <p class="sub">Where the city is close in <em>time</em>, not kilometres</p>
-    </div>
-    <button id="collapse" aria-label="Collapse panel" title="Collapse">–</button>
-  </header>
+  <button id="collapse" class="handle" aria-label="Show or hide the panel" title="Show or hide the panel">–</button>
+  <div id="lensHead">
+    <h2 id="lensTitle"></h2>
+    <p id="lensDesc"></p>
+  </div>
+  <div id="slotHead"></div>
   <div id="body">
-    <label class="row"><span>City</span><select id="city"></select></label>
-
-    <section>
-      <div class="lab"><span>Stretch</span><output id="stretchOut">100%</output></div>
-      <input id="stretch" type="range" min="0" max="100" value="100">
-      <div class="ends"><span>Geographic</span><span>Travel-time</span></div>
-      <button id="stretchPlay" class="ghost">▶ Animate stretch</button>
-    </section>
-
-    <div id="classicCtl">
-    <section id="timeSec">
-      <div class="lab"><span>Time</span><output id="snapOut"></output></div>
-      <input id="snap" type="range" min="0" max="0" step="0.01" value="0">
-      <div id="snapTicks" class="ends"></div>
-      <div id="scenarioBadge" hidden>What-if scenario, not observed history</div>
-      <button id="snapPlay" class="ghost">▶ Play time</button>
-    </section>
-
-    <section>
-      <div class="lab"><span>Layer</span></div>
-      <div id="modes" role="radiogroup">
-        <label><input type="radio" name="mode" value="map" checked><span>Map only</span></label>
-        <label><input type="radio" name="mode" value="inflation"><span>Inflation</span></label>
-        <label><input type="radio" name="mode" value="micro"><span>Micro-markets</span></label>
-        <label><input type="radio" name="mode" value="change"><span>Change over time</span></label>
-      </div>
-      <label id="metricRow" class="row" hidden><span>Measure</span>
-        <select id="metric">
-          <option value="M">Micro-market score</option>
-          <option value="acc">Accessibility to activity</option>
-          <option value="act">Activity (POI + buildings)</option>
-        </select>
-      </label>
+    <div id="classicCtl" hidden>
+      <section id="timeSec"><input id="snap" type="range" min="0" max="0" step="0.01" value="0"><output id="snapOut"></output><div id="snapTicks"></div><div id="scenarioBadge" hidden></div><button id="snapPlay"></button></section>
+      <div id="modes"><input type="radio" name="mode" value="map" checked><input type="radio" name="mode" value="inflation"><input type="radio" name="mode" value="micro"><input type="radio" name="mode" value="change"></div>
+      <label id="metricRow" hidden><select id="metric"><option value="M">Micro-market score</option><option value="acc">Accessibility to activity</option><option value="act">Activity (POI + buildings)</option></select></label>
       <div id="legend"></div>
-    </section>
-
     </div>
+
     <div id="proxCtl" hidden>
-      <section>
-        <div class="lab"><span>Layer</span></div>
-        <div id="pmodes" role="radiogroup">
-          <div class="grp">Access scores</div>
-          <label><input type="radio" name="pmode" value="composite" checked><span>Composite</span></label>
-          <label><input type="radio" name="pmode" value="work"><span>Work</span></label>
-          <label><input type="radio" name="pmode" value="lifestyle"><span>Lifestyle</span></label>
-          <label><input type="radio" name="pmode" value="metro"><span>Metro</span></label>
-          <label><input type="radio" name="pmode" value="premium"><span>Metro premium</span></label>
-          <div class="grp" id="grpHood">Neighbourhood and market</div>
-          <label id="dl_sol" hidden><input type="radio" name="pmode" value="sol"><span>Standard of living</span></label>
-          <label id="dl_pop" hidden><input type="radio" name="pmode" value="pop"><span>Population density</span></label>
-          <label id="dl_cover" hidden><input type="radio" name="pmode" value="cover"><span>Building coverage</span></label>
-          <label id="dl_height" hidden><input type="radio" name="pmode" value="height"><span>Building height</span></label>
-          <label id="priceLab" hidden><input type="radio" name="pmode" value="price"><span>Quoted prices</span></label>
-          <div class="grp">Original analysis</div>
-          <label><input type="radio" name="pmode" value="inflation"><span>Inflation</span></label>
-          <label><input type="radio" name="pmode" value="classic"><span>Connected activity</span></label>
-        </div>
+      <section id="viewSec">
+        <h3>What matters to you?</h3>
+        <div id="chips" class="chips-row" role="radiogroup" aria-label="Viewpoint"></div>
+        <select id="persona" hidden aria-label="Viewpoint"></select>
+        <details id="customW">
+          <summary>Fine-tune the weights</summary>
+          <p class="note">Overall is a blend of jobs access, daily life and metro access. Move a slider to change how much each counts.</p>
+          <div id="pillars" class="sliders"></div>
+          <details id="catDetails"><summary>Which daily-life places count?</summary><div id="cats" class="sliders"></div></details>
+        </details>
       </section>
-      <section id="chgSec" hidden>
-        <div class="lab"><span>Show</span></div>
-        <div id="chgMode" class="seg"><button data-m="level" class="on" title="This layer in the selected year">Level</button><button data-m="change" title="Colour-coded change between years">Change over years</button></div>
-        <label id="chgFromRow" class="row" hidden><span>Compare from</span><select id="chgFrom"></select></label>
-      </section>
-      <div id="pLegend" class="legendbox"></div>
+
       <section id="scaleSec" hidden>
-        <div class="lab"><span>Scoring basis</span></div>
+        <h3>Scoring basis</h3>
         <div id="solMode" class="seg"><button data-m="relative" class="on" title="Scores compare areas within this city">Relative to city</button><button data-m="absolute" title="Scores use fixed norms">Absolute norms</button></div>
         <p id="solModeNote" class="note"></p>
         <div id="solW" hidden>
-          <div class="lab" style="margin-top:12px"><span>Weights</span>
-            <select id="solPreset" aria-label="Weight preset"></select></div>
-          <div id="solSliders" class="sliders"></div>
-          <p class="note">Weights are shares of the total; they rebalance automatically. Missing data is skipped, not counted as zero.</p>
+          <details open>
+            <summary>Standard-of-living weights <select id="solPreset" aria-label="Weight preset"></select></summary>
+            <div id="solSliders" class="sliders"></div>
+            <p class="note">Weights are shares of the total and rebalance automatically. Missing data is skipped, not counted as zero.</p>
+          </details>
         </div>
       </section>
-      <section id="viewSec">
-        <div class="lab"><span>Viewpoint</span></div>
-        <select id="persona" style="width:100%"></select>
-        <div id="pillars" class="sliders"></div>
-        <details id="catDetails"><summary>Lifestyle categories</summary><div id="cats" class="sliders"></div></details>
-      </section>
-      <section id="pyearSec">
-        <div class="lab"><span>Year</span><output id="pyearOut"></output></div>
-        <input id="pyear" type="range" min="0" max="0" step="0.02" value="0">
-        <div id="pyearTicks" class="ends"></div>
-        <div id="pScenario" class="badge" hidden>Planned / assumed, not observed</div>
-        <p id="yNote" class="note" hidden>Inflation and Connected activity use the current OSM snapshot; the year slider does not change them.</p>
-        <button id="pyearPlay" class="ghost">▶ Play years</button>
-      </section>
-      <section>
-        <div class="lab"><span>Stretch map shape</span></div>
-        <select id="shape" style="width:100%">
-          <option value="free">Drive, free-flow (as classic)</option>
-          <option value="peak">Drive, peak hour</option>
-          <option value="mm" selected>Drive + metro, peak hour</option>
-        </select>
-        <p id="shapeNote" class="note" hidden>Inflation and Connected activity are measured on free-flow drive times, so they use that map shape.</p>
-      </section>
+
       <section id="corrSec" hidden>
-        <div class="lab"><span>Corridors</span><label class="inl"><input id="corrOn" type="checkbox"><span>Show on map</span></label></div>
-        <select id="corrPreset" style="width:100%" aria-label="Corridor weight preset"></select>
-        <div id="corrSliders" class="sliders"></div>
-        <div id="corrAgg" class="seg"><button data-m="add" class="on" title="Weighted average: a weak factor can be offset by a strong one">Additive</button><button data-m="geo" title="Weighted geometric mean: a corridor cannot score high with nothing in one factor">Balanced</button></div>
+        <h3>What matters for a corridor?</h3>
+        <div id="corrPresets" class="chips-row"></div>
+        <select id="corrPreset" hidden aria-label="Corridor weight preset"></select>
         <ol id="corrList"></ol>
         <div id="corrDetail" hidden></div>
-        <p class="note">Corridors are our own, drawn from the metro lines, work clusters and named places, then checked against how brokers group the same areas. Each score is the weighted average of the 1 km cells in the band, so it follows the year slider and the Viewpoint weights.</p>
+        <details id="corrFine">
+          <summary>Fine-tune the weights</summary>
+          <div id="corrSliders" class="sliders"></div>
+          <div id="corrAgg" class="seg"><button data-m="add" class="on" title="Weighted average: a weak factor can be offset by a strong one">Add up</button><button data-m="geo" title="Weighted geometric mean: a corridor cannot score high with nothing in one factor">Balanced</button></div>
+        </details>
+        <label class="inl" hidden><input id="corrOn" type="checkbox"></label>
+        <p class="note">Corridors are our own, drawn from the metro lines, work clusters and named places, then checked against how brokers group the same areas. A corridor's score is the weighted average of its 1 km cells.</p>
       </section>
+
       <section id="pListSec">
-        <div class="lab"><span id="pListTitle">Top areas</span>
+        <div class="lab"><h3 id="pListTitle">Top areas</h3>
           <select id="pRank"><option value="score">by score</option><option value="rise">by rise</option></select></div>
         <ol id="pList"></ol>
       </section>
+
+      <section id="listSec" hidden><h3 id="listTitle"></h3><ol id="list"></ol></section>
     </div>
-    <section class="checks">
-      <label><input id="ghost" type="checkbox" checked><span>Ghost of geographic roads</span></label>
-      <label><input id="labels" type="checkbox" checked><span>Place labels</span></label>
-      <label><input id="smooth" type="checkbox"><span>Smooth colours (display only)</span></label>
-    </section>
-
-    <section id="listSec" hidden>
-      <div class="lab"><span id="listTitle">Top micro-markets</span></div>
-      <ol id="list"></ol>
-    </section>
-
-    <details id="licences">
-      <summary>Data sources and licences</summary>
-      <div id="licBody"></div>
-    </details>
-
-    <details id="about">
-      <summary>How to read this map</summary>
-      <div id="aboutBody"></div>
-    </details>
   </div>
+  <div id="sheetDocks"></div>
+  <div id="panelFoot">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="#licences" id="licLink">data and licences</a></div>
 </aside>
 
+<div id="legendDock" class="dock">
+  <div id="legendCap"></div>
+  <div id="pLegend" class="legendbox"></div>
+  <div id="ptLegend" class="pt-legend" hidden></div>
+  <div id="scale"><div id="scaleBar"></div><span id="scaleText"></span></div>
+</div>
+
+<div id="warpDock" class="dock">
+  <div class="dock-h"><span>Map shape</span><output id="stretchOut">100%</output></div>
+  <input id="stretch" type="range" min="0" max="100" value="100" aria-label="Map shape: geographic to travel-time">
+  <div class="ends"><span>Geographic</span><span>Travel time</span></div>
+  <button id="stretchPlay" class="ghost">▶ Animate</button>
+  <details id="shapeDet">
+    <summary>Travel time is based on…</summary>
+    <select id="shape" aria-label="Travel time basis">
+      <option value="free">Drive, free-flow</option>
+      <option value="peak">Drive, peak hour</option>
+      <option value="mm" selected>Drive + metro, peak hour</option>
+    </select>
+    <p id="shapeNote" class="note" hidden>Time-warp inflation and Connected activity are measured on free-flow drive times, so they use that map shape.</p>
+  </details>
+</div>
+
+<div id="timeDock" class="dock">
+  <section id="pyearSec">
+    <div class="dock-h"><span>Year</span><output id="pyearOut"></output><button id="pyearPlay" class="ghost" aria-label="Play years">▶ Play</button></div>
+    <input id="pyear" type="range" min="0" max="0" step="0.02" value="0" aria-label="Year">
+    <div id="pyearTicks" class="ends"></div>
+    <div id="pScenario" class="badge" hidden>Planned or assumed, not observed</div>
+    <p id="yNote" class="note" hidden>Time-warp inflation and Connected activity use the current OSM snapshot; the year slider does not change them.</p>
+  </section>
+  <section id="chgSec" hidden>
+    <div class="dock-h"><span>Show</span></div>
+    <div id="chgMode" class="seg"><button data-m="level" class="on" title="This layer in the selected year">Level</button><button data-m="change" title="Colour-coded change between years">Change over years</button></div>
+    <label id="chgFromRow" class="row" hidden><span>Compare from</span><select id="chgFrom"></select></label>
+  </section>
+</div>
+
+<div id="card" hidden></div>
 <div id="tip" hidden></div>
-<div id="scale"><div id="scaleBar"></div><span id="scaleText"></span></div>
+<div id="welcome" hidden>
+  <div><b>Welcome.</b> Cities here are drawn by <em>time</em>, not distance. Pick what you care about in the tabs above, then click any area for the detail. Drag the <b>Map shape</b> slider to see the city reshape.</div>
+  <button id="welcomeOk" class="tbtn">Got it</button>
+</div>
+
 <div id="zoom">
   <button id="zin" aria-label="Zoom in">+</button>
   <button id="zout" aria-label="Zoom out">–</button>
   <button id="zreset" aria-label="Reset view" title="Reset view">⌂</button>
+  <button id="optsBtn" aria-label="Map display options" title="Map display options">⚙</button>
 </div>
-<div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="#licences" id="licLink">data and licences</a></div>
+<div id="mapOpts" class="pop" hidden>
+  <label><input id="ghost" type="checkbox" checked><span>Faint geographic roads</span></label>
+  <label><input id="labels" type="checkbox" checked><span>Place names</span></label>
+  <label><input id="smooth" type="checkbox"><span>Smooth colours</span></label>
+</div>
+
+<div id="toast" hidden></div>
 <div id="loading">Loading…</div>
+
+<div id="helpDlg" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="dlg">
+    <button id="helpClose" class="tbtn round" aria-label="Close">×</button>
+    <h2 id="helpTitle">How to read this map</h2>
+    <ol class="how">
+      <li><b>Colour</b> shows how good each 1 km square is for what you picked: bright means strong. The legend is at the top left of the map.</li>
+      <li><b>Map shape</b> bends the city so that distance means drive time. Places that are quick to reach move closer together.</li>
+      <li><b>Year</b> replays the city as metro lines and OSM data grew. Years marked planned are scenarios, not history.</li>
+      <li><b>Click</b> an area for its numbers. <b>Corridors</b> ranks named belts such as Hinjewadi–Wakad or HITEC City–Gachibowli.</li>
+    </ol>
+    <p class="note">Scores are a hypothesis generator, not a price signal: check them against rents or prices before acting.</p>
+    <details id="about"><summary>Method and caveats</summary><div id="aboutBody"></div></details>
+    <details id="licences"><summary>Data sources and licences</summary><div id="licBody"></div></details>
+  </div>
+</div>
 <script src="app.js"></script>
 <script src="lens.js"></script>
 <script src="corridors.js"></script>
+<script src="layers.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

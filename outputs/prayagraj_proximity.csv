@@ -1,4 +1,4 @@
 persona,cluster,areas,cells,area_km2,lat,lon,score,delta_vs_first,work,lifestyle,metro,year
-buyer,1,Chowk; Roshan Bagh; Bairhana,260,65.5,25.43448,81.84131,0.308,0.009,0.995,0.991,0.0,2026 (current)
-commercial,1,Chowk; Roshan Bagh; Bairhana,260,65.5,25.43614,81.84062,0.455,0.015,0.994,0.991,0.0,2026 (current)
-investor,1,Chowk; New Bairahana; Bairhana,261,65.8,25.43074,81.84298,0.308,0.009,0.995,0.989,0.0,2026 (current)
+buyer,1,Chowk; Roshan Bagh; Bairhana,260,65.5,25.43448,81.84131,0.993,0.041,0.995,0.991,0.0,2026 (current)
+commercial,1,Chowk; Roshan Bagh; Bairhana,260,65.5,25.43614,81.84062,0.993,0.04,0.994,0.991,0.0,2026 (current)
+investor,1,Chowk; New Bairahana; Bairhana,261,65.8,25.43074,81.84298,0.994,0.041,0.995,0.989,0.0,2026 (current)

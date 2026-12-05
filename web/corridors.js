@@ -7,15 +7,15 @@ const CR = {
   w: { work: 25, lifestyle: 15, metro: 15, jobs: 10, hubs: 10, sol: 10, growth: 5, hood: 10, inside: 0 },
 };
 const CR_FACTORS = [
-  ["work", "Work access", "Score of reaching jobs quickly (Work pillar)"],
-  ["lifestyle", "Lifestyle", "Amenities within reach (Lifestyle pillar, uses your category weights)"],
-  ["metro", "Metro", "Metro access (Metro pillar)"],
-  ["jobs", "Jobs in reach", "Jobs reachable in the job horizon, with metro, scaled to the city's 95th percentile cell"],
-  ["hubs", "Office mass", "Modelled work mass inside the corridor (OSM offices, work land use, SEZ and curated hubs; industrial land counts), square-root scaled to the largest corridor in the city"],
-  ["sol", "Living standard", "Standard of living on the Standard of living layer's weights (residential cells only)"],
+  ["work", "Jobs access", "How easily jobs can be reached at peak hour"],
+  ["lifestyle", "Daily life", "Restaurants, malls, cinemas and parks within reach (uses your daily-life category weights)"],
+  ["metro", "Metro access", "Closeness to open metro stations"],
+  ["jobs", "Jobs within reach", "Jobs reachable in the job horizon, with metro, scaled to the city's 95th percentile cell"],
+  ["hubs", "Work concentration", "Modelled work mass inside the corridor (OSM offices, work land use, SEZ and curated hubs; industrial land counts), square-root scaled to the largest corridor in the city"],
+  ["sol", "Standard of living", "Standard of living on the Standard of living layer's weights (residential cells only)"],
   ["growth", "Growth", "Rise in composite from the earliest year to the year on the slider, scaled between the slowest and fastest corridor in the city (part of any rise is OSM mapping getting more complete)"],
-  ["hood", "Surroundings", "Composite score of the ring of cells 0 to 3.5 km outside the corridor band: a corridor next to strong areas scores higher"],
-  ["inside", "Composite", "The composite score inside the corridor itself, with the Viewpoint weights"],
+  ["hood", "Strength of surroundings", "Overall score of the ring of areas 0 to 3.5 km outside the corridor: a corridor next to strong areas scores higher"],
+  ["inside", "Overall score inside", "The Overall score inside the corridor itself, with your viewpoint weights"],
 ];
 const CR_PRESETS = {
   balanced: ["Balanced", { work: 25, lifestyle: 15, metro: 15, jobs: 10, hubs: 10, sol: 10, growth: 5, hood: 10, inside: 0 }],
@@ -65,7 +65,7 @@ function crCompute() {
 
 function crBuildUI() {
   const has = !!CR.data && !!P.data;
-  $("corrSec").hidden = !has; if (!has) return;
+  if (!has) return;
   $("corrSliders").innerHTML = "";
   for (const [k, label, tip] of CR_FACTORS) {
     crRows[k] = sliderRow(label, "cr_" + k, CR.w[k], 100, (v) => { CR.w[k] = v; $("corrPreset").value = "custom"; crRefresh(); });
@@ -73,7 +73,10 @@ function crBuildUI() {
   }
   $("corrPreset").innerHTML = Object.entries(CR_PRESETS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("") + `<option value="custom">Custom</option>`;
   $("corrPreset").value = "balanced";
+  $("corrPresets").innerHTML = Object.entries(CR_PRESETS).map(([k, v]) => `<button data-k="${k}" class="${k === "balanced" ? "on" : ""}">${v[0]}</button>`).join("");
+  $("corrPresets").querySelectorAll("button").forEach((b) => b.onclick = () => { $("corrPreset").value = b.dataset.k; crPreset(b.dataset.k); });
 }
+function crChipSync() { const v = $("corrPreset").value; $("corrPresets").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === v)); }
 function crPreset(k) { const p = CR_PRESETS[k]; if (!p) return; CR.w = { ...p[1] }; for (const [f] of CR_FACTORS) crRows[f]._set(CR.w[f]); crRefresh(); }
 
 const pct100 = (v) => v === null || v === undefined ? "n/a" : Math.round(v * 100);
@@ -98,7 +101,7 @@ function crSelect(id) {
   const c = CR.data.corridors.find((x) => x.id === CR.sel);
   if (c) { const m = c.spine[(c.spine.length / 2) | 0]; flyTo(m[0], m[1], 60); } else requestDraw();
 }
-function crRefresh() { crRender(); requestDraw(); }
+function crRefresh() { crRender(); crChipSync(); requestDraw(); }
 
 function crDrawBands() {
   const C = S.cells, hw = C.w / 2, hh = C.h / 2, top = CR.rows.length;

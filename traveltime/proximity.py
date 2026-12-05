@@ -304,7 +304,8 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
         def score(i):
             p = snaps[i]["pillars"]
             pil = {"work": p["work"], "lifestyle": lifestyle_score(p["life"], CATEGORY_DEFAULTS), "metro": p["metro"]}
-            return composite(pil, {k: pw[k] for k in ("work", "lifestyle", "metro")}), pil
+            cp = {k: v for k, v in pil.items() if k != "metro" or M.lines}   # a city with no metro has no metro pillar: it drops out instead of scoring 0
+            return composite(cp, {k: pw[k] for k in ("work", "lifestyle", "metro")}), pil
         sc, pil = score(last)
         sc0, _ = score(0)
         thr = float(np.quantile(sc[valid], float(pc.get("cluster_quantile", 0.85))))
