@@ -141,8 +141,8 @@
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
     $("insEquityExport").onclick=()=>{
       const data=[["cell_index","neighbourhood","population_density_per_km2","access_score","population_density_rank","screening_index","high_population_quartile","low_access_quartile"],...ranked.map(x=>[x.i,x.name,x.pop,x.score,x.popRank,x.priority,x.highPop,x.lowAccess])];
-      const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
-      const url=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
+      const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+      const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
     };
   }
   function setScenario(from,to){const u=new URL(location.href);u.searchParams.set("from",from);u.searchParams.set("to",to);history.replaceState(null,"",u);render();}
