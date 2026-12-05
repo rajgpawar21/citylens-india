@@ -12,7 +12,7 @@
     if(!P.data||!S.cells||!P.comp)return [];
     const y=year(),n=S.cells.x.length;
     return Array.from({length:n},(_,i)=>({i,score:P.comp[y]?.[i],name:nearName(S.cells.x[i],S.cells.y[i])}))
-      .filter(x=>Number.isFinite(x.score)&&x.score>0&&(!S.cells.valid||S.cells.valid[x.i])).sort((a,b)=>b.score-a.score);
+      .filter(x=>Number.isFinite(x.score)&&x.score>=0&&(!S.cells.valid||S.cells.valid[x.i])).sort((a,b)=>b.score-a.score);
   }
   function cityPercentile(i){const y=year(),score=P.comp?.[y]?.[i];if(!Number.isFinite(score))return 'Not available';let n=0,le=0;for(let j=0;j<S.cells.x.length;j++){if(S.cells.valid&&!S.cells.valid[j])continue;const v=P.comp[y]?.[j];if(Number.isFinite(v)){n++;if(v<=score)le++;}}return n?Math.max(1,Math.round(100*le/n))+'th percentile in city':'Not available';}
   function coverage(label,values){if(!values||typeof values.length!=="number")return "<li>"+esc(label)+": unavailable</li>";let total=0,found=0;for(let i=0;i<S.cells.x.length;i++){if(S.cells.valid&&!S.cells.valid[i])continue;total++;if(Number.isFinite(values[i]))found++;}return "<li>"+esc(label)+": "+(total?Math.round(found/total*100):0)+"% ("+found.toLocaleString("en-IN")+"/"+total.toLocaleString("en-IN")+" cells)</li>";}
@@ -80,7 +80,7 @@
     const rawBase=Number(q.get("from")??baseDefault),base=Number.isFinite(rawBase)?Math.max(0,Math.min(years.length-1,Math.trunc(rawBase))):baseDefault;
     const rawFuture=Number(q.get("to")??futureDefault),future=Number.isFinite(rawFuture)?Math.max(0,Math.min(years.length-1,Math.trunc(rawFuture))):futureDefault;
     const scored=all.map(x=>({ ...x,from:P.comp[base]?.[x.i],to:P.comp[future]?.[x.i],jobsFrom:D.jobs30?.[base]?.[x.i],jobsTo:D.jobs30?.[future]?.[x.i] }))
-      .filter(x=>Number.isFinite(x.from)&&Number.isFinite(x.to)&&x.from>0&&x.to>0)
+      .filter(x=>Number.isFinite(x.from)&&Number.isFinite(x.to)&&x.from>=0&&x.to>=0)
       .map(x=>({...x,delta:x.to-x.from,jobsDelta:Number.isFinite(x.jobsFrom)&&Number.isFinite(x.jobsTo)?x.jobsTo-x.jobsFrom:null}));
     const winners=[...scored].sort((a,b)=>b.delta-a.delta).slice(0,10);
     const losers=[...scored].sort((a,b)=>a.delta-b.delta).slice(0,10);
