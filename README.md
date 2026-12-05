@@ -74,7 +74,7 @@ Details, assumptions and tests of each choice: [docs/PROXIMITY_LENS_PLAN.md](doc
 | `docs/` | Plans, data sources, harmonisation notes, [adding a city](docs/ADDING_A_CITY.md), working notes |
 | `tests/` | `python -m pytest -q` (53 tests: metro graph, weights, composite, MDS, fold-free fields, points, corridors) |
 | `legacy/pune-cartogram/` | The original v1 raster pipeline and its Actions UI, kept for reference |
-| `.github/workflows/` | `publish-explorer.yml` publishes `web/` to GitHub Pages at `/explorer/` |
+| `.github/workflows/` | `publish-explorer.yml` publishes `web/` to GitHub Pages at `/explorer/` and `pages-root/` (a redirect page) at the site root |
 
 ## Contributing
 

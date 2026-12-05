@@ -144,5 +144,5 @@ jobs:
           publish_branch: gh-pages
           publish_dir: ./legacy/pune-cartogram/site
           force_orphan: false
-          keep_files: false
+          keep_files: true
           commit_message: "Publish Pune map generation #${{ github.run_number }}"
