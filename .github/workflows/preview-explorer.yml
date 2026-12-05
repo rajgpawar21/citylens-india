@@ -121,6 +121,16 @@ jobs:
             const csvPath = await equityCsv.path();
             const csvContent = require('fs').readFileSync(csvPath, 'utf8');
             if (!csvContent.includes('Parks_access_score')) throw new Error('Equity CSV did not reflect the selected access indicator');
+            const locateButton = page.locator('[data-equity-locate]').first();
+            await locateButton.waitFor();
+            const locatedCell = Number(await locateButton.getAttribute('data-equity-locate'));
+            await locateButton.click();
+            await page.waitForFunction((cell) => {
+              const modal = document.querySelector('#insightModal');
+              return modal?.hidden && window.CITYLENS_EQUITY_CELLS?.includes(cell);
+            }, locatedCell, { timeout: 5000 });
+            await page.waitForTimeout(250);
+            await page.screenshot({ path: 'screenshots/equity-focused-map.png', fullPage: true });
             await page.setViewportSize({ width: 390, height: 844 });
             await page.locator('#insCompareTab').click();
             const mobileTable = page.locator('.ins-tablewrap').first();
