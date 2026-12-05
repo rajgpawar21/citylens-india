@@ -7,6 +7,7 @@
   const pct = v => Number.isFinite(v) ? Math.round(v*100)+" / 100" : "Not available";
   const KEY = "citylens-urban-intelligence-shortlist-v1";
   let activeView = "compare";
+  let equityMetric = "overall";
   function year(){return Math.max(0,Math.min((P.data?.years?.length||1)-1,Math.round(P.yf||0)));}
   function areas(){
     if(!P.data||!S.cells||!P.comp)return [];
@@ -114,11 +115,14 @@
   function renderEquity(){
     const host=$("insightCompare");if(!host)return;
     const y=year(),dens=P.dens?.pop_km2,observed=[];
-    if(!dens||!S.cells){host.innerHTML='<p class="ins-empty">Population exposure data is not available for this city. Equity-gap analysis is not shown rather than substituting another measure.</p>';return;}
+    const metricLabel=equityMetric==="overall"?"Overall accessibility":equityMetric.charAt(0).toUpperCase()+equityMetric.slice(1);
+    const metricSeries=equityMetric==="overall"?P.comp?.[y]:P.data.life?.[equityMetric]?.[y];
+    if(!dens||!S.cells||!metricSeries){host.innerHTML='<p class="ins-empty">Population exposure data is not available for this city. Equity-gap analysis is not shown rather than substituting another measure.</p>';return;}
     for(let i=0;i<S.cells.x.length;i++){
-      const score=P.comp?.[y]?.[i],pop=dens[i];
+      const score=metricSeries?.[i],pop=dens[i];
       if((S.cells.valid&&!S.cells.valid[i])||!Number.isFinite(score)||!Number.isFinite(pop)||pop<=0)continue;
-      observed.push({i,name:nearName(S.cells.x[i],S.cells.y[i]),score,pop});
+      const label=nearName(S.cells.x[i],S.cells.y[i]);
+      observed.push({i,name:label==="unnamed area"?"No nearby named place":label,score,pop});
     }
     if(observed.length<8){host.innerHTML='<p class="ins-empty">Too few cells have both a valid access score and positive population-density observations for a meaningful equity-gap screen.</p>';return;}
     const quantile=(a,p)=>{const x=[...a].sort((u,v)=>u-v);return x[Math.max(0,Math.min(x.length-1,Math.ceil(p*x.length)-1))];};
@@ -127,20 +131,23 @@
     ranked.forEach((x,k)=>{x.popRank=(ranked.length-k)/ranked.length;x.priority=x.popRank*(1-x.score);x.highPop=x.pop>=pop75;x.lowAccess=x.score<=access25;});
     const candidates=ranked.filter(x=>x.highPop&&x.lowAccess).sort((a,b)=>b.priority-a.priority);
     const top=candidates.slice(0,15);
+    const metricOptions=['overall',...(P.data.categories||[])].map(k=>'<option value="'+esc(k)+'" '+(k===equityMetric?'selected':'')+'>'+(k==='overall'?'Overall accessibility':esc(k.charAt(0).toUpperCase()+k.slice(1)))+'</option>').join('');
     const rowsHtml=top.length?top.map((x,k)=>'<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td></tr>').join(""):'<tr><td colspan="5">No cells meet both thresholds for this snapshot.</td></tr>';
-    host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak access to jobs, daily-life destinations and metro.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
+    host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak '+(equityMetric==="overall"?"overall access to jobs, daily-life destinations and metro":"access to "+metricLabel.toLowerCase())+'.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
       '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab">Time scenarios</button><button id="insEquityTab" class="on">Equity gaps</button></div>'+
+      '<div class="ins-selects"><label>Access indicator<select id="insEquityMetric">'+metricOptions+'</select></label></div>'+
       '<div class="ins-scoregrid"><article><span>High-exposure / low-access cells</span><strong>'+candidates.length.toLocaleString("en-IN")+'</strong><small>Top population-density quartile and bottom access-score quartile</small></article><article><span>Cells evaluated</span><strong>'+observed.length.toLocaleString("en-IN")+'</strong><small>Positive population-density values with valid access scores</small></article></div>'+
       '<div class="ins-meta"><span>Access snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population input: static density raster</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
-      '<h3 class="ins-subhead">Priority screening candidates</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
+      '<h3 class="ins-subhead">Priority screening candidates · '+esc(metricLabel)+'</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
       '<div class="ins-actions"><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
-      '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses the static population-density raster and the CityLens access score for the selected snapshot; population density is not re-estimated for each year. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
+      '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses the static population-density raster and the selected CityLens access indicator; population density is not re-estimated for each year. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
+    $("insEquityMetric").onchange=()=>{equityMetric=$("insEquityMetric").value;render();};
     $("insEquityExport").onclick=()=>{
-      const data=[["cell_index","neighbourhood","population_density_per_km2","access_score","population_density_rank","screening_index","high_population_quartile","low_access_quartile"],...ranked.map(x=>[x.i,x.name,x.pop,x.score,x.popRank,x.priority,x.highPop,x.lowAccess])];
+      const data=[["cell_index","neighbourhood","population_density_per_km2",metricLabel+"_access_score","population_density_rank","screening_index","high_population_quartile","low_access_quartile"],...ranked.map(x=>[x.i,x.name,x.pop,x.score,x.popRank,x.priority,x.highPop,x.lowAccess])];
       const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
       const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="citylens-"+(S.city||"city")+"-equity-screen.csv";a.click();URL.revokeObjectURL(url);
     };
