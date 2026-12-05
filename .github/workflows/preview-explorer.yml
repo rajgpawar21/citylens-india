@@ -74,8 +74,11 @@ jobs:
             if (!loaded) throw new Error('Explorer did not finish loading');
             if (await page.locator('#welcomeOk').isVisible()) await page.locator('#welcomeOk').click();
             await page.screenshot({ path: 'screenshots/explorer-desktop.png', fullPage: true });
+            await page.waitForFunction(() => typeof window.CityLensInsights?.open === 'function', { timeout: 10000 });
             await page.locator('#insightsBtn').click();
-            await page.locator('#insightModal:not([hidden])').waitFor();
+            await page.waitForFunction(() => !document.querySelector('#insightModal')?.hidden, { timeout: 10000 }).catch(async () => {
+              throw new Error('Insights workspace did not open; page errors: ' + errors.join(' | ') + '; button=' + await page.locator('#insightsBtn').evaluate(el => el.outerHTML));
+            });
             await page.locator('#insA').waitFor();
             const first = await page.locator('#insA option').first().getAttribute('value');
             const second = await page.locator('#insA option').nth(1).getAttribute('value');
