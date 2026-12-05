@@ -123,6 +123,17 @@ jobs:
             if (!csvContent.includes('Parks_access_score')) throw new Error('Equity CSV did not reflect the selected access indicator');
             await page.setViewportSize({ width: 390, height: 844 });
             await page.locator('#insCompareTab').click();
+            const mobileTable = page.locator('.ins-tablewrap').first();
+            const mobileFirstHeader = mobileTable.locator('thead th').first();
+            const headerBeforeScroll = await mobileFirstHeader.boundingBox();
+            const hasHorizontalOverflow = await mobileTable.evaluate(el => el.scrollWidth > el.clientWidth);
+            if (!hasHorizontalOverflow) throw new Error('Mobile comparison table should expose horizontal scrolling');
+            await mobileTable.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+            const headerAfterScroll = await mobileFirstHeader.boundingBox();
+            if (!headerBeforeScroll || !headerAfterScroll || Math.abs(headerAfterScroll.x - headerBeforeScroll.x) > 2) {
+              throw new Error('The first comparison-table column must remain pinned during horizontal scrolling');
+            }
+            await mobileTable.evaluate(el => { el.scrollLeft = 0; });
             await page.screenshot({ path: 'screenshots/compare-mobile.png', fullPage: true });
             await page.goto('https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v5/?city=jhansi', { waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => {
