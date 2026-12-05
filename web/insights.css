@@ -52,7 +52,7 @@
 
 
 /* Urban Intelligence UX refresh — follows the explorer's shared visual system. */
-#insightsBtn{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);background:var(--sel);color:var(--text);font:600 12px inherit;transition:background .15s,border-color .15s}
+#insightsBtn{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);background:var(--sel);color:var(--text);font:600 12px Inter,system-ui,sans-serif;transition:background .15s,border-color .15s}
 #insightsBtn:hover{background:var(--hov);border-color:var(--teal)}
 #insightModal{inset:calc(var(--top) + 10px) 14px 12px auto;width:min(1080px,calc(100vw - 28px));display:block;padding:0;background:transparent;backdrop-filter:none;z-index:30}
 #insightModal[hidden]{display:none}
