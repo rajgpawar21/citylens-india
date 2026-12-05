@@ -8,6 +8,7 @@
   const KEY = "citylens-urban-intelligence-shortlist-v1";
   let activeView = "compare";
   let equityMetric = "overall";
+  let returnFocus = null;
   function year(){return Math.max(0,Math.min((P.data?.years?.length||1)-1,Math.round(P.yf||0)));}
   function areas(){
     if(!P.data||!S.cells||!P.comp)return [];
@@ -43,6 +44,24 @@
     return all.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+'>'+esc(x.name)+' · Cell #'+x.i+' · '+Math.round(x.score*100)+'/100</option>').join("");
   }
   function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return [];}}
+  function comparisonChart(ra,rb){
+    const items=ra.slice(0,4).map((r,i)=>({label:r[0].replace(" access score",""),a:parseFloat(String(r[1]).split(" ")[0]),b:parseFloat(String(rb[i][1]).split(" ")[0])}));
+    return '<section class="ins-viz" role="img" aria-label="Horizontal bar comparison of overall, jobs, daily-life and metro scores for Place A and Place B"><div class="ins-viz-head"><div><span class="ins-kicker">AT A GLANCE</span><h3>Access profile</h3></div><span class="ins-viz-unit">Score / 100</span></div>'+
+      items.map(x=>'<div class="ins-bar-row"><span>'+esc(x.label)+'</span><div class="ins-bars">'+
+        '<div class="ins-bar-track"><i class="ins-bar-a" style="width:'+ (Number.isFinite(x.a)?Math.max(0,Math.min(100,x.a)):0)+'%"></i></div>'+
+        '<div class="ins-bar-track"><i class="ins-bar-b" style="width:'+(Number.isFinite(x.b)?Math.max(0,Math.min(100,x.b)):0)+'%"></i></div></div>'+
+        '<b>'+(Number.isFinite(x.a)?Math.round(x.a):'—')+' / '+(Number.isFinite(x.b)?Math.round(x.b):'—')+'</b></div>').join('')+
+      '<div class="ins-chart-key"><span><i class="key-a"></i>Place A</span><span><i class="key-b"></i>Place B</span></div></section>';
+  }
+  function deltaDistribution(scored){
+    if(!scored.length)return '';
+    const vals=scored.map(x=>x.delta*100),min=Math.min(...vals),max=Math.max(...vals),bins=9,span=max-min||1,counts=Array(bins).fill(0);
+    vals.forEach(v=>counts[Math.min(bins-1,Math.floor((v-min)/span*bins))]++);
+    const peak=Math.max(1,...counts);
+    return '<section class="ins-viz ins-distribution" role="img" aria-label="Histogram showing the distribution of accessibility score changes across evaluated cells"><div class="ins-viz-head"><div><span class="ins-kicker">DISTRIBUTION</span><h3>How widespread is the change?</h3></div><span class="ins-viz-unit">'+scored.length.toLocaleString('en-IN')+' cells</span></div>'+
+      '<div class="ins-hist">'+counts.map((n,i)=>'<div class="ins-hist-col"><i style="height:'+Math.max(3,n/peak*100)+'%"></i><small>'+(min+(i+.5)*span/bins).toFixed(0)+'</small></div>').join('')+'</div>'+
+      '<div class="ins-axis"><span>'+min.toFixed(1)+' pts</span><span>Score change</span><span>'+(max>=0?'+':'')+max.toFixed(1)+' pts</span></div></section>';
+  }
   function render(){ if(activeView==="scenario") return renderScenario(); if(activeView==="equity") return renderEquity(); return renderCompare(); }
   function renderCompare(){
     const host=$("insightCompare");if(!host)return;
@@ -53,7 +72,7 @@
     const A=all.find(x=>x.i===a),B=all.find(x=>x.i===b),ra=rows(a),rb=rows(b),cityKey=S.city||$("city")?.value||"",saved=readSaved().filter(x=>x.city===cityKey);
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Compare places</h2><p>Compare accessibility, metro advantage and built form using the same city model.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
       '<div class="ins-nav"><button id="insCompareTab" class="on">Compare places</button><button id="insScenarioTab">Time scenarios</button><button id="insEquityTab">Equity gaps</button></div><div class="ins-selects"><label>Place A<select id="insA">'+options(a)+'</select></label><label>Place B<select id="insB">'+options(b)+'</select></label></div>'+
-      '<div class="ins-scoregrid"><article><span>'+esc(A.name)+' · Cell #'+a+'</span><strong>'+Math.round(A.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(a)+'</small><div class="ins-track"><i style="width:'+A.score*100+'%"></i></div></article><article><span>'+esc(B.name)+' · Cell #'+b+'</span><strong>'+Math.round(B.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(b)+'</small><div class="ins-track"><i style="width:'+B.score*100+'%"></i></div></article></div>'+
+      '<div class="ins-scoregrid"><article><span>'+esc(A.name)+' · Cell #'+a+'</span><strong>'+Math.round(A.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(a)+'</small><div class="ins-track"><i style="width:'+A.score*100+'%"></i></div></article><article><span>'+esc(B.name)+' · Cell #'+b+'</span><strong>'+Math.round(B.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(b)+'</small><div class="ins-track"><i style="width:'+B.score*100+'%"></i></div></article></div>'+comparisonChart(ra,rb)+
       '<div class="ins-meta"><span>'+esc(P.data.years[year()]?.label||"Selected year")+'</span><span>1 km² analysis cells</span><span>Modelled indicators, not property valuations</span></div>'+
       '<details class="ins-coverage"><summary>City data coverage</summary><p>Share of valid grid cells with numeric source values for the selected snapshot. Coverage varies by city and indicator.</p><ul>'+coverage("Jobs access",P.data.work?.[year()])+coverage("Metro access",P.data.metro?.[year()])+coverage("Nearest station time",P.data.t_station?.[year()])+coverage("Population density",P.dens?.pop_km2)+coverage("Building height",P.dens?.height_m)+coverage("Residential space per person",P.dens?.space_pp)+'</ul></details>'+
       '<div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>Indicator</th><th>'+esc(A.name)+' · Cell #'+a+'</th><th>'+esc(B.name)+' · Cell #'+b+'</th></tr></thead><tbody>'+
@@ -94,7 +113,7 @@
       '<div class="ins-nav"><button id="insCompareTab">Compare places</button><button id="insScenarioTab" class="on">Time scenarios</button><button id="insEquityTab">Equity gaps</button></div>'+
       '<div class="ins-selects"><label>Baseline snapshot'+select("insFrom",base)+'</label><label>Comparison snapshot'+select("insTo",future)+'</label></div>'+
       '<div class="ins-scoregrid"><article><span>Average score movement</span><strong class="'+(average>=0?'ins-positive':'ins-negative')+'">'+(average>=0?'+':'')+(average*100).toFixed(1)+'</strong><small>Points per cell · current persona and weights</small></article><article><span>Cells evaluated</span><strong>'+scored.length.toLocaleString("en-IN")+'</strong><small>Cells with scores in both snapshots</small></article></div>'+
-      '<div class="ins-meta"><span>Scenario flag: '+(years[future]?.scenario?'planned / scenario snapshot':'published model snapshot')+'</span><span>Ranking uses current CityLens persona and pillar weights</span></div>'+
+      '<div class="ins-meta"><span>Scenario flag: '+(years[future]?.scenario?'planned / scenario snapshot':'published model snapshot')+'</span><span>Ranking uses current CityLens persona and pillar weights</span></div>'+deltaDistribution(scored)+
       '<h3 class="ins-subhead">Largest accessibility gains</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Baseline</th><th>Comparison</th><th>Score Δ</th><th>Jobs Δ*</th></tr></thead><tbody>'+rowsHtml(winners)+'</tbody></table></div>'+
       '<h3 class="ins-subhead">Largest accessibility declines</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Baseline</th><th>Comparison</th><th>Score Δ</th><th>Jobs Δ*</th></tr></thead><tbody>'+rowsHtml(losers)+'</tbody></table></div>'+
       '<div class="ins-actions"><button id="insScenarioExport">↓ Export all cells to CSV</button><button id="insScenarioShare">↗ Copy scenario link</button></div>'+
@@ -143,6 +162,7 @@
       '<div class="ins-selects"><label>Access indicator<select id="insEquityMetric">'+metricOptions+'</select></label></div>'+
       '<div class="ins-scoregrid"><article><span>High-exposure / low-access cells</span><strong>'+candidates.length.toLocaleString("en-IN")+'</strong><small>Top population-density quartile and bottom access-score quartile</small></article><article><span>Cells evaluated</span><strong>'+observed.length.toLocaleString("en-IN")+'</strong><small>Positive population-density values with valid access scores</small></article></div>'+
       '<div class="ins-meta"><span>Access snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population input: static density raster</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
+      '<section class="ins-viz ins-equity-viz"><div class="ins-viz-head"><div><span class="ins-kicker">SCREENING THRESHOLDS</span><h3>Where candidates sit in the city distribution</h3></div><span class="ins-viz-unit">Quartile method</span></div><div class="ins-thresholds"><div><span>Population density</span><strong>Top 25%</strong><i><b style="width:75%"></b></i><small>At or above '+fmt(pop75)+' people/km²</small></div><div><span>Access score</span><strong>Bottom 25%</strong><i><b style="width:25%"></b></i><small>At or below '+Math.round(access25*100)+'/100</small></div></div></section>'+
       '<h3 class="ins-subhead">Priority screening candidates · '+esc(metricLabel)+'</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell (approx. lat, lon)</th><th>Population / km²</th><th>Access score</th><th>Screening index</th><th>Map</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
       '<div class="ins-actions"><button id="insEquityMapToggle">'+(overlayActive?'Hide map markers':'Show top 15 on map')+'</button><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
       '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses the static population-density raster and the selected CityLens access indicator; population density is not re-estimated for each year. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
@@ -185,7 +205,17 @@
     if(!$("insightsBtn"))return;
     $("insightsBtn").onclick=open;
     $("insightModal").addEventListener("click",e=>{if(e.target===$("insightModal"))close();});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+    document.addEventListener("keydown",e=>{
+      const modal=$("insightModal");if(!modal||modal.hidden)return;
+      if(e.key==="Escape"){close();return;}
+      if(e.key==="Tab"){
+        const focusable=[...modal.querySelectorAll('button:not([disabled]),select:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+        if(!focusable.length)return;
+        const first=focusable[0],last=focusable[focusable.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+      }
+    });
     const params=new URLSearchParams(location.search);if(params.has("from")||params.has("to"))activeView="scenario";if(["cmp","from","to"].some(k=>params.has(k)))open();
   }
   if(typeof uiSync==="function"){const originalUiSync=uiSync;uiSync=function(){originalUiSync();render();};}

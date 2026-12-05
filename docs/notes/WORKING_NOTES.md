@@ -375,3 +375,8 @@ This is a presentation and integration coverage check, not a validation that eac
 
 
 **Verification result (5 Dec 2026):** The first preview attempt exposed a literal escaped newline in the new handler; this was corrected before the successful run. The hardened browser workflow now waits for the insights module to register before opening the modal and reports startup diagnostics on failure. Preview run 47542350940 passed, including the clipboard round-trip assertion, candidate Locate action, six-city coverage, mobile sticky-column check and screenshot capture. Validation run 47542350869 passed JavaScript syntax checks and the Python test suite. The published v6 preview contains the updated `insights.js` and `insights.css`; production `/explorer/` and `main` remain untouched.
+
+
+## Urban Intelligence UX refresh (December 2026)
+
+The presentation refresh is developed separately on `feature/urban-intelligence-ux`, based on `feature/urban-intelligence-suite`. It follows the shared main-explorer theme rather than introducing a separate product skin. The desktop analysis workspace is an anchored right panel and the mobile layout is a bottom sheet. Data-grounded visualisations include paired access-pillar bars, a distribution histogram of cell-level scenario deltas, and the population/access quartile thresholds used by equity screening. See [UX design and visualisation notes](../URBAN_INTELLIGENCE_UX.md) for design references, rationale, preview, visualisation inventory and QA. The branch publishes only to the isolated `/preview/urban-intelligence-ux-v7/` path; production `/explorer/` remains unchanged.
