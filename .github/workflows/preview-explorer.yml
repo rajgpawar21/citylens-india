@@ -134,6 +134,8 @@ jobs:
             await page.waitForTimeout(250);
             await page.screenshot({ path: 'screenshots/equity-focused-map.png', fullPage: true });
             await page.setViewportSize({ width: 390, height: 844 });
+            await page.locator('#insightsBtn').click();
+            await page.locator('#insCompareTab').waitFor();
             await page.locator('#insCompareTab').click();
             const mobileTable = page.locator('.ins-tablewrap').first();
             const mobileFirstHeader = mobileTable.locator('thead th').first();
