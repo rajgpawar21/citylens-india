@@ -98,13 +98,14 @@ jobs:
             await page.screenshot({ path: 'screenshots/equity-map-overlay.png', fullPage: true });
             await page.locator('#insEquityExport').waitFor();
             await page.locator('#insEquityMetric').selectOption('parks');
-            if (await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0) !== 0) throw new Error('Changing the equity indicator must clear stale map markers');
             await page.waitForFunction(() => {
               const heading = document.querySelector('#insightCompare .ins-subhead');
-              return heading && heading.textContent.toLowerCase().includes('priority screening candidates · parks');
+              const markerCount = window.CITYLENS_EQUITY_CELLS?.length || 0;
+              return heading && heading.textContent.toLowerCase().includes('priority screening candidates · parks') && markerCount === 0;
             }, { timeout: 5000 }).catch(async error => {
               console.log('Selected equity metric:', await page.locator('#insEquityMetric').inputValue());
               console.log('Equity heading:', await page.locator('#insightCompare .ins-subhead').innerText().catch(() => 'missing'));
+              console.log('Equity marker count:', await page.evaluate(() => window.CITYLENS_EQUITY_CELLS?.length || 0));
               throw error;
             });
             await page.screenshot({ path: 'screenshots/equity-parks-desktop.png', fullPage: true });
