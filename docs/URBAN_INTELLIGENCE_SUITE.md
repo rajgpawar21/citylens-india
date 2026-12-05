@@ -108,7 +108,7 @@ Every relevant branch push also runs a Chromium smoke test against the deployed 
 
 The browser check verifies that the explorer finishes loading, the comparison workspace opens, both place selectors render, the time-scenario view renders, and the page emits no uncaught JavaScript errors. It is a useful automated regression check, not a substitute for a human review of map quality, data interpretation or every supported city.
 
-## 6. Execution steps
+## 7. Execution steps
 
 ### Run locally
 
@@ -169,7 +169,7 @@ python -m pytest -q
 - [ ] Scenario URL restores both selected snapshots.
 - [ ] Existing map controls, layer changes, year slider, corridor view and share URL still work.
 
-## 7. Code map
+## 8. Code map
 
 - \`web/index.html\`: entry point and modal integration.
 - \`web/insights.js\`: comparison, shortlist, scenario ranking, URL state and CSV export.
@@ -177,7 +177,7 @@ python -m pytest -q
 - \`.github/workflows/validate-explorer.yml\`: syntax and Python test workflow.
 - \`docs/URBAN_INTELLIGENCE_SUITE.md\`: this product, method and execution note.
 
-## 8. Deliberately not included yet
+## 9. Deliberately not included yet
 
 These are potential next phases, not claims about current functionality:
 
@@ -189,7 +189,7 @@ These are potential next phases, not claims about current functionality:
 
 Do not add these as superficial UI toggles. Each should be implemented only when its data and method can support the claim.
 
-## 9. Release criteria
+## 10. Release criteria
 
 Before merging into \`main\`:
 
