@@ -48,7 +48,8 @@ jobs:
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({ headless: true });
-            const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+            const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'] });
+            const page = await context.newPage();
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             const url = 'https://rajgpawar21.github.io/citylens-india/preview/urban-intelligence-suite-v6/?city=pune';
@@ -129,6 +130,12 @@ jobs:
             if (!/Cell #\d+ · -?\d+\.\d{3}, -?\d+\.\d{3}/.test(firstEquityCell)) {
               throw new Error('Equity candidates must display approximate cell-centre latitude and longitude');
             }
+            const copyCoords = page.locator('[data-copy-coords]').first();
+            await copyCoords.waitFor();
+            const expectedCoords = await copyCoords.getAttribute('data-copy-coords');
+            await copyCoords.click();
+            const copiedCoords = await page.evaluate(() => navigator.clipboard.readText());
+            if (copiedCoords !== expectedCoords) throw new Error('Copy coordinates action did not copy the selected cell-centre coordinates');
             await page.locator('[data-equity-locate]').first().waitFor();
             const locateButton = page.locator('[data-equity-locate]').first();
             await locateButton.waitFor();
