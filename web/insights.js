@@ -121,7 +121,8 @@
     for(let i=0;i<S.cells.x.length;i++){
       const score=metricSeries?.[i],pop=dens[i];
       if((S.cells.valid&&!S.cells.valid[i])||!Number.isFinite(score)||!Number.isFinite(pop)||pop<=0)continue;
-      observed.push({i,name:nearName(S.cells.x[i],S.cells.y[i]),score,pop});
+      const label=nearName(S.cells.x[i],S.cells.y[i]);
+      observed.push({i,name:label==="unnamed area"?"No nearby named place":label,score,pop});
     }
     if(observed.length<8){host.innerHTML='<p class="ins-empty">Too few cells have both a valid access score and positive population-density observations for a meaningful equity-gap screen.</p>';return;}
     const quantile=(a,p)=>{const x=[...a].sort((u,v)=>u-v);return x[Math.max(0,Math.min(x.length-1,Math.ceil(p*x.length)-1))];};
