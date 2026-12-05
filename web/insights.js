@@ -73,6 +73,7 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
     if(new URLSearchParams(location.search).has("cmp"))open();
   }
+  if(typeof uiSync==="function"){const originalUiSync=uiSync;uiSync=function(){originalUiSync();render();};}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
   window.CityLensInsights={open,close,refresh:render};
 })();
