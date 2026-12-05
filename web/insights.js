@@ -35,9 +35,10 @@
     ];
   }
   function options(selected){
-    const all=areas(),top=all.slice(0,100);
-    if(!top.some(x=>x.i===selected)){const found=all.find(x=>x.i===selected);if(found)top.push(found);}
-    return top.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+'>'+esc(x.name)+' · '+Math.round(x.score*100)+'/100</option>').join("");
+    // Keep every valid scored cell selectable; do not silently restrict comparison
+    // to the top 100 neighbourhoods.
+    const all=areas();
+    return all.map(x=>'<option value="'+x.i+'" '+(x.i===selected?'selected':'')+'>'+esc(x.name)+' · '+Math.round(x.score*100)+'/100</option>').join("");
   }
   function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return [];}}
   function render(){ if(activeView==="scenario") return renderScenario(); return renderCompare(); }
