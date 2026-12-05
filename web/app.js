@@ -163,6 +163,7 @@ function draw() {
   ctx.strokeStyle = COL.metro; ctx.lineWidth = 2.4 * z; strokeLayer(S.vec.metro, vb, true);
 
   drawCellsLayer();
+  drawEquityOverlay();
 
   if ($("ghost").checked && S.t > 0.02) {
     ctx.setLineDash([2, 4]); ctx.strokeStyle = COL.ghost; ctx.lineWidth = 1;
@@ -172,6 +173,26 @@ function draw() {
 
   if ($("labels").checked) drawLabels();
   updateScale();
+}
+
+
+/* Optional priority-cell overlay supplied by the Urban Equity workspace. Cell centres
+   are already warped into screen coordinates by drawCellsLayer(). */
+function drawEquityOverlay() {
+  const ids = window.CITYLENS_EQUITY_CELLS;
+  if (!Array.isArray(ids) || !ids.length || !S.centres || !S.cells) return;
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ids.slice(0, 15).forEach((id, rank) => {
+    if (!Number.isInteger(id) || id < 0 || id >= S.cells.x.length) return;
+    const sx = S.centres[2 * id], sy = S.centres[2 * id + 1];
+    if (sx < -18 || sx > S.W + 18 || sy < -18 || sy > S.H + 18) return;
+    ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 190, 92, .94)"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#18243a"; ctx.stroke();
+    ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillStyle = "#172238";
+    ctx.fillText(String(rank + 1), sx, sy + .5);
+  });
+  ctx.restore();
 }
 
 /* ---------- colour scales ---------- */
