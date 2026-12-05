@@ -51,6 +51,7 @@ The feature's code is additive: \`web/insights.js\`, \`web/insights.css\`, a sma
 ### 4.1 Neighbourhood comparison
 
 - Select two valid scored 1 km² grid cells from the current city.
+- Show each selected cell’s percentile within the active city-wide composite-score distribution.
 - Compare the current CityLens composite score and its jobs, lifestyle and metro pillars.
 - Compare modelled job opportunity mass reachable by road and by road plus metro.
 - Inspect metro uplift, nearest operating station time and number of stations within 15 minutes.
