@@ -1,0 +1,32 @@
+[
+ {
+  "key": "pune",
+  "name": "Pune",
+  "tier": 1
+ },
+ {
+  "key": "bengaluru",
+  "name": "Bengaluru",
+  "tier": 1
+ },
+ {
+  "key": "hyderabad",
+  "name": "Hyderabad",
+  "tier": 1
+ },
+ {
+  "key": "jhansi",
+  "name": "Jhansi",
+  "tier": 3
+ },
+ {
+  "key": "delhi_ncr",
+  "name": "Delhi NCR",
+  "tier": 1
+ },
+ {
+  "key": "prayagraj",
+  "name": "Prayagraj",
+  "tier": 2
+ }
+]
