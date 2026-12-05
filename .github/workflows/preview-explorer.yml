@@ -121,6 +121,8 @@ jobs:
             const csvPath = await equityCsv.path();
             const csvContent = require('fs').readFileSync(csvPath, 'utf8');
             if (!csvContent.includes('Parks_access_score')) throw new Error('Equity CSV did not reflect the selected access indicator');
+            await page.locator('#insEquityMetric').selectOption('overall');
+            await page.locator('[data-equity-locate]').first().waitFor();
             const locateButton = page.locator('[data-equity-locate]').first();
             await locateButton.waitFor();
             const locatedCell = Number(await locateButton.getAttribute('data-equity-locate'));
