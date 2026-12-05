@@ -14,6 +14,7 @@
     return Array.from({length:n},(_,i)=>({i,score:P.comp[y]?.[i],name:nearName(S.cells.x[i],S.cells.y[i])}))
       .filter(x=>Number.isFinite(x.score)&&x.score>0).sort((a,b)=>b.score-a.score);
   }
+  function cityPercentile(i){const y=year(),score=P.comp?.[y]?.[i];if(!Number.isFinite(score))return 'Not available';let n=0,le=0;for(let j=0;j<S.cells.x.length;j++){if(S.cells.valid&&!S.cells.valid[j])continue;const v=P.comp[y]?.[j];if(Number.isFinite(v)){n++;if(v<=score)le++;}}return n?Math.round(100*le/n)+'th percentile in city':'Not available';}
   function rows(i){
     const D=P.data,y=year(),d=P.dens,v=a=>Array.isArray(a?.[y])?a[y][i]:null;
     const safe=x=>Number.isFinite(x)?x:null, jobs=safe(v(D.jobs30)),drive=safe(v(D.jobs30_drive));
@@ -48,7 +49,7 @@
     const A=all.find(x=>x.i===a),B=all.find(x=>x.i===b),ra=rows(a),rb=rows(b),cityKey=S.city||$("city")?.value||"",saved=readSaved().filter(x=>x.city===cityKey);
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Compare places</h2><p>Compare accessibility, metro advantage and built form using the same city model.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
       '<div class="ins-nav"><button id="insCompareTab" class="on">Compare places</button><button id="insScenarioTab">Time scenarios</button></div><div class="ins-selects"><label>Place A<select id="insA">'+options(a)+'</select></label><label>Place B<select id="insB">'+options(b)+'</select></label></div>'+
-      '<div class="ins-scoregrid"><article><span>'+esc(A.name)+'</span><strong>'+Math.round(A.score*100)+'</strong><small>Overall score / 100</small><div class="ins-track"><i style="width:'+A.score*100+'%"></i></div></article><article><span>'+esc(B.name)+'</span><strong>'+Math.round(B.score*100)+'</strong><small>Overall score / 100</small><div class="ins-track"><i style="width:'+B.score*100+'%"></i></div></article></div>'+
+      '<div class="ins-scoregrid"><article><span>'+esc(A.name)+'</span><strong>'+Math.round(A.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(a)+'</small><div class="ins-track"><i style="width:'+A.score*100+'%"></i></div></article><article><span>'+esc(B.name)+'</span><strong>'+Math.round(B.score*100)+'</strong><small>Overall score / 100 · '+cityPercentile(b)+'</small><div class="ins-track"><i style="width:'+B.score*100+'%"></i></div></article></div>'+
       '<div class="ins-meta"><span>'+esc(P.data.years[year()]?.label||"Selected year")+'</span><span>1 km² analysis cells</span><span>Modelled indicators, not property valuations</span></div>'+
       '<div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>Indicator</th><th>'+esc(A.name)+'</th><th>'+esc(B.name)+'</th></tr></thead><tbody>'+
       ra.map((r,i)=>'<tr><th><span>'+esc(r[0])+'</span><small>'+esc(r[2])+'</small></th><td>'+esc(r[1])+'</td><td>'+esc(rb[i][1])+'</td></tr>').join("")+
