@@ -117,20 +117,22 @@
     const y=year(),dens=P.dens?.pop_km2,observed=[];
     const metricLabel=equityMetric==="overall"?"Overall accessibility":equityMetric.charAt(0).toUpperCase()+equityMetric.slice(1);
     const metricSeries=equityMetric==="overall"?P.comp?.[y]:P.data.life?.[equityMetric]?.[y];
-    if(!dens||!S.cells||!metricSeries){host.innerHTML='<p class="ins-empty">Population exposure data is not available for this city. Equity-gap analysis is not shown rather than substituting another measure.</p>';return;}
+    const clearOverlay=()=>{if(Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length){window.CITYLENS_EQUITY_CELLS=[];if(typeof requestDraw==="function")requestDraw();}};
+    if(!dens||!S.cells||!metricSeries){clearOverlay();host.innerHTML='<p class="ins-empty">Population exposure data or the selected access indicator is not available for this city. Equity-gap analysis is not shown rather than substituting another measure.</p>';return;}
     for(let i=0;i<S.cells.x.length;i++){
       const score=metricSeries?.[i],pop=dens[i];
       if((S.cells.valid&&!S.cells.valid[i])||!Number.isFinite(score)||!Number.isFinite(pop)||pop<=0)continue;
       const label=nearName(S.cells.x[i],S.cells.y[i]);
       observed.push({i,name:!label||/^(?:unnamed area|unknown area)$/i.test(String(label).trim())?"No nearby named place":label,score,pop});
     }
-    if(observed.length<8){host.innerHTML='<p class="ins-empty">Too few cells have both a valid access score and positive population-density observations for a meaningful equity-gap screen.</p>';return;}
+    if(observed.length<8){clearOverlay();host.innerHTML='<p class="ins-empty">Too few cells have both a valid access score and positive population-density observations for a meaningful equity-gap screen.</p>';return;}
     const quantile=(a,p)=>{const x=[...a].sort((u,v)=>u-v);return x[Math.max(0,Math.min(x.length-1,Math.ceil(p*x.length)-1))];};
     const pop75=quantile(observed.map(x=>x.pop),.75),access25=quantile(observed.map(x=>x.score),.25);
     const ranked=[...observed].sort((a,b)=>b.pop-a.pop);
     ranked.forEach((x,k)=>{x.popRank=(ranked.length-k)/ranked.length;x.priority=x.popRank*(1-x.score);x.highPop=x.pop>=pop75;x.lowAccess=x.score<=access25;});
     const candidates=ranked.filter(x=>x.highPop&&x.lowAccess).sort((a,b)=>b.priority-a.priority);
     const top=candidates.slice(0,15);
+    const overlayActive=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
     const metricOptions=['overall',...(P.data.categories||[])].map(k=>'<option value="'+esc(k)+'" '+(k===equityMetric?'selected':'')+'>'+(k==='overall'?'Overall accessibility':esc(k.charAt(0).toUpperCase()+k.slice(1)))+'</option>').join('');
     const rowsHtml=top.length?top.map((x,k)=>'<tr><td>'+(k+1)+'</td><th>'+esc(x.name)+' <small>Cell #'+x.i+'</small></th><td>'+fmt(x.pop)+'</td><td>'+Math.round(x.score*100)+'</td><td>'+Math.round(x.priority*100)+'/100</td></tr>').join(""):'<tr><td colspan="5">No cells meet both thresholds for this snapshot.</td></tr>';
     host.innerHTML='<div class="ins-toolbar"><div><span class="ins-eyebrow">NEIGHBOURHOOD INTELLIGENCE</span><h2>Urban equity & access gaps</h2><p>Screen for populated cells with relatively weak '+(equityMetric==="overall"?"overall access to jobs, daily-life destinations and metro":"access to "+metricLabel.toLowerCase())+'.</p></div><button type="button" class="ins-close" id="insClose" aria-label="Close">×</button></div>'+
@@ -139,17 +141,17 @@
       '<div class="ins-scoregrid"><article><span>High-exposure / low-access cells</span><strong>'+candidates.length.toLocaleString("en-IN")+'</strong><small>Top population-density quartile and bottom access-score quartile</small></article><article><span>Cells evaluated</span><strong>'+observed.length.toLocaleString("en-IN")+'</strong><small>Positive population-density values with valid access scores</small></article></div>'+
       '<div class="ins-meta"><span>Access snapshot: '+esc(P.data.years[y]?.label||"Selected year")+'</span><span>Population input: static density raster</span><span>Population threshold: '+fmt(pop75)+' people/km²</span><span>Access threshold: '+Math.round(access25*100)+'/100</span></div>'+
       '<h3 class="ins-subhead">Priority screening candidates · '+esc(metricLabel)+'</h3><div class="ins-tablewrap"><table class="ins-table"><thead><tr><th>#</th><th>Neighbourhood cell</th><th>Population / km²</th><th>Access score</th><th>Screening index</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
-      '<div class="ins-actions"><button id="insEquityMapToggle">Show top 15 on map</button><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
+      '<div class="ins-actions"><button id="insEquityMapToggle">'+(overlayActive?'Hide map markers':'Show top 15 on map')+'</button><button id="insEquityExport">↓ Export evaluated cells to CSV</button></div>'+
       '<p class="ins-foot">This is a relative screening tool, not a measure of poverty, deprivation, service quality or individual vulnerability. It uses the static population-density raster and the selected CityLens access indicator; population density is not re-estimated for each year. The screening index is population-density rank × (1 − normalised access score); it is not a forecast of beneficiaries. Zero or missing population-density cells are excluded, so source coverage may omit sparsely mapped places.</p>';
     $("insClose").onclick=close;
     $("insCompareTab").onclick=()=>{activeView="compare";render();};
     $("insScenarioTab").onclick=()=>{activeView="scenario";render();};
     $("insEquityTab").onclick=()=>{activeView="equity";render();};
-    $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;renderEquity();};
+    $("insEquityMetric").onchange=e=>{equityMetric=e.target.value;clearOverlay();renderEquity();};
     $("insEquityMapToggle").onclick=()=>{
-      const active=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length;
+      const active=Array.isArray(window.CITYLENS_EQUITY_CELLS)&&window.CITYLENS_EQUITY_CELLS.length>0;
       window.CITYLENS_EQUITY_CELLS=active?[]:top.map(x=>x.i);
-      $("insEquityMapToggle").textContent=active?"Show top 15 on map":"Hide map markers";
+      $("insEquityMapToggle").textContent=window.CITYLENS_EQUITY_CELLS.length?"Hide map markers":"Show top 15 on map";
       if(typeof requestDraw==="function")requestDraw();
     };
     $("insEquityExport").onclick=()=>{
