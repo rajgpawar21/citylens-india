@@ -83,7 +83,7 @@ This is a comparison of already computed snapshots, including snapshots marked a
 - Show the thresholds, evaluated-cell count and the highest-ranked candidates; export all evaluated cells with the underlying values and flags.
 - Keep this view separate from any claim about poverty, deprivation, service quality or individual vulnerability.
 
-The screen is a relative prioritisation aid, not a population-weighted beneficiary estimate. Cells with zero or missing population-density values are excluded. Coverage and source quality therefore constrain interpretation, and the same thresholds are recalculated for each city and selected snapshot.
+The screen is a relative prioritisation aid, not a population-weighted beneficiary estimate. Cells with zero or missing population-density values are excluded. The population-density input is the city's static raster and is not re-estimated for each year; the access score follows the selected snapshot. Population and access thresholds are recalculated for each city and selected snapshot respectively.
 
 ## 5. Metric definitions and interpretation
 
