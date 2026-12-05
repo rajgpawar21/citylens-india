@@ -48,6 +48,7 @@ function pack(list) { // list of flat [x,y,x,y..] arrays -> {pts, start, bbox}
   return { pts, start, bbox, n: list.length };
 }
 async function loadCity(key) {
+  window.CITYLENS_EQUITY_CELLS = [];
   $("loading").hidden = false;
   const base = "data/" + key + "/";
   const [meta, vec, fields, cells] = await Promise.all(
