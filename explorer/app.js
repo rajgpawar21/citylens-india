@@ -320,13 +320,13 @@ function resize() {
 }
 function fitView() {
   const [x0, y0, x1, y1] = S.meta.core;
-  const phone = S.W < 720, padL = phone ? 0 : 330;
+  const phone = S.W < 720, padL = phone ? 0 : 368, top = phone ? 104 : 64, bottom = phone ? 0 : 84, padR = phone ? 0 : 20;
   const collapsed = $("panel").classList.contains("collapsed");
-  // on phones the panel covers the bottom 46% when open (56 px when collapsed): fit the city in what is left
-  const availH = phone ? (collapsed ? S.H - 60 : S.H * 0.54) : S.H;
-  S.view.k = Math.min((S.W - padL) / ((x1 - x0) * 1.06), availH / ((y1 - y0) * 1.06));
+  // desktop: the left panel, top bar and time bar cover part of the canvas; phones: the bottom sheet covers 50% when open
+  const availH = phone ? (collapsed ? S.H - top - 150 : S.H * 0.5 - top) : S.H - top - bottom;
+  S.view.k = Math.min((S.W - padL - padR) / ((x1 - x0) * 1.06), availH / ((y1 - y0) * 1.06));
   S.view.cx = (x0 + x1) / 2 - padL / 2 / S.view.k;
-  S.view.cy = (y0 + y1) / 2 - (S.H - availH) / (2 * S.view.k);
+  S.view.cy = (y0 + y1) / 2 + (top + availH / 2 - S.H / 2) / S.view.k;
 }
 function zoomAt(sx, sy, factor) {
   const k0 = S.view.k, k1 = Math.max(5, Math.min(500, k0 * factor));
@@ -482,7 +482,7 @@ window.addEventListener("resize", resize);
   resize();
   try {
     const index = await getJSON("data/index.json");
-    $("city").innerHTML = index.map((c) => `<option value="${c.key}">${c.name}${c.tier ? " · T" + c.tier : ""}</option>`).join("");
+    $("city").innerHTML = index.map((c) => `<option value="${c.key}">${c.name}</option>`).join("");
     const want = new URLSearchParams(location.search).get("city");
     if (want && index.some((c) => c.key === want)) $("city").value = want;
     await loadCity($("city").value);

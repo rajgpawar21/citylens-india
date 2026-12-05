@@ -36,7 +36,8 @@ function lifestyleAt(y, i) {
   return den ? num / den : 0;
 }
 function compositeAt(y, i) {
-  const D = P.data, parts = [["work", D.work[y][i]], ["lifestyle", lifestyleAt(y, i)], ["metro", D.metro[y][i]]];
+  const D = P.data, parts = [["work", D.work[y][i]], ["lifestyle", lifestyleAt(y, i)]];
+  if (D.lines && D.lines.length) parts.push(["metro", D.metro[y][i]]);   // no metro in the city: the pillar drops out instead of scoring 0
   if (P.w.classic > 0 && S.cells && S.cells.M) parts.push(["classic", S.cells.M[S.cells.M.length - 1][i]]);   // original score, current snapshot
   let tw = 0, s = 0;
   for (const [k, v] of parts) { const w = P.w[k]; if (w > 0) { tw += w; s += w * Math.log(Math.max(v, 0.02)); } }
