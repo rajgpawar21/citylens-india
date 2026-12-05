@@ -126,7 +126,7 @@ jobs:
             }
             await page.locator('#insEquityMetric').selectOption('overall');
             const firstEquityCell = await page.locator('#insightCompare tbody tr').first().locator('th').innerText();
-            if (!/Cell #\\d+ · -?\\d+\\.\\d{3}, -?\\d+\\.\\d{3}/.test(firstEquityCell)) {
+            if (!/Cell #\d+ · -?\d+\.\d{3}, -?\d+\.\d{3}/.test(firstEquityCell)) {
               throw new Error('Equity candidates must display approximate cell-centre latitude and longitude');
             }
             await page.locator('[data-equity-locate]').first().waitFor();
