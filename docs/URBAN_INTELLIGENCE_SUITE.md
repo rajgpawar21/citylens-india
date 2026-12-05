@@ -80,8 +80,9 @@ This is a comparison of already computed snapshots, including snapshots marked a
 - Evaluate cells with both a valid access score and a positive population-density observation. The access indicator can be the overall composite or an individual daily-life category such as dining, parks or malls.
 - Define high population exposure as the top quartile of observed population density and low access as the bottom quartile of the comparable CityLens score distribution.
 - Rank cells meeting both conditions using a transparent screening index: population-density rank × (1 − normalised access score).
-- Show the thresholds, evaluated-cell count and the highest-ranked candidates; each listed candidate can be located on the map, which zooms to the selected cell and displays the ranked top-15 markers.
-- Export all evaluated cells with the underlying values and flags.
+- Show the thresholds, evaluated-cell count and the highest-ranked candidates, with the approximate WGS84 cell-centre latitude/longitude derived by inverting CityLens's local equirectangular grid projection. The coordinates identify the grid cell centre, not a surveyed address or a named neighbourhood.
+- Each listed candidate can be located on the map, which zooms to the selected cell and displays the ranked top-15 markers.
+- Export all evaluated cells with the underlying values, flags and cell-centre coordinates.
 - Keep this view separate from any claim about poverty, deprivation, service quality or individual vulnerability.
 
 The screen is a relative prioritisation aid, not a population-weighted beneficiary estimate. Cells with zero or missing population-density values are excluded. The population-density input is the city's static raster and is not re-estimated for each year; the access score follows the selected snapshot. Population and access thresholds are recalculated for each city and selected snapshot respectively.
