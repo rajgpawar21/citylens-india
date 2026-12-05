@@ -57,6 +57,7 @@ Open `http://localhost:8000/?city=pune`.
 ## Validation and housekeeping
 - JavaScript syntax: `node --check web/insights.js` and the existing explorer scripts.
 - Python regression suite: `python -m pytest -q`.
+- Keyboard accessibility: modal focus moves to Close on open, Escape closes and restores focus, and Tab / Shift+Tab remain within the open workspace. Chart containers expose descriptive accessible labels.
 - Browser smoke tests: open Compare, change both selected cells, inspect the comparison chart, switch to Time scenarios and inspect the histogram, switch to Equity gaps and inspect the quartile threshold visual, export CSV, use Locate and Copy coordinates, test all six supported cities and test mobile horizontal table scrolling.
 - Confirm no uncaught browser errors, no empty chart containers, no horizontal page overflow at mobile widths, and no console errors from missing optional city data.
 - Confirm the original map tabs, layer menu, year slider, corridor tools, map shape slider, share URL and light-theme toggle still work.
