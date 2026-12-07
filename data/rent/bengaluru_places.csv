@@ -1,0 +1,156 @@
+kind,name,area,rent_2bhk,lon,lat,match,osm_name
+area,HSR Layout,HSR Layout,37000,77.63960,12.91297,osm_place:2,
+area,Indiranagar,Indiranagar,40000,77.59287,12.98479,osm_place:2,
+area,Domlur,Domlur,40000,77.63820,12.96247,osm_place:1,
+area,Bellandur,Bellandur,42000,77.67323,12.92491,mean_of_society_hits:20,
+area,Marathahalli,Marathahalli,34000,77.69842,12.95526,osm_place:1,
+area,Koramangala,Koramangala,35000,77.62408,12.93574,osm_place:1,
+area,Sarjapur Road,Sarjapur Road,43000,77.69260,12.90936,mean_of_society_hits:23,
+area,BTM Layout,BTM Layout,30000,77.61028,12.91400,osm_place:1,
+area,CV Raman Nagar,CV Raman Nagar,30500,77.67499,12.98038,mean_of_society_hits:2,
+area,Frazer Town,Frazer Town,35000,77.61367,12.99759,osm_place:1,
+area,Whitefield,Whitefield,35000,77.74974,12.96964,osm_place:1,
+area,JP Nagar,JP Nagar,30000,77.58840,12.90935,osm_place:2,
+area,Kammanahalli,Kammanahalli,30000,77.63820,13.01485,osm_place:1,
+area,Jayanagar,Jayanagar,25000,77.58242,12.92927,osm_place:1,
+area,Electronic City,Electronic City,30000,77.66868,12.84364,osm_place:1,
+area,Basavanagudi,Basavanagudi,27500,77.57550,12.94173,osm_place:1,
+area,KR Puram,KR Puram,31000,77.69594,13.00752,osm_place:1,
+area,Malleshwaram,Malleshwaram,27000,,,none,
+area,Hebbal,Hebbal,23250,77.59190,13.03822,osm_place:1,
+area,Vijayanagar,Vijayanagar,21000,77.55698,12.97661,mean_of_society_hits:1,
+area,Banashankari,Banashankari,23000,77.55662,12.92782,osm_place:1,
+society,Sobha Magnolia,BTM Layout,,77.60101,12.92323,osm_exact,Sobha Magnolia
+society,Aahika Apartments,BTM Layout,,,,none,
+society,Sobha,Basavanagudi,100000,,,none,
+society,Vajram Esteva,Bellandur,,77.68612,12.93000,osm_exact,Vajram Esteva
+society,Prestige Kew Gardens,Bellandur,64000,77.67796,12.94675,osm_exact,Prestige Kew Gardens
+society,Sobha Mayflower,Bellandur,,77.66987,12.92806,osm_exact,Sobha Mayflower
+society,Suncity Apartments,Bellandur,51000,77.66558,12.92474,osm_exact,Suncity Apartments
+society,Akme Harmony,Bellandur,40000,77.67129,12.92247,osm_exact,Akme Harmony
+society,Sobha Carnation,Bellandur,,77.66959,12.92949,osm_exact,Sobha Carnation
+society,SJR Park Vista,Bellandur,47000,77.66391,12.91579,osm_exact,SJR Park Vista
+society,DNR Arista,Bellandur,70000,77.67484,12.92194,osm_exact,DNR Arista
+society,Sobha Iris,Bellandur,,77.68477,12.93306,osm_exact,Sobha Iris
+society,Bren Paddington,Bellandur,60000,77.67589,12.91860,osm_exact,Bren Paddington
+society,Ozone Evergreens,Bellandur,48000,,,none,
+society,Shriram Chirping Woods,Bellandur,52000,77.66935,12.90895,osm_exact,Shriram Chirping Woods
+society,Orchid Lakeview,Bellandur,51000,,,none,
+society,Trinity Acres And Woods,Bellandur,42000,77.66599,12.91740,osm_name_contains,Trinity Acres & Woods
+society,Sterling Ascentia,Bellandur,,77.68160,12.92944,osm_exact,Sterling Ascentia
+society,Sobha Aquamarine,Bellandur,,77.66914,12.92409,osm_exact,Sobha Aquamarine
+society,Ushodaya Eleganza,Bellandur,42000,,,none,
+society,Mantri Flora,Bellandur,,77.66528,12.91875,osm_name_contains,Mantri Flora Apartments
+society,Hampton Court,Bellandur,,77.67787,12.92561,osm_name_contains,Hampton Court Apartment
+society,SJR Watermark,Bellandur,49000,77.67055,12.91363,osm_exact,SJR Watermark
+society,Sonestaa Iwoods,Bellandur,40000,77.67410,12.92950,osm_exact,Sonestaa iWoods
+society,Purva Whitehall,Bellandur,,77.67186,12.91617,osm_exact,Purva Whitehall
+society,Srimitra Lotus,Bellandur,43000,77.67900,12.94378,osm_exact,Srimitra Lotus
+society,Purva Seasons,CV Raman Nagar,56000,77.66689,12.98763,osm_exact,Purva Seasons
+society,Jain Heights East Parade,CV Raman Nagar,50000,77.68309,12.97313,osm_exact,Jain Heights - East Parade
+society,Shilpitha Splendor,CV Raman Nagar,,,,none,
+society,Krishna Residence,CV Raman Nagar,18000,,,none,
+society,Diamond District,Domlur,62000,77.64392,12.95932,osm_exact,Diamond District
+society,Landsdowne Apartment,Domlur,65000,,,none,
+society,Veracious Sonesta,Domlur,42000,77.65554,12.95521,osm_name_contains,Veracious Sonesta Apartments
+society,Shriram Summitt,Electronic City,35000,,,none,
+society,Concorde Manhattans,Electronic City,31000,77.65168,12.84270,osm_name_contains,Concorde Manhattans Apartments
+society,Sobha Silicon Oasis,Electronic City,48000,77.65991,12.86836,osm_exact,Sobha Silicon Oasis
+society,Sumadhura Essenza,Electronic City,38000,77.65355,12.86878,osm_exact,Sumadhura Essenza
+society,Mahaveer Turquoise,Electronic City,24000,,,none,
+society,The Lake View Address,Electronic City,24000,77.67192,12.83252,osm_exact,The Lake View Address
+society,Godrej Nurture,Electronic City,44000,77.66038,12.83384,osm_exact,Godrej Nurture
+society,Prestige Sunrise Park Norwood,Electronic City,41000,,,none,
+society,Godrej Ecity,Electronic City,39000,,,none,
+society,SNN Raj Greenbay,Electronic City,42000,77.67892,12.85279,osm_exact,SNN Raj Greenbay
+society,Krishna Mystiq,Electronic City,28000,77.65388,12.86447,osm_exact,Krishna Mystiq
+society,Aqua Forte,Frazer Town,65000,77.62315,12.98253,osm_name_contains,Aqua Forte Apartments
+society,Purva Park,Frazer Town,48000,,,none,
+society,Purva Westend,HSR Layout,55000,77.63716,12.89013,osm_exact,Purva Westend
+society,Salarpuria Sattva Greenage,HSR Layout,62000,,,none,
+society,Salarpuria Greenage,HSR Layout,55000,77.62861,12.90159,osm_exact,Salarpuria Greenage
+society,Purva Skydale,HSR Layout,52000,77.66214,12.89349,osm_name_contains,Purva Skydale Apartments
+society,Purva Skywood,HSR Layout,52000,77.66052,12.89240,osm_name_contains,Purva Skywood Apartments
+society,Sobha Classic,HSR Layout,,77.66394,12.90393,osm_exact,Sobha Classic
+society,Prestige Ferns Residency,HSR Layout,59000,77.66449,12.90164,osm_exact,Prestige Ferns Residency
+society,Sattva Greenage,HSR Layout,54000,,,none,
+society,Greenage,HSR Layout,48000,,,none,
+society,MJR Platina,HSR Layout,40000,77.63815,12.88897,osm_exact,MJR Platina
+society,Sai Poorna Premier,HSR Layout,45000,77.65490,12.88514,osm_exact,Sai Poorna Premier
+society,Residency Park,HSR Layout,50000,,,none,
+society,ND Passion Apartment,HSR Layout,47000,77.65762,12.89295,osm_name_contains,ND Passion Apartments
+society,Salarpuria Cadenza,HSR Layout,61000,77.64137,12.89001,osm_name_contains,Salarpuria Sattva Cadenza
+society,Aban Essence,HSR Layout,30000,,,none,
+society,Prestige Misty Waters,Hebbal,,77.60290,13.04666,osm_exact,Prestige Misty Waters
+society,Ranka Court,Indiranagar,62000,77.62619,12.97180,osm_name_contains,Ranka Court Apartments
+society,Prestige Falcon City,JP Nagar,43000,77.56309,12.88575,osm_exact,Prestige Falcon City
+society,Purva Belmont,JP Nagar,34000,77.57196,12.90342,osm_name_contains,Purva Belmont Apartments
+society,Brigade Gardenia,JP Nagar,33000,77.57832,12.88678,osm_name_contains,Brigade Gardenia Park
+society,Prestige Notting Hill,JP Nagar,50000,77.59533,12.87251,osm_exact,Prestige Notting Hill
+society,Brigade Metropolis,KR Puram,56000,77.70263,12.99128,osm_exact,Brigade Metropolis
+society,Pashmina Waterfront,KR Puram,,77.71144,13.02318,osm_name_contains,Pashmina Waterfront Apartments
+society,Raja Ritz Avenue,KR Puram,54000,77.71420,12.98736,osm_exact,Raja Ritz Avenue
+society,Godrej Air,KR Puram,70000,77.71193,12.98737,osm_exact,Godrej Air
+society,Gopalan Grandeur,KR Puram,52000,77.71585,12.99076,osm_exact,Gopalan Grandeur
+society,Skylark Esta,KR Puram,47000,77.71043,12.98703,osm_exact,Skylark Esta
+society,Durga Rainbow,KR Puram,52000,77.68987,12.98836,osm_exact,Durga Rainbow
+society,NCC Urban Ivory Heights,KR Puram,,77.68468,12.99341,osm_exact,NCC Urban Ivory Heights
+society,Alpine Fiesta,KR Puram,38000,77.72103,12.99650,osm_name_contains,Alpine Fiesta Apartments
+society,Prestige Gulmohar,Kammanahalli,47000,77.66506,13.02888,osm_exact,Prestige Gulmohar
+society,Sycon Horamavu,Kammanahalli,35000,77.65796,13.02354,osm_exact,Sycon Horamavu
+society,Raheja Residency,Koramangala,68000,,,none,
+society,DNR Springleaf,Koramangala,,,,none,
+society,Esteem Royale,Koramangala,,77.63739,12.93123,osm_name_contains,Esteem Royale Deluxe
+society,Anaa Infra Signature,Koramangala,,77.63440,12.93301,osm_name_contains,ANAA Infra's Signature
+society,Sobha Dream Acres,Marathahalli,45000,77.72436,12.93741,osm_exact,Sobha Dream Acres
+society,Purva Riviera,Marathahalli,50000,,,none,
+society,Prestige Sunnyside Elm,Marathahalli,55000,77.69539,12.93077,osm_exact,Prestige Sunnyside Elm
+society,Purva Fountain Square,Marathahalli,52000,,,none,
+society,Bren Avalon,Marathahalli,50000,77.70615,12.97586,osm_exact,Bren Avalon
+society,Brigade Lakefront,Marathahalli,60000,77.71084,12.98122,osm_exact,Brigade Lakefront
+society,Sobha Sentosa,Marathahalli,,77.72439,12.93458,osm_exact,Sobha Sentosa
+society,Akme Ballet,Marathahalli,,77.69220,12.97987,osm_exact,Akme Ballet
+society,Chourasia Manor Phase 2,Marathahalli,42000,77.70215,12.93356,osm_exact,Chourasia Manor Phase 2
+society,NCC Nagarjuna Greenwoods,Marathahalli,52000,,,none,
+society,Prestige Silver Crest,Marathahalli,59000,77.68882,12.93590,osm_exact,Prestige Silver Crest
+society,Innovative Oak Garden,Marathahalli,69000,77.70502,12.92893,osm_exact,Innovative Oak Garden
+society,Akshaya Temple Tree,Marathahalli,,,,none,
+society,Bren Unity,Marathahalli,38000,77.70533,12.97069,osm_exact,Bren Unity
+society,Sraddha Palmera,Marathahalli,45000,,,none,
+society,Renaissance Rainbow,Marathahalli,,77.71550,12.96863,osm_name_contains,Renaissance Rainbow Apartments
+society,Samhita Serenity,Marathahalli,42000,77.69137,12.98163,osm_exact,Samhita Serenity
+society,Durga Petals,Marathahalli,62000,77.69833,12.97578,osm_exact,Durga Petals
+society,SJR Palazza City,Sarjapur Road,50000,77.69811,12.90375,osm_exact,SJR Palazza City
+society,Godrej Park Retreat,Sarjapur Road,41000,77.70597,12.89194,osm_exact,Godrej Park Retreat
+society,Assetz 63 Degree East,Sarjapur Road,45000,77.70492,12.88678,osm_exact,Assetz 63 Degree East
+society,Sobha Royal Pavilion,Sarjapur Road,,,,none,
+society,Mana Capitol,Sarjapur Road,48000,77.70321,12.90179,osm_exact,Mana Capitol
+society,Adarsh Palm Retreat,Sarjapur Road,,77.68301,12.91854,osm_exact,Adarsh Palm Retreat
+society,Meda Heights,Sarjapur Road,60000,77.69414,12.91498,osm_exact,Meda Heights
+society,Assetz East Point,Sarjapur Road,51000,77.69559,12.92009,osm_exact,Assetz East Point
+society,Sattva Senorita,Sarjapur Road,55000,77.68294,12.91050,osm_name_contains,Salarpuria Sattva Senorita
+society,Bren Celestia,Sarjapur Road,50000,77.67731,12.91549,osm_exact,Bren Celestia
+society,Klassik Landmark,Sarjapur Road,,77.67795,12.89633,osm_exact,Klassik Landmark
+society,Vars Parkwood,Sarjapur Road,48000,77.69087,12.91668,osm_exact,Vars Parkwood
+society,Suncity Gloria,Sarjapur Road,43000,,,none,
+society,Uber Verdant,Sarjapur Road,47000,77.69986,12.90692,osm_exact,Uber Verdant
+society,Zonasha Elegance,Sarjapur Road,48000,77.66863,12.89859,osm_exact,Zonasha Elegance
+society,Suncity Gloria Apartments,Sarjapur Road,40000,,,none,
+society,Sobha Royal Pavillion,Sarjapur Road,,77.70371,12.89652,osm_exact,Sobha Royal Pavillion
+society,Rohan Iksha,Sarjapur Road,,77.69865,12.92734,osm_exact,Rohan Iksha
+society,CLPD Sunrise,Sarjapur Road,46000,77.72353,12.91737,osm_exact,CLPD Sunrise
+society,Jain Heights Altura,Sarjapur Road,54000,77.68089,12.91286,osm_exact,Jain Heights Altura
+society,Propulsive Paradise,Sarjapur Road,35000,77.69774,12.91565,osm_exact,Propulsive Paradise
+society,Pariwar Wise Palm Springs,Sarjapur Road,45000,77.66676,12.89780,osm_name_contains,Pariwar Wise Palm Springs (u/c)
+society,Uber Verdant Phase 2,Sarjapur Road,55000,77.70126,12.90693,osm_name_contains,Uber Verdant 2
+society,Sandeep Square Apartments,Sarjapur Road,50000,77.69525,12.92867,osm_exact,Sandeep Square Apartments
+society,SJR Bluewaters,Sarjapur Road,,,,none,
+society,Greenwood Regency,Sarjapur Road,39000,77.68192,12.91460,osm_exact,Greenwood Regency
+society,Nikhar Aventino,Sarjapur Road,46000,77.69749,12.91515,osm_exact,Nikhar Aventino
+society,Purva Sunflower,Vijayanagar,,77.55698,12.97661,osm_name_contains,Puravankara Purva Sunflower
+society,Prestige Shantiniketan,Whitefield,62000,77.72665,12.98927,osm_exact,Prestige Shantiniketan
+society,Prestige Park View,Whitefield,,77.75216,12.98513,osm_exact,Prestige Park View
+society,Divyasree ROW,Whitefield,53000,,,none,
+society,Divyasree Republic Of Whitefield,Whitefield,60000,,,none,
+society,DNR Atmosphere,Whitefield,,,,none,
+society,Pavani Sarovar,Whitefield,45000,77.73320,12.97261,osm_exact,Pavani Sarovar
