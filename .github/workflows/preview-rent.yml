@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: pages-publish
+  group: gh-pages-publish
   cancel-in-progress: false
 jobs:
   preview:
