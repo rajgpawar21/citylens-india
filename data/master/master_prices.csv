@@ -1,0 +1,184 @@
+city,locality,lat,lon,asset_class,metric,unit,value,value_low,value_high,period,year,basis,source_id,licence_tier,quality,imputed,impute_method,notes
+bengaluru,Whitefield,,,land_buy,guidance_site_median,INR/sqm,65000,45000.0,105000.0,2023-24,2023,guidance value,R2,gov_public,B,0,,35 guidance rows
+bengaluru,Whitefield,,,flat_buy,guidance_apartment_median,INR/sqft,5805,,,2023-24,2023,guidance value,R2,gov_public,B,0,,8 guidance rows
+bengaluru,Sarjapur Road,,,land_buy,guidance_site_median,INR/sqm,62100,12800.0,95985.0,2023-24,2023,guidance value,R2,gov_public,B,0,,18 guidance rows
+bengaluru,Sarjapur Road,,,flat_buy,guidance_apartment_median,INR/sqft,4461,,,2023-24,2023,guidance value,R2,gov_public,B,0,,16 guidance rows
+bengaluru,Varthur,,,land_buy,guidance_site_median,INR/sqm,60000,36740.0,95904.0,2023-24,2023,guidance value,R2,gov_public,B,0,,26 guidance rows
+bengaluru,Varthur,,,flat_buy,guidance_apartment_median,INR/sqft,4251,,,2023-24,2023,guidance value,R2,gov_public,B,0,,11 guidance rows
+bengaluru,Hennur-Thanisandra,,,land_buy,guidance_site_median,INR/sqm,47750,25000.0,80000.0,2023-24,2023,guidance value,R2,gov_public,B,0,,14 guidance rows
+bengaluru,Bagalur,,,land_buy,guidance_site_median,INR/sqm,20000,15000.0,32000.0,2023-24,2023,guidance value,R2,gov_public,B,0,,7 guidance rows
+bengaluru,Bagalur,,,flat_buy,guidance_apartment_median,INR/sqft,3902,,,2023-24,2023,guidance value,R2,gov_public,B,0,,3 guidance rows
+bengaluru,Electronic City,,,land_buy,guidance_site_median,INR/sqm,30000,14700.0,51500.0,2023-24,2023,guidance value,R2,gov_public,B,0,,10 guidance rows
+bengaluru,Electronic City,,,flat_buy,guidance_apartment_median,INR/sqft,3668,,,2023-24,2023,guidance value,R2,gov_public,B,0,,2 guidance rows
+bengaluru,Hebbal,,,land_buy,guidance_site_median,INR/sqm,68200,41800.0,122200.0,2023-24,2023,guidance value,R2,gov_public,B,0,,13 guidance rows
+bengaluru,Hebbal,,,flat_buy,guidance_apartment_median,INR/sqft,6907,,,2023-24,2023,guidance value,R2,gov_public,B,0,,1 guidance rows
+bengaluru,HSR Layout,12.91297,77.63960,flat_rent,median_1bhk_rent,INR/month,22500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,586 pins in the area
+bengaluru,HSR Layout,12.91297,77.63960,flat_rent,median_2bhk_rent,INR/month,37000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,586 pins in the area
+bengaluru,HSR Layout,12.91297,77.63960,flat_rent,median_3bhk_rent,INR/month,67000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,586 pins in the area
+bengaluru,Indiranagar,12.98479,77.59287,flat_rent,median_1bhk_rent,INR/month,22250,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,405 pins in the area
+bengaluru,Indiranagar,12.98479,77.59287,flat_rent,median_2bhk_rent,INR/month,40000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,405 pins in the area
+bengaluru,Indiranagar,12.98479,77.59287,flat_rent,median_3bhk_rent,INR/month,70000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,405 pins in the area
+bengaluru,Domlur,12.96247,77.63820,flat_rent,median_1bhk_rent,INR/month,22000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,389 pins in the area
+bengaluru,Domlur,12.96247,77.63820,flat_rent,median_2bhk_rent,INR/month,40000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,389 pins in the area
+bengaluru,Domlur,12.96247,77.63820,flat_rent,median_3bhk_rent,INR/month,70000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,389 pins in the area
+bengaluru,Bellandur,12.92491,77.67323,flat_rent,median_1bhk_rent,INR/month,22500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,367 pins in the area
+bengaluru,Bellandur,12.92491,77.67323,flat_rent,median_2bhk_rent,INR/month,42000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,367 pins in the area
+bengaluru,Bellandur,12.92491,77.67323,flat_rent,median_3bhk_rent,INR/month,70000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,367 pins in the area
+bengaluru,Marathahalli,12.95526,77.69842,flat_rent,median_1bhk_rent,INR/month,19000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,356 pins in the area
+bengaluru,Marathahalli,12.95526,77.69842,flat_rent,median_2bhk_rent,INR/month,34000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,356 pins in the area
+bengaluru,Marathahalli,12.95526,77.69842,flat_rent,median_3bhk_rent,INR/month,55000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,356 pins in the area
+bengaluru,Koramangala,12.93574,77.62408,flat_rent,median_1bhk_rent,INR/month,18000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,316 pins in the area
+bengaluru,Koramangala,12.93574,77.62408,flat_rent,median_2bhk_rent,INR/month,35000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,316 pins in the area
+bengaluru,Koramangala,12.93574,77.62408,flat_rent,median_3bhk_rent,INR/month,78000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,316 pins in the area
+bengaluru,Sarjapur Road,12.90936,77.69260,flat_rent,median_1bhk_rent,INR/month,21000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,308 pins in the area
+bengaluru,Sarjapur Road,12.90936,77.69260,flat_rent,median_2bhk_rent,INR/month,43000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,308 pins in the area
+bengaluru,Sarjapur Road,12.90936,77.69260,flat_rent,median_3bhk_rent,INR/month,65500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,308 pins in the area
+bengaluru,BTM Layout,12.91400,77.61028,flat_rent,median_1bhk_rent,INR/month,17000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,277 pins in the area
+bengaluru,BTM Layout,12.91400,77.61028,flat_rent,median_2bhk_rent,INR/month,30000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,277 pins in the area
+bengaluru,BTM Layout,12.91400,77.61028,flat_rent,median_3bhk_rent,INR/month,52500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,277 pins in the area
+bengaluru,CV Raman Nagar,12.98038,77.67499,flat_rent,median_1bhk_rent,INR/month,18000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,212 pins in the area
+bengaluru,CV Raman Nagar,12.98038,77.67499,flat_rent,median_2bhk_rent,INR/month,30500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,212 pins in the area
+bengaluru,CV Raman Nagar,12.98038,77.67499,flat_rent,median_3bhk_rent,INR/month,50000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,212 pins in the area
+bengaluru,Frazer Town,12.99759,77.61367,flat_rent,median_1bhk_rent,INR/month,15000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,181 pins in the area
+bengaluru,Frazer Town,12.99759,77.61367,flat_rent,median_2bhk_rent,INR/month,35000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,181 pins in the area
+bengaluru,Frazer Town,12.99759,77.61367,flat_rent,median_3bhk_rent,INR/month,60000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,181 pins in the area
+bengaluru,Whitefield,12.96964,77.74974,flat_rent,median_1bhk_rent,INR/month,20000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,173 pins in the area
+bengaluru,Whitefield,12.96964,77.74974,flat_rent,median_2bhk_rent,INR/month,35000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,173 pins in the area
+bengaluru,Whitefield,12.96964,77.74974,flat_rent,median_3bhk_rent,INR/month,54500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,173 pins in the area
+bengaluru,JP Nagar,12.90935,77.58840,flat_rent,median_1bhk_rent,INR/month,12000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,118 pins in the area
+bengaluru,JP Nagar,12.90935,77.58840,flat_rent,median_2bhk_rent,INR/month,30000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,118 pins in the area
+bengaluru,JP Nagar,12.90935,77.58840,flat_rent,median_3bhk_rent,INR/month,47000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,118 pins in the area
+bengaluru,Kammanahalli,13.01485,77.63820,flat_rent,median_1bhk_rent,INR/month,14000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,110 pins in the area
+bengaluru,Kammanahalli,13.01485,77.63820,flat_rent,median_2bhk_rent,INR/month,30000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,110 pins in the area
+bengaluru,Kammanahalli,13.01485,77.63820,flat_rent,median_3bhk_rent,INR/month,52000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,110 pins in the area
+bengaluru,Jayanagar,12.92927,77.58242,flat_rent,median_1bhk_rent,INR/month,15000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,107 pins in the area
+bengaluru,Jayanagar,12.92927,77.58242,flat_rent,median_2bhk_rent,INR/month,25000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,107 pins in the area
+bengaluru,Jayanagar,12.92927,77.58242,flat_rent,median_3bhk_rent,INR/month,65000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,107 pins in the area
+bengaluru,Electronic City,12.84364,77.66868,flat_rent,median_1bhk_rent,INR/month,15000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,91 pins in the area
+bengaluru,Electronic City,12.84364,77.66868,flat_rent,median_2bhk_rent,INR/month,30000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,91 pins in the area
+bengaluru,Electronic City,12.84364,77.66868,flat_rent,median_3bhk_rent,INR/month,42500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,91 pins in the area
+bengaluru,Basavanagudi,12.94173,77.57550,flat_rent,median_1bhk_rent,INR/month,11250,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,90 pins in the area
+bengaluru,Basavanagudi,12.94173,77.57550,flat_rent,median_2bhk_rent,INR/month,27500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,90 pins in the area
+bengaluru,Basavanagudi,12.94173,77.57550,flat_rent,median_3bhk_rent,INR/month,55000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,90 pins in the area
+bengaluru,KR Puram,13.00752,77.69594,flat_rent,median_1bhk_rent,INR/month,14000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,85 pins in the area
+bengaluru,KR Puram,13.00752,77.69594,flat_rent,median_2bhk_rent,INR/month,31000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,85 pins in the area
+bengaluru,KR Puram,13.00752,77.69594,flat_rent,median_3bhk_rent,INR/month,60000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,85 pins in the area
+bengaluru,Malleshwaram,,,flat_rent,median_1bhk_rent,INR/month,11000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,81 pins in the area
+bengaluru,Malleshwaram,,,flat_rent,median_2bhk_rent,INR/month,27000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,81 pins in the area
+bengaluru,Malleshwaram,,,flat_rent,median_3bhk_rent,INR/month,40000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,81 pins in the area
+bengaluru,Hebbal,13.03822,77.59190,flat_rent,median_1bhk_rent,INR/month,10000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,64 pins in the area
+bengaluru,Hebbal,13.03822,77.59190,flat_rent,median_2bhk_rent,INR/month,23250,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,64 pins in the area
+bengaluru,Hebbal,13.03822,77.59190,flat_rent,median_3bhk_rent,INR/month,39000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,64 pins in the area
+bengaluru,Vijayanagar,12.97661,77.55698,flat_rent,median_1bhk_rent,INR/month,12500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,47 pins in the area
+bengaluru,Vijayanagar,12.97661,77.55698,flat_rent,median_2bhk_rent,INR/month,21000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,47 pins in the area
+bengaluru,Vijayanagar,12.97661,77.55698,flat_rent,median_3bhk_rent,INR/month,32000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,47 pins in the area
+bengaluru,Banashankari,12.92782,77.55662,flat_rent,median_1bhk_rent,INR/month,11000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,46 pins in the area
+bengaluru,Banashankari,12.92782,77.55662,flat_rent,median_2bhk_rent,INR/month,23000,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,46 pins in the area
+bengaluru,Banashankari,12.92782,77.55662,flat_rent,median_3bhk_rent,INR/month,28500,,,2026-09,2026,tenant-reported median,R3,crowd_unverified,C,0,,46 pins in the area
+bengaluru,Sobha,,,flat_rent,society_median_2bhk_rent,INR/month,100000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Basavanagudi; geo match none
+bengaluru,Prestige Kew Gardens,12.94675,77.67796,flat_rent,society_median_2bhk_rent,INR/month,64000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Suncity Apartments,12.92474,77.66558,flat_rent,society_median_2bhk_rent,INR/month,51000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Akme Harmony,12.92247,77.67129,flat_rent,society_median_2bhk_rent,INR/month,40000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,SJR Park Vista,12.91579,77.66391,flat_rent,society_median_2bhk_rent,INR/month,47000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,DNR Arista,12.92194,77.67484,flat_rent,society_median_2bhk_rent,INR/month,70000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Bren Paddington,12.91860,77.67589,flat_rent,society_median_2bhk_rent,INR/month,60000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Ozone Evergreens,,,flat_rent,society_median_2bhk_rent,INR/month,48000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match none
+bengaluru,Shriram Chirping Woods,12.90895,77.66935,flat_rent,society_median_2bhk_rent,INR/month,52000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Orchid Lakeview,,,flat_rent,society_median_2bhk_rent,INR/month,51000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match none
+bengaluru,Trinity Acres And Woods,12.91740,77.66599,flat_rent,society_median_2bhk_rent,INR/month,42000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_name_contains
+bengaluru,Ushodaya Eleganza,,,flat_rent,society_median_2bhk_rent,INR/month,42000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match none
+bengaluru,SJR Watermark,12.91363,77.67055,flat_rent,society_median_2bhk_rent,INR/month,49000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Sonestaa Iwoods,12.92950,77.67410,flat_rent,society_median_2bhk_rent,INR/month,40000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Srimitra Lotus,12.94378,77.67900,flat_rent,society_median_2bhk_rent,INR/month,43000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Bellandur; geo match osm_exact
+bengaluru,Purva Seasons,12.98763,77.66689,flat_rent,society_median_2bhk_rent,INR/month,56000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area CV Raman Nagar; geo match osm_exact
+bengaluru,Jain Heights East Parade,12.97313,77.68309,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area CV Raman Nagar; geo match osm_exact
+bengaluru,Krishna Residence,,,flat_rent,society_median_2bhk_rent,INR/month,18000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area CV Raman Nagar; geo match none
+bengaluru,Diamond District,12.95932,77.64392,flat_rent,society_median_2bhk_rent,INR/month,62000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Domlur; geo match osm_exact
+bengaluru,Landsdowne Apartment,,,flat_rent,society_median_2bhk_rent,INR/month,65000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Domlur; geo match none
+bengaluru,Veracious Sonesta,12.95521,77.65554,flat_rent,society_median_2bhk_rent,INR/month,42000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Domlur; geo match osm_name_contains
+bengaluru,Shriram Summitt,,,flat_rent,society_median_2bhk_rent,INR/month,35000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match none
+bengaluru,Concorde Manhattans,12.84270,77.65168,flat_rent,society_median_2bhk_rent,INR/month,31000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match osm_name_contains
+bengaluru,Sobha Silicon Oasis,12.86836,77.65991,flat_rent,society_median_2bhk_rent,INR/month,48000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match osm_exact
+bengaluru,Sumadhura Essenza,12.86878,77.65355,flat_rent,society_median_2bhk_rent,INR/month,38000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match osm_exact
+bengaluru,Mahaveer Turquoise,,,flat_rent,society_median_2bhk_rent,INR/month,24000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match none
+bengaluru,The Lake View Address,12.83252,77.67192,flat_rent,society_median_2bhk_rent,INR/month,24000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match osm_exact
+bengaluru,Godrej Nurture,12.83384,77.66038,flat_rent,society_median_2bhk_rent,INR/month,44000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match osm_exact
+bengaluru,Prestige Sunrise Park Norwood,,,flat_rent,society_median_2bhk_rent,INR/month,41000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match none
+bengaluru,Godrej Ecity,,,flat_rent,society_median_2bhk_rent,INR/month,39000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match none
+bengaluru,SNN Raj Greenbay,12.85279,77.67892,flat_rent,society_median_2bhk_rent,INR/month,42000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match osm_exact
+bengaluru,Krishna Mystiq,12.86447,77.65388,flat_rent,society_median_2bhk_rent,INR/month,28000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Electronic City; geo match osm_exact
+bengaluru,Aqua Forte,12.98253,77.62315,flat_rent,society_median_2bhk_rent,INR/month,65000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Frazer Town; geo match osm_name_contains
+bengaluru,Purva Park,,,flat_rent,society_median_2bhk_rent,INR/month,48000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Frazer Town; geo match none
+bengaluru,Purva Westend,12.89013,77.63716,flat_rent,society_median_2bhk_rent,INR/month,55000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_exact
+bengaluru,Salarpuria Sattva Greenage,,,flat_rent,society_median_2bhk_rent,INR/month,62000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match none
+bengaluru,Salarpuria Greenage,12.90159,77.62861,flat_rent,society_median_2bhk_rent,INR/month,55000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_exact
+bengaluru,Purva Skydale,12.89349,77.66214,flat_rent,society_median_2bhk_rent,INR/month,52000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_name_contains
+bengaluru,Purva Skywood,12.89240,77.66052,flat_rent,society_median_2bhk_rent,INR/month,52000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_name_contains
+bengaluru,Prestige Ferns Residency,12.90164,77.66449,flat_rent,society_median_2bhk_rent,INR/month,59000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_exact
+bengaluru,Sattva Greenage,,,flat_rent,society_median_2bhk_rent,INR/month,54000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match none
+bengaluru,Greenage,,,flat_rent,society_median_2bhk_rent,INR/month,48000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match none
+bengaluru,MJR Platina,12.88897,77.63815,flat_rent,society_median_2bhk_rent,INR/month,40000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_exact
+bengaluru,Sai Poorna Premier,12.88514,77.65490,flat_rent,society_median_2bhk_rent,INR/month,45000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_exact
+bengaluru,Residency Park,,,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match none
+bengaluru,ND Passion Apartment,12.89295,77.65762,flat_rent,society_median_2bhk_rent,INR/month,47000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_name_contains
+bengaluru,Salarpuria Cadenza,12.89001,77.64137,flat_rent,society_median_2bhk_rent,INR/month,61000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match osm_name_contains
+bengaluru,Aban Essence,,,flat_rent,society_median_2bhk_rent,INR/month,30000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area HSR Layout; geo match none
+bengaluru,Ranka Court,12.97180,77.62619,flat_rent,society_median_2bhk_rent,INR/month,62000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Indiranagar; geo match osm_name_contains
+bengaluru,Prestige Falcon City,12.88575,77.56309,flat_rent,society_median_2bhk_rent,INR/month,43000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area JP Nagar; geo match osm_exact
+bengaluru,Purva Belmont,12.90342,77.57196,flat_rent,society_median_2bhk_rent,INR/month,34000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area JP Nagar; geo match osm_name_contains
+bengaluru,Brigade Gardenia,12.88678,77.57832,flat_rent,society_median_2bhk_rent,INR/month,33000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area JP Nagar; geo match osm_name_contains
+bengaluru,Prestige Notting Hill,12.87251,77.59533,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area JP Nagar; geo match osm_exact
+bengaluru,Brigade Metropolis,12.99128,77.70263,flat_rent,society_median_2bhk_rent,INR/month,56000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area KR Puram; geo match osm_exact
+bengaluru,Raja Ritz Avenue,12.98736,77.71420,flat_rent,society_median_2bhk_rent,INR/month,54000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area KR Puram; geo match osm_exact
+bengaluru,Godrej Air,12.98737,77.71193,flat_rent,society_median_2bhk_rent,INR/month,70000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area KR Puram; geo match osm_exact
+bengaluru,Gopalan Grandeur,12.99076,77.71585,flat_rent,society_median_2bhk_rent,INR/month,52000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area KR Puram; geo match osm_exact
+bengaluru,Skylark Esta,12.98703,77.71043,flat_rent,society_median_2bhk_rent,INR/month,47000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area KR Puram; geo match osm_exact
+bengaluru,Durga Rainbow,12.98836,77.68987,flat_rent,society_median_2bhk_rent,INR/month,52000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area KR Puram; geo match osm_exact
+bengaluru,Alpine Fiesta,12.99650,77.72103,flat_rent,society_median_2bhk_rent,INR/month,38000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area KR Puram; geo match osm_name_contains
+bengaluru,Prestige Gulmohar,13.02888,77.66506,flat_rent,society_median_2bhk_rent,INR/month,47000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Kammanahalli; geo match osm_exact
+bengaluru,Sycon Horamavu,13.02354,77.65796,flat_rent,society_median_2bhk_rent,INR/month,35000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Kammanahalli; geo match osm_exact
+bengaluru,Raheja Residency,,,flat_rent,society_median_2bhk_rent,INR/month,68000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Koramangala; geo match none
+bengaluru,Sobha Dream Acres,12.93741,77.72436,flat_rent,society_median_2bhk_rent,INR/month,45000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Purva Riviera,,,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match none
+bengaluru,Prestige Sunnyside Elm,12.93077,77.69539,flat_rent,society_median_2bhk_rent,INR/month,55000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Purva Fountain Square,,,flat_rent,society_median_2bhk_rent,INR/month,52000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match none
+bengaluru,Bren Avalon,12.97586,77.70615,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Brigade Lakefront,12.98122,77.71084,flat_rent,society_median_2bhk_rent,INR/month,60000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Chourasia Manor Phase 2,12.93356,77.70215,flat_rent,society_median_2bhk_rent,INR/month,42000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,NCC Nagarjuna Greenwoods,,,flat_rent,society_median_2bhk_rent,INR/month,52000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match none
+bengaluru,Prestige Silver Crest,12.93590,77.68882,flat_rent,society_median_2bhk_rent,INR/month,59000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Innovative Oak Garden,12.92893,77.70502,flat_rent,society_median_2bhk_rent,INR/month,69000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Bren Unity,12.97069,77.70533,flat_rent,society_median_2bhk_rent,INR/month,38000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Sraddha Palmera,,,flat_rent,society_median_2bhk_rent,INR/month,45000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match none
+bengaluru,Samhita Serenity,12.98163,77.69137,flat_rent,society_median_2bhk_rent,INR/month,42000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,Durga Petals,12.97578,77.69833,flat_rent,society_median_2bhk_rent,INR/month,62000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Marathahalli; geo match osm_exact
+bengaluru,SJR Palazza City,12.90375,77.69811,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Godrej Park Retreat,12.89194,77.70597,flat_rent,society_median_2bhk_rent,INR/month,41000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Assetz 63 Degree East,12.88678,77.70492,flat_rent,society_median_2bhk_rent,INR/month,45000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Mana Capitol,12.90179,77.70321,flat_rent,society_median_2bhk_rent,INR/month,48000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Meda Heights,12.91498,77.69414,flat_rent,society_median_2bhk_rent,INR/month,60000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Assetz East Point,12.92009,77.69559,flat_rent,society_median_2bhk_rent,INR/month,51000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Sattva Senorita,12.91050,77.68294,flat_rent,society_median_2bhk_rent,INR/month,55000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_name_contains
+bengaluru,Bren Celestia,12.91549,77.67731,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Vars Parkwood,12.91668,77.69087,flat_rent,society_median_2bhk_rent,INR/month,48000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Suncity Gloria,,,flat_rent,society_median_2bhk_rent,INR/month,43000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match none
+bengaluru,Uber Verdant,12.90692,77.69986,flat_rent,society_median_2bhk_rent,INR/month,47000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Zonasha Elegance,12.89859,77.66863,flat_rent,society_median_2bhk_rent,INR/month,48000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Suncity Gloria Apartments,,,flat_rent,society_median_2bhk_rent,INR/month,40000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match none
+bengaluru,CLPD Sunrise,12.91737,77.72353,flat_rent,society_median_2bhk_rent,INR/month,46000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Jain Heights Altura,12.91286,77.68089,flat_rent,society_median_2bhk_rent,INR/month,54000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Propulsive Paradise,12.91565,77.69774,flat_rent,society_median_2bhk_rent,INR/month,35000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Pariwar Wise Palm Springs,12.89780,77.66676,flat_rent,society_median_2bhk_rent,INR/month,45000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_name_contains
+bengaluru,Uber Verdant Phase 2,12.90693,77.70126,flat_rent,society_median_2bhk_rent,INR/month,55000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_name_contains
+bengaluru,Sandeep Square Apartments,12.92867,77.69525,flat_rent,society_median_2bhk_rent,INR/month,50000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Greenwood Regency,12.91460,77.68192,flat_rent,society_median_2bhk_rent,INR/month,39000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Nikhar Aventino,12.91515,77.69749,flat_rent,society_median_2bhk_rent,INR/month,46000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Sarjapur Road; geo match osm_exact
+bengaluru,Prestige Shantiniketan,12.98927,77.72665,flat_rent,society_median_2bhk_rent,INR/month,62000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Whitefield; geo match osm_exact
+bengaluru,Divyasree ROW,,,flat_rent,society_median_2bhk_rent,INR/month,53000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Whitefield; geo match none
+bengaluru,Divyasree Republic Of Whitefield,,,flat_rent,society_median_2bhk_rent,INR/month,60000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Whitefield; geo match none
+bengaluru,Pavani Sarovar,12.97261,77.73320,flat_rent,society_median_2bhk_rent,INR/month,45000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Whitefield; geo match osm_exact
+bengaluru,,,,flat_buy,city_yoy_change,%,12.7,,,2025-Q4,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+pune,,,,flat_buy,city_yoy_change,%,3.5,,,2025-Q4,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+hyderabad,,,,flat_buy,city_yoy_change,%,3.2,,,2025-Q4,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+bengaluru,,,,flat_buy,hpi_index_base_2008_09,index,140.6,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 23.7% ; FY Q4 2011-12
+delhi_ncr,,,,flat_buy,hpi_index_base_2008_09,index,195.3,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 44.4% ; FY Q4 2011-12

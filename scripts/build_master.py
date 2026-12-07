@@ -1,0 +1,134 @@
+"""Collate every price label we hold into one long table: data/master/master_prices.csv (open tiers, committed)
+and data/master/master_prices_full.csv (all tiers, git-ignored: includes copyrighted and unlicensed-listing rows).
+
+One row = one observation. Classes: flat_rent, flat_buy, land_buy, land_lease, comm_lease, comm_buy.
+Columns: city, locality, lat, lon, asset_class, metric, unit, value, value_low, value_high, period, year, basis,
+         source_id, licence_tier, quality, imputed, impute_method, notes
+Gap filling (stage 2) only ever adds rows flagged imputed=1 with the method named; it never overwrites an observation.
+Usage: python scripts/build_master.py [--irs ../india-realestate-signals] [--listings DIR_WITH_*_rent.csv]
+"""
+import argparse, csv, glob, json, re, statistics as st
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+COLS = "city locality lat lon asset_class metric unit value value_low value_high period year basis source_id licence_tier quality imputed impute_method notes".split()
+OPEN = {"gov_public", "crowd_unverified", "own"}
+rows = []
+
+
+def add(**k):
+    r = {c: "" for c in COLS}; r.update(k); r.setdefault("imputed", 0)
+    r["imputed"] = k.get("imputed", 0)
+    if not r["year"] and r["period"]: r["year"] = re.search(r"(20\d\d)", str(r["period"])).group(1)
+    rows.append(r)
+
+
+def rd(p):
+    return list(csv.DictReader(l for l in open(p, encoding="utf-8", errors="ignore") if not l.startswith("#")))
+
+
+def qtr(p):  # 'Q2 2025' -> '2025-Q2'
+    m = re.match(r"Q(\d) (\d{4})", p); return f"{m.group(2)}-Q{m.group(1)}" if m else p
+
+
+def coords():
+    d = {}
+    for city in ("pune", "bengaluru", "hyderabad"):
+        f = ROOT / f"config/external/{city}_prices.csv"
+        if f.exists():
+            for r in rd(f): d[(city, r["name"].lower())] = (r["lat"], r["lon"])
+    return d
+
+
+def load_irs(irs):
+    c = coords()
+    f = irs / "data/derived/bengaluru/bengaluru_micro_series.csv"
+    if f.exists():
+        for r in rd(f):
+            ll = c.get(("bengaluru", r["micro_market"].lower()), ("", ""))
+            kw = dict(city="bengaluru", locality=r["micro_market"], lat=ll[0], lon=ll[1], period=qtr(r["period"]), source_id="R1", licence_tier="copyright_research", quality="B")
+            add(**kw, asset_class="flat_rent", metric="quoted_2bhk_rent_mid", unit="INR/month", value=r["rent_mid"], value_low=r["rent_low"], value_high=r["rent_high"], basis="quoted")
+            add(**kw, asset_class="flat_buy", metric="quoted_price", unit="INR/sqft", value=r["price_inr_sf"], basis="quoted")
+    for city in ("pune", "hyderabad"):
+        f = irs / f"data/derived/tier1/{city}_snapshot.csv"
+        if not f.exists(): continue
+        for r in rd(f):
+            ll = c.get((city, r["micro_market"].lower()), ("", ""))
+            kw = dict(city=city, locality=r["micro_market"], lat=ll[0], lon=ll[1], period="2026-Q3", source_id="R1", licence_tier="copyright_research", quality="B")
+            add(**kw, asset_class="flat_buy", metric="quoted_price", unit="INR/sqft", value=r["quoted_price_sf"], basis="quoted")
+            try:  # rent implied by the quoted gross yield on a 1000 sq ft flat
+                add(**kw, asset_class="flat_rent", metric="rent_implied_1000sqft", unit="INR/month", value=round(float(r["quoted_price_sf"]) * 1000 * float(r["yield_1000sf_pct"]) / 100 / 12), basis="derived from quoted yield", notes="derived: price x 1000 sqft x yield / 12")
+            except ValueError: pass
+    f = irs / "data/derived/karnataka_igr/guidance_micro_market_index.csv"
+    if f.exists():
+        for r in rd(f):
+            kw = dict(city="bengaluru", locality=r["micro_market"], period="2023-24", year="2023", source_id="R2", licence_tier="gov_public", quality="B", basis="guidance value")
+            if r["site_median_per_sqm"]: add(**kw, asset_class="land_buy", metric="guidance_site_median", unit="INR/sqm", value=r["site_median_per_sqm"], value_low=r["site_min"], value_high=r["site_max"], notes=f"{r['n_site_rows']} guidance rows")
+            if r["apt_median_per_sqft"]: add(**kw, asset_class="flat_buy", metric="guidance_apartment_median", unit="INR/sqft", value=r["apt_median_per_sqft"], notes=f"{r['n_apt_rows']} guidance rows")
+
+
+def load_bengaluru_rent():
+    p = ROOT / "data/rent/bengaluru_places.csv"; a = ROOT / "config/external/bengaluru_rent_areas.csv"
+    pl = {(r["kind"], r["name"]): r for r in csv.DictReader(open(p))} if p.exists() else {}
+    for r in rd(a):
+        q = pl.get(("area", r["area"]), {})
+        for b in (1, 2, 3):
+            add(city="bengaluru", locality=r["area"], lat=q.get("lat", ""), lon=q.get("lon", ""), asset_class="flat_rent", metric=f"median_{b}bhk_rent", unit="INR/month", value=r[f"rent_{b}bhk"], period="2026-09", year="2026", basis="tenant-reported median", source_id="R3", licence_tier="crowd_unverified", quality="C", notes=f"{r['pins']} pins in the area")
+    for r in rd(ROOT / "config/external/bengaluru_rent_societies.csv"):
+        if r["rent_2bhk"]:
+            q = pl.get(("society", r["society"]), {})
+            add(city="bengaluru", locality=r["society"], lat=q.get("lat", ""), lon=q.get("lon", ""), asset_class="flat_rent", metric="society_median_2bhk_rent", unit="INR/month", value=r["rent_2bhk"], period="2026-11", year="2026", basis="tenant-reported median", source_id="R3", licence_tier="crowd_unverified", quality="C", notes=f"area {r['area']}; geo match {q.get('match', 'none')}")
+
+
+def load_indices():
+    for c, y in (("bengaluru", 12.7), ("pune", 3.5), ("hyderabad", 3.2)):
+        add(city=c, asset_class="flat_buy", metric="city_yoy_change", unit="%", value=y, period="2025-Q4", basis="assessment price index (NHB RESIDEX)", source_id="R4", licence_tier="gov_public", quality="A")
+    for c, v, y in (("bengaluru", 140.6, 23.7), ("delhi_ncr", 195.3, 44.4)):
+        add(city=c, asset_class="flat_buy", metric="hpi_index_base_2008_09", unit="index", value=v, period="2011-Q4", year="2012", basis="registered transactions (RBI HPI)", source_id="R5", licence_tier="gov_public", quality="A", notes=f"y-o-y {y}% ; FY Q4 2011-12")
+
+
+def load_listings(d):
+    names = {"bengaluru": "Bangalore", "pune": "Pune", "hyderabad": "Hyderabad", "delhi_ncr": "Delhi"}
+    for city, fn in names.items():
+        f = Path(d) / f"{fn}_rent.csv"
+        if not f.exists(): continue
+        g = {}
+        for r in csv.DictReader(open(f, encoding="utf-8", errors="ignore")):
+            try: p = float(r["price"].replace(",", "")); b = int(r["bedroom"])
+            except (ValueError, KeyError): continue
+            if r.get("layout_type") != "BHK" or not (1 <= b <= 3) or not (1000 <= p <= 1_000_000): continue
+            g.setdefault((r["locality"].strip().title(), b), []).append(p)
+        for (loc, b), v in g.items():
+            if len(v) >= 15:
+                add(city=city, locality=loc, asset_class="flat_rent", metric=f"median_{b}bhk_rent", unit="INR/month", value=round(st.median(v)), value_low=round(sorted(v)[len(v) // 10]), value_high=round(sorted(v)[len(v) * 9 // 10]), period="2021", year="2021", basis="listing asking rent (scraped, vintage approximate)", source_id="R8", licence_tier="unlicensed_scraped", quality="D", notes=f"n={len(v)}; year taken from repo date Dec 2021")
+
+
+def impute():
+    """Stage 2: project an observed anchor to other years with a city index. Needs >=2 index points for the city;
+    only NHB YoY (2025) exists today, so one step (2024 from 2025 and vice versa) is possible. Flagged, never overwrites."""
+    yoy = {r["city"]: float(r["value"]) for r in rows if r["metric"] == "city_yoy_change"}
+    new = []
+    for r in rows:
+        if r["asset_class"] != "flat_buy" or r["unit"] != "INR/sqft" or r["imputed"] or r["city"] not in yoy: continue
+        if r["period"] == "2026-Q3" or str(r["period"]).startswith("2026"):
+            k = {c: r[c] for c in COLS}; k.update(period="2025-Q3", year="2025", value=round(float(r["value"]) / (1 + yoy[r["city"]] / 100)), value_low="", value_high="", imputed=1, impute_method="anchor 2026-Q3 deflated by NHB city YoY (Q4 2025)", quality="D", notes="one-year back-cast; city YoY applied to a micro-market"); new.append(k)
+    rows.extend(new)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default="")
+    a = ap.parse_args()
+    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices()
+    if a.listings: load_listings(a.listings)
+    impute()
+    out = ROOT / "data/master"; out.mkdir(exist_ok=True)
+    for fn, keep in (("master_prices_full.csv", None), ("master_prices.csv", OPEN)):
+        sel = [r for r in rows if keep is None or r["licence_tier"] in keep]
+        with open(out / fn, "w", newline="") as f:
+            w = csv.DictWriter(f, COLS); w.writeheader(); w.writerows(sel)
+        print(fn, len(sel), "rows")
+    from collections import Counter
+    c = Counter((r["asset_class"], r["licence_tier"]) for r in rows); print(json.dumps({f"{k[0]}|{k[1]}": v for k, v in sorted(c.items())}, indent=1))
+    print("years:", sorted({r["year"] for r in rows if r["year"]}))
+
+
+main()
