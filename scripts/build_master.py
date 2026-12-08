@@ -86,6 +86,14 @@ def load_indices():
         add(city=c, asset_class="flat_buy", metric="hpi_index_base_2008_09", unit="index", value=v, period="2011-Q4", year="2012", basis="registered transactions (RBI HPI)", source_id="R5", licence_tier="gov_public", quality="A", notes=f"y-o-y {y}% ; FY Q4 2011-12")
 
 
+def load_cbre():
+    """CBRE India Office Figures Q2 2026, fig 1.11 (p8): quarterly rental movement range by micro-market group. Read by hand from the public PDF;
+    the PDF gives % ranges only (INR/sqft values did not extract). Cities: Pune SBD West/East 1-2, Bengaluru CBD/EBD/PBD-W 1-2,
+    Hyderabad IT Corridor 1/2/Extended 2-6, Delhi NCR NH-8/Main Noida/Golf Course Road 2-4."""
+    for city, loc, lo, hi in (("pune", "SBD West; SBD East", 1, 2), ("bengaluru", "CBD; EBD; PBD-W", 1, 2), ("hyderabad", "IT Corridor 1; IT Corridor 2; Extended IT Corridor", 2, 6), ("delhi_ncr", "NH-8 (before Rajiv Chowk); Main Noida; Golf Course Road", 2, 4)):
+        add(city=city, locality=loc, asset_class="comm_lease", metric="office_rent_qoq_range", unit="%", value=(lo + hi) / 2, value_low=lo, value_high=hi, period="2026-Q2", basis="CBRE quarterly rental movement (likely QoQ)", source_id="R10", licence_tier="copyright_research", quality="B", notes="range given for the listed micro-market group; midpoint is not an observation")
+
+
 def load_listings(d):
     names = {"bengaluru": "Bangalore", "pune": "Pune", "hyderabad": "Hyderabad", "delhi_ncr": "Delhi"}
     for city, fn in names.items():
@@ -117,7 +125,7 @@ def impute():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default="")
     a = ap.parse_args()
-    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices()
+    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre()
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)
