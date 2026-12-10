@@ -34,7 +34,7 @@ for city in sorted(df.city.unique()):
         if a["lon"] is None and k in geo: a["lon"], a["lat"] = geo[k]
         m = re.match(r"(\d+) pins", notes)
         if m: a["pins"] = int(m.group(1))
-        e = a["s"].setdefault((y, r.source_id), {"src": r.source_id, "implied": r.metric == "rent_implied_1000sqft", "v": {}}); e["v"].setdefault(AREA_M[r.metric], []).append(r.value)
+        e = a["s"].setdefault((y, r.source_id), {"src": r.source_id, "implied": r.metric == "rent_implied_1000sqft" or bool(r.imputed), "v": {}}); e["v"].setdefault(AREA_M[r.metric], []).append(r.value)
     A = []
     for a in areas.values():
         if a["lon"] is None: continue

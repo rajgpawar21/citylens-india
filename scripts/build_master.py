@@ -207,6 +207,37 @@ def load_listings(d):
                 add(city=city, locality=loc, asset_class="flat_rent", metric=f"median_{b}bhk_rent", unit="INR/month", value=round(st.median(v)), value_low=round(sorted(v)[len(v) // 10]), value_high=round(sorted(v)[len(v) * 9 // 10]), period="2021", year="2021", basis="listing asking rent (scraped, vintage approximate)", source_id="R8", licence_tier="unlicensed_scraped", quality="D", notes=f"n={len(v)}; year taken from repo date Dec 2021")
 
 
+def load_open_rent_dumps(kaggle2022, urbannest):
+    """Two public GitHub rent-listing dumps with no data licence stated (tier unlicensed_scraped, full file only).
+    R22: Kaggle 'House Rent Prediction Dataset' (May 2022; Bangalore, Hyderabad, Delhi) as mirrored on GitHub.
+    R23: Abhimanyu-arya/Price-Predictor train.csv (undated, c. 2025-26 by price level; Pune and Delhi; has lat/lon; repo code MIT, data scraped)."""
+    import pandas as pd
+    if kaggle2022 and Path(kaggle2022).exists():
+        k = pd.read_csv(kaggle2022); cm = {"Bangalore": "bengaluru", "Hyderabad": "hyderabad", "Delhi": "delhi_ncr"}
+        for (c, loc, b), g in k[k.BHK.between(1, 3) & k.City.isin(cm)].groupby(["City", "Area Locality", "BHK"]):
+            if len(g) < 3: continue
+            add(city=cm[c], locality=str(loc).strip().title(), asset_class="flat_rent", metric=f"median_{b}bhk_rent", unit="INR/month", value=round(g.Rent.median()), value_low=round(g.Rent.quantile(.1)), value_high=round(g.Rent.quantile(.9)), period="2022-05", year="2022", basis="median of listings (May 2022)", source_id="R22", licence_tier="unlicensed_scraped", quality="D", notes=f"{len(g)} listings")
+    if urbannest and Path(urbannest).exists():
+        u = pd.read_csv(urbannest); u = u[(u.BHK == 1) & u.rooms_num.between(1, 3) & u.city.isin(["Pune", "Delhi"]) & u.price.between(2000, 500000)]
+        for (c, loc, b), g in u.groupby(["city", "location", "rooms_num"]):
+            if len(g) < 5: continue
+            add(city={"Pune": "pune", "Delhi": "delhi_ncr"}[c], locality=str(loc).strip().title(), lat=round(g.latitude.median(), 5), lon=round(g.longitude.median(), 5), asset_class="flat_rent", metric=f"median_{int(b)}bhk_rent", unit="INR/month", value=round(g.price.median()), value_low=round(g.price.quantile(.1)), value_high=round(g.price.quantile(.9)), period="2025", year="2025", basis="median of listings (undated dump, c. 2025-26)", source_id="R23", licence_tier="unlicensed_scraped", quality="D", notes=f"{len(g)} listings")
+
+
+PUNE_EDITORIAL = [  # Pune Realty Hub blog 'Pune Rental Market Analysis 2026' (March 2026; no sources cited): area, 2BHK low, high, YoY %
+    ("Koregaon Park", 35000, 55000, 12), ("Kalyani Nagar", 28000, 42000, 10), ("Viman Nagar", 22000, 32000, 9), ("Baner", 22000, 32000, 8), ("Aundh", 20000, 28000, 7),
+    ("Kharadi", 18000, 26000, 11), ("Wakad", 18000, 26000, 8), ("Hinjewadi", 15000, 24000, 9), ("Ravet", 14000, 19000, 7), ("Punawale", 13500, 18000, 8),
+    ("Hadapsar", 14000, 20000, 7), ("Moshi", 10000, 14000, 6), ("Chikhali", 9500, 13000, 5)]
+
+
+def load_editorial():
+    for loc, lo, hi, yoy in PUNE_EDITORIAL:
+        mid = (lo + hi) / 2
+        kw = dict(city="pune", locality=loc, asset_class="flat_rent", metric="median_2bhk_rent", unit="INR/month", source_id="R24", licence_tier="crowd_unverified", quality="D")
+        add(**kw, value=round(mid), value_low=lo, value_high=hi, period="2026-03", year="2026", basis="editorial range midpoint (unsourced blog)", notes=f"range {lo}-{hi}; stated YoY {yoy}%")
+        add(**kw, value=round(mid / (1 + yoy / 100)), period="2025-03", year="2025", imputed=1, impute_method="2026 editorial midpoint / (1 + stated YoY)", basis="back-cast from stated YoY", notes="imputed")
+
+
 def impute():
     """Stage 2: project an observed anchor to other years with a city index. Needs >=2 index points for the city;
     only NHB YoY (2025) exists today, so one step (2024 from 2025 and vice versa) is possible. Flagged, never overwrites."""
@@ -220,9 +251,10 @@ def impute():
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default="")
+    ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default=""); ap.add_argument("--kaggle2022", default=""); ap.add_argument("--urbannest", default="")
     a = ap.parse_args()
-    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy(); load_krt_biret(); load_krt_cap()
+    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy(); load_krt_biret(); load_krt_cap(); load_editorial()
+    load_open_rent_dumps(a.kaggle2022, a.urbannest)
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)

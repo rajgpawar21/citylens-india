@@ -319,3 +319,29 @@ delhi_ncr,Worldmark Gurugram,,,comm_lease,in_place_rent,INR/sqft/month,91,,,2025
 delhi_ncr,Candor TechSpace N2 Noida,,,comm_lease,in_place_rent,INR/sqft/month,61,,,2025-Q3,2025,REIT in-place rent 30-Sep-2025; committed occupancy 88%,R21,public_filing,A,0,,Q2 FY26 earnings presentation slide 13
 delhi_ncr,Candor TechSpace N1 Noida,,,comm_lease,in_place_rent,INR/sqft/month,62,,,2025-Q3,2025,REIT in-place rent 30-Sep-2025; committed occupancy 98%,R21,public_filing,A,0,,Q2 FY26 earnings presentation slide 13
 delhi_ncr,Worldmark Delhi (Aerocity),,,comm_lease,in_place_rent,INR/sqft/month,221,,,2025-Q3,2025,REIT in-place rent 30-Sep-2025; committed occupancy 94%,R21,public_filing,A,0,,Q2 FY26 earnings presentation slide 13
+pune,Koregaon Park,,,flat_rent,median_2bhk_rent,INR/month,45000,35000,55000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 35000-55000; stated YoY 12%
+pune,Koregaon Park,,,flat_rent,median_2bhk_rent,INR/month,40179,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Kalyani Nagar,,,flat_rent,median_2bhk_rent,INR/month,35000,28000,42000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 28000-42000; stated YoY 10%
+pune,Kalyani Nagar,,,flat_rent,median_2bhk_rent,INR/month,31818,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Viman Nagar,,,flat_rent,median_2bhk_rent,INR/month,27000,22000,32000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 22000-32000; stated YoY 9%
+pune,Viman Nagar,,,flat_rent,median_2bhk_rent,INR/month,24771,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Baner,,,flat_rent,median_2bhk_rent,INR/month,27000,22000,32000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 22000-32000; stated YoY 8%
+pune,Baner,,,flat_rent,median_2bhk_rent,INR/month,25000,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Aundh,,,flat_rent,median_2bhk_rent,INR/month,24000,20000,28000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 20000-28000; stated YoY 7%
+pune,Aundh,,,flat_rent,median_2bhk_rent,INR/month,22430,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Kharadi,,,flat_rent,median_2bhk_rent,INR/month,22000,18000,26000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 18000-26000; stated YoY 11%
+pune,Kharadi,,,flat_rent,median_2bhk_rent,INR/month,19820,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Wakad,,,flat_rent,median_2bhk_rent,INR/month,22000,18000,26000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 18000-26000; stated YoY 8%
+pune,Wakad,,,flat_rent,median_2bhk_rent,INR/month,20370,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Hinjewadi,,,flat_rent,median_2bhk_rent,INR/month,19500,15000,24000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 15000-24000; stated YoY 9%
+pune,Hinjewadi,,,flat_rent,median_2bhk_rent,INR/month,17890,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Ravet,,,flat_rent,median_2bhk_rent,INR/month,16500,14000,19000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 14000-19000; stated YoY 7%
+pune,Ravet,,,flat_rent,median_2bhk_rent,INR/month,15421,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Punawale,,,flat_rent,median_2bhk_rent,INR/month,15750,13500,18000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 13500-18000; stated YoY 8%
+pune,Punawale,,,flat_rent,median_2bhk_rent,INR/month,14583,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Hadapsar,,,flat_rent,median_2bhk_rent,INR/month,17000,14000,20000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 14000-20000; stated YoY 7%
+pune,Hadapsar,,,flat_rent,median_2bhk_rent,INR/month,15888,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Moshi,,,flat_rent,median_2bhk_rent,INR/month,12000,10000,14000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 10000-14000; stated YoY 6%
+pune,Moshi,,,flat_rent,median_2bhk_rent,INR/month,11321,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
+pune,Chikhali,,,flat_rent,median_2bhk_rent,INR/month,11250,9500,13000,2026-03,2026,editorial range midpoint (unsourced blog),R24,crowd_unverified,D,0,,range 9500-13000; stated YoY 5%
+pune,Chikhali,,,flat_rent,median_2bhk_rent,INR/month,10714,,,2025-03,2025,back-cast from stated YoY,R24,crowd_unverified,D,1,2026 editorial midpoint / (1 + stated YoY),imputed
