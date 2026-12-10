@@ -95,6 +95,8 @@ def load_indices():
     for per, d in NHB_YOY.items():
         for c, y in d.items():
             add(city=c, asset_class="flat_buy", metric="city_yoy_change", unit="%", value=y, period=per, basis="assessment price index (NHB RESIDEX)", source_id="R4", licence_tier="gov_public", quality="A" if c != "delhi_ncr" or per != "2026-Q1" else "C", notes="Delhi 2026-Q1 figure read from a Hindi release and unclear; verify" if (c == "delhi_ncr" and per == "2026-Q1") else "")
+    for per, v, y in (("2026-Q2", 117.5, 3.6), ("2026-Q3", 120.5, 5.5)):  # RBI all-India HPI, base 2022-23=100; fiscal Q1/Q2 2026-27 (Apr-Jun, Jul-Sep 2026)
+        add(city="india", asset_class="flat_buy", metric="hpi_index_base_2022_23", unit="index", value=v, period=per, basis="registered transactions (RBI HPI, all-India)", source_id="R6", licence_tier="gov_public", quality="A", notes=f"y-o-y {y}%; city series only on RBI DBIE")
     for c, v, y in (("bengaluru", 140.6, 23.7), ("delhi_ncr", 195.3, 44.4)):
         add(city=c, asset_class="flat_buy", metric="hpi_index_base_2008_09", unit="index", value=v, period="2011-Q4", year="2012", basis="registered transactions (RBI HPI)", source_id="R5", licence_tier="gov_public", quality="A", notes=f"y-o-y {y}% ; FY Q4 2011-12")
 

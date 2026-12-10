@@ -203,5 +203,7 @@ bengaluru,,,,flat_buy,city_yoy_change,%,13.1,,,2026-Q1,2026,assessment price ind
 pune,,,,flat_buy,city_yoy_change,%,2.9,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
 hyderabad,,,,flat_buy,city_yoy_change,%,3.3,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
 delhi_ncr,,,,flat_buy,city_yoy_change,%,-4.3,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,C,0,,Delhi 2026-Q1 figure read from a Hindi release and unclear; verify
+india,,,,flat_buy,hpi_index_base_2022_23,index,117.5,,,2026-Q2,2026,"registered transactions (RBI HPI, all-India)",R6,gov_public,A,0,,y-o-y 3.6%; city series only on RBI DBIE
+india,,,,flat_buy,hpi_index_base_2022_23,index,120.5,,,2026-Q3,2026,"registered transactions (RBI HPI, all-India)",R6,gov_public,A,0,,y-o-y 5.5%; city series only on RBI DBIE
 bengaluru,,,,flat_buy,hpi_index_base_2008_09,index,140.6,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 23.7% ; FY Q4 2011-12
 delhi_ncr,,,,flat_buy,hpi_index_base_2008_09,index,195.3,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 44.4% ; FY Q4 2011-12
