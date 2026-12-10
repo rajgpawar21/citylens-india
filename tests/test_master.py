@@ -1,7 +1,7 @@
 import csv, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-OPEN = {"gov_public", "crowd_unverified", "own"}
+OPEN = {"gov_public", "crowd_unverified", "own", "public_filing"}
 CLASSES = {"flat_rent", "flat_buy", "land_buy", "land_lease", "comm_lease", "comm_buy"}
 
 

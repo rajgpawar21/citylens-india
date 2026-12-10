@@ -212,3 +212,15 @@ delhi_ncr,,,,flat_buy,city_yoy_change_rbi,%,-1.7,,,2024-Q2,2024,registered trans
 bengaluru,,,,flat_buy,city_yoy_change_rbi,%,8.8,,,2024-Q3,2024,registered transactions (RBI HPI),R6,gov_public,A,0,,RBI Q2 FY2024-25: highest city y-o-y
 bengaluru,,,,flat_buy,hpi_index_base_2008_09,index,140.6,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 23.7% ; FY Q4 2011-12
 delhi_ncr,,,,flat_buy,hpi_index_base_2008_09,index,195.3,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 44.4% ; FY Q4 2011-12
+hyderabad,Mindspace Madhapur,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,12175,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"168019 INR mn / 13.8 mn sqft; blended incl. future development; p7,20-21,25"
+hyderabad,Mindspace Madhapur,,,comm_buy,cap_rate,%,7.75,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"p7,20-21,25"
+hyderabad,Commerzone Raidurg,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,14363,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"25853 INR mn / 1.8 mn sqft; blended incl. future development; p20-21,25"
+hyderabad,Commerzone Raidurg,,,comm_buy,cap_rate,%,7.75,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"p20-21,25"
+hyderabad,The Square 110 Financial District,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,8846,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"7077 INR mn / 0.8 mn sqft; blended incl. future development; p20,25"
+pune,Gera Commerzone Kharadi,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,13939,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"41816 INR mn / 3.0 mn sqft; blended incl. future development; p20-21,25"
+pune,Gera Commerzone Kharadi,,,comm_buy,cap_rate,%,7.75,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"p20-21,25"
+pune,Commerzone Yerwada,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,12419,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"22354 INR mn / 1.8 mn sqft; blended incl. future development; p20,25"
+pune,The Square Nagar Road,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,13189,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"10551 INR mn / 0.8 mn sqft; blended incl. future development; p20,25"
+pune,Pune IT Building Kalyani Nagar,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,14820,,,2026-Q1,2026,REIT valuation 31-Mar-2026 (valuer's DCF),R16,public_filing,B,0,,"1482 INR mn / 0.1 mn sqft; blended incl. future development; p20,25"
+hyderabad,Mindspace Madhapur Sundew block,,,comm_lease,in_place_rent,INR/sqft/month,75.58,,,2025-Q3,2025,REIT in-place rent (30-Sep-2025),R16,public_filing,A,0,,p28-31
+hyderabad,Mindspace Madhapur Sundew block,,,comm_lease,market_rent_warm_shell,INR/sqft/month,105,,,2026-Q1,2026,REIT market rent (warm shell),R16,public_filing,B,0,,p28-31

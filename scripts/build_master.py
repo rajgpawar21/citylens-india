@@ -11,7 +11,7 @@ import argparse, csv, glob, json, re, statistics as st
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COLS = "city locality lat lon asset_class metric unit value value_low value_high period year basis source_id licence_tier quality imputed impute_method notes".split()
-OPEN = {"gov_public", "crowd_unverified", "own"}
+OPEN = {"gov_public", "crowd_unverified", "own", "public_filing"}
 rows = []
 
 
@@ -105,6 +105,23 @@ def load_indices():
         add(city=c, asset_class="flat_buy", metric="hpi_index_base_2008_09", unit="index", value=v, period="2011-Q4", year="2012", basis="registered transactions (RBI HPI)", source_id="R5", licence_tier="gov_public", quality="A", notes=f"y-o-y {y}% ; FY Q4 2011-12")
 
 
+MINDSPACE = [  # Mindspace REIT Q4 FY26 earnings presentation (NSE filing 29-Apr-2026), valuation date 31-Mar-2026; leasable area mn sqft, valuation INR mn, cap rate %.
+    # Valuation includes under-construction/future development for some assets, so value per sqft is a blended indicator, not a completed-asset price.
+    ("hyderabad", "Mindspace Madhapur", 13.8, 168019, 7.75, "p7,20-21,25"), ("hyderabad", "Commerzone Raidurg", 1.8, 25853, 7.75, "p20-21,25"),
+    ("hyderabad", "The Square 110 Financial District", 0.8, 7077, None, "p20,25"), ("pune", "Gera Commerzone Kharadi", 3.0, 41816, 7.75, "p20-21,25"),
+    ("pune", "Commerzone Yerwada", 1.8, 22354, None, "p20,25"), ("pune", "The Square Nagar Road", 0.8, 10551, None, "p20,25"), ("pune", "Pune IT Building Kalyani Nagar", 0.1, 1482, None, "p20,25"),
+]
+
+
+def load_reit():
+    for city, loc, area, val, cap, pg in MINDSPACE:
+        kw = dict(city=city, locality=loc, period="2026-Q1", year="2026", source_id="R16", licence_tier="public_filing", quality="B", basis="REIT valuation 31-Mar-2026 (valuer's DCF)")
+        add(**kw, asset_class="comm_buy", metric="valuation_per_leasable_sqft", unit="INR/sqft", value=round(val * 1e6 / (area * 1e6)), notes=f"{val} INR mn / {area} mn sqft; blended incl. future development; {pg}")
+        if cap: add(**kw, asset_class="comm_buy", metric="cap_rate", unit="%", value=cap, notes=pg)
+    add(city="hyderabad", locality="Mindspace Madhapur Sundew block", asset_class="comm_lease", metric="in_place_rent", unit="INR/sqft/month", value=75.58, period="2025-Q3", year="2025", basis="REIT in-place rent (30-Sep-2025)", source_id="R16", licence_tier="public_filing", quality="A", notes="p28-31")
+    add(city="hyderabad", locality="Mindspace Madhapur Sundew block", asset_class="comm_lease", metric="market_rent_warm_shell", unit="INR/sqft/month", value=105, period="2026-Q1", year="2026", basis="REIT market rent (warm shell)", source_id="R16", licence_tier="public_filing", quality="B", notes="p28-31")
+
+
 def load_cbre():
     """CBRE India Office Figures Q2 2026, fig 1.11 (p8): quarterly rental movement range by micro-market group. Read by hand from the public PDF;
     the PDF gives % ranges only (INR/sqft values did not extract). Cities: Pune SBD West/East 1-2, Bengaluru CBD/EBD/PBD-W 1-2,
@@ -144,7 +161,7 @@ def impute():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default="")
     a = ap.parse_args()
-    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre()
+    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit()
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)
