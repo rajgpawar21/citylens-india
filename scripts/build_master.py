@@ -132,13 +132,33 @@ EMBASSY = [  # Embassy REIT Q2 FY27 supplementary databook, as of 30-Sep-2026 (p
 ]
 
 
-def load_embassy():
+def load_embassy(); load_krt_biret():
     for city, loc, area, inp, mkt, gav, cap in EMBASSY:
         kw = dict(city=city, locality=loc, period="2026-Q3", year="2026", source_id="R17", licence_tier="public_filing", quality="A")
         add(**kw, asset_class="comm_lease", metric="in_place_rent", unit="INR/sqft/month", value=inp, basis="REIT in-place rent 30-Sep-2026", notes="databook p7")
         add(**{**kw, "quality": "B"}, asset_class="comm_lease", metric="market_rent", unit="INR/sqft/month", value=mkt, basis="Cushman & Wakefield market rent assessment 30-Sep-2026", notes="databook p7")
         add(**{**kw, "quality": "B"}, asset_class="comm_buy", metric="valuation_per_leasable_sqft", unit="INR/sqft", value=round(gav / area), basis="GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026", notes="databook p19; blended")
         add(**{**kw, "quality": "B"}, asset_class="comm_buy", metric="cap_rate", unit="%", value=cap, notes="databook p19")
+
+
+KRT = [  # Knowledge Realty Trust half-yearly report 30-Sep-2026 (NSE filing 13-Nov-2026), p8-9 portfolio table. city, asset, msf, in-place, market INR/sqft/month, GAV INR mn
+    ("hyderabad", "Sattva Knowledge City", 7.3, 83, 120, 118783), ("hyderabad", "Sattva Knowledge Park", 3.3, 80, 120, 54399), ("hyderabad", "Sattva Knowledge Capital", 2.3, 69, 68, 28198),
+    ("bengaluru", "Cessna Business Park", 4.2, 72, 95, 48006), ("bengaluru", "Exora Business Park", 2.2, 92, 100, 35180), ("bengaluru", "Sattva Softzone", 1.0, 102, 107, 16910),
+    ("bengaluru", "Sattva Knowledge Court", 0.9, 74, 80, 11484), ("bengaluru", "Sattva Horizon", 0.6, 62, 66, 5916), ("bengaluru", "Sattva Global City", 12.2, 60, 60, 40560),
+]
+BIRET = [  # Brookfield India REIT annual report FY2026 asset pages: market value INR mn, total leasable area msf (rents and cap rates not shown there)
+    ("delhi_ncr", "Candor TechSpace G1 Gurugram", 3.9, 60489), ("delhi_ncr", "Candor TechSpace G2 Gurugram", 4.2, 48112), ("delhi_ncr", "Candor TechSpace N1 Noida", 2.9, 29485),
+]
+
+
+def load_krt_biret():
+    for city, loc, area, inp, mkt, gav in KRT:
+        kw = dict(city=city, locality=loc, period="2026-Q3", year="2026", source_id="R19", licence_tier="public_filing")
+        add(**kw, quality="A", asset_class="comm_lease", metric="in_place_rent", unit="INR/sqft/month", value=inp, basis="REIT in-place rent 30-Sep-2026", notes="half-yearly report p8-9")
+        add(**kw, quality="B", asset_class="comm_lease", metric="market_rent", unit="INR/sqft/month", value=mkt, basis="valuer market rent (as reported in portfolio table)", notes="p8-9")
+        add(**kw, quality="B", asset_class="comm_buy", metric="valuation_per_leasable_sqft", unit="INR/sqft", value=round(gav / area), basis="GAV (incl. under-construction) / leasable area", notes="p8-9; blended; Sattva Global City mostly under construction/future development so not comparable" if "Global" in loc else "p8-9; blended")
+    for city, loc, area, mv in BIRET:
+        add(city=city, locality=loc, asset_class="comm_buy", metric="valuation_per_leasable_sqft", unit="INR/sqft", value=round(mv / area), period="2026-Q1", year="2026", basis="REIT market value / total leasable area (FY2026 annual report; valuation date not stated, assumed 31-Mar-2026)", source_id="R20", licence_tier="public_filing", quality="C", notes="may include under-construction area; rent not disclosed on asset page")
 
 
 def load_cbre():
