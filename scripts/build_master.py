@@ -123,6 +123,24 @@ def load_reit():
     add(city="hyderabad", locality="Mindspace Madhapur Sundew block", asset_class="comm_lease", metric="market_rent_warm_shell", unit="INR/sqft/month", value=105, period="2026-Q1", year="2026", basis="REIT market rent (warm shell)", source_id="R16", licence_tier="public_filing", quality="B", notes="p28-31")
 
 
+EMBASSY = [  # Embassy REIT Q2 FY27 supplementary databook, as of 30-Sep-2026 (p7 portfolio, p19 valuation). city, asset, msf, in-place, market rent INR/sqft/month, GAV INR mn, cap %
+    ("bengaluru", "Embassy Manyata", 17.2, 98, 107, 266519, 7.75), ("bengaluru", "Embassy TechVillage", 9.7, 91, 107, 167358, 7.75),
+    ("bengaluru", "Embassy GolfLinks", 3.4, 165, 170, 51664, 7.75), ("bengaluru", "Embassy One", 0.3, 151, 151, 5976, 7.75),
+    ("bengaluru", "Embassy Business Hub", 1.4, 58, 70, 8335, 8.0),
+    ("pune", "Embassy TechZone", 5.5, 54, 50, 25782, 8.25), ("pune", "Embassy Quadron", 1.9, 55, 46, 10492, 8.25), ("pune", "Embassy Qubix", 1.5, 52, 50, 10372, 8.25),
+    ("delhi_ncr", "Embassy Oxygen Noida", 3.3, 57, 59, 30452, 8.0), ("NCR", "Embassy Galaxy Noida", 1.4, 48, 55, 11794, 8.0),
+]
+
+
+def load_embassy():
+    for city, loc, area, inp, mkt, gav, cap in EMBASSY:
+        kw = dict(city=city, locality=loc, period="2026-Q3", year="2026", source_id="R17", licence_tier="public_filing", quality="A")
+        add(**kw, asset_class="comm_lease", metric="in_place_rent", unit="INR/sqft/month", value=inp, basis="REIT in-place rent 30-Sep-2026", notes="databook p7")
+        add(**{**kw, "quality": "B"}, asset_class="comm_lease", metric="market_rent", unit="INR/sqft/month", value=mkt, basis="Cushman & Wakefield market rent assessment 30-Sep-2026", notes="databook p7")
+        add(**{**kw, "quality": "B"}, asset_class="comm_buy", metric="valuation_per_leasable_sqft", unit="INR/sqft", value=round(gav / area), basis="GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026", notes="databook p19; blended")
+        add(**{**kw, "quality": "B"}, asset_class="comm_buy", metric="cap_rate", unit="%", value=cap, notes="databook p19")
+
+
 def load_cbre():
     """CBRE India Office Figures Q2 2026, fig 1.11 (p8): quarterly rental movement range by micro-market group. Read by hand from the public PDF;
     the PDF gives % ranges only (INR/sqft values did not extract). Cities: Pune SBD West/East 1-2, Bengaluru CBD/EBD/PBD-W 1-2,
@@ -162,7 +180,7 @@ def impute():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default="")
     a = ap.parse_args()
-    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit()
+    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy()
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)

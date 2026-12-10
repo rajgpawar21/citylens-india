@@ -225,3 +225,43 @@ pune,Pune IT Building Kalyani Nagar,,,comm_buy,valuation_per_leasable_sqft,INR/s
 bengaluru,Thanisandra (next to Embassy Manyata),,,land_buy,valuer_market_value_per_acre,INR mn/acre,195,178,218,2026-Q2,2026,"REIT land valuation 30-Jun-2026 (market approach, ~0.6 acre, INR 117 mn; reviewer range 107-131 mn)",R17,public_filing,B,0,,"single small parcel; p4,31 of valuation report"
 hyderabad,Mindspace Madhapur Sundew block,,,comm_lease,in_place_rent,INR/sqft/month,75.58,,,2025-Q3,2025,REIT in-place rent (30-Sep-2025),R16,public_filing,A,0,,p28-31
 hyderabad,Mindspace Madhapur Sundew block,,,comm_lease,market_rent_warm_shell,INR/sqft/month,105,,,2026-Q1,2026,REIT market rent (warm shell),R16,public_filing,B,0,,p28-31
+bengaluru,Embassy Manyata,,,comm_lease,in_place_rent,INR/sqft/month,98,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+bengaluru,Embassy Manyata,,,comm_lease,market_rent,INR/sqft/month,107,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+bengaluru,Embassy Manyata,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,15495,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+bengaluru,Embassy Manyata,,,comm_buy,cap_rate,%,7.75,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+bengaluru,Embassy TechVillage,,,comm_lease,in_place_rent,INR/sqft/month,91,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+bengaluru,Embassy TechVillage,,,comm_lease,market_rent,INR/sqft/month,107,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+bengaluru,Embassy TechVillage,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,17253,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+bengaluru,Embassy TechVillage,,,comm_buy,cap_rate,%,7.75,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+bengaluru,Embassy GolfLinks,,,comm_lease,in_place_rent,INR/sqft/month,165,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+bengaluru,Embassy GolfLinks,,,comm_lease,market_rent,INR/sqft/month,170,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+bengaluru,Embassy GolfLinks,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,15195,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+bengaluru,Embassy GolfLinks,,,comm_buy,cap_rate,%,7.75,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+bengaluru,Embassy One,,,comm_lease,in_place_rent,INR/sqft/month,151,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+bengaluru,Embassy One,,,comm_lease,market_rent,INR/sqft/month,151,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+bengaluru,Embassy One,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,19920,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+bengaluru,Embassy One,,,comm_buy,cap_rate,%,7.75,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+bengaluru,Embassy Business Hub,,,comm_lease,in_place_rent,INR/sqft/month,58,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+bengaluru,Embassy Business Hub,,,comm_lease,market_rent,INR/sqft/month,70,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+bengaluru,Embassy Business Hub,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,5954,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+bengaluru,Embassy Business Hub,,,comm_buy,cap_rate,%,8.0,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+pune,Embassy TechZone,,,comm_lease,in_place_rent,INR/sqft/month,54,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+pune,Embassy TechZone,,,comm_lease,market_rent,INR/sqft/month,50,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+pune,Embassy TechZone,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,4688,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+pune,Embassy TechZone,,,comm_buy,cap_rate,%,8.25,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+pune,Embassy Quadron,,,comm_lease,in_place_rent,INR/sqft/month,55,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+pune,Embassy Quadron,,,comm_lease,market_rent,INR/sqft/month,46,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+pune,Embassy Quadron,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,5522,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+pune,Embassy Quadron,,,comm_buy,cap_rate,%,8.25,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+pune,Embassy Qubix,,,comm_lease,in_place_rent,INR/sqft/month,52,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+pune,Embassy Qubix,,,comm_lease,market_rent,INR/sqft/month,50,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+pune,Embassy Qubix,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,6915,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+pune,Embassy Qubix,,,comm_buy,cap_rate,%,8.25,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+delhi_ncr,Embassy Oxygen Noida,,,comm_lease,in_place_rent,INR/sqft/month,57,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+delhi_ncr,Embassy Oxygen Noida,,,comm_lease,market_rent,INR/sqft/month,59,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+delhi_ncr,Embassy Oxygen Noida,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,9228,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+delhi_ncr,Embassy Oxygen Noida,,,comm_buy,cap_rate,%,8.0,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+NCR,Embassy Galaxy Noida,,,comm_lease,in_place_rent,INR/sqft/month,48,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+NCR,Embassy Galaxy Noida,,,comm_lease,market_rent,INR/sqft/month,55,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+NCR,Embassy Galaxy Noida,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,8424,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+NCR,Embassy Galaxy Noida,,,comm_buy,cap_rate,%,8.0,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
