@@ -1,0 +1,65 @@
+# Handoff for the next session
+
+Read this first, then `README.md`. State as of 2026-12-10. Repo: `rajgpawar21/citylens-india` (renamed from `pune-traveltime-maps`). Live explorer: `https://rajgpawar21.github.io/citylens-india/explorer/`.
+
+## 0. How to work so usage is not burnt (the 5-hour limit was hit repeatedly)
+
+What used it up, in order of size: (1) four research agents launched at once, each running 40+ search/fetch calls and ~60-80k tokens, and they died on the limit with partial, mostly empty results; (2) one very long conversation, whose whole history is re-read every turn; (3) large fetch/search results and `extended` searches; (4) repeated full browser sweeps. Rules:
+- **One agent at a time, hard cap 30 tool calls, a narrow question, and a skip list** (what is already sourced, below). Never launch agents in parallel. Do not retry a failed agent; use SendMessage to continue it, once, after the limit resets.
+- Prefer direct `WebFetch` on one known URL over open-ended search. Use `standard` search mode. Ask the page for specific tables, not "everything".
+- Write findings to a file in the repo as soon as they exist (`data/master/sources.csv`, `docs/`), so nothing is re-researched.
+- Start a fresh conversation for each work package below; do not carry this one on.
+- Run the Playwright sweep (`scratchpad/sweep.js`, recreate from README "viewer checks") only after viewer changes, one city at a time.
+
+## 1. Branches
+
+| Branch | What | State |
+|---|---|---|
+| `main` | Redesigned viewer, corridors, data-point layers, light/dark theme, new README, `legacy/pune-cartogram/`, Pages root redirect | live |
+| `feature/bengaluru-rent-layer` | `web/rent.js`, `scripts/rent_geocode.py`, `scripts/export_rent.py`, `web/data/bengaluru/rent.json`, preview workflow (`/preview/bengaluru-rent/`) | experimental, not merged. Finding: overall score does not explain rents (R² 0.09 across 20 areas) |
+| `feature/master-price-table` | `scripts/build_master.py`, `data/master/sources.csv`, open-tier `master_prices.csv` (183 rows), `tests/test_master.py`, `docs/MASTER_TABLE.md` | first wave only |
+| `feature/urban-intelligence-suite`, `-ux` | Compare / time scenarios / equity gaps (not by us) | reviewed, not adopted. Critique: compare picker is a 1,100-4,500 option dropdown; "largest declines" lists smallest gains; equity query finds 3-5 cells because density and access correlate (rho 0.64-0.74); re-renders on every slider tick (31-320 ms); heavy CI preview workflows. Reusable: shortlist and share link, Escape/focus handling |
+| `gh-pages` | published site (explorer + preview folders + legacy Pune site) | do not edit by hand |
+
+Gotcha: the git stop hook reports "unpushed commits" for new branches because this clone fetches only `main`. Check with `git ls-remote --heads origin <branch>`; add `+refs/heads/<b>:refs/remotes/origin/<b>` to `remote.origin.fetch` if it nags.
+
+## 2. Open to-dos, in priority order
+
+1. **Merge decisions.** Decide whether the rent layer (branch 2) ships, given the weak score-to-rent link; if yes, relabel "Rent vs expected" as "difference from a weak trend" (already on the card) and merge.
+2. **Master price table (branch 3): finish the source search**, one agent per work package, in this order. Skip list in section 4.
+   - A. **City index series for imputation.** RBI HPI city series (DBIE, base 2022-23, 18 cities incl. Hyderabad and Pune), NHB RESIDEX archived releases (city index values; note `nhb.org.in` press releases carry YoY text only), MoSPI CPI-Urban housing, IIMB CPRI. Goal: quarterly city series back to 2010-2015 for the four cities.
+   - B. **Residential panels 2012-2024** (GitHub/Zenodo/Harvard Dataverse/HuggingFace; Kaggle is only reachable through search results). Verify licence and years.
+   - C. **Land buy and lease.** Maharashtra IGR ready reckoner (PMC/PCMC), Telangana registration values, Delhi and UP circle rates, MHADA/HMDA/BDA/DDA/YEIDA/KIADB/MIDC/TSIIC auction and allotment lists. Check for GitHub repos that already parsed them. Expect many PDF-only or login-gated.
+   - D. **Commercial lease/buy.** REIT disclosures (Embassy, Mindspace, Brookfield India, Knowledge Realty, Nexus Select: in-place and market rents, cap rates), JLL/Colliers/C&W/Vestian/Savills/Knight Frank INR/sqft tables. The public CBRE Q2 2026 PDF gives only rent-movement % ranges (already loaded).
+3. **Ingest each verified source** as a loader in `scripts/build_master.py` (one function per source, `source_id` from `data/master/sources.csv`, never mix licence tiers). Add a test per loader.
+4. **Gap filling** (method in section 3). Currently only a one-year back-cast exists because only the NHB YoY (Oct-Dec 2025) is held.
+5. **Trend view in the explorer**: per-locality rent/price over time, with imputed points drawn hollow and a quality grade.
+6. Housekeeping: add a code licence (none today); decide on Git LFS for `data/` (.git is ~840 MB; needs a history rewrite, so ask first); optional `corridors` for Delhi NCR.
+
+## 3. Methodology (how to build and fill the master table)
+
+Long table, one row per observation: `city, locality, lat, lon, asset_class, metric, unit, value, value_low, value_high, period, year, basis, source_id, licence_tier, quality, imputed, impute_method, notes`. Classes: `flat_rent, flat_buy, land_buy, land_lease, comm_lease, comm_buy`. Basis matters and must not be mixed silently: quoted/asking vs registered vs guidance/circle value vs index vs tenant-reported.
+
+Licence tiers: `gov_public`, `crowd_unverified`, `own` go in the committed `master_prices.csv`. `copyright_research` (broker reports, "private research use") and `unlicensed_scraped` (listing dumps of unknown origin) go only in the git-ignored `master_prices_full.csv`. Never commit those.
+
+Gap filling, in this order, always adding new rows flagged `imputed=1` with the method named, never overwriting:
+1. **Chain-link a city index** (RBI HPI / NHB RESIDEX) to give each city a dense quarterly series; rebase all to one base period.
+2. **Project each locality anchor** along its city index: `value_t = anchor x I_city(t) / I_city(t_anchor)`. Use the index of the matching class (buy index for buy prices, CPI-housing or rent index for rent).
+3. **Shrink toward neighbours** when a locality has few points: partial pooling (empirical Bayes) of the locality's log-ratio to its city index toward the mean of its corridor or nearest neighbours; weight by number of observations.
+4. **Temporal disaggregation** (Chow-Lin or Denton) only when an annual series must be split into quarters using a related quarterly indicator.
+5. **Rent from price or price from rent** only through an observed yield for the same micro-market and period; flag as derived.
+6. Quality grades: A official index/registered; B research report or guidance value; C crowd-reported; D listings or any imputed value. Report ranges, not points, in the viewer for D.
+Validate by hold-out: hide one observed locality-year at a time, fill it, and report median absolute percentage error per class. Do not publish an imputed class whose hold-out error is above ~25%.
+
+## 4. Already sourced (do not research again)
+
+Registered in `data/master/sources.csv` (R1-R15): Anarock quarterly micro-markets via `rajgpawar21/india-realestate-signals` (Bengaluru 2024-Q1..2026-Q3 rent and price; Pune and Hyderabad one quarter); Karnataka IGR 2023-24 guidance values; bengaluru.rent (21 area and 102 society medians, public pages only; per-flat pins deliberately not collected); NHB RESIDEX Dec 2025 city YoY; RBI HPI 2012 bulletin (9 cities, base 2008-09, no Pune or Hyderabad); CBRE Q2 2026 (rent-movement ranges only); Knight Frank H1 2026 PDF (found, not extracted); `Prashanttiwari0412/House-Rent-Prices-prediction-of-Metropolitan-Cities-in-India` (about 90k listings, ~2021, no licence, no coordinates); `Abhimanyu-arya/Price-Predictor` (Delhi, Mumbai, Pune with lat/lon, no data licence). Raj's repo also holds `data/sources/SOURCES.csv` (S1-S17) with licence notes. The listing dumps are about 45% below 2026 levels (Bengaluru 2 BHK median ₹18,000 vs ₹32,000 now): use them for relative locality patterns only.
+Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, land-lease schedules, commercial INR/sqft series, any city index before 2022 for Pune and Hyderabad.
+
+## 5. Rules that must hold
+
+- No scraping of listing portals (NoBroker, Housing, 99acres, MagicBricks) and no bypassing blocks or logins; their terms forbid it and the sandbox cannot reach them. `bengaluru.rent` map pins are protected "against scraping": ask hi@bengaluru.rent for an export instead.
+- The sandbox shell can reach only the package registries and GitHub; use `WebFetch`/`WebSearch` for everything else. Housing.com pages are refused.
+- Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and the `Claude-Session:` line from the session reminder. `data/` and `outputs/` are git-ignored, so use `git add -f`.
+- After any pipeline or viewer change: `python -m pytest -q`, `python3 -I scripts/make_manifest.py`, then the viewer sweep on the changed city.
+- Findings that disappoint get reported plainly (e.g. score vs rent R² 0.09); do not tune the model until it flatters the idea.
