@@ -5,7 +5,7 @@
 const UI = { mobile: false, cardIdx: -1 };
 const TABS = [
   ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"], ["lifestyle", "Daily life", "#e07bd0"],
-  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"],
+  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"],
 ];
 const COPY = {
   composite: ["Overall", "Where jobs, daily life and metro are all close: the best all-round places to live and work."],
@@ -14,6 +14,7 @@ const COPY = {
   metro: ["Metro access", "How close each area is to a metro station that is open in the selected year."],
   sol: ["Standard of living", "Amenities, space and crowding combined. Residential areas only."],
   corridors: ["Corridors", "Named belts such as Hinjewadi–Wakad or HITEC City–Gachibowli, ranked on what you choose to weigh."],
+  rents: ["Rents", "What tenants pay each month, by area and year. Medians from the sources listed under About this data."],
   premium: ["Metro premium", "Extra jobs within reach because of the metro, compared with driving only."],
   pop: ["Population density", "People per km². Satellite-modelled and scaled to the 2011 census where we have it."],
   cover: ["Building coverage", "Share of the ground covered by buildings."],
@@ -37,11 +38,12 @@ function buildTabs() {
 }
 function selectTab(k) {
   closePops();
-  if (k === "corridors") { P.chg = false; CR.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
-  else { CR.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
+  if (k === "rents") { P.chg = false; CR.on = false; RT.tab = true; RT.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
+  else if (k === "corridors") { P.chg = false; CR.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
+  else { CR.on = false; RT.tab = false; RT.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
   if (UI.mobile && $("panel").classList.contains("collapsed")) { /* keep the map visible on phones */ }
 }
-const activeTab = () => (CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
+const activeTab = () => (RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
 
 /* ---------- popovers ---------- */
 const POPS = [["layersMenu", "layersBtn"], ["dataMenu", "dataBtn"], ["mapOpts", "optsBtn"]];
@@ -53,7 +55,7 @@ $("optsBtn").onclick = (e) => { e.stopPropagation(); togglePop("mapOpts", "optsB
 $("dataDone").onclick = () => closePops();
 $("dataClear").onclick = () => { DP.on.clear(); CR.on = false; DP.metroOn = true; dpBuildMenu(); dpLegend(); uiSync(); requestDraw(); };
 document.addEventListener("click", (e) => { if (!e.target.closest(".pop") && !e.target.closest("#top") && !e.target.closest("#zoom")) closePops(); });
-$("pmodes").addEventListener("change", () => { CR.on = false; closePops(); });
+$("pmodes").addEventListener("change", () => { CR.on = false; RT.tab = false; RT.on = false; closePops(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePops(); closeCard(); $("helpDlg").hidden = true; $("results").hidden = true; } });
 
 /* ---------- help, licences, share, welcome ---------- */
@@ -111,18 +113,22 @@ function uiSync() {
   const tab = activeTab(), hasMetro = !!(P.data.lines && P.data.lines.length);
   $("tabs").querySelectorAll(".tab").forEach((b) => {
     const k = b.dataset.k; b.classList.toggle("on", k === tab); b.setAttribute("aria-selected", String(k === tab));
-    b.disabled = (k === "metro" && !hasMetro) || (k === "sol" && $("dl_sol").hidden) || (k === "corridors" && !CR.data);
-    b.title = b.disabled ? (k === "metro" ? "No metro in this city" : k === "corridors" ? "No corridors are defined for this city yet" : "Needs population data") : "";
+    b.disabled = (k === "metro" && !hasMetro) || (k === "sol" && $("dl_sol").hidden) || (k === "corridors" && !CR.data) || (k === "rents" && !RT.data);
+    b.title = b.disabled ? (k === "rents" ? "No rent data for this city yet" : k === "metro" ? "No metro in this city" : k === "corridors" ? "No corridors are defined for this city yet" : "Needs population data") : "";
   });
   const premium = document.querySelector('#pmodes input[value="premium"]'); if (premium) premium.closest("label").hidden = !hasMetro;
   $("layersBtn").firstChild.textContent = !tab ? `${(COPY[P.layer] || [""])[0]} ` : "More layers ";
   $("layersBtn").classList.toggle("on", !tab);
   const corr = tab === "corridors";
   $("corrSec").hidden = !(corr && CR.data);
-  if (corr) { $("pListSec").hidden = true; $("viewSec").hidden = false; $("scaleSec").hidden = true; $("chgSec").hidden = true; }
+  const rents = tab === "rents"; $("rentSec").hidden = !rents; $("rtLegend").hidden = !rents; $("pLegend").hidden = rents;
+  if (rents) { $("pListSec").hidden = true; $("viewSec").hidden = true; $("scaleSec").hidden = true; $("chgSec").hidden = true; RT.hid = true; rtRender(); }
+  else if (RT.hid) { RT.hid = false; $("viewSec").hidden = false; $("pListSec").hidden = false; }
+  if (!rents && corr) { $("pListSec").hidden = true; $("viewSec").hidden = false; $("scaleSec").hidden = true; $("chgSec").hidden = true; }
   $("chips").querySelectorAll("button").forEach((b) => { const on = $("persona").value === b.dataset.k; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
   headPost(); legendPost();
-  $("timeDock").hidden = $("pyearSec").hidden && $("chgSec").hidden;
+  $("timeDock").hidden = ($("pyearSec").hidden && $("chgSec").hidden) || rents;
+  if (rents) $("legendCap").textContent = "";
   $("viewSec").querySelector("h3").textContent = corr ? "Viewpoint for the Overall score" : "What matters to you?";
   const cm = ["inflation", "classic"].includes(P.layer);
   $("warpDock").hidden = false; $("shapeDet").hidden = false;
@@ -135,7 +141,7 @@ function syncURL() {
   if (!P.data || !UI.ready) return;   // not while a city is loading: the other scripts still read the link's parameters
   const q = new URLSearchParams(), D = P.data;
   q.set("city", $("city").value);
-  if (CR.on && P.layer === "composite") q.set("corridors", "1"); else if (P.layer !== "composite") q.set("layer", P.layer);
+  if (RT.tab && RT.data) q.set("rent", RT.mode); else if (CR.on && P.layer === "composite") q.set("corridors", "1"); else if (P.layer !== "composite") q.set("layer", P.layer);
   if ($("persona").value !== "buyer") q.set("persona", $("persona").value);
   if (D.years.length > 1) q.set("y", String(Math.round(P.yf * 100) / 100));
   if (chgOn && chgOn()) q.set("change", "1");
