@@ -9,3 +9,7 @@
 **Finding.** The overall score does not explain Bengaluru rents: R² 0.09 across areas (the correlation is negative, −0.30) and 0.00 across societies. Old-core areas on the Green line (Jayanagar, Basavanagudi, Vijayanagar) score high and rent low; ORR and Sarjapur Road score lower and rent higher. Jobs and daily-life scores are near 1 for almost every placed area, so they cannot separate them either. Read the "gaps" as differences from a weak trend, not as bargains.
 
 **Limits.** 20 area points and 77 societies; societies are mostly premium gated communities; the area medians are older than the pin data; 2 BHK only for societies; Malleshwaram is outside the extract.
+
+## Rents by year, all cities (branch `feature/rent-timeline`)
+The layer now reads the master table: `python scripts/export_rent.py` writes `web/data/<city>/rent.json` from the PUBLIC file (open licence tiers only). With a year slider/play button and three modes (actual, change since earliest year, vs expected). Cities appear as data exists; today the public file has Bengaluru 2026 only.
+`python scripts/rent_geocode_areas.py && python scripts/export_rent.py --full` builds a LOCAL review file `rent.full.json` (git-ignored) from the restricted full table (2021 listing dumps, Anarock): Bengaluru 2021/24/25/26, Pune and Hyderabad 2021 + 2026, Delhi NCR 2021. It is loaded in preference when present and the card says so; never commit or deploy it. Years come from different sources, so change is indicative only.

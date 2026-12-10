@@ -218,3 +218,5 @@ button.ghost{background:transparent}
 .rtfit{color:var(--mute);margin:6px 0}.rtfit.weak{color:#ffb4a2}
 .rtlists{display:flex;gap:10px}.rtlists>div{flex:1}.rtlists ul{margin:2px 0 0;padding-left:16px}
 .rtsrc{margin-top:6px;color:var(--mute);font-size:11px}
+.rtyear{flex-wrap:nowrap}.rtyear input[type=range]{flex:1;min-width:0}.rtyear button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;width:28px;height:24px;cursor:pointer;padding:0}
+.rtticks{display:flex;justify-content:space-between;font-size:10px;color:var(--muted,#8892a6);margin:-2px 34px 6px 36px}

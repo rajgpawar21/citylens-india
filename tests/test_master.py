@@ -25,3 +25,11 @@ def test_every_row_has_a_registered_source_and_numeric_value():
 def test_imputed_rows_name_their_method():
     for x in rows():
         if x["imputed"] == "1": assert x["impute_method"]
+
+
+def test_public_rent_json_has_only_open_tiers():
+    import json, glob
+    for f in glob.glob(str(ROOT / "web/data/*/rent.json")):
+        d = json.load(open(f))
+        assert not d.get("full")
+        assert all(s["tier"] in OPEN for s in d["sources"].values()), f

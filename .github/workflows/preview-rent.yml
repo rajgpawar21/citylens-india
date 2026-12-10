@@ -1,8 +1,8 @@
-name: Preview rent layer
-# Publishes this branch's web/ to /preview/bengaluru-rent/ on GitHub Pages. Does not touch /explorer/.
+name: Preview rent timeline
+# Publishes this branch's web/ to /preview/rent-timeline/ on GitHub Pages. Does not touch /explorer/.
 on:
   push:
-    branches: [feature/bengaluru-rent-layer]
+    branches: [feature/rent-timeline]
     paths: ["web/**", ".github/workflows/preview-rent.yml"]
   workflow_dispatch:
 permissions:
@@ -20,5 +20,5 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: web
-          destination_dir: preview/bengaluru-rent
+          destination_dir: preview/rent-timeline
           keep_files: true
