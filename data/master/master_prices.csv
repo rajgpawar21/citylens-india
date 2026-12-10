@@ -261,10 +261,10 @@ delhi_ncr,Embassy Oxygen Noida,,,comm_lease,in_place_rent,INR/sqft/month,57,,,20
 delhi_ncr,Embassy Oxygen Noida,,,comm_lease,market_rent,INR/sqft/month,59,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
 delhi_ncr,Embassy Oxygen Noida,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,9228,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
 delhi_ncr,Embassy Oxygen Noida,,,comm_buy,cap_rate,%,8.0,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
-NCR,Embassy Galaxy Noida,,,comm_lease,in_place_rent,INR/sqft/month,48,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
-NCR,Embassy Galaxy Noida,,,comm_lease,market_rent,INR/sqft/month,55,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
-NCR,Embassy Galaxy Noida,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,8424,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
-NCR,Embassy Galaxy Noida,,,comm_buy,cap_rate,%,8.0,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+delhi_ncr,Embassy Galaxy Noida,,,comm_lease,in_place_rent,INR/sqft/month,48,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R17,public_filing,A,0,,databook p7
+delhi_ncr,Embassy Galaxy Noida,,,comm_lease,market_rent,INR/sqft/month,55,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
+delhi_ncr,Embassy Galaxy Noida,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,8424,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
+delhi_ncr,Embassy Galaxy Noida,,,comm_buy,cap_rate,%,8.0,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
 hyderabad,Sattva Knowledge City,,,comm_lease,in_place_rent,INR/sqft/month,83,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
 hyderabad,Sattva Knowledge City,,,comm_lease,market_rent,INR/sqft/month,120,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
 hyderabad,Sattva Knowledge City,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,16272,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended

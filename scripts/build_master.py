@@ -128,7 +128,7 @@ EMBASSY = [  # Embassy REIT Q2 FY27 supplementary databook, as of 30-Sep-2026 (p
     ("bengaluru", "Embassy GolfLinks", 3.4, 165, 170, 51664, 7.75), ("bengaluru", "Embassy One", 0.3, 151, 151, 5976, 7.75),
     ("bengaluru", "Embassy Business Hub", 1.4, 58, 70, 8335, 8.0),
     ("pune", "Embassy TechZone", 5.5, 54, 50, 25782, 8.25), ("pune", "Embassy Quadron", 1.9, 55, 46, 10492, 8.25), ("pune", "Embassy Qubix", 1.5, 52, 50, 10372, 8.25),
-    ("delhi_ncr", "Embassy Oxygen Noida", 3.3, 57, 59, 30452, 8.0), ("NCR", "Embassy Galaxy Noida", 1.4, 48, 55, 11794, 8.0),
+    ("delhi_ncr", "Embassy Oxygen Noida", 3.3, 57, 59, 30452, 8.0), ("delhi_ncr", "Embassy Galaxy Noida", 1.4, 48, 55, 11794, 8.0),
 ]
 
 
