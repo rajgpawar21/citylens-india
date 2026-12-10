@@ -79,9 +79,22 @@ def load_bengaluru_rent():
             add(city="bengaluru", locality=r["society"], lat=q.get("lat", ""), lon=q.get("lon", ""), asset_class="flat_rent", metric="society_median_2bhk_rent", unit="INR/month", value=r["rent_2bhk"], period="2026-11", year="2026", basis="tenant-reported median", source_id="R3", licence_tier="crowd_unverified", quality="C", notes=f"area {r['area']}; geo match {q.get('match', 'none')}")
 
 
+NHB_YOY = {  # NHB RESIDEX national press releases, HPI @ assessment price, city y-o-y %, read from the PDFs on 2026-12-10 (source R4).
+    # period = calendar quarter ending; base FY2017-18 until Dec 2025, FY2024-25 from Mar 2026 (YoY is unaffected by rebasing).
+    "2022-Q1": {"bengaluru": 2.5, "pune": 0.9, "hyderabad": 11.0, "delhi_ncr": 3.2},
+    "2022-Q4": {"bengaluru": 8.0, "pune": 7.2, "hyderabad": 10.2, "delhi_ncr": 1.8},
+    "2023-Q3": {"bengaluru": 8.2, "pune": 6.1, "hyderabad": 6.8, "delhi_ncr": 1.8},
+    "2025-Q1": {"bengaluru": 13.1, "pune": 6.8, "hyderabad": 4.8, "delhi_ncr": 2.9},
+    "2025-Q3": {"bengaluru": 11.3, "pune": 4.6, "hyderabad": 2.6},
+    "2025-Q4": {"bengaluru": 12.7, "pune": 3.5, "hyderabad": 3.2},
+    "2026-Q1": {"bengaluru": 13.1, "pune": 2.9, "hyderabad": 3.3, "delhi_ncr": -4.3},
+}
+
+
 def load_indices():
-    for c, y in (("bengaluru", 12.7), ("pune", 3.5), ("hyderabad", 3.2)):
-        add(city=c, asset_class="flat_buy", metric="city_yoy_change", unit="%", value=y, period="2025-Q4", basis="assessment price index (NHB RESIDEX)", source_id="R4", licence_tier="gov_public", quality="A")
+    for per, d in NHB_YOY.items():
+        for c, y in d.items():
+            add(city=c, asset_class="flat_buy", metric="city_yoy_change", unit="%", value=y, period=per, basis="assessment price index (NHB RESIDEX)", source_id="R4", licence_tier="gov_public", quality="A" if c != "delhi_ncr" or per != "2026-Q1" else "C", notes="Delhi 2026-Q1 figure read from a Hindi release and unclear; verify" if (c == "delhi_ncr" and per == "2026-Q1") else "")
     for c, v, y in (("bengaluru", 140.6, 23.7), ("delhi_ncr", 195.3, 44.4)):
         add(city=c, asset_class="flat_buy", metric="hpi_index_base_2008_09", unit="index", value=v, period="2011-Q4", year="2012", basis="registered transactions (RBI HPI)", source_id="R5", licence_tier="gov_public", quality="A", notes=f"y-o-y {y}% ; FY Q4 2011-12")
 
@@ -113,7 +126,7 @@ def load_listings(d):
 def impute():
     """Stage 2: project an observed anchor to other years with a city index. Needs >=2 index points for the city;
     only NHB YoY (2025) exists today, so one step (2024 from 2025 and vice versa) is possible. Flagged, never overwrites."""
-    yoy = {r["city"]: float(r["value"]) for r in rows if r["metric"] == "city_yoy_change"}
+    yoy = {r["city"]: float(r["value"]) for r in rows if r["metric"] == "city_yoy_change" and r["period"] == "2025-Q4"}
     new = []
     for r in rows:
         if r["asset_class"] != "flat_buy" or r["unit"] != "INR/sqft" or r["imputed"] or r["city"] not in yoy: continue

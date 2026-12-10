@@ -177,8 +177,31 @@ bengaluru,Prestige Shantiniketan,12.98927,77.72665,flat_rent,society_median_2bhk
 bengaluru,Divyasree ROW,,,flat_rent,society_median_2bhk_rent,INR/month,53000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Whitefield; geo match none
 bengaluru,Divyasree Republic Of Whitefield,,,flat_rent,society_median_2bhk_rent,INR/month,60000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Whitefield; geo match none
 bengaluru,Pavani Sarovar,12.97261,77.73320,flat_rent,society_median_2bhk_rent,INR/month,45000,,,2026-11,2026,tenant-reported median,R3,crowd_unverified,C,0,,area Whitefield; geo match osm_exact
+bengaluru,,,,flat_buy,city_yoy_change,%,2.5,,,2022-Q1,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+pune,,,,flat_buy,city_yoy_change,%,0.9,,,2022-Q1,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+hyderabad,,,,flat_buy,city_yoy_change,%,11.0,,,2022-Q1,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+delhi_ncr,,,,flat_buy,city_yoy_change,%,3.2,,,2022-Q1,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+bengaluru,,,,flat_buy,city_yoy_change,%,8.0,,,2022-Q4,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+pune,,,,flat_buy,city_yoy_change,%,7.2,,,2022-Q4,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+hyderabad,,,,flat_buy,city_yoy_change,%,10.2,,,2022-Q4,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+delhi_ncr,,,,flat_buy,city_yoy_change,%,1.8,,,2022-Q4,2022,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+bengaluru,,,,flat_buy,city_yoy_change,%,8.2,,,2023-Q3,2023,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+pune,,,,flat_buy,city_yoy_change,%,6.1,,,2023-Q3,2023,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+hyderabad,,,,flat_buy,city_yoy_change,%,6.8,,,2023-Q3,2023,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+delhi_ncr,,,,flat_buy,city_yoy_change,%,1.8,,,2023-Q3,2023,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+bengaluru,,,,flat_buy,city_yoy_change,%,13.1,,,2025-Q1,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+pune,,,,flat_buy,city_yoy_change,%,6.8,,,2025-Q1,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+hyderabad,,,,flat_buy,city_yoy_change,%,4.8,,,2025-Q1,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+delhi_ncr,,,,flat_buy,city_yoy_change,%,2.9,,,2025-Q1,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+bengaluru,,,,flat_buy,city_yoy_change,%,11.3,,,2025-Q3,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+pune,,,,flat_buy,city_yoy_change,%,4.6,,,2025-Q3,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+hyderabad,,,,flat_buy,city_yoy_change,%,2.6,,,2025-Q3,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
 bengaluru,,,,flat_buy,city_yoy_change,%,12.7,,,2025-Q4,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
 pune,,,,flat_buy,city_yoy_change,%,3.5,,,2025-Q4,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
 hyderabad,,,,flat_buy,city_yoy_change,%,3.2,,,2025-Q4,2025,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+bengaluru,,,,flat_buy,city_yoy_change,%,13.1,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+pune,,,,flat_buy,city_yoy_change,%,2.9,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+hyderabad,,,,flat_buy,city_yoy_change,%,3.3,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,A,0,,
+delhi_ncr,,,,flat_buy,city_yoy_change,%,-4.3,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,C,0,,Delhi 2026-Q1 figure read from a Hindi release and unclear; verify
 bengaluru,,,,flat_buy,hpi_index_base_2008_09,index,140.6,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 23.7% ; FY Q4 2011-12
 delhi_ncr,,,,flat_buy,hpi_index_base_2008_09,index,195.3,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 44.4% ; FY Q4 2011-12
