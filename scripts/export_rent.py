@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 KL, KE = 110.574, 111.320
-PREF = {"R3": 0, "R1": 1}
+PREF = {"R3": 0, "R1": 1, "R8": 3, "R26": 4, "R23": 3, "R25": 3, "R22": 5}
 FULL = "--full" in sys.argv
 AREA_M = {"median_1bhk_rent": "r1", "median_2bhk_rent": "r2", "median_3bhk_rent": "r3", "quoted_2bhk_rent_mid": "r2", "rent_implied_1000sqft": "r2"}
 norm = lambda s: " ".join(re.sub(r"[^a-z0-9 ]", " ", re.sub(r"\(.*?\)", " ", str(s).lower())).split())

@@ -238,6 +238,29 @@ def load_editorial():
         add(**kw, value=round(mid / (1 + yoy / 100)), period="2025-03", year="2025", imputed=1, impute_method="2026 editorial midpoint / (1 + stated YoY)", basis="back-cast from stated YoY", notes="imputed")
 
 
+def load_scraped_repos(slugs, pune99):
+    """Two more public GitHub scrapes (no data licence; tier unlicensed_scraped, full file only).
+    R25: sarweshshah/blr-rental-map cache/first_seen.json - NoBroker Bengaluru rent listing URLs (slug carries BHK, locality and rent) first seen Apr and Oct 2026.
+    R26: senhorinfinito/rental_price_analysis Data/train.csv - 99acres Pune rent listings scraped Jul 2021 - Jan 2022 (repo history)."""
+    import json, pandas as pd
+    if slugs and Path(slugs).exists():
+        pat = re.compile(r"/property/(\d)-bhk-[a-z-]+-for-rent-in-(.+?)-bangalore-for-rs-(\d+)/")
+        rr = []
+        for u, dt in json.load(open(slugs)).items():
+            m = pat.search(u)
+            if m and 2000 <= int(m.group(3)) <= 500000: rr.append((int(m.group(1)), re.sub(r"\s+", " ", m.group(2).replace("-", " ")).strip().title(), int(m.group(3))))
+        d = pd.DataFrame(rr, columns=["b", "loc", "rent"])
+        for (loc, b), g in d[d.b.between(1, 3)].groupby(["loc", "b"]):
+            if len(g) < 3: continue
+            add(city="bengaluru", locality=loc, asset_class="flat_rent", metric=f"median_{b}bhk_rent", unit="INR/month", value=round(g.rent.median()), value_low=round(g.rent.quantile(.1)), value_high=round(g.rent.quantile(.9)), period="2026-10", year="2026", basis="median of NoBroker listing URLs first seen Apr and Oct 2026", source_id="R25", licence_tier="unlicensed_scraped", quality="D", notes=f"{len(g)} listings")
+    if pune99 and Path(pune99).exists():
+        d = pd.read_csv(pune99); d = d[d.bedroom.between(1, 3) & d.rent.between(2000, 500000)].copy()
+        d["loc"] = d.address.astype(str).str.split(",").str[1].str.strip().str.title()
+        for (loc, b), g in d[d["loc"].str.len() > 2].groupby(["loc", "bedroom"]):
+            if len(g) < 3: continue
+            add(city="pune", locality=loc, asset_class="flat_rent", metric=f"median_{int(b)}bhk_rent", unit="INR/month", value=round(g.rent.median()), value_low=round(g.rent.quantile(.1)), value_high=round(g.rent.quantile(.9)), period="2021-10", year="2021", basis="median of 99acres listings (Jul 2021 - Jan 2022)", source_id="R26", licence_tier="unlicensed_scraped", quality="D", notes=f"{len(g)} listings")
+
+
 def impute():
     """Stage 2: project an observed anchor to other years with a city index. Needs >=2 index points for the city;
     only NHB YoY (2025) exists today, so one step (2024 from 2025 and vice versa) is possible. Flagged, never overwrites."""
@@ -251,10 +274,10 @@ def impute():
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default=""); ap.add_argument("--kaggle2022", default=""); ap.add_argument("--urbannest", default="")
+    ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default=""); ap.add_argument("--kaggle2022", default=""); ap.add_argument("--urbannest", default=""); ap.add_argument("--slugs", default=""); ap.add_argument("--pune99", default="")
     a = ap.parse_args()
     load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy(); load_krt_biret(); load_krt_cap(); load_editorial()
-    load_open_rent_dumps(a.kaggle2022, a.urbannest)
+    load_open_rent_dumps(a.kaggle2022, a.urbannest); load_scraped_repos(a.slugs, a.pune99)
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)
