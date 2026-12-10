@@ -265,3 +265,33 @@ NCR,Embassy Galaxy Noida,,,comm_lease,in_place_rent,INR/sqft/month,48,,,2026-Q3,
 NCR,Embassy Galaxy Noida,,,comm_lease,market_rent,INR/sqft/month,55,,,2026-Q3,2026,Cushman & Wakefield market rent assessment 30-Sep-2026,R17,public_filing,B,0,,databook p7
 NCR,Embassy Galaxy Noida,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,8424,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area; valuer 30-Sep-2026,R17,public_filing,B,0,,databook p19; blended
 NCR,Embassy Galaxy Noida,,,comm_buy,cap_rate,%,8.0,,,2026-Q3,2026,,R17,public_filing,B,0,,databook p19
+hyderabad,Sattva Knowledge City,,,comm_lease,in_place_rent,INR/sqft/month,83,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+hyderabad,Sattva Knowledge City,,,comm_lease,market_rent,INR/sqft/month,120,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+hyderabad,Sattva Knowledge City,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,16272,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+hyderabad,Sattva Knowledge Park,,,comm_lease,in_place_rent,INR/sqft/month,80,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+hyderabad,Sattva Knowledge Park,,,comm_lease,market_rent,INR/sqft/month,120,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+hyderabad,Sattva Knowledge Park,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,16485,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+hyderabad,Sattva Knowledge Capital,,,comm_lease,in_place_rent,INR/sqft/month,69,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+hyderabad,Sattva Knowledge Capital,,,comm_lease,market_rent,INR/sqft/month,68,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+hyderabad,Sattva Knowledge Capital,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,12260,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+bengaluru,Cessna Business Park,,,comm_lease,in_place_rent,INR/sqft/month,72,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+bengaluru,Cessna Business Park,,,comm_lease,market_rent,INR/sqft/month,95,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+bengaluru,Cessna Business Park,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,11430,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+bengaluru,Exora Business Park,,,comm_lease,in_place_rent,INR/sqft/month,92,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+bengaluru,Exora Business Park,,,comm_lease,market_rent,INR/sqft/month,100,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+bengaluru,Exora Business Park,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,15991,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+bengaluru,Sattva Softzone,,,comm_lease,in_place_rent,INR/sqft/month,102,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+bengaluru,Sattva Softzone,,,comm_lease,market_rent,INR/sqft/month,107,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+bengaluru,Sattva Softzone,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,16910,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+bengaluru,Sattva Knowledge Court,,,comm_lease,in_place_rent,INR/sqft/month,74,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+bengaluru,Sattva Knowledge Court,,,comm_lease,market_rent,INR/sqft/month,80,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+bengaluru,Sattva Knowledge Court,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,12760,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+bengaluru,Sattva Horizon,,,comm_lease,in_place_rent,INR/sqft/month,62,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+bengaluru,Sattva Horizon,,,comm_lease,market_rent,INR/sqft/month,66,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+bengaluru,Sattva Horizon,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,9860,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended
+bengaluru,Sattva Global City,,,comm_lease,in_place_rent,INR/sqft/month,60,,,2026-Q3,2026,REIT in-place rent 30-Sep-2026,R19,public_filing,A,0,,half-yearly report p8-9
+bengaluru,Sattva Global City,,,comm_lease,market_rent,INR/sqft/month,60,,,2026-Q3,2026,valuer market rent (as reported in portfolio table),R19,public_filing,B,0,,p8-9
+bengaluru,Sattva Global City,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,3325,,,2026-Q3,2026,GAV (incl. under-construction) / leasable area,R19,public_filing,B,0,,p8-9; blended; Sattva Global City mostly under construction/future development so not comparable
+delhi_ncr,Candor TechSpace G1 Gurugram,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,15510,,,2026-Q1,2026,"REIT market value / total leasable area (FY2026 annual report; valuation date not stated, assumed 31-Mar-2026)",R20,public_filing,C,0,,may include under-construction area; rent not disclosed on asset page
+delhi_ncr,Candor TechSpace G2 Gurugram,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,11455,,,2026-Q1,2026,"REIT market value / total leasable area (FY2026 annual report; valuation date not stated, assumed 31-Mar-2026)",R20,public_filing,C,0,,may include under-construction area; rent not disclosed on asset page
+delhi_ncr,Candor TechSpace N1 Noida,,,comm_buy,valuation_per_leasable_sqft,INR/sqft,10167,,,2026-Q1,2026,"REIT market value / total leasable area (FY2026 annual report; valuation date not stated, assumed 31-Mar-2026)",R20,public_filing,C,0,,may include under-construction area; rent not disclosed on asset page

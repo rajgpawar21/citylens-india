@@ -132,7 +132,7 @@ EMBASSY = [  # Embassy REIT Q2 FY27 supplementary databook, as of 30-Sep-2026 (p
 ]
 
 
-def load_embassy(); load_krt_biret():
+def load_embassy():
     for city, loc, area, inp, mkt, gav, cap in EMBASSY:
         kw = dict(city=city, locality=loc, period="2026-Q3", year="2026", source_id="R17", licence_tier="public_filing", quality="A")
         add(**kw, asset_class="comm_lease", metric="in_place_rent", unit="INR/sqft/month", value=inp, basis="REIT in-place rent 30-Sep-2026", notes="databook p7")
@@ -200,7 +200,7 @@ def impute():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default="")
     a = ap.parse_args()
-    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy()
+    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy(); load_krt_biret()
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)
