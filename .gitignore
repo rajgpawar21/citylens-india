@@ -24,5 +24,4 @@ legacy/pune-cartogram/img/*.png
 data/master/master_prices_full.csv
 
 # restricted-licence rent build (local review only, never commit or deploy)
-web/data/*/rent.full.json
 data/rent/*_areas.csv

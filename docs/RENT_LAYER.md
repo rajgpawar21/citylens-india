@@ -13,3 +13,5 @@
 ## Rents by year, all cities (branch `feature/rent-timeline`)
 The layer now reads the master table: `python scripts/export_rent.py` writes `web/data/<city>/rent.json` from the PUBLIC file (open licence tiers only). With a year slider/play button and three modes (actual, change since earliest year, vs expected). Cities appear as data exists; today the public file has Bengaluru 2026 only.
 `python scripts/rent_geocode_areas.py && python scripts/export_rent.py --full` builds a LOCAL review file `rent.full.json` (git-ignored) from the restricted full table (2021 listing dumps, Anarock): Bengaluru 2021/24/25/26, Pune and Hyderabad 2021 + 2026, Delhi NCR 2021. It is loaded in preference when present and the card says so; never commit or deploy it. Years come from different sources, so change is indicative only.
+
+**Owner decision (2026-12-11):** `rent.full.json` (area medians from restricted-licence sources) is committed and deployed on this branch at the owner's explicit instruction, with an on-page data notice; the repo is to be made private. The raw rows stay git-ignored (`data/master/master_prices_full.csv`). Revisit before making the repo or site public.
