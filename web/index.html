@@ -107,6 +107,18 @@
         <p class="note">Corridors are our own, drawn from the metro lines, work clusters and named places, then checked against how brokers group the same areas. A corridor's score is the weighted average of its 1 km cells.</p>
       </section>
 
+      <section id="rentSec" hidden>
+        <h3>Show</h3>
+        <div id="rtMode" class="seg3"><button data-m="actual" class="on" title="Median monthly rent in the selected year">Rent</button><button data-m="change" title="How much rent moved since the earliest year with data">Change</button><button data-m="gap" title="Rent compared with what the CityLens score would predict">Vs score</button></div>
+        <div class="rt-two"><div><h3>Year</h3><div id="rtYears" class="chips-row"></div></div><div><h3>Flat</h3><div id="rtBhk" class="chips-row"></div></div></div>
+        <label class="rt-chk"><input type="checkbox" id="rtSoc" checked><span>Show individual societies <small>(2 BHK)</small></span></label>
+        <div class="rt-sum" id="rtSum"></div>
+        <div id="rtDetail" hidden></div>
+        <div class="lab"><h3 id="rtListTitle">Most expensive</h3><button id="rtFlip" class="ghost" title="Reverse the ranking">↕</button></div>
+        <ol id="rtList"></ol>
+        <details class="rt-about"><summary>About this data</summary><div id="rtAbout"></div></details>
+      </section>
+
       <section id="pListSec">
         <div class="lab"><h3 id="pListTitle">Top areas</h3>
           <select id="pRank"><option value="score">by score</option><option value="rise">by rise</option></select></div>
@@ -122,6 +134,7 @@
 
 <div id="legendDock" class="dock">
   <div id="legendCap"></div>
+  <div id="rtLegend" class="legendbox" hidden></div>
   <div id="pLegend" class="legendbox"></div>
   <div id="ptLegend" class="pt-legend" hidden></div>
   <div id="scale"><div id="scaleBar"></div><span id="scaleText"></span></div>
