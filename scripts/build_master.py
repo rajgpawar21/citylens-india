@@ -161,6 +161,28 @@ def load_krt_biret():
         add(city=city, locality=loc, asset_class="comm_buy", metric="valuation_per_leasable_sqft", unit="INR/sqft", value=round(mv / area), period="2026-Q1", year="2026", basis="REIT market value / total leasable area (FY2026 annual report; valuation date not stated, assumed 31-Mar-2026)", source_id="R20", licence_tier="public_filing", quality="C", notes="may include under-construction area; rent not disclosed on asset page")
 
 
+KRT_CAP = [  # KRT summary valuation report (half-yearly report p~310, valuation 30-Sep-2026): city, asset, cap %, in-place, market rent (None where already loaded above)
+    ("hyderabad", "Sattva Knowledge City", 7.5, None, None), ("hyderabad", "Sattva Knowledge Park", 7.5, None, None), ("hyderabad", "Sattva Knowledge Capital", 7.75, None, None),
+    ("bengaluru", "Cessna Business Park", 7.66, None, None), ("bengaluru", "Exora Business Park", 8.0, None, None), ("bengaluru", "Sattva Global City", 8.5, None, None),
+    ("bengaluru", "Sattva Softzone", 8.0, None, None), ("bengaluru", "Sattva Knowledge Court", 8.0, None, None), ("bengaluru", "Sattva Horizon", 8.0, None, None),
+    ("bengaluru", "Sattva Techpoint", 8.0, 127.9, 135.0), ("bengaluru", "One Trade Tower", 7.75, 201.3, 210.0), ("bengaluru", "Sattva Touchstone", 8.25, 80.3, 78.0),
+]
+BIRET_Q2FY26 = [  # Brookfield India REIT Q2 FY26 earnings presentation slide 13, 30-Sep-2025: city, asset, in-place rent INR/sqft/month, committed occupancy %
+    ("delhi_ncr", "Candor TechSpace G1 Gurugram", 81, 84), ("delhi_ncr", "Candor TechSpace G2 Gurugram", 85, 78), ("delhi_ncr", "Worldmark Gurugram", 91, 94),
+    ("delhi_ncr", "Candor TechSpace N2 Noida", 61, 88), ("delhi_ncr", "Candor TechSpace N1 Noida", 62, 98), ("delhi_ncr", "Worldmark Delhi (Aerocity)", 221, 94),
+]
+
+
+def load_krt_cap():
+    for city, loc, cap, inp, mkt in KRT_CAP:
+        kw = dict(city=city, locality=loc, period="2026-Q3", year="2026", source_id="R19", licence_tier="public_filing", quality="B")
+        add(**kw, asset_class="comm_buy", metric="cap_rate", unit="%", value=cap, basis="valuer cap rate 30-Sep-2026", notes="summary valuation report")
+        if inp: add(**{**kw, "quality": "A"}, asset_class="comm_lease", metric="in_place_rent", unit="INR/sqft/month", value=inp, basis="REIT in-place rent 30-Sep-2026", notes="summary valuation report")
+        if mkt: add(**kw, asset_class="comm_lease", metric="market_rent", unit="INR/sqft/month", value=mkt, basis="valuer market rent 30-Sep-2026", notes="summary valuation report")
+    for city, loc, rent, occ in BIRET_Q2FY26:
+        add(city=city, locality=loc, asset_class="comm_lease", metric="in_place_rent", unit="INR/sqft/month", value=rent, period="2025-Q3", year="2025", basis=f"REIT in-place rent 30-Sep-2025; committed occupancy {occ}%", source_id="R21", licence_tier="public_filing", quality="A", notes="Q2 FY26 earnings presentation slide 13")
+
+
 def load_cbre():
     """CBRE India Office Figures Q2 2026, fig 1.11 (p8): quarterly rental movement range by micro-market group. Read by hand from the public PDF;
     the PDF gives % ranges only (INR/sqft values did not extract). Cities: Pune SBD West/East 1-2, Bengaluru CBD/EBD/PBD-W 1-2,
@@ -200,7 +222,7 @@ def impute():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default="")
     a = ap.parse_args()
-    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy(); load_krt_biret()
+    load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy(); load_krt_biret(); load_krt_cap()
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)
