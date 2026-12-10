@@ -205,5 +205,10 @@ hyderabad,,,,flat_buy,city_yoy_change,%,3.3,,,2026-Q1,2026,assessment price inde
 delhi_ncr,,,,flat_buy,city_yoy_change,%,-4.3,,,2026-Q1,2026,assessment price index (NHB RESIDEX),R4,gov_public,C,0,,Delhi 2026-Q1 figure read from a Hindi release and unclear; verify
 india,,,,flat_buy,hpi_index_base_2022_23,index,117.5,,,2026-Q2,2026,"registered transactions (RBI HPI, all-India)",R6,gov_public,A,0,,y-o-y 3.6%; city series only on RBI DBIE
 india,,,,flat_buy,hpi_index_base_2022_23,index,120.5,,,2026-Q3,2026,"registered transactions (RBI HPI, all-India)",R6,gov_public,A,0,,y-o-y 5.5%; city series only on RBI DBIE
+india,,,,flat_buy,city_yoy_change_rbi,%,4.1,,,2024-Q1,2024,registered transactions (RBI HPI),R6,gov_public,A,0,,RBI Q4 FY2023-24
+india,,,,flat_buy,city_yoy_change_rbi,%,3.3,,,2024-Q2,2024,registered transactions (RBI HPI),R6,gov_public,A,0,,RBI Q1 FY2024-25
+india,,,,flat_buy,city_yoy_change_rbi,%,4.3,,,2024-Q3,2024,registered transactions (RBI HPI),R6,gov_public,A,0,,RBI Q2 FY2024-25
+delhi_ncr,,,,flat_buy,city_yoy_change_rbi,%,-1.7,,,2024-Q2,2024,registered transactions (RBI HPI),R6,gov_public,A,0,,RBI Q1 FY2024-25: lowest city y-o-y
+bengaluru,,,,flat_buy,city_yoy_change_rbi,%,8.8,,,2024-Q3,2024,registered transactions (RBI HPI),R6,gov_public,A,0,,RBI Q2 FY2024-25: highest city y-o-y
 bengaluru,,,,flat_buy,hpi_index_base_2008_09,index,140.6,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 23.7% ; FY Q4 2011-12
 delhi_ncr,,,,flat_buy,hpi_index_base_2008_09,index,195.3,,,2011-Q4,2012,registered transactions (RBI HPI),R5,gov_public,A,0,,y-o-y 44.4% ; FY Q4 2011-12
