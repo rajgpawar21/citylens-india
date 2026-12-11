@@ -261,6 +261,23 @@ def load_scraped_repos(slugs, pune99):
             add(city="pune", locality=loc, asset_class="flat_rent", metric=f"median_{int(b)}bhk_rent", unit="INR/month", value=round(g.rent.median()), value_low=round(g.rent.quantile(.1)), value_high=round(g.rent.quantile(.9)), period="2021-10", year="2021", basis="median of 99acres listings (Jul 2021 - Jan 2022)", source_id="R26", licence_tier="unlicensed_scraped", quality="D", notes=f"{len(g)} listings")
 
 
+def load_konu(path):
+    """R27: achuthofficial/KONU properties_all_sources.csv - Hyderabad sale listings (NoBroker, MagicBricks, SquareYards...), no data licence.
+    'Year' equals the crawl year for 2025-26 (Nov 2025 and Apr-Oct 2026 crawls) but is a possession year for under-construction rows, so only 2025 and 2026
+    rows of ready-to-move stock are used. Median asking price per built-up sqft by locality, n >= 8, with the locality's median lat/lon."""
+    import pandas as pd
+    if not path or not Path(path).exists(): return
+    d = pd.read_csv(path, low_memory=False)
+    for c in ("BHK", "Area_Sqft", "Price_INR", "Year", "Latitude", "Longitude"): d[c] = pd.to_numeric(d[c], errors="coerce")
+    d = d[d.BHK.between(1, 4) & d.Area_Sqft.between(300, 6000) & d.Year.isin([2025, 2026]) & d.Construction_Status.astype(str).str.lower().str.contains("ready") & d.Price_INR.notna()].copy()
+    d["pp"] = d.Price_INR / d.Area_Sqft; d = d[d.pp.between(2000, 40000)]
+    d["loc"] = d.Locality.astype(str).str.replace(r"\s+Hyderabad$", "", regex=True).str.strip().str.title()
+    for (loc, y), g in d[d["loc"].str.len() > 2].groupby(["loc", "Year"]):
+        if len(g) < 8: continue
+        la, lo = g.Latitude.median(), g.Longitude.median()
+        add(city="hyderabad", locality=loc, lat=round(la, 5) if pd.notna(la) else "", lon=round(lo, 5) if pd.notna(lo) else "", asset_class="flat_buy", metric="median_asking_price_per_sqft", unit="INR/sqft", value=round(g.pp.median()), value_low=round(g.pp.quantile(.1)), value_high=round(g.pp.quantile(.9)), period=str(int(y)), year=str(int(y)), basis="median asking price per sqft, ready-to-move listings", source_id="R27", licence_tier="unlicensed_scraped", quality="D", notes=f"{len(g)} listings")
+
+
 def impute():
     """Stage 2: project an observed anchor to other years with a city index. Needs >=2 index points for the city;
     only NHB YoY (2025) exists today, so one step (2024 from 2025 and vice versa) is possible. Flagged, never overwrites."""
@@ -274,10 +291,10 @@ def impute():
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default=""); ap.add_argument("--kaggle2022", default=""); ap.add_argument("--urbannest", default=""); ap.add_argument("--slugs", default=""); ap.add_argument("--pune99", default="")
+    ap = argparse.ArgumentParser(); ap.add_argument("--irs", default=str(ROOT.parent / "india-realestate-signals")); ap.add_argument("--listings", default=""); ap.add_argument("--kaggle2022", default=""); ap.add_argument("--urbannest", default=""); ap.add_argument("--slugs", default=""); ap.add_argument("--pune99", default=""); ap.add_argument("--konu", default="")
     a = ap.parse_args()
     load_irs(Path(a.irs)); load_bengaluru_rent(); load_indices(); load_cbre(); load_reit(); load_embassy(); load_krt_biret(); load_krt_cap(); load_editorial()
-    load_open_rent_dumps(a.kaggle2022, a.urbannest); load_scraped_repos(a.slugs, a.pune99)
+    load_open_rent_dumps(a.kaggle2022, a.urbannest); load_scraped_repos(a.slugs, a.pune99); load_konu(a.konu)
     if a.listings: load_listings(a.listings)
     impute()
     out = ROOT / "data/master"; out.mkdir(exist_ok=True)
