@@ -5,7 +5,7 @@
  * The "expected" rent is a weighted log-linear fit across the dots of that year, so it means "relative to the other places",
  * and its R² is always shown. Different years can come from different sources, so change is indicative only (shown on the card). Loaded after layers.js. */
 const RT = { data: null, on: false, tab: false, sel: null, flip: false, rank: [], hid: false, mode: "actual", bhk: 2, xvar: "comp", showSoc: true, fit: null, pts: [], year: null, timer: null };
-const RT_X = { comp: "Overall score", work: "Jobs access", life: "Daily-life access", jobs: "Jobs within reach" };
+const RT_X = { model: "Fitted price model", comp: "Overall score", work: "Jobs access", life: "Daily-life access", jobs: "Jobs within reach" };
 
 function rtYear() { const ys = P.data.years; for (let i = ys.length - 1; i >= 0; i--) if (!ys[i].scenario) return i; return ys.length - 1; }
 function rtNearest(x, y) {
@@ -39,10 +39,20 @@ function rtCompute() {
   };
   const areas = RT.data.areas.map((a) => mk(a, "a", Math.max(1, a.pins || 1))).filter(Boolean);
   const socs = bh === 2 ? RT.data.societies.map((a) => mk(a, "s", 1)).filter(Boolean) : [];
-  const fa = areas.length > 2 ? rtFit(areas) : null, fs = socs.length > 2 ? rtFit(socs) : null;
-  for (const t of areas) { t.exp = fa ? Math.exp(fa.a + fa.b * t.x) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
-  for (const t of socs) { t.exp = fs ? Math.exp(fs.a + fs.b * t.x) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
-  RT.fit = { areas: fa, socs: fs }; RT.pts = areas.concat(RT.showSoc ? socs : []); RT.all = { areas, socs };
+  const M = RT.data.model, useM = RT.xvar === "model" && M && M.years.includes(Y);
+  RT.usedModel = useM;
+  if (useM) {   // expected rent comes from the per-city fitted model (scripts/price_model.py); other BHK sizes scale by the city's median ratio to 2 BHK in this year
+    let ratio = 1;
+    if (bh !== 2) { const q = RT.data.areas.map((a) => (a.s[Y] && a.s[Y]["r" + bh] > 0 && a.s[Y].r2 > 0 ? a.s[Y]["r" + bh] / a.s[Y].r2 : 0)).filter(Boolean); ratio = rtMedian(q) || 1; }
+    for (const t of areas.concat(socs)) { const e = t.p.s[Y]; t.exp = e && e.ex ? e.ex * (t.kind === "a" ? ratio : 1) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
+    const ok = areas.filter((t) => t.exp); RT.fit = { areas: { r2: M.cv_r2, n: ok.length, model: true }, socs: null };
+  } else {
+    const fa = areas.length > 2 ? rtFit(areas) : null, fs = socs.length > 2 ? rtFit(socs) : null;
+    for (const t of areas) { t.exp = fa ? Math.exp(fa.a + fa.b * t.x) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
+    for (const t of socs) { t.exp = fs ? Math.exp(fs.a + fs.b * t.x) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
+    RT.fit = { areas: fa, socs: fs };
+  }
+  RT.pts = areas.concat(RT.showSoc ? socs : []); RT.all = { areas, socs };
 }
 const rtK = (v) => "₹" + (v >= 1e5 ? (v / 1e5).toFixed(1) + "L" : Math.round(v / 1000) + "k");
 const rtPct = (g) => (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
@@ -123,11 +133,13 @@ function rtRender() {
   };
   $("rtBhk").innerHTML = [1, 2, 3].map((b) => `<button data-b="${b}" class="${b === bh ? "on" : ""}">${b} BHK</button>`).join("");
   $("rtBhk").querySelectorAll("button").forEach((b) => b.onclick = () => { RT.bhk = +b.dataset.b; rtRender(); requestDraw(); });
+  const xs = $("rtX"); xs.closest("div").hidden = RT.mode !== "gap";
+  if (RT.mode === "gap") { const o = Object.entries(RT_X).filter(([k]) => k !== "model" || (RT.data.model && RT.data.model.years.includes(String(RT.year)))); if (!o.some(([k]) => k === RT.xvar)) RT.xvar = o[0][0]; xs.innerHTML = o.map(([k, v]) => `<option value="${k}" ${k === RT.xvar ? "selected" : ""}>${v}</option>`).join(""); }
   const sc = $("rtSoc"); sc.checked = RT.showSoc; sc.disabled = bh !== 2 || !RT.data.societies.length; sc.closest("label").hidden = !RT.data.societies.length;
   const val = (t) => (RT.mode === "change" ? t.chg : RT.mode === "gap" ? t.gap : t.rent);
   const withBase = A.filter((t) => t.chg != null);
   const sum = RT.mode === "change" ? (withBase.length ? `<b>${rtPct(rtMedian(withBase.map((t) => t.chg)))}</b> median change across ${withBase.length} areas, ${rtMinYear(withBase)}–${RT.year}` : "No area has an earlier year to compare with in this city.")
-    : RT.mode === "gap" ? (RT.fit.areas ? `Score explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences across ${RT.fit.areas.n} areas${RT.fit.areas.r2 < 0.3 ? ". Low, so read the gaps as differences from a weak trend, not as bargains." : "."}` : "Too few areas for a fit.")
+    : RT.mode === "gap" ? (RT.usedModel ? `Fitted model for this city explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences on areas it was not trained on (equal-weight score: ${Math.round(RT.data.model.equal_weight_r2 * 100)}% in sample). Places priced above it are where the market pays a premium the pillars do not explain.` : RT.fit.areas ? `Score explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences across ${RT.fit.areas.n} areas${RT.fit.areas.r2 < 0.3 ? ". Low, so read the gaps as differences from a weak trend, not as bargains." : "."}` : "Too few areas for a fit.")
     : A.length ? `<b>${rtV(rtMedian(A.map((t) => t.rent)))}</b> median ${bh} BHK rent per month, ${A.length} areas${RT.all.socs.length && RT.showSoc ? ` and ${RT.all.socs.length} societies` : ""}, ${RT.year}` : `No ${bh} BHK rents for ${RT.year}.`;
   $("rtSum").innerHTML = sum;
   let rows = A.filter((t) => val(t) != null && isFinite(val(t))).sort((a, b) => val(b) - val(a)); RT.rank = rows.slice();
@@ -152,9 +164,11 @@ function rtDetail() {
 }
 function rtAbout() {
   const d = RT.data, used = Object.values(d.sources);
-  $("rtAbout").innerHTML = `<p>Rents are monthly medians in ₹, unverified and not an index. Different years come from different sources, so changes are indicative. Dots are placed from OpenStreetMap names; places that could not be matched are left out.</p><ul>${used.map((s) => `<li>${s.url && s.url.startsWith("http") ? `<a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>` : s.title}</li>`).join("")}</ul>${d.full ? `<p><b>Data notice:</b> this view includes figures from listing-site dumps (c. 2021, unknown provenance, no licence) and broker research (Anarock, private-research-use terms). They are shown as area medians for research and review only, are not endorsed by those sources, and will be removed on request.</p>` : ""}`;
+  const mm = d.model ? `<p><b>Fitted price model</b> (${d.model.n_obs} area-years, out-of-sample R² ${Math.round(d.model.cv_r2 * 100)}%). Weights on standardised pillars, negative = a penalty: ${Object.entries(d.model.weights).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v.toFixed(2)}`).join(", ")}.${d.model.growth_test ? ` Growth test: residual vs later growth rho ${d.model.growth_test.spearman_residual_vs_later_growth} (p ${d.model.growth_test.p}), so ${d.model.growth_test.p < 0.05 && d.model.growth_test.spearman_residual_vs_later_growth < 0 ? "no sign that high-priced areas grew faster; more consistent with mean reversion and noisy base-year rents" : "no reliable link between the model's residual and later growth"}.` : ""}</p>` : "";
+  $("rtAbout").innerHTML = mm + `<p>Rents are monthly medians in ₹, unverified and not an index. Different years come from different sources, so changes are indicative. Dots are placed from OpenStreetMap names; places that could not be matched are left out.</p><ul>${used.map((s) => `<li>${s.url && s.url.startsWith("http") ? `<a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>` : s.title}</li>`).join("")}</ul>${d.full ? `<p><b>Data notice:</b> this view includes figures from listing-site dumps (c. 2021, unknown provenance, no licence) and broker research (Anarock, private-research-use terms). They are shown as area medians for research and review only, are not endorsed by those sources, and will be removed on request.</p>` : ""}`;
 }
 $("rtMode").querySelectorAll("button").forEach((b) => b.onclick = () => { RT.mode = b.dataset.m; RT.flip = false; rtRender(); requestDraw(); });
+$("rtX").onchange = (e) => { RT.xvar = e.target.value; rtRender(); requestDraw(); };
 $("rtSoc").onchange = (e) => { RT.showSoc = e.target.checked; rtRender(); requestDraw(); };
 $("rtFlip").onclick = () => { RT.flip = !RT.flip; rtRender(); };
 
@@ -163,6 +177,46 @@ loadCity = async function (key) {
   rtStop(); RT.data = null; RT.cache = {}; RT.on = false; RT.tab = false; RT.sel = null;
   for (const f of ["rent.full.json", "rent.json"]) { try { RT.data = await getJSON("data/" + key + "/" + f); break; } catch (e) { RT.data = null; } }
   await rtOrigLoad(key);
-  if (RT.data) { RT.year = RT.data.years[RT.data.years.length - 1]; const q = new URLSearchParams(location.search).get("rent"); if (q) { RT.tab = true; RT.on = true; RT.mode = ["gap", "change"].includes(q) ? q : "actual"; if (typeof uiSync === "function") uiSync(); } }
+  if (RT.data) { { const n = {}; for (const a of RT.data.areas) for (const y in a.s) n[y] = (n[y] || 0) + 1; const best = Math.max(...Object.values(n)); RT.year = [...RT.data.years].reverse().find((y) => (n[y] || 0) >= best * 0.35) || RT.data.years[RT.data.years.length - 1]; } RT.xvar = RT.data.model ? "model" : "comp"; const q = new URLSearchParams(location.search).get("rent"); if (q) { RT.tab = true; RT.on = true; RT.mode = ["gap", "change"].includes(q) ? q : "actual"; if (typeof uiSync === "function") uiSync(); } }
   requestDraw();
+};
+
+/* ---------- individual rent listings (Data menu) ---------- */
+const RL = { data: null, on: false, bhk: 0, rng: {} };
+function rlDraw() {
+  if (!RL.on || !RL.data) return;
+  const zoom = Math.min(1.6, Math.max(0.8, S.view.k / 40));
+  for (const r of RL.data.rows) {
+    if (RL.bhk && r[2] !== RL.bhk) continue;
+    warp(r[0], r[1]); const sx = toSX(WX), sy = toSY(WY); if (sx < -10 || sx > S.W + 10 || sy < -10 || sy > S.H + 10) continue;
+    const g = RL.rng[r[2]] || [0, 1], f = Math.max(0, Math.min(1, (r[3] - g[0]) / (g[1] - g[0] || 1)));
+    ctx.globalAlpha = 0.85; ctx.fillStyle = rtRamp(f); ctx.strokeStyle = COL.bg; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(sx, sy, 3.2 * zoom, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+    DP.hits.push([sx, sy, 6, "rentl", 0, r[5], "Rent listing", r]);
+  }
+}
+const rlOrigLabels = drawLabels;
+drawLabels = function () { rlOrigLabels(); rlDraw(); };
+const rlOrigDescribe = dpDescribe;
+dpDescribe = function (h) {
+  if (h[3] !== "rentl") return rlOrigDescribe(h);
+  const r = h[7], src = RL.data.sources[r[6]] || "";
+  return `<b>${r[5]}</b><br><small>${r[2]} BHK · <b>₹${r[3].toLocaleString("en-IN")}</b>/month<br>${r[4] ? "Posted: " + r[4] : "Posted: date not recorded in the source"}<br>${src}</small>`;
+};
+function rlBuild() {
+  const box = $("dataList"); if (!box) return; const old = $("rlGroup"); if (old) old.remove(); if (!RL.data) return;
+  const g = document.createElement("div"); g.id = "rlGroup";
+  g.innerHTML = `<div class="dgrp">Rent listings</div><label class="dtog"><input type="checkbox" id="rlOn" ${RL.on ? "checked" : ""}><i style="background:#e08a3c"></i><span>Individual listings <small>(${RL.data.rows.length.toLocaleString("en-IN")} with coordinates)</small></span></label>
+  <div class="rlsub" ${RL.on ? "" : "hidden"}><select id="rlBhk"><option value="0">All sizes</option><option value="1">1 BHK</option><option value="2">2 BHK</option><option value="3">3 BHK</option></select><small>Colour = rent within its size band. Hover or tap a dot for the posting month, size and rent.</small></div>`;
+  box.appendChild(g);
+  $("rlOn").onchange = (e) => { RL.on = e.target.checked; g.querySelector(".rlsub").hidden = !RL.on; requestDraw(); };
+  $("rlBhk").value = String(RL.bhk); $("rlBhk").onchange = (e) => { RL.bhk = +e.target.value; requestDraw(); };
+}
+const rlOrigMenu = dpBuildMenu;
+dpBuildMenu = function () { rlOrigMenu(); rlBuild(); };
+const rlOrigLoad = loadCity;
+loadCity = async function (key) {
+  RL.data = null; RL.on = false;
+  try { RL.data = await getJSON("data/" + key + "/rent_listings.json"); } catch (e) { RL.data = null; }
+  if (RL.data) for (const b of [1, 2, 3]) { const v = RL.data.rows.filter((r) => r[2] === b).map((r) => r[3]).sort((a, c) => a - c); if (v.length) RL.rng[b] = [v[Math.floor(v.length * 0.05)], v[Math.floor(v.length * 0.95)]]; }
+  await rlOrigLoad(key); rlBuild();
 };
