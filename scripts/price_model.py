@@ -16,26 +16,56 @@ from sklearn.linear_model import RidgeCV
 from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parents[1]
 CATS = ["dining", "nightlife", "malls", "cinemas", "parks"]   # kept as five separate features, not averaged
-FEATS = ["work"] + CATS + ["metro", "jobs", "dens", "built"]
+G_BASE = ["work"] + CATS + ["metro", "jobs", "dens", "built"]
+G_CONN = ["t_station", "stn15", "gain", "rel_gain", "jobs_drive", "classic", "office_mass", "height", "floors", "fric"]
+G_NBR = ["n2_work", "n2_life", "n2_metro", "n2_jobs", "n2_dens", "n5_work", "n5_life", "n5_metro", "n5_jobs"]
+POI = ["sez", "offices", "workland", "dining", "nightlife", "malls", "cinemas", "parks", "hospitals", "education"]
+G_POI = [f"poi_{k}" for k in POI] + ["d_airport", "d_sez", "d_hospital"]
+GROUPS = {"base": G_BASE, "base+connectivity": G_BASE + G_CONN, "base+neighbours": G_BASE + G_NBR, "base+poi": G_BASE + G_POI, "all": G_BASE + G_CONN + G_NBR + G_POI}
+NO_METRO = {"metro", "t_station", "stn15", "gain", "rel_gain", "n2_metro", "n5_metro"}
 
 
 def nnls(X, y):   # signed ridge (alpha by CV); name kept so the call sites read the same. Negative weights are allowed: e.g. crowding or old-core effects.
-    m = RidgeCV(alphas=[1, 3, 10, 30, 100, 300], fit_intercept=False).fit(X, y); return m.coef_, float(m.alpha_)
+    m = RidgeCV(alphas=[1, 3, 10, 30, 100, 300, 1000], fit_intercept=False).fit(X, y); return m.coef_, float(m.alpha_)
 
 
 def load(city):
-    P = json.load(open(ROOT / f"web/data/{city}/proximity.json")); C = json.load(open(ROOT / f"web/data/{city}/cells.json"))
+    from scipy.spatial import cKDTree
+    P = json.load(open(ROOT / f"web/data/{city}/proximity.json")); C = json.load(open(ROOT / f"web/data/{city}/cells.json")); D = json.load(open(ROOT / f"web/data/{city}/density.json"))
+    PT = json.load(open(ROOT / f"web/data/{city}/points.json"))
     yrs = [y["year"] for y in P["years"]]; sc = [bool(y["scenario"]) for y in P["years"]]
-    cw = P["category_defaults"]; n = len(C["x"]); has_metro = bool(P.get("lines"))
-    F = {}; D = json.load(open(ROOT / f"web/data/{city}/density.json")); dens = np.log1p(np.array(D["pop_km2"], float)); built = np.array(D["cover"], float)
+    cw = P["category_defaults"]; n = len(C["x"]); has_metro = bool(P.get("lines")); xy = np.c_[C["x"], C["y"]]; valid = np.array(C["valid"]).astype(bool)
+    tree = cKDTree(xy[valid]); vidx = np.where(valid)[0]
+    def lag(v, r):   # mean over valid cells within r km, excluding the cell itself
+        out = np.zeros(n); nb = tree.query_ball_point(xy, r)
+        for i, l in enumerate(nb):
+            l = [vidx[j] for j in l if vidx[j] != i]; out[i] = v[l].mean() if l else v[i]
+        return out
+    pois = {}
+    for l in PT["layers"]:
+        if l["id"] in POI or l["id"] in ("airports",):
+            pts = np.array([[q[0], q[1]] for q in l["items"]], float).reshape(-1, 2); pois[l["id"]] = (pts, cKDTree(pts) if len(pts) else None)
+    static = {"dens": np.log1p(np.array(D["pop_km2"], float)), "built": np.array(D["cover"], float), "office_mass": np.log1p(np.array(P["office_mass"], float)),
+              "height": np.array(D["height_m"], float), "floors": np.array(D["floors"], float), "fric": np.array(C["fric"][0], float)}
+    for k in POI:
+        t = pois.get(k, (None, None))[1]; static[f"poi_{k}"] = np.log1p(np.array([len(x) for x in t.query_ball_point(xy, 1.5)], float)) if t else np.zeros(n)
+    for k, key in (("d_airport", "airports"), ("d_sez", "sez"), ("d_hospital", "hospitals")):
+        t = pois.get(key, (None, None))[1]; static[k] = np.log1p(t.query(xy)[0]) if t else np.zeros(n)
+    F = {}
     for yi in range(len(yrs)):
-        life = sum(cw[c] * np.array(P["life"][c][yi]) for c in P["categories"]) / sum(cw.values())
-        F[yi] = {"work": np.array(P["work"][yi], float), "life": life, **{c: np.array(P["life"][c][yi], float) for c in CATS}, "metro": np.array(P["metro"][yi], float) if has_metro else np.zeros(n),
-                 "jobs": np.log1p(np.array(P["jobs30"][yi], float)), "dens": dens, "built": built}
-    valid = np.array(C["valid"]).astype(bool); ref = max(i for i, s in enumerate(sc) if not s)
-    mu = {k: F[ref][k][valid].mean() for k in FEATS + ["life"]}; sd = {k: (F[ref][k][valid].std() or 1.0) for k in FEATS + ["life"]}
-    feats = [f for f in FEATS if has_metro or f != "metro"]
-    return dict(P=P, C=C, yrs=yrs, sc=sc, F=F, mu=mu, sd=sd, feats=feats, valid=valid, xy=np.c_[C["x"], C["y"]], ref=ref)
+        f = {"work": np.array(P["work"][yi], float), **{c: np.array(P["life"][c][yi], float) for c in CATS}, "metro": np.array(P["metro"][yi], float) if has_metro else np.zeros(n),
+             "jobs": np.log1p(np.array(P["jobs30"][yi], float)), "t_station": np.log1p(np.array(P["t_station"][yi], float)), "stn15": np.array(P["stn15"][yi], float),
+             "gain": np.array(P["gain"][yi], float), "rel_gain": np.array(P["rel_gain"][yi], float), "jobs_drive": np.log1p(np.array(P["jobs30_drive"][yi], float)),
+             "classic": np.array(P["classic_m"][yi], float), **static}
+        f["life"] = sum(cw[c] * f[c] for c in CATS) / sum(cw.values())
+        for r in (2, 5):
+            for k in ("work", "life", "metro", "jobs") + (("dens",) if r == 2 else ()): f[f"n{r}_{k}"] = lag(f[k], r)
+        F[yi] = {k: np.nan_to_num(v) for k, v in f.items()}
+    ref = max(i for i, s_ in enumerate(sc) if not s_); keys = list(F[ref].keys())
+    mu = {k: F[ref][k][valid].mean() for k in keys}; sd = {k: (F[ref][k][valid].std() or 1.0) for k in keys}
+    drop = set() if has_metro else NO_METRO
+    allf = [k for k in GROUPS["all"] if k not in drop and F[ref][k][valid].std() > 1e-9]
+    return dict(P=P, C=C, yrs=yrs, sc=sc, F=F, mu=mu, sd=sd, feats=allf, valid=valid, xy=xy, ref=ref, has_metro=has_metro)
 
 
 def prox_year(M, year):   # latest non-scenario proximity year <= rent year (else the earliest)
@@ -53,7 +83,7 @@ def zfeat(M, i, yi):
 
 def comp_z(M, i, yi):   # equal-weight work / life (average of the five categories) / metro, used only for the forward-change term
     z = lambda k: (M["F"][yi][k][i] - M["mu"][k]) / M["sd"][k]
-    return float(np.mean([z("work"), z("life")] + ([z("metro")] if "metro" in M["feats"] else [])))
+    return float(np.mean([z("work"), z("life")] + ([z("metro")] if M["has_metro"] else [])))
 
 
 def rows(city, M):
@@ -91,7 +121,12 @@ def fit_city(city):
     M = load(city); rs = rows(city, M); yrs = sorted({r["year"] for r in rs}); cnt = {y: sum(1 for r in rs if r["year"] == y) for y in yrs}
     ys = [y for y in yrs if cnt[y] >= 12]; rs = [r for r in rs if r["year"] in ys]
     if len(ys) < 1 or len(rs) < 40: return None
-    rep = {"city": city, "n_obs": len(rs), "n_by_year": {str(y): cnt[y] for y in ys}, "features": M["feats"]}
+    allf = list(M["feats"]); cvg = {}; best = None
+    for g, names in GROUPS.items():   # which feature set generalises best in this city (grouped CV by area)
+        idx = [allf.index(f) for f in names if f in allf]; rg = [{**r, "z": r["z"][idx]} for r in rs]; cvg[g] = (round(cv_r2(rg, False, rep=2), 3), len(idx))
+        if best is None or cvg[g][0] > cvg[best][0] + 0.005: best = g   # small margin so extra features must earn their place
+    idx = [allf.index(f) for f in GROUPS[best] if f in allf]; rs = [{**r, "z": r["z"][idx]} for r in rs]; M["feats"] = [allf[i] for i in idx]
+    rep = {"city": city, "feature_set": best, "cv_by_feature_set": {g: {"cv_r2": v[0], "n_features": v[1]} for g, v in cvg.items()}, "n_obs": len(rs), "n_by_year": {str(y): cnt[y] for y in ys}, "features": M["feats"]}
     comp_only = np.array([[np.mean([r["z"][M["feats"].index("work")], np.mean([r["z"][M["feats"].index(c)] for c in CATS])] + ([r["z"][M["feats"].index("metro")]] if "metro" in M["feats"] else []))] for r in rs])
     Xd, yd, yr, _ = design(rs, False); cd = comp_only.copy()
     for t in ys: m = yr == t; cd[m] -= cd[m].mean()

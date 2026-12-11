@@ -58,7 +58,7 @@ for city in sorted(df.city.unique()):
         e = a["s"].setdefault((y, r.source_id), {"src": r.source_id, "implied": r.metric == "rent_implied_1000sqft" or bool(r.imputed), "v": {}}); e["v"].setdefault(AREA_M[r.metric], []).append(r.value)
     MODEL = None; mp = ROOT / f"config/price_model/{city}.json"
     if FULL and mp.exists():
-        MODEL = json.load(open(mp)); PM = pm.load(city); mw = np.array([MODEL["weights"][k] for k in MODEL["features"]])
+        MODEL = json.load(open(mp)); PM = pm.load(city); PM["feats"] = MODEL["features"]; mw = np.array([MODEL["weights"][k] for k in MODEL["features"]])
     def expected(xv, yv, year):   # ln-model expected 2 BHK rent for a point and rent year, or None
         if not MODEL or str(year) not in MODEL["fe"]: return None
         i = pm.cell_of(PM, xv, yv); z = pm.zfeat(PM, i, pm.prox_year(PM, int(year))); return round(math.exp(MODEL["fe"][str(year)] + float(z @ mw)))
@@ -81,7 +81,7 @@ for city in sorted(df.city.unique()):
         S.append({"name": " / ".join(dict.fromkeys(s["names"])), "area": s["area"], "x": x, "y": y, "s": {str(yr): {"r2": round(sum(v) / len(v)), **({"ex": expected(x, y, yr)} if expected(x, y, yr) else {})} for yr, v in sorted(s["v"].items())}})
     years = sorted({int(y) for a in A for y in a["s"]} | {int(y) for t in S for y in t["s"]})
     used = sorted({e["src"] for a in A for e in a["s"].values()})
-    mdl = None if not MODEL else {"weights": MODEL["weights"], "cv_r2": MODEL["cv_r2_fundamentals"], "equal_weight_r2": MODEL["r2_equal_weight_composite"], "n_obs": MODEL["n_obs"], "years": sorted(MODEL["fe"]), "growth_test": MODEL.get("growth_test")}
+    mdl = None if not MODEL else {"weights": MODEL["weights"], "cv_r2": MODEL["cv_r2_fundamentals"], "feature_set": MODEL.get("feature_set"), "n_features": len(MODEL["features"]), "cv_by_feature_set": MODEL.get("cv_by_feature_set"), "equal_weight_r2": MODEL["r2_equal_weight_composite"], "n_obs": MODEL["n_obs"], "years": sorted(MODEL["fe"]), "growth_test": MODEL.get("growth_test")}
     out = {"city": city, "full": FULL, "model": mdl, "years": years, "areas": A, "societies": S,
            "sources": {i: {"title": srcs.loc[i, "source"], "url": srcs.loc[i, "url"], "tier": srcs.loc[i, "licence_tier"], "basis": "tenant-reported median" if i == "R3" else "see sources.csv"} for i in used if i in srcs.index}}
     p = ROOT / f"web/data/{city}/{'rent.full.json' if FULL else 'rent.json'}"

@@ -1,5 +1,28 @@
 {
  "city": "hyderabad",
+ "feature_set": "base+connectivity",
+ "cv_by_feature_set": {
+  "base": {
+   "cv_r2": 0.417,
+   "n_features": 10
+  },
+  "base+connectivity": {
+   "cv_r2": 0.517,
+   "n_features": 20
+  },
+  "base+neighbours": {
+   "cv_r2": 0.443,
+   "n_features": 19
+  },
+  "base+poi": {
+   "cv_r2": 0.298,
+   "n_features": 23
+  },
+  "all": {
+   "cv_r2": 0.413,
+   "n_features": 42
+  }
+ },
  "n_obs": 99,
  "n_by_year": {
   "2021": 59,
@@ -15,39 +38,69 @@
   "metro",
   "jobs",
   "dens",
-  "built"
+  "built",
+  "t_station",
+  "stn15",
+  "gain",
+  "rel_gain",
+  "jobs_drive",
+  "classic",
+  "office_mass",
+  "height",
+  "floors",
+  "fric"
  ],
  "r2_equal_weight_composite": 0.222,
- "cv_r2_fundamentals": 0.401,
- "cv_r2_with_future_term": 0.448,
+ "cv_r2_fundamentals": 0.5,
+ "cv_r2_with_future_term": 0.515,
  "weights": {
-  "work": 0.0648,
-  "dining": 0.3752,
-  "nightlife": -0.0771,
-  "malls": -0.1666,
-  "cinemas": -0.1709,
-  "parks": 0.1879,
-  "metro": 0.0176,
-  "jobs": -0.0893,
-  "dens": -0.0049,
-  "built": -0.0742
+  "work": 0.0728,
+  "dining": 0.3304,
+  "nightlife": 0.0023,
+  "malls": -0.2584,
+  "cinemas": -0.0571,
+  "parks": 0.1584,
+  "metro": 0.1868,
+  "jobs": -0.0381,
+  "dens": 0.0893,
+  "built": -0.1112,
+  "t_station": 0.1776,
+  "stn15": -0.0461,
+  "gain": 0.0368,
+  "rel_gain": -0.0701,
+  "jobs_drive": -0.0328,
+  "classic": -0.1473,
+  "office_mass": 0.0009,
+  "height": 0.0879,
+  "floors": 0.0706,
+  "fric": -0.1444
  },
- "in_sample_r2": 0.525,
+ "in_sample_r2": 0.68,
  "weights_with_future": {
-  "work": 0.023,
-  "dining": 0.3807,
-  "nightlife": -0.0665,
-  "malls": -0.133,
-  "cinemas": -0.2172,
-  "parks": 0.1938,
-  "metro": 0.012,
-  "jobs": -0.076,
-  "dens": -0.0187,
-  "built": -0.0667,
-  "future_change": -0.3405
+  "work": 0.0471,
+  "dining": 0.338,
+  "nightlife": 0.0095,
+  "malls": -0.2325,
+  "cinemas": -0.0883,
+  "parks": 0.1604,
+  "metro": 0.1801,
+  "jobs": -0.034,
+  "dens": 0.0753,
+  "built": -0.104,
+  "t_station": 0.1793,
+  "stn15": -0.0424,
+  "gain": 0.0373,
+  "rel_gain": -0.0687,
+  "jobs_drive": -0.0291,
+  "classic": -0.1445,
+  "office_mass": -0.0022,
+  "height": 0.0841,
+  "floors": 0.0689,
+  "fric": -0.1327,
+  "future_change": -0.228
  },
  "fe": {
-  "2021": 9.5343,
-  "2022": 9.534
+  "2021": 9.4125,
+  "2022": 9.4031
  }
 }

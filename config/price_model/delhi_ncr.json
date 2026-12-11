@@ -1,5 +1,28 @@
 {
  "city": "delhi_ncr",
+ "feature_set": "base+poi",
+ "cv_by_feature_set": {
+  "base": {
+   "cv_r2": 0.207,
+   "n_features": 10
+  },
+  "base+connectivity": {
+   "cv_r2": 0.369,
+   "n_features": 20
+  },
+  "base+neighbours": {
+   "cv_r2": 0.288,
+   "n_features": 19
+  },
+  "base+poi": {
+   "cv_r2": 0.381,
+   "n_features": 23
+  },
+  "all": {
+   "cv_r2": 0.328,
+   "n_features": 42
+  }
+ },
  "n_obs": 122,
  "n_by_year": {
   "2021": 75,
@@ -16,47 +39,86 @@
   "metro",
   "jobs",
   "dens",
-  "built"
+  "built",
+  "poi_sez",
+  "poi_offices",
+  "poi_workland",
+  "poi_dining",
+  "poi_nightlife",
+  "poi_malls",
+  "poi_cinemas",
+  "poi_parks",
+  "poi_hospitals",
+  "poi_education",
+  "d_airport",
+  "d_sez",
+  "d_hospital"
  ],
  "r2_equal_weight_composite": 0.068,
- "cv_r2_fundamentals": 0.231,
- "cv_r2_with_future_term": 0.24,
+ "cv_r2_fundamentals": 0.378,
+ "cv_r2_with_future_term": 0.379,
  "weights": {
-  "work": 0.1419,
-  "dining": -0.0583,
-  "nightlife": 0.1083,
-  "malls": 0.0428,
-  "cinemas": 0.0576,
-  "parks": -0.021,
-  "metro": 0.1312,
-  "jobs": 0.0893,
-  "dens": -0.0663,
-  "built": -0.3016
+  "work": 0.1513,
+  "dining": -0.0602,
+  "nightlife": -0.0875,
+  "malls": -0.0681,
+  "cinemas": 0.0396,
+  "parks": -0.2633,
+  "metro": 0.0802,
+  "jobs": 0.1456,
+  "dens": -0.0461,
+  "built": -0.1989,
+  "poi_sez": 0.0,
+  "poi_offices": 0.0012,
+  "poi_workland": 0.0803,
+  "poi_dining": -0.0116,
+  "poi_nightlife": 0.051,
+  "poi_malls": 0.0133,
+  "poi_cinemas": 0.0029,
+  "poi_parks": 0.1239,
+  "poi_hospitals": -0.0109,
+  "poi_education": 0.0221,
+  "d_airport": -0.2323,
+  "d_sez": 0.1592,
+  "d_hospital": -0.0385
  },
- "in_sample_r2": 0.328,
+ "in_sample_r2": 0.622,
  "weights_with_future": {
-  "work": 0.1413,
-  "dining": -0.0588,
-  "nightlife": 0.1068,
-  "malls": 0.042,
-  "cinemas": 0.0565,
-  "parks": -0.0213,
-  "metro": 0.13,
-  "jobs": 0.0882,
-  "dens": -0.0657,
-  "built": -0.3015,
-  "future_change": -0.0566
+  "work": 0.1517,
+  "dining": -0.0605,
+  "nightlife": -0.0877,
+  "malls": -0.0684,
+  "cinemas": 0.0391,
+  "parks": -0.2632,
+  "metro": 0.08,
+  "jobs": 0.1452,
+  "dens": -0.0458,
+  "built": -0.1992,
+  "poi_sez": -0.0,
+  "poi_offices": 0.0012,
+  "poi_workland": 0.0802,
+  "poi_dining": -0.0117,
+  "poi_nightlife": 0.0509,
+  "poi_malls": 0.0135,
+  "poi_cinemas": 0.0028,
+  "poi_parks": 0.1239,
+  "poi_hospitals": -0.0107,
+  "poi_education": 0.0217,
+  "d_airport": -0.2322,
+  "d_sez": 0.1591,
+  "d_hospital": -0.0386,
+  "future_change": -0.017
  },
  "fe": {
-  "2021": 9.877,
-  "2022": 9.7575,
-  "2025": 10.0066
+  "2021": 9.5798,
+  "2022": 9.4516,
+  "2025": 9.7262
  },
  "growth_test": {
   "n_areas": 25,
   "span": "2021-2025",
-  "spearman_residual_vs_later_growth": 0.104,
-  "p": 0.6212,
+  "spearman_residual_vs_later_growth": 0.186,
+  "p": 0.3739,
   "zone_level": null,
   "spearman_future_score_change_vs_growth": -0.249,
   "p_future": 0.2294
