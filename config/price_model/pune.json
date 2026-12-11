@@ -1,6 +1,6 @@
 {
  "city": "pune",
- "feature_set": "all",
+ "feature_set": "ridge:all",
  "cv_by_feature_set": {
   "base": {
    "cv_r2": 0.25,
@@ -73,7 +73,7 @@
   "d_hospital"
  ],
  "r2_equal_weight_composite": 0.157,
- "cv_r2_fundamentals": 0.384,
+ "cv_r2_fundamentals": 0.335,
  "cv_r2_with_future_term": 0.382,
  "weights": {
   "work": 0.0061,
@@ -553,5 +553,20 @@
    "excess_rho_over_noise": 0.424,
    "later_resid_vs_growth_rho": 0.57
   }
+ },
+ "estimator": "ridge:all",
+ "cv_all_candidates": {
+  "ridge:base": 0.231,
+  "ridge:base+connectivity": 0.364,
+  "ridge:base+neighbours": 0.221,
+  "ridge:base+poi": 0.373,
+  "ridge:all": 0.417,
+  "pca:all": 0.402,
+  "enet:all": 0.41
+ },
+ "estimator_picks_in_nested_folds": {
+  "ridge:base+connectivity": 2,
+  "ridge:all": 5,
+  "pca:all": 3
  }
 }

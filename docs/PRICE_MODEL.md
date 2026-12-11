@@ -55,3 +55,16 @@ Pune and Delhi NCR drop from the earlier 0.38-0.44 / 0.38 to 0.34 / 0.30; Bengal
 | Delhi NCR (25) | +0.19 | -0.54 | +0.38 (+0.08, +0.66) |
 
 Observed values sit inside the persistence-null range in all three cities. So the data neither support nor refute the theory: Bengaluru's strong negative correlation is what noise alone produces. Hyderabad has no area with two years of data. A real test needs the same source measured twice (e.g. repeated NoBroker or Anarock snapshots), which does not exist for 2022-2025.
+
+
+## Final per-city models
+`scripts/price_model_final.py` picks, per city, the best of seven candidates by grouped CV (ridge on each of the five feature sets, PCA-ridge on all features, elastic-net on all features; a bigger candidate must win by 0.01), refits on all rows and writes the weights. The score below is the nested CV of that whole procedure (selection included), so it is not inflated by the choice.
+
+| City | Final model | Features | Honest R² | In-sample R² |
+|---|---|---|---|---|
+| Pune | ridge, all features | 42 | 0.34 | 0.57 |
+| Bengaluru | ridge, base + point-of-interest | 23 | 0.29 | 0.40 |
+| Hyderabad | ridge, base + connectivity | 20 | 0.42 | 0.68 |
+| Delhi NCR | ridge, base + point-of-interest | 22 | 0.33 | 0.62 |
+
+Elastic-net and PCA did not beat plain ridge on a feature group in any city once selection was nested.

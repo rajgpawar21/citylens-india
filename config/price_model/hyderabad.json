@@ -1,6 +1,6 @@
 {
  "city": "hyderabad",
- "feature_set": "base+connectivity",
+ "feature_set": "ridge:base+connectivity",
  "cv_by_feature_set": {
   "base": {
    "cv_r2": 0.417,
@@ -51,7 +51,7 @@
   "fric"
  ],
  "r2_equal_weight_composite": 0.222,
- "cv_r2_fundamentals": 0.5,
+ "cv_r2_fundamentals": 0.416,
  "cv_r2_with_future_term": 0.515,
  "weights": {
   "work": 0.0728,
@@ -280,5 +280,21 @@
    }
   },
   "growth_vs_noise_null": null
+ },
+ "estimator": "ridge:base+connectivity",
+ "cv_all_candidates": {
+  "ridge:base": 0.42,
+  "ridge:base+connectivity": 0.512,
+  "ridge:base+neighbours": 0.451,
+  "ridge:base+poi": 0.277,
+  "ridge:all": 0.409,
+  "pca:all": 0.262,
+  "enet:all": 0.382
+ },
+ "estimator_picks_in_nested_folds": {
+  "ridge:base+connectivity": 7,
+  "enet:all": 1,
+  "ridge:base": 1,
+  "ridge:base+neighbours": 1
  }
 }

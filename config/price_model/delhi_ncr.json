@@ -1,6 +1,6 @@
 {
  "city": "delhi_ncr",
- "feature_set": "base+poi",
+ "feature_set": "ridge:base+poi",
  "cv_by_feature_set": {
   "base": {
    "cv_r2": 0.207,
@@ -40,7 +40,6 @@
   "jobs",
   "dens",
   "built",
-  "poi_sez",
   "poi_offices",
   "poi_workland",
   "poi_dining",
@@ -55,7 +54,7 @@
   "d_hospital"
  ],
  "r2_equal_weight_composite": 0.068,
- "cv_r2_fundamentals": 0.378,
+ "cv_r2_fundamentals": 0.325,
  "cv_r2_with_future_term": 0.379,
  "weights": {
   "work": 0.1513,
@@ -68,7 +67,6 @@
   "jobs": 0.1456,
   "dens": -0.0461,
   "built": -0.1989,
-  "poi_sez": 0.0,
   "poi_offices": 0.0012,
   "poi_workland": 0.0803,
   "poi_dining": -0.0116,
@@ -176,10 +174,6 @@
     "median": -0.195,
     "sign_agree": 1.0
    },
-   "poi_sez": {
-    "median": 0.0,
-    "sign_agree": 0.56
-   },
    "poi_offices": {
     "median": 0.0,
     "sign_agree": 0.5
@@ -270,10 +264,6 @@
     "median": -0.025,
     "sign_agree": 0.92
    },
-   "poi_sez": {
-    "median": -0.0,
-    "sign_agree": 0.51
-   },
    "poi_offices": {
     "median": 0.028,
     "sign_agree": 0.91
@@ -346,5 +336,19 @@
    "excess_rho_over_noise": 0.727,
    "later_resid_vs_growth_rho": 0.495
   }
+ },
+ "estimator": "ridge:base+poi",
+ "cv_all_candidates": {
+  "ridge:base": 0.153,
+  "ridge:base+connectivity": 0.362,
+  "ridge:base+neighbours": 0.243,
+  "ridge:base+poi": 0.375,
+  "ridge:all": 0.284,
+  "pca:all": 0.226,
+  "enet:all": 0.285
+ },
+ "estimator_picks_in_nested_folds": {
+  "ridge:base+connectivity": 7,
+  "ridge:base+poi": 3
  }
 }
