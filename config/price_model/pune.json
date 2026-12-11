@@ -1,0 +1,50 @@
+{
+ "city": "pune",
+ "n_obs": 149,
+ "n_by_year": {
+  "2021": 105,
+  "2025": 44
+ },
+ "features": [
+  "work",
+  "life",
+  "metro",
+  "jobs",
+  "dens",
+  "built"
+ ],
+ "r2_equal_weight_composite": 0.161,
+ "cv_r2_fundamentals": 0.219,
+ "cv_r2_with_future_term": 0.244,
+ "weights": {
+  "work": 0.0412,
+  "life": 0.1227,
+  "metro": -0.0686,
+  "jobs": 0.0052,
+  "dens": 0.0324,
+  "built": 0.0618
+ },
+ "in_sample_r2": 0.341,
+ "weights_with_future": {
+  "work": 0.0311,
+  "life": 0.1097,
+  "metro": -0.0619,
+  "jobs": 0.0034,
+  "dens": 0.0357,
+  "built": 0.0589,
+  "future_change": 0.0848
+ },
+ "fe": {
+  "2021": 9.5464,
+  "2025": 9.7226
+ },
+ "growth_test": {
+  "n_areas": 39,
+  "span": "2021-2025",
+  "spearman_residual_vs_later_growth": 0.164,
+  "p": 0.3172,
+  "zone_level": null,
+  "spearman_future_score_change_vs_growth": 0.073,
+  "p_future": 0.6583
+ }
+}

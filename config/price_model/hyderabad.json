@@ -1,0 +1,41 @@
+{
+ "city": "hyderabad",
+ "n_obs": 99,
+ "n_by_year": {
+  "2021": 59,
+  "2022": 40
+ },
+ "features": [
+  "work",
+  "life",
+  "metro",
+  "jobs",
+  "dens",
+  "built"
+ ],
+ "r2_equal_weight_composite": 0.225,
+ "cv_r2_fundamentals": 0.24,
+ "cv_r2_with_future_term": 0.256,
+ "weights": {
+  "work": 0.1207,
+  "life": 0.2803,
+  "metro": -0.0034,
+  "jobs": -0.1515,
+  "dens": -0.0827,
+  "built": -0.1111
+ },
+ "in_sample_r2": 0.356,
+ "weights_with_future": {
+  "work": 0.0895,
+  "life": 0.2813,
+  "metro": -0.0119,
+  "jobs": -0.1295,
+  "dens": -0.0965,
+  "built": -0.105,
+  "future_change": -0.2523
+ },
+ "fe": {
+  "2021": 9.56,
+  "2022": 9.5483
+ }
+}

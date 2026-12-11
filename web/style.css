@@ -226,3 +226,7 @@ button.ghost{background:transparent}
 #rtLegend .rtbar{height:10px;border-radius:5px;margin:6px 0 4px}#rtLegend .ends{display:flex;justify-content:space-between;font-size:11px}#rtLegend .hd{font-weight:600;color:var(--text);font-size:12px}
 
 @media(min-width:900px) and (max-width:1300px){.tab i{display:none}}
+
+#rtXWrap{margin-top:10px}#rtXWrap select{width:100%;margin-top:4px}
+
+.rlsub{margin:4px 0 8px 26px;display:grid;gap:4px}.rlsub select{width:130px}.rlsub small{color:var(--mute);font-size:11px;line-height:1.35}

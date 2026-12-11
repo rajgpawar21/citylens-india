@@ -1,0 +1,56 @@
+{
+ "city": "bengaluru",
+ "n_obs": 354,
+ "n_by_year": {
+  "2021": 86,
+  "2022": 28,
+  "2026": 240
+ },
+ "features": [
+  "work",
+  "life",
+  "metro",
+  "jobs",
+  "dens",
+  "built"
+ ],
+ "r2_equal_weight_composite": 0.049,
+ "cv_r2_fundamentals": 0.254,
+ "cv_r2_with_future_term": 0.255,
+ "weights": {
+  "work": 0.0114,
+  "life": 0.335,
+  "metro": -0.0166,
+  "jobs": 0.0145,
+  "dens": -0.2415,
+  "built": -0.0917
+ },
+ "in_sample_r2": 0.29,
+ "weights_with_future": {
+  "work": 0.0034,
+  "life": 0.3415,
+  "metro": -0.0202,
+  "jobs": 0.0157,
+  "dens": -0.2479,
+  "built": -0.0876,
+  "future_change": -0.0857
+ },
+ "fe": {
+  "2021": 9.8739,
+  "2022": 9.7028,
+  "2026": 10.0082
+ },
+ "growth_test": {
+  "n_areas": 72,
+  "span": "2021-2026",
+  "spearman_residual_vs_later_growth": -0.354,
+  "p": 0.0023,
+  "zone_level": {
+   "n_zones": 6,
+   "spearman": -0.486,
+   "p": 0.3287
+  },
+  "spearman_future_score_change_vs_growth": 0.135,
+  "p_future": 0.2567
+ }
+}

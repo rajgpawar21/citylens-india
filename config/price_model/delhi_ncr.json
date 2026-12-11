@@ -1,0 +1,52 @@
+{
+ "city": "delhi_ncr",
+ "n_obs": 122,
+ "n_by_year": {
+  "2021": 75,
+  "2022": 16,
+  "2025": 31
+ },
+ "features": [
+  "work",
+  "life",
+  "metro",
+  "jobs",
+  "dens",
+  "built"
+ ],
+ "r2_equal_weight_composite": 0.067,
+ "cv_r2_fundamentals": 0.238,
+ "cv_r2_with_future_term": 0.25,
+ "weights": {
+  "work": 0.1788,
+  "life": 0.0553,
+  "metro": 0.1279,
+  "jobs": 0.1,
+  "dens": -0.0735,
+  "built": -0.2982
+ },
+ "in_sample_r2": 0.315,
+ "weights_with_future": {
+  "work": 0.2235,
+  "life": 0.0586,
+  "metro": 0.1413,
+  "jobs": 0.1098,
+  "dens": -0.1342,
+  "built": -0.3491,
+  "future_change": -0.1574
+ },
+ "fe": {
+  "2021": 9.9218,
+  "2022": 9.8054,
+  "2025": 10.0622
+ },
+ "growth_test": {
+  "n_areas": 25,
+  "span": "2021-2025",
+  "spearman_residual_vs_later_growth": 0.154,
+  "p": 0.4616,
+  "zone_level": null,
+  "spearman_future_score_change_vs_growth": -0.249,
+  "p_future": 0.2294
+ }
+}
