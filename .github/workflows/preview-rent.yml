@@ -1,0 +1,24 @@
+name: Preview rent timeline
+# Publishes this branch's web/ to /preview/rent-timeline/ on GitHub Pages. Does not touch /explorer/.
+on:
+  push:
+    branches: [feature/rent-timeline]
+    paths: ["web/**", ".github/workflows/preview-rent.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages-publish
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: web
+          destination_dir: preview/rent-timeline
+          keep_files: true

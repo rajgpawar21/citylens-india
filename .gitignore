@@ -19,3 +19,9 @@ legacy/pune-cartogram/new_coordinates.npy
 legacy/pune-cartogram/pune_travel_time_map.html
 legacy/pune-cartogram/img/*.png
 !legacy/pune-cartogram/img/.gitkeep
+
+# master table: full file includes copyrighted / unlicensed rows
+data/master/master_prices_full.csv
+
+# restricted-licence rent build (local review only, never commit or deploy)
+data/rent/*_areas.csv
