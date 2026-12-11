@@ -28,3 +28,30 @@ ln(2 BHK rent) is demeaned within rent-year (absorbs city-wide inflation and the
 
 ## Data caveats
 Inputs are scraped listing medians (see `data/master/sources.csv`), unverified, with source changes between years. Years without at least 12 observed areas have no fitted expectation, and the map falls back to the single-score fit.
+
+
+## Validation round 2: selection bias, overlapping weights, growth theory
+`scripts/price_model_checks.py` (run after `price_model.py`; results in `config/price_model/<city>.json` under `validation`).
+
+**Selection bias.** The feature set is now chosen *inside* each cross-validation fold (nested CV), so the held-out areas never influence the choice. Honest R² (share of rent differences explained on unseen areas):
+
+| City | Base 10 | Chosen inside folds | All features, ridge | All features, PCA-ridge |
+|---|---|---|---|---|
+| Pune | 0.18 | 0.34 | 0.36 | 0.41 |
+| Bengaluru | 0.25 | 0.31 | 0.33 | 0.25 |
+| Hyderabad | 0.38 | 0.46 | 0.33 | 0.22 |
+| Delhi NCR | 0.20 | 0.30 | 0.32 | 0.25 |
+
+Pune and Delhi NCR drop from the earlier 0.38-0.44 / 0.38 to 0.34 / 0.30; Bengaluru and Hyderabad barely move. The gain over the base features is real everywhere. Bengaluru, Pune and Delhi NCR pick different sets in different folds, so their exact feature set is not settled. PCA-ridge helps only in Pune and is not adopted.
+
+**Overlapping weights.** Bootstrap by area (200 resamples). Only 9-16 weights per city keep the same sign in at least 90% of resamples (Pune 11 of 42, Bengaluru 16 of 42, Hyderabad 11 of 20, Delhi NCR 9 of 23). The map shows only those; predictions use all weights, since the overlap hurts interpretation, not prediction.
+
+**Growth theory.** Using the residual to predict later growth is biased negative: noise in the first-year rent sits in the residual and, with opposite sign, in the growth. Two simulated nulls bracket this (no true growth link): pure noise (ceiling on the bias) and noise plus the observed persistence of residuals between years (floor).
+
+| City | Observed rho | Pure-noise null | Persistence null (90% range) |
+|---|---|---|---|
+| Pune (39 areas) | -0.07 | -0.50 | -0.04 (-0.32, +0.23) |
+| Bengaluru (72) | -0.46 | -0.65 | -0.41 (-0.56, -0.23) |
+| Delhi NCR (25) | +0.19 | -0.54 | +0.38 (+0.08, +0.66) |
+
+Observed values sit inside the persistence-null range in all three cities. So the data neither support nor refute the theory: Bengaluru's strong negative correlation is what noise alone produces. Hyderabad has no area with two years of data. A real test needs the same source measured twice (e.g. repeated NoBroker or Anarock snapshots), which does not exist for 2022-2025.
