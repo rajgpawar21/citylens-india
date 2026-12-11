@@ -7,35 +7,47 @@
  },
  "features": [
   "work",
-  "life",
+  "dining",
+  "nightlife",
+  "malls",
+  "cinemas",
+  "parks",
   "metro",
   "jobs",
   "dens",
   "built"
  ],
- "r2_equal_weight_composite": 0.225,
- "cv_r2_fundamentals": 0.24,
- "cv_r2_with_future_term": 0.256,
+ "r2_equal_weight_composite": 0.222,
+ "cv_r2_fundamentals": 0.401,
+ "cv_r2_with_future_term": 0.448,
  "weights": {
-  "work": 0.1207,
-  "life": 0.2803,
-  "metro": -0.0034,
-  "jobs": -0.1515,
-  "dens": -0.0827,
-  "built": -0.1111
+  "work": 0.0648,
+  "dining": 0.3752,
+  "nightlife": -0.0771,
+  "malls": -0.1666,
+  "cinemas": -0.1709,
+  "parks": 0.1879,
+  "metro": 0.0176,
+  "jobs": -0.0893,
+  "dens": -0.0049,
+  "built": -0.0742
  },
- "in_sample_r2": 0.356,
+ "in_sample_r2": 0.525,
  "weights_with_future": {
-  "work": 0.0895,
-  "life": 0.2813,
-  "metro": -0.0119,
-  "jobs": -0.1295,
-  "dens": -0.0965,
-  "built": -0.105,
-  "future_change": -0.2523
+  "work": 0.023,
+  "dining": 0.3807,
+  "nightlife": -0.0665,
+  "malls": -0.133,
+  "cinemas": -0.2172,
+  "parks": 0.1938,
+  "metro": 0.012,
+  "jobs": -0.076,
+  "dens": -0.0187,
+  "built": -0.0667,
+  "future_change": -0.3405
  },
  "fe": {
-  "2021": 9.56,
-  "2022": 9.5483
+  "2021": 9.5343,
+  "2022": 9.534
  }
 }

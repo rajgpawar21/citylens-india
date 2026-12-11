@@ -15,7 +15,8 @@ import numpy as np
 from sklearn.linear_model import RidgeCV
 from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parents[1]
-FEATS = ["work", "life", "metro", "jobs", "dens", "built"]
+CATS = ["dining", "nightlife", "malls", "cinemas", "parks"]   # kept as five separate features, not averaged
+FEATS = ["work"] + CATS + ["metro", "jobs", "dens", "built"]
 
 
 def nnls(X, y):   # signed ridge (alpha by CV); name kept so the call sites read the same. Negative weights are allowed: e.g. crowding or old-core effects.
@@ -29,10 +30,10 @@ def load(city):
     F = {}; D = json.load(open(ROOT / f"web/data/{city}/density.json")); dens = np.log1p(np.array(D["pop_km2"], float)); built = np.array(D["cover"], float)
     for yi in range(len(yrs)):
         life = sum(cw[c] * np.array(P["life"][c][yi]) for c in P["categories"]) / sum(cw.values())
-        F[yi] = {"work": np.array(P["work"][yi], float), "life": life, "metro": np.array(P["metro"][yi], float) if has_metro else np.zeros(n),
+        F[yi] = {"work": np.array(P["work"][yi], float), "life": life, **{c: np.array(P["life"][c][yi], float) for c in CATS}, "metro": np.array(P["metro"][yi], float) if has_metro else np.zeros(n),
                  "jobs": np.log1p(np.array(P["jobs30"][yi], float)), "dens": dens, "built": built}
     valid = np.array(C["valid"]).astype(bool); ref = max(i for i, s in enumerate(sc) if not s)
-    mu = {k: F[ref][k][valid].mean() for k in FEATS}; sd = {k: (F[ref][k][valid].std() or 1.0) for k in FEATS}
+    mu = {k: F[ref][k][valid].mean() for k in FEATS + ["life"]}; sd = {k: (F[ref][k][valid].std() or 1.0) for k in FEATS + ["life"]}
     feats = [f for f in FEATS if has_metro or f != "metro"]
     return dict(P=P, C=C, yrs=yrs, sc=sc, F=F, mu=mu, sd=sd, feats=feats, valid=valid, xy=np.c_[C["x"], C["y"]], ref=ref)
 
@@ -50,8 +51,9 @@ def zfeat(M, i, yi):
     return np.array([(M["F"][yi][k][i] - M["mu"][k]) / M["sd"][k] for k in M["feats"]])
 
 
-def comp_z(M, i, yi):
-    return float(np.mean(zfeat(M, i, yi)[[M["feats"].index(k) for k in ("work", "life", "metro") if k in M["feats"]]]))
+def comp_z(M, i, yi):   # equal-weight work / life (average of the five categories) / metro, used only for the forward-change term
+    z = lambda k: (M["F"][yi][k][i] - M["mu"][k]) / M["sd"][k]
+    return float(np.mean([z("work"), z("life")] + ([z("metro")] if "metro" in M["feats"] else [])))
 
 
 def rows(city, M):
@@ -90,7 +92,7 @@ def fit_city(city):
     ys = [y for y in yrs if cnt[y] >= 12]; rs = [r for r in rs if r["year"] in ys]
     if len(ys) < 1 or len(rs) < 40: return None
     rep = {"city": city, "n_obs": len(rs), "n_by_year": {str(y): cnt[y] for y in ys}, "features": M["feats"]}
-    comp_only = np.array([[np.mean([r["z"][M["feats"].index(k)] for k in ("work", "life", "metro") if k in M["feats"]])] for r in rs])
+    comp_only = np.array([[np.mean([r["z"][M["feats"].index("work")], np.mean([r["z"][M["feats"].index(c)] for c in CATS])] + ([r["z"][M["feats"].index("metro")]] if "metro" in M["feats"] else []))] for r in rs])
     Xd, yd, yr, _ = design(rs, False); cd = comp_only.copy()
     for t in ys: m = yr == t; cd[m] -= cd[m].mean()
     b = float((cd[:, 0] @ yd) / (cd[:, 0] @ cd[:, 0])); rep["r2_equal_weight_composite"] = round(1 - ((yd - b * cd[:, 0]) ** 2).sum() / (yd ** 2).sum(), 3)
