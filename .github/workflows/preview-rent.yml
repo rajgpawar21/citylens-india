@@ -1,8 +1,8 @@
 name: Preview rent timeline
-# Publishes this branch's web/ to /preview/rent-timeline/ on GitHub Pages. Does not touch /explorer/.
+# Publishes web/ of the branch to /preview/<name>/ (rent-timeline or geodata-wards-slums) on GitHub Pages. Does not touch /explorer/.
 on:
   push:
-    branches: [feature/rent-timeline]
+    branches: [feature/rent-timeline, feature/geodata-wards-slums]
     paths: ["web/**", ".github/workflows/preview-rent.yml"]
   workflow_dispatch:
 permissions:
@@ -23,10 +23,12 @@ jobs:
           pip install pytest pandas scikit-learn numpy scipy shapely pyyaml requests
           python scripts/check_compliance.py
           python -m pytest -q --ignore=tests/test_smoke_browser.py
+      - id: dest
+        run: echo "name=$(echo "$GITHUB_REF_NAME" | sed 's#^feature/##')" >> "$GITHUB_OUTPUT"
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: web
-          destination_dir: preview/rent-timeline
+          destination_dir: preview/${{ steps.dest.outputs.name }}
           keep_files: true
