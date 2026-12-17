@@ -1,0 +1,7 @@
+{
+  "_note": "Owner decision of 2026-12-11 (option A): the deployed site includes full-year rent medians and listing points derived from restricted-licence sources, because the repository is to be made private. Set to false before the repo or site is public: scripts/check_compliance.py then fails if those files are present.",
+  "allow_restricted_rent_in_site": true,
+  "restricted_files": ["web/data/*/rent.full.json", "web/data/*/rent_listings.json"],
+  "decided_by": "repo owner",
+  "decided_on": "2026-12-11"
+}

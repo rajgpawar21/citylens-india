@@ -36,6 +36,22 @@ def merge_duplicates(A):
 df = pd.read_csv(ROOT / ("data/master/master_prices_full.csv" if FULL else "data/master/master_prices.csv"))
 df = df[df.asset_class == "flat_rent"]
 srcs = pd.read_csv(ROOT / "data/master/sources.csv").set_index("id")
+def ward_rollup(city, A, lon0, lat0, kx):
+    """Per ward and year: [areas with data, median 2 BHK rent, mean gap vs the fitted model (fraction, None if no model)]. Index = position in wards.json."""
+    wp = ROOT / f"web/data/{city}/wards.json"
+    if not wp.exists(): return {}
+    from shapely.geometry import Polygon, Point; from shapely.strtree import STRtree
+    W = json.load(open(wp))["wards"]; polys = [[Polygon(r) for r in w["r"]] for w in W]; flat = [(i, q) for i, ps in enumerate(polys) for q in ps]; tree = STRtree([q for _, q in flat]); acc = {}
+    for a in A:
+        pt = Point(lon0 + a["x"] / kx, lat0 + a["y"] / KL); hit = [flat[j][0] for j in tree.query(pt) if flat[j][1].contains(pt)]
+        if not hit: continue
+        for yr, e in a["s"].items():
+            if e.get("r2"): acc.setdefault(hit[0], {}).setdefault(yr, []).append((e["r2"], e.get("ex")))
+    out = {}
+    for i, ys in acc.items():
+        out[str(i)] = {yr: [len(v), round(float(np.median([r for r, _ in v]))), (round(float(np.mean([r / x - 1 for r, x in v if x])), 3) if any(x for _, x in v) else None)] for yr, v in ys.items()}
+    return out
+
 for city in sorted(df.city.unique()):
     meta = json.load(open(ROOT / f"web/data/{city}/meta.json")); lon0, lat0 = meta["lonlat0"]; kx = KE * math.cos(math.radians(lat0))
     xy = lambda lon, lat: (round((lon - lon0) * kx, 2), round((lat - lat0) * KL, 2))
@@ -82,7 +98,8 @@ for city in sorted(df.city.unique()):
     years = sorted({int(y) for a in A for y in a["s"]} | {int(y) for t in S for y in t["s"]})
     used = sorted({e["src"] for a in A for e in a["s"].values()})
     mdl = None if not MODEL else {"weights": MODEL["weights"], "cv_r2": MODEL["cv_r2_fundamentals"], "feature_set": MODEL.get("feature_set"), "n_features": len(MODEL["features"]), "cv_by_feature_set": MODEL.get("cv_by_feature_set"), "equal_weight_r2": MODEL["r2_equal_weight_composite"], "n_obs": MODEL["n_obs"], "years": sorted(MODEL["fe"]), "growth_test": MODEL.get("growth_test"), "nested_cv_r2": MODEL["cv_r2_fundamentals"], "stable": [k for k, v in ((MODEL.get("validation") or {}).get("weight_stability_ridge") or {}).items() if v["sign_agree"] >= 0.9], "growth_null": (MODEL.get("validation") or {}).get("growth_vs_noise_null")}
-    out = {"city": city, "full": FULL, "model": mdl, "years": years, "areas": A, "societies": S,
+    wstats = ward_rollup(city, A, lon0, lat0, kx)
+    out = {"city": city, "full": FULL, "model": mdl, "years": years, "areas": A, "societies": S, "ward_stats": wstats,
            "sources": {i: {"title": srcs.loc[i, "source"], "url": srcs.loc[i, "url"], "tier": srcs.loc[i, "licence_tier"], "basis": "tenant-reported median" if i == "R3" else "see sources.csv"} for i in used if i in srcs.index}}
     p = ROOT / f"web/data/{city}/{'rent.full.json' if FULL else 'rent.json'}"
     json.dump(out, open(p, "w"), separators=(",", ":"), default=str)

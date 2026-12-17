@@ -1,0 +1,152 @@
+{
+ "_note": "Layers taken from github.com/yashveeeeeeer/india-geodata (an aggregator). 'licence' is the label the aggregator gives; 'terms_verified' is false because the underlying municipal portals were not independently checked. scripts/check_compliance.py reads this file.",
+ "release_base": "https://github.com/yashveeeeeeer/india-geodata/releases/download/urban/boundaries/",
+ "layers": {
+  "SBM_Wards": {
+   "kind": "wards",
+   "file": "SBM_Wards.parquet",
+   "publisher": "Swachh Bharat Mission (MoHUA)",
+   "origin": "https://sbm.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Ward boundaries: Swachh Bharat Mission (MoHUA), via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "hyderabad",
+    "prayagraj",
+    "jhansi"
+   ],
+   "ulb_include": {
+    "hyderabad": [
+     "Greater Hyderabad Municipal Corporation"
+    ],
+    "prayagraj": [
+     "Prayagraj (M.Corp)",
+     "Allahabad Cantonment"
+    ],
+    "jhansi": [
+     "Jhansi",
+     "JHANSI CANTT."
+    ]
+   }
+  },
+  "BBMP_Bangalore_Slum_Boundaries": {
+   "kind": "slums",
+   "file": "BBMP_Bangalore_Slum_Boundaries.parquet",
+   "publisher": "BBMP",
+   "origin": "https://smartcities.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Slum boundaries: BBMP, via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "bengaluru"
+   ]
+  },
+  "DUSIB_Delhi_Slum_Boundaries": {
+   "kind": "slums",
+   "file": "DUSIB_Delhi_Slum_Boundaries.parquet",
+   "publisher": "DUSIB",
+   "origin": "https://smartcities.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Slum boundaries: DUSIB, via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "delhi_ncr"
+   ]
+  },
+  "TRACGIS_GHMC_Slums": {
+   "kind": "slums",
+   "file": "TRACGIS_GHMC_Slums.parquet",
+   "publisher": "TRACGIS / GHMC",
+   "origin": "https://smartcities.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Slum boundaries: TRACGIS / GHMC, via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "hyderabad"
+   ]
+  },
+  "DM_Pune_Wards_2022": {
+   "kind": "wards",
+   "publisher": "DataMeet Pune chapter (traced from PMC ward maps)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet Pune chapter, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/pune/pune-electoral-wards_2022.geojson",
+   "file": "DM_pune_2022.geojson",
+   "cities": [
+    "pune"
+   ],
+   "name": "Name2",
+   "code": "wardnum"
+  },
+  "DM_PCMC_Wards": {
+   "kind": "wards",
+   "publisher": "DataMeet Pune chapter (via Shelter Associates)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/pcmc/pcmc-electoral-wards.geojson",
+   "file": "DM_pcmc.geojson",
+   "cities": [
+    "pune"
+   ],
+   "name": "name",
+   "code": "wardnum"
+  },
+  "DM_BBMP_Wards_2022": {
+   "kind": "wards",
+   "publisher": "DataMeet (KSRSAC / KGIS, 243 wards, 2022)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet from KGIS, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/bangalore/BBMP.checked.geojson",
+   "file": "DM_bbmp.geojson",
+   "cities": [
+    "bengaluru"
+   ],
+   "name": "KGISWardName",
+   "code": "KGISWardNo"
+  },
+  "DM_Delhi_Wards": {
+   "kind": "wards",
+   "publisher": "DataMeet (ArcGIS Online scrape)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/delhi/Delhi_Wards.geojson",
+   "file": "DM_delhi.geojson",
+   "cities": [
+    "delhi_ncr"
+   ],
+   "name": "Ward_Name",
+   "code": "Ward_No"
+  }
+ },
+ "not_used": {
+  "DataMeet Municipal_Spatial_Data (Pune, PCMC, Bangalore wards)": "CC BY-SA 2.5 India (share-alike) in the city READMEs, while the aggregator labels the folder CC-BY-4.0. Not used; SBM wards (CC0) cover the same cities.",
+  "WB_AMRUT_Localities": "West Bengal only, outside our cities.",
+  "Pune, Prayagraj, Jhansi slums": "No slum layer for these cities in the aggregator.",
+  "SBM_Wards for Pune, Bengaluru, Delhi": "Incomplete there (Pune 42 of 58 prabhags, BBMP 196 of 243, MCD 231 of 290); DataMeet files are complete but share-alike.",
+  "DataMeet GHMC wards": "Derived from OpenStreetMap (ODbL share-alike); SBM GHMC (CC0) used instead."
+ }
+}

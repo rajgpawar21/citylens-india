@@ -22,6 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Gate - compliance and tests must pass before anything is published
+        env: { REPO_PRIVATE: "${{ github.event.repository.private }}" }
+        run: |
+          pip install pytest pandas scikit-learn numpy scipy shapely pyyaml requests
+          python scripts/check_compliance.py
+          python -m pytest -q --ignore=tests/test_smoke_browser.py
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

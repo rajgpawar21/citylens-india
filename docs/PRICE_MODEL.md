@@ -63,8 +63,12 @@ Observed values sit inside the persistence-null range in all three cities. So th
 | City | Final model | Features | Honest R² | In-sample R² |
 |---|---|---|---|---|
 | Pune | ridge, all features | 42 | 0.34 | 0.57 |
-| Bengaluru | ridge, base + point-of-interest | 23 | 0.29 | 0.40 |
-| Hyderabad | ridge, base + connectivity | 20 | 0.42 | 0.68 |
-| Delhi NCR | ridge, base + point-of-interest | 22 | 0.33 | 0.62 |
+| Bengaluru | ridge, base+poi | 25 | 0.28 | 0.40 |
+| Hyderabad | ridge, base+connectivity | 20 | 0.41 | 0.68 |
+| Delhi NCR | ridge, base+connectivity | 20 | 0.32 | 0.60 |
 
 Elastic-net and PCA did not beat plain ridge on a feature group in any city once selection was nested.
+
+
+## Slum features (added with the ward and slum layers)
+Share of the 1.5 km disc covered by slum area and log distance to the nearest slum, for the three cities with a slum layer (Bengaluru, Hyderabad, Delhi NCR). They are part of the `base+poi` and `all` sets. Result: no measurable gain (Bengaluru base+poi 0.303 with and without, Hyderabad 0.298 to 0.307, Delhi NCR 0.381 to 0.364). They stay available but carry almost no weight; Delhi NCR's best set moved to base+connectivity. Slum layers are not available for Pune, Prayagraj or Jhansi.
