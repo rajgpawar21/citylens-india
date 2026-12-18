@@ -15,12 +15,12 @@
    "n_features": 19
   },
   "base+poi": {
-   "cv_r2": 0.307,
-   "n_features": 25
+   "cv_r2": 0.286,
+   "n_features": 28
   },
   "all": {
-   "cv_r2": 0.397,
-   "n_features": 44
+   "cv_r2": 0.38,
+   "n_features": 47
   }
  },
  "n_obs": 99,
@@ -108,10 +108,10 @@
   "ridge:base": 0.42,
   "ridge:base+connectivity": 0.512,
   "ridge:base+neighbours": 0.451,
-  "ridge:base+poi": 0.305,
-  "ridge:all": 0.417,
-  "pca:all": 0.228,
-  "enet:all": 0.374
+  "ridge:base+poi": 0.298,
+  "ridge:all": 0.399,
+  "pca:all": 0.205,
+  "enet:all": 0.334
  },
  "estimator_picks_in_nested_folds": {
   "ridge:base+connectivity": 7,
@@ -122,8 +122,8 @@
   "nested_cv_r2": {
    "selected_inside": 0.462,
    "base": 0.378,
-   "all_ridge": 0.368,
-   "all_pca": 0.192,
+   "all_ridge": 0.347,
+   "all_pca": 0.212,
    "selected_pca": 0.168
   },
   "feature_set_picks_in_folds": {

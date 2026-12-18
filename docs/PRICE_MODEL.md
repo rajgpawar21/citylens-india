@@ -72,3 +72,6 @@ Elastic-net and PCA did not beat plain ridge on a feature group in any city once
 
 ## Slum features (added with the ward and slum layers)
 Share of the 1.5 km disc covered by slum area and log distance to the nearest slum, for the three cities with a slum layer (Bengaluru, Hyderabad, Delhi NCR). They are part of the `base+poi` and `all` sets. Result: no measurable gain (Bengaluru base+poi 0.303 with and without, Hyderabad 0.298 to 0.307, Delhi NCR 0.381 to 0.364). They stay available but carry almost no weight; Delhi NCR's best set moved to base+connectivity. Slum layers are not available for Pune, Prayagraj or Jhansi.
+
+## Banks and lakes (added with the geodata expansion)
+Features from RBI bank branches (`banks` count in the POI group) and WRIS lakes (`d_lake`, `lake_ha`). Nested honest R2 after refit: pune 0.33, bengaluru 0.31, hyderabad 0.41, delhi_ncr 0.36. Banks and lakes helped Delhi NCR clearly in the plain CV (banks positive, lake distance negative) and were flat elsewhere. Banks are a proxy for commercial activity and may partly proxy density. District-level context (`web/data/context.json`: nightlights, built-up, airports) is regional only: districts are larger than the cities, so it is shown in the Compare cities table and not used as a within-city feature.

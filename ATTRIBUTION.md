@@ -8,14 +8,19 @@ Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata)
 
 | Layer | Publisher | Licence | Share-alike | Cities | Terms verified |
 |---|---|---|---|---|---|
+| AAI_Airport_Traffic | Airports Authority of India; locations OurAirports (public domain) | AAI source terms; OurAirports public domain | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | BBMP_Bangalore_Slum_Boundaries | BBMP | CC0-1.0 | no | bengaluru | no |
 | DM_BBMP_Wards_2022 | DataMeet (KSRSAC / KGIS, 243 wards, 2022) | CC-BY-SA-2.5-IN | yes | bengaluru | no |
 | DM_Delhi_Wards | DataMeet (ArcGIS Online scrape) | CC-BY-SA-2.5-IN | yes | delhi_ncr | no |
 | DM_PCMC_Wards | DataMeet Pune chapter (via Shelter Associates) | CC-BY-SA-2.5-IN | yes | pune | no |
 | DM_Pune_Wards_2022 | DataMeet Pune chapter (traced from PMC ward maps) | CC-BY-SA-2.5-IN | yes | pune | no |
 | DUSIB_Delhi_Slum_Boundaries | DUSIB | CC0-1.0 | no | delhi_ncr | no |
+| GHSL_Built_Up_District | European Commission JRC (GHS-BUILT-S R2023A) aggregated by India Geodata | EC reuse (CC BY 4.0 equivalent) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Nightlights_District_Panel | Earth Observation Group (VIIRS) aggregated by India Geodata; DataMeet Census 2011 districts | MIT (aggregation); CC-BY-4.0 (EOG VIIRS); CC-BY-2.5-IN (DataMeet districts) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| RBI_Bank_Branches | RBI via Indian Open Maps | CC0-1.0 (compilation); original agency terms apply | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | SBM_Wards | Swachh Bharat Mission (MoHUA) | CC0-1.0 | no | hyderabad, prayagraj, jhansi | no |
 | TRACGIS_GHMC_Slums | TRACGIS / GHMC | CC0-1.0 | no | hyderabad | no |
+| WRIS_Lakes | India-WRIS (CWC / MoJS) | CC0-1.0 | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 
 Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards.json` carry the same licence. Reuse of those files must keep it.
 
@@ -26,6 +31,15 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 - **Pune, Prayagraj, Jhansi slums**: No slum layer for these cities in the aggregator.
 - **SBM_Wards for Pune, Bengaluru, Delhi**: Incomplete there (Pune 42 of 58 prabhags, BBMP 196 of 243, MCD 231 of 290); DataMeet files are complete but share-alike.
 - **DataMeet GHMC wards**: Derived from OpenStreetMap (ODbL share-alike); SBM GHMC (CC0) used instead.
+- **Susewind assembly-constituency nightlights and AC building change**: CC BY-NC-SA 4.0 (non-commercial, share-alike). Not used; district-level nightlights (CC BY) are used for the city context table.
+- **Delhi GTFS (bus, metro)**: Delhi Transport Stack licence agreement, not an open licence; Delhi only.
+- **Overture places**: Mixed CDLA/CC0/Apache per record, 270 MB+ per large state; OSM layers already give category counts.
+- **Building footprints (Microsoft, Google, urban)**: Multi-GB per state, ODbL for Microsoft; heights and cover already derived from OSM in density.json.
+- **Urban roads, education facilities, health facilities**: Redundant with our OSM-derived roads, schools and hospitals (same ODbL source family).
+- **Police stations**: Licence 'Unspecified' in the aggregator metadata.
+- **SHRUG, internet speeds**: CC BY-NC-SA 4.0 (non-commercial).
+- **Flood atlas by district**: Uses its own district IDs (742) that do not match Census 2011 IDs; a join could silently pair the wrong districts. Not used until a verified crosswalk exists.
+- **Municipal finance, PMAY-U**: State or district level with partial coverage, no city-level key we could verify; left out of the context table.
 
 ## Price and rent sources
 

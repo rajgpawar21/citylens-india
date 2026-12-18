@@ -38,5 +38,30 @@
   "file": "DM_delhi.geojson",
   "sha256": "f331e967962383127eae891c01ed3f3762f2b029feb892641f2466787b3bed55",
   "rows": 290
+ },
+ "RBI_Bank_Branches": {
+  "file": "bank-branches.parquet",
+  "sha256": "9c2b139abd485338ed9c4d3a7613df8370da081b985f58920698401beb55e2d0",
+  "rows": 162114
+ },
+ "WRIS_Lakes": {
+  "file": "WRIS_Lakes.parquet",
+  "sha256": "6d6cfafe7d6b499c5f0fc47fb17445ba99e2bcab1adef86f165343ba05478023",
+  "rows": 158106
+ },
+ "Nightlights_District_Panel": {
+  "file": "nightlights_district_panel.csv",
+  "sha256": "4098b5367fd38332a10695ee641eae7430482bfd13a0c85526f5b4f7716570ca",
+  "rows": 8333
+ },
+ "GHSL_Built_Up_District": {
+  "file": "district-built-up.csv",
+  "sha256": "ec7fea803b106c6adf02a1b12f6ad99cadb180d173ec6e1b22d526b0e2b44ce2",
+  "rows": 3200
+ },
+ "AAI_Airport_Traffic": {
+  "file": "cleaned-airports.parquet",
+  "sha256": "7b6ac5b75f45dbff613f3e55b67bfbba84239bdd91930d1a336a8b56d6b01ac9",
+  "rows": 145
  }
 }

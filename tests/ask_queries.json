@@ -1,0 +1,621 @@
+{
+ "dev": [
+  [
+   "what is the going rate for flats in pune",
+   "rent_actual"
+  ],
+  [
+   "monthly rent in hyderabad for a 3 bhk",
+   "rent_actual"
+  ],
+  [
+   "I want to see rent levels across bengaluru",
+   "rent_actual"
+  ],
+  [
+   "which localities in bangalore cost the most to rent",
+   "rent_top"
+  ],
+  [
+   "highest rent neighbourhoods in delhi",
+   "rent_top"
+  ],
+  [
+   "priciest part of pune to live",
+   "rent_top"
+  ],
+  [
+   "where can I rent cheaply in bengaluru",
+   "rent_cheap"
+  ],
+  [
+   "lowest rent areas hyderabad",
+   "rent_cheap"
+  ],
+  [
+   "budget friendly localities pune",
+   "rent_cheap"
+  ],
+  [
+   "how fast have rents gone up in pune",
+   "rent_change"
+  ],
+  [
+   "rent growth since 2021 in bengaluru",
+   "rent_change"
+  ],
+  [
+   "which areas are appreciating fastest in delhi",
+   "rent_change"
+  ],
+  [
+   "where are people overpaying for rent in pune",
+   "rent_gap_over"
+  ],
+  [
+   "overvalued neighbourhoods bengaluru",
+   "rent_gap_over"
+  ],
+  [
+   "areas with a rent premium not explained by location",
+   "rent_gap_over"
+  ],
+  [
+   "undervalued areas in pune worth a look",
+   "rent_gap_under"
+  ],
+  [
+   "bargains for renters in hyderabad",
+   "rent_gap_under"
+  ],
+  [
+   "where is rent low compared to what the area offers in delhi",
+   "rent_gap_under"
+  ],
+  [
+   "show me flats listed for rent in pune",
+   "rent_listings"
+  ],
+  [
+   "2bhk ads in bengaluru with year posted",
+   "rent_listings"
+  ],
+  [
+   "societies and their rents in bengaluru",
+   "rent_listings"
+  ],
+  [
+   "rent by municipal ward in bengaluru",
+   "wards_rent"
+  ],
+  [
+   "shade the wards by rent in pune",
+   "wards_rent"
+  ],
+  [
+   "ward level rent hyderabad",
+   "wards_rent"
+  ],
+  [
+   "outline of the wards in jhansi",
+   "wards_outline"
+  ],
+  [
+   "ward boundaries prayagraj",
+   "wards_outline"
+  ],
+  [
+   "where are the slums in bengaluru",
+   "slums"
+  ],
+  [
+   "informal settlements in hyderabad",
+   "slums"
+  ],
+  [
+   "slum polygons for delhi",
+   "slums"
+  ],
+  [
+   "show restaurants in pune",
+   "points"
+  ],
+  [
+   "bank branches in hyderabad",
+   "points"
+  ],
+  [
+   "hospitals in delhi",
+   "points"
+  ],
+  [
+   "where are the parks in bengaluru",
+   "points"
+  ],
+  [
+   "lakes in prayagraj",
+   "points"
+  ],
+  [
+   "tech parks and sez in pune",
+   "points"
+  ],
+  [
+   "which area has the best access to jobs in bengaluru",
+   "jobs_access"
+  ],
+  [
+   "shortest commute to offices in hyderabad",
+   "jobs_access"
+  ],
+  [
+   "best neighbourhoods for daily life in pune",
+   "daily_life"
+  ],
+  [
+   "walkable lifestyle areas in delhi",
+   "daily_life"
+  ],
+  [
+   "how well is each area served by metro in hyderabad",
+   "metro_access"
+  ],
+  [
+   "areas near a metro station in bengaluru",
+   "metro_access"
+  ],
+  [
+   "best overall places to live in pune",
+   "overall"
+  ],
+  [
+   "top neighbourhoods in bengaluru overall",
+   "overall"
+  ],
+  [
+   "how dense is delhi",
+   "density"
+  ],
+  [
+   "building heights in hyderabad",
+   "density"
+  ],
+  [
+   "where is pune growing next",
+   "corridors"
+  ],
+  [
+   "emerging corridors in hyderabad",
+   "corridors"
+  ],
+  [
+   "redraw bengaluru by travel time",
+   "travel_time"
+  ],
+  [
+   "distorted map of delhi",
+   "travel_time"
+  ],
+  [
+   "give me a spreadsheet of rent by area for bengaluru",
+   "table_areas"
+  ],
+  [
+   "download the rent data for hyderabad",
+   "table_areas"
+  ],
+  [
+   "rank all areas in pune by rent in a table",
+   "table_areas"
+  ],
+  [
+   "table of wards by rent in bengaluru",
+   "table_wards"
+  ],
+  [
+   "rank wards in pune by median rent",
+   "table_wards"
+  ],
+  [
+   "compare all the cities",
+   "table_compare"
+  ],
+  [
+   "which city is growing fastest by nightlights",
+   "table_compare"
+  ],
+  [
+   "pune versus bengaluru",
+   "table_compare"
+  ],
+  [
+   "what factors drive rent in hyderabad",
+   "table_model"
+  ],
+  [
+   "feature weights for the pune model",
+   "table_model"
+  ],
+  [
+   "how accurate is the price model",
+   "table_scorecard"
+  ],
+  [
+   "can I trust these numbers",
+   "table_scorecard"
+  ],
+  [
+   "is growth already priced in",
+   "table_growth"
+  ],
+  [
+   "test the efficient market theory on rents",
+   "table_growth"
+  ],
+  [
+   "where does the data come from",
+   "table_sources"
+  ],
+  [
+   "what licences apply to this data",
+   "table_sources"
+  ],
+  [
+   "which cities have rent data",
+   "table_coverage"
+  ],
+  [
+   "what data do you have for each city",
+   "table_coverage"
+  ]
+ ],
+ "heldout": [
+  [
+   "average rent in koramangala area of bengaluru",
+   "rent_actual"
+  ],
+  [
+   "what are tenants paying in hyderabad this year",
+   "rent_actual"
+  ],
+  [
+   "most costly places to rent a flat in pune",
+   "rent_top"
+  ],
+  [
+   "inexpensive parts of delhi to rent",
+   "rent_cheap"
+  ],
+  [
+   "rent increase over time in hyderabad",
+   "rent_change"
+  ],
+  [
+   "which parts of bengaluru look overpriced",
+   "rent_gap_over"
+  ],
+  [
+   "good value areas for tenants in pune",
+   "rent_gap_under"
+  ],
+  [
+   "rental advertisements in delhi",
+   "rent_listings"
+  ],
+  [
+   "map the wards of pune by rent",
+   "wards_rent"
+  ],
+  [
+   "administrative boundaries of jhansi",
+   "wards_outline"
+  ],
+  [
+   "slum locations in delhi",
+   "slums"
+  ],
+  [
+   "cinemas in hyderabad",
+   "points"
+  ],
+  [
+   "show lakes in pune",
+   "points"
+  ],
+  [
+   "how many jobs can I reach from each area in pune",
+   "jobs_access"
+  ],
+  [
+   "metro connectivity in delhi",
+   "metro_access"
+  ],
+  [
+   "growth corridors in bengaluru",
+   "corridors"
+  ],
+  [
+   "list of areas with rent for download in hyderabad",
+   "table_areas"
+  ],
+  [
+   "compare pune and hyderabad",
+   "table_compare"
+  ],
+  [
+   "how reliable is the model",
+   "table_scorecard"
+  ],
+  [
+   "what does this data cost me in licence terms",
+   "table_sources"
+  ]
+ ],
+ "slots": [
+  [
+   "rent in bangalore 2 bhk 2022",
+   {
+    "city": "bengaluru",
+    "year": 2022,
+    "bhk": 2
+   }
+  ],
+  [
+   "show hospitals in gurgaon",
+   {
+    "city": "delhi_ncr",
+    "poi": [
+     "hospitals"
+    ]
+   }
+  ],
+  [
+   "latest rent in allahabad",
+   {
+    "city": "prayagraj",
+    "year": "latest"
+   }
+  ],
+  [
+   "3bhk in hinjewadi",
+   {
+    "city": "pune",
+    "bhk": 3
+   }
+  ]
+ ],
+ "questions": [
+  [
+   "rent growth",
+   "city"
+  ],
+  [
+   "show me the malls",
+   "city"
+  ],
+  [
+   "rent in prayagraj",
+   "unavailable"
+  ],
+  [
+   "pune prices",
+   "intent"
+  ],
+  [
+   "show places",
+   "poi"
+  ]
+ ],
+ "blind": [
+  [
+   "what would a 2bhk cost me in whitefield",
+   "rent_actual"
+  ],
+  [
+   "rent prices hyderabad 2026",
+   "rent_actual"
+  ],
+  [
+   "top 10 costliest neighbourhoods bengaluru",
+   "rent_top"
+  ],
+  [
+   "where can a student find the lowest rent in pune",
+   "rent_cheap"
+  ],
+  [
+   "rents in pune have gone crazy, show how much they rose",
+   "rent_change"
+  ],
+  [
+   "where did rent jump the most in delhi ncr",
+   "rent_change"
+  ],
+  [
+   "areas where the market is charging more than the location deserves in bengaluru",
+   "rent_gap_over"
+  ],
+  [
+   "underrated neighbourhoods for renting in pune",
+   "rent_gap_under"
+  ],
+  [
+   "see actual postings for 1 bhk in delhi",
+   "rent_listings"
+  ],
+  [
+   "ward wise median rent bengaluru",
+   "wards_rent"
+  ],
+  [
+   "civic ward map jhansi",
+   "wards_outline"
+  ],
+  [
+   "jhuggi clusters in hyderabad",
+   "slums"
+  ],
+  [
+   "where are atms and banks in pune",
+   "points"
+  ],
+  [
+   "green spaces in delhi",
+   "points"
+  ],
+  [
+   "nightlife spots in bengaluru",
+   "points"
+  ],
+  [
+   "which neighbourhood gives the shortest travel time to most offices in pune",
+   "jobs_access"
+  ],
+  [
+   "entertainment and food nearby in hyderabad",
+   "daily_life"
+  ],
+  [
+   "is there a metro near whitefield",
+   "metro_access"
+  ],
+  [
+   "where should I live in hyderabad if I have no preference",
+   "overall"
+  ],
+  [
+   "how crowded is pune",
+   "density"
+  ],
+  [
+   "which parts of pune will develop next",
+   "corridors"
+  ],
+  [
+   "spreadsheet of wards and rent in bengaluru",
+   "table_wards"
+  ],
+  [
+   "which of the cities is expanding fastest",
+   "table_compare"
+  ],
+  [
+   "what are the key drivers of rent in delhi",
+   "table_model"
+  ],
+  [
+   "how much should I trust your predictions",
+   "table_scorecard"
+  ],
+  [
+   "can I use this data in a commercial report",
+   "table_sources"
+  ],
+  [
+   "do places that grew fast show up as overpriced today",
+   "table_growth"
+  ]
+ ],
+ "blind2": [
+  [
+   "current rent in kothrud for a 2bhk",
+   "rent_actual"
+  ],
+  [
+   "highest priced localities for renting in hyderabad",
+   "rent_top"
+  ],
+  [
+   "pocket friendly areas to rent in delhi",
+   "rent_cheap"
+  ],
+  [
+   "rent rose how much in hyderabad since 2021",
+   "rent_change"
+  ],
+  [
+   "neighbourhoods where rent is unusually high for what is nearby in pune",
+   "rent_gap_over"
+  ],
+  [
+   "overlooked localities where rent is lower than expected in bengaluru",
+   "rent_gap_under"
+  ],
+  [
+   "individual flat postings on the map in bengaluru",
+   "rent_listings"
+  ],
+  [
+   "colour the corporation wards by rent in delhi",
+   "wards_rent"
+  ],
+  [
+   "ward polygons for prayagraj",
+   "wards_outline"
+  ],
+  [
+   "slum map bengaluru",
+   "slums"
+  ],
+  [
+   "where can I find hospitals in prayagraj",
+   "points"
+  ],
+  [
+   "cafes in pune",
+   "points"
+  ],
+  [
+   "multiplexes in hyderabad",
+   "points"
+  ],
+  [
+   "which area is closest to the most workplaces in delhi",
+   "jobs_access"
+  ],
+  [
+   "family friendly daily amenities in pune",
+   "daily_life"
+  ],
+  [
+   "well connected by rapid transit in bengaluru",
+   "metro_access"
+  ],
+  [
+   "how tall are buildings in bengaluru",
+   "density"
+  ],
+  [
+   "places in bengaluru likely to boom",
+   "corridors"
+  ],
+  [
+   "time distorted view of hyderabad",
+   "travel_time"
+  ],
+  [
+   "export rent by area to csv for pune",
+   "table_areas"
+  ],
+  [
+   "compare economic growth of all cities",
+   "table_compare"
+  ],
+  [
+   "what predicts rent in pune",
+   "table_model"
+  ],
+  [
+   "how good is the model really",
+   "table_scorecard"
+  ],
+  [
+   "who published the data you use",
+   "table_sources"
+  ],
+  [
+   "which cities lack rent data",
+   "table_coverage"
+  ]
+ ]
+}

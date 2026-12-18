@@ -78,5 +78,6 @@ loadCity = async function (key) {
   await geoOrigLoad(key);
   if (w) { GE.wards = w.wards; GE.wards.source = w.source; GE.wards.licence = w.licence; GE.wards.share_alike = w.share_alike; geoPrep(GE.wards); }
   if (s) { GE.slums = s.slums; GE.slumSrc = s.source; GE.slumLic = s.licence; geoPrep(GE.slums); }
+  { const g = (new URLSearchParams(location.search).get("geo") || "").split(","); GE.wOn = g.includes("wards") && !!GE.wards; GE.sOn = g.includes("slums") && !!GE.slums; if (g.includes("noshade")) GE.shade = false; }
   geoBuild();
 };
