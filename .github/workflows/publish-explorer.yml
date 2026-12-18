@@ -7,7 +7,7 @@ name: Publish interactive explorer
 on:
   push:
     branches: [main]
-    paths: ["web/**", "pages-root/**"]
+    paths: ["web/**", "pages-root/**", ".github/workflows/publish-explorer.yml"]
   workflow_dispatch:
 
 permissions:
