@@ -230,3 +230,30 @@ button.ghost{background:transparent}
 #rtXWrap{margin-top:10px}#rtXWrap select{width:100%;margin-top:4px}
 
 .rlsub{margin:4px 0 8px 26px;display:grid;gap:4px}.rlsub select{width:130px}.rlsub small{color:var(--mute);font-size:11px;line-height:1.35}
+
+/* ---------- Ask panel and data-table modal ---------- */
+.tbtn.ask{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));font-weight:700}
+.askp{position:fixed;z-index:20;top:calc(var(--top) + 8px);left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 24px));max-height:calc(100% - var(--top) - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #000c;padding:14px 16px 16px}
+.askp[hidden],.tblm[hidden]{display:none}
+.askh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
+.askform{display:flex;gap:8px}.askform input{flex:1;min-width:0;padding:10px 12px;font-size:15px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.tbtn.go{background:var(--accent);color:#1b1500;border-color:var(--accent)}.tbtn.go:disabled{opacity:.6}
+.asknote{color:var(--mute);font-size:12px;margin:6px 0 0;line-height:1.45}.asknote.warn,.warn{color:#ffb4a2}
+.asklab{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin:12px 0 6px}.asklab i{text-transform:none;letter-spacing:0}
+.askrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.askrow .asklab{margin:0 4px 0 0}
+.askchip{border-radius:999px;padding:6px 11px;font-size:13px;background:var(--panel2);border:1px solid var(--line);cursor:pointer}.askchip:hover{border-color:var(--accent)}.askchip.on{border-color:var(--accent);background:var(--sel)}
+.askcard{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;position:relative}
+.askcard:hover{border-color:var(--accent)}.askcard.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.askcard b{display:block;font-size:14px;padding-right:50px}.askcard small{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-height:1.4}.askcard small.why{opacity:.7}
+.askcard .kind{position:absolute;top:10px;right:12px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--teal)}
+.askplan{margin-top:12px;padding:10px 12px;border-radius:12px;background:#ffffff08;border:1px dashed var(--line)}.askplan ol{margin:4px 0 8px;padding-left:20px;font-size:13px;line-height:1.5}
+.askact{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tblm{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}
+.tblbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(1000px,100%);max-height:92vh;display:flex;flex-direction:column;padding:14px 16px;box-shadow:0 18px 50px #000c}
+.tblh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.tblh h3{margin:0;font-size:16px}.tblh p{margin:4px 0 0;color:var(--mute);font-size:12px}
+.tblbar{display:flex;gap:10px;align-items:center;margin:10px 0}.tblbar input{flex:1;min-width:0}.tblbar span{color:var(--mute);font-size:12px;white-space:nowrap}
+.tblscroll{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}
+.tblscroll table{border-collapse:collapse;width:100%;font-size:13px}.tblscroll th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px 10px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:600}
+.tblscroll td{padding:7px 10px;border-bottom:1px solid #ffffff0d}.tblscroll tr:hover td{background:#ffffff08}.tblscroll .n{text-align:right;font-variant-numeric:tabular-nums}
+.tblnote{color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.45}
+@media (max-width:760px){.tbtn.ask{padding:0 9px}}
