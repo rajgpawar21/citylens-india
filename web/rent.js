@@ -177,7 +177,7 @@ loadCity = async function (key) {
   rtStop(); RT.data = null; RT.cache = {}; RT.on = false; RT.tab = false; RT.sel = null;
   for (const f of ["rent.full.json", "rent.json"]) { try { RT.data = await getJSON("data/" + key + "/" + f); break; } catch (e) { RT.data = null; } }
   await rtOrigLoad(key);
-  if (RT.data) { { const n = {}; for (const a of RT.data.areas) for (const y in a.s) n[y] = (n[y] || 0) + 1; const best = Math.max(...Object.values(n)); RT.year = [...RT.data.years].reverse().find((y) => (n[y] || 0) >= best * 0.35) || RT.data.years[RT.data.years.length - 1]; } RT.xvar = RT.data.model ? "model" : "comp"; const q = new URLSearchParams(location.search).get("rent"); if (q) { RT.tab = true; RT.on = true; RT.mode = ["gap", "change"].includes(q) ? q : "actual"; if (typeof uiSync === "function") uiSync(); } }
+  if (RT.data) { { const n = {}; for (const a of RT.data.areas) for (const y in a.s) n[y] = (n[y] || 0) + 1; const best = Math.max(...Object.values(n)); RT.year = [...RT.data.years].reverse().find((y) => (n[y] || 0) >= best * 0.35) || RT.data.years[RT.data.years.length - 1]; } RT.xvar = RT.data.model ? "model" : "comp"; const q = new URLSearchParams(location.search).get("rent"); if (q) { RT.tab = true; RT.on = true; RT.mode = ["gap", "change"].includes(q) ? q : "actual"; { const u = new URLSearchParams(location.search), ry = +u.get("ry"), rb = +u.get("rb"); if (RT.data.years.includes(ry)) RT.year = ry; if ([1, 2, 3].includes(rb)) RT.bhk = rb; RT.flip = u.get("rf") === "1"; } if (typeof uiSync === "function") uiSync(); } }
   requestDraw();
 };
 
@@ -218,5 +218,5 @@ loadCity = async function (key) {
   RL.data = null; RL.on = false;
   try { RL.data = await getJSON("data/" + key + "/rent_listings.json"); } catch (e) { RL.data = null; }
   if (RL.data) for (const b of [1, 2, 3]) { const v = RL.data.rows.filter((r) => r[2] === b).map((r) => r[3]).sort((a, c) => a - c); if (v.length) RL.rng[b] = [v[Math.floor(v.length * 0.05)], v[Math.floor(v.length * 0.95)]]; }
-  await rlOrigLoad(key); rlBuild();
+  await rlOrigLoad(key); { const u = new URLSearchParams(location.search); if (RL.data && u.get("rl") === "1") { RL.on = true; RL.bhk = [1, 2, 3].includes(+u.get("rlb")) ? +u.get("rlb") : 0; } } rlBuild();
 };

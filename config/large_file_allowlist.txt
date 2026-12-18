@@ -1,0 +1,16 @@
+data/bengaluru-latest.osm.pbf
+data/delhi_ncr-latest.osm.pbf
+data/hyderabad-latest.osm.pbf
+data/pune-latest.osrm
+data/snapshots/bengaluru-2019.osm.pbf
+data/snapshots/bengaluru-2021.osm.pbf
+data/snapshots/bengaluru-2023.osm.pbf
+data/snapshots/bengaluru-2025.osm.pbf
+data/snapshots/delhi_ncr-2019.osm.pbf
+data/snapshots/delhi_ncr-2021.osm.pbf
+data/snapshots/delhi_ncr-2023.osm.pbf
+data/snapshots/delhi_ncr-2025.osm.pbf
+data/snapshots/hyderabad-2019.osm.pbf
+data/snapshots/hyderabad-2021.osm.pbf
+data/snapshots/hyderabad-2023.osm.pbf
+data/snapshots/hyderabad-2025.osm.pbf

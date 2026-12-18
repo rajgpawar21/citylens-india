@@ -1,0 +1,124 @@
+/* Ask: describe what you want in plain words; the panel proposes matching views and tables, asks what it needs, then opens the map view or a data table.
+   All matching runs in the browser (see ask_engine.js). Nothing is sent anywhere. */
+const ASK = { cat: null, idx: null, man: null, ctx: null, slots: {}, focus: null, text: "", ready: false, open: false };
+const ASK_EXAMPLES = ["Which areas in Bengaluru are overpriced for what they offer?", "Rent by ward in Pune", "Where are the slums in Hyderabad?", "Compare all cities", "2 BHK listings in Delhi with year posted", "How accurate is the price model?"];
+const FEATURE_LABELS = { work: "Jobs access", dining: "Dining access", nightlife: "Nightlife access", malls: "Mall access", cinemas: "Cinema access", parks: "Park access", metro: "Metro access", jobs: "Jobs within 45 min", dens: "Population density", built: "Built-up share",
+  t_station: "Time to nearest station", stn15: "Stations within 15 min", gain: "Metro gain", rel_gain: "Relative metro gain", jobs_drive: "Jobs reachable by road", classic: "Connected activity", office_mass: "Office mass", height: "Building height", floors: "Floors", fric: "Travel friction",
+  d_airport: "Distance to airport", d_sez: "Distance to SEZ", d_hospital: "Distance to hospital", d_lake: "Distance to lake", lake_ha: "Lake area within 2 km", d_slum: "Distance to slum", slum_share: "Slum share nearby" };
+const featLabel = (k) => FEATURE_LABELS[k] || (k.startsWith("poi_") ? "Places nearby: " + k.slice(4) : k.startsWith("n2_") ? "Neighbours (2 km): " + k.slice(3) : k.startsWith("n5_") ? "Neighbours (5 km): " + k.slice(3) : k);
+async function askLoad() {
+  if (ASK.ready) return; const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
+  const [cat, man, ctx] = await Promise.all([j("ask_catalogue.json"), j("data/capabilities.json"), j("data/context.json").catch(() => null)]);
+  Object.assign(ASK, { cat, man, ctx, idx: AskEngine.buildIndex(cat), ready: true });
+}
+async function askRent(city) { for (const f of ["rent.full.json", "rent.json"]) { try { const r = await fetch(`data/${city}/${f}`); if (r.ok) return r.json(); } catch (e) { /* try next */ } } return null; }
+async function askTable(pl) {
+  const man = ASK.man.cities, cn = (c) => man[c].name, yr = (d, y) => (y === "latest" || !y ? d.years[d.years.length - 1] : y);
+  if (pl.table === "areas") {
+    const d = await askRent(pl.city); const Y = String(pl.year && pl.year !== "latest" && d.years.includes(pl.year) ? pl.year : (ASK.defYear ? ASK.defYear(d) : d.years[d.years.length - 1])), k = "r" + pl.bhk, first = d.years[0];
+    const rows = d.areas.filter((a) => a.s[Y] && a.s[Y][k]).map((a) => { const e = a.s[Y], f = a.s[first]; return { area: a.name, rent: e[k], exp: pl.bhk === 2 ? e.ex : null, gap: pl.bhk === 2 && e.ex ? e[k] / e.ex - 1 : null, chg: f && f[k] && +first < +Y ? e[k] / f[k] - 1 : null, src: (d.sources[e.src] || {}).title || e.src }; });
+    return { title: `Rent by area, ${cn(pl.city)}, ${Y}, ${pl.bhk} BHK`, subtitle: `${rows.length} areas. Median asking or reported rent per month.`, sort: "rent", dir: -1, filename: `rent-${pl.city}-${Y}-${pl.bhk}bhk`,
+      cols: [{ key: "area", label: "Area" }, { key: "rent", label: "Rent / month", type: "money" }, { key: "exp", label: "Model expects", type: "money" }, { key: "gap", label: "Gap vs model", type: "pct" }, { key: "chg", label: `Change since ${first}`, type: "pct" }, { key: "src", label: "Source" }], rows,
+      note: (d.full ? "Includes derived figures from restricted-licence sources (owner decision, see docs/RENT_LAYER.md). " : "") + "Gap = rent / model expectation - 1, shown for 2 BHK only. Medians from different sources are not strictly comparable." };
+  }
+  if (pl.table === "wards") {
+    const [d, w] = await Promise.all([askRent(pl.city), fetch(`data/${pl.city}/wards.json`).then((r) => r.json())]); const Y = String(pl.year && pl.year !== "latest" && d.years.includes(pl.year) ? pl.year : d.years[d.years.length - 1]);
+    const rows = Object.entries(d.ward_stats).filter(([i, ys]) => ys[Y]).map(([i, ys]) => ({ ward: w.wards[+i].n, body: w.wards[+i].u, n: ys[Y][0], rent: ys[Y][1], gap: ys[Y][2] }));
+    return { title: `Rent by ward, ${cn(pl.city)}, ${Y}, 2 BHK`, subtitle: `${rows.length} of ${w.wards.length} wards have at least one area with data.`, sort: "rent", dir: -1, filename: `ward-rent-${pl.city}-${Y}`,
+      cols: [{ key: "ward", label: "Ward" }, { key: "body", label: "Municipal body" }, { key: "n", label: "Areas counted", type: "num", dp: 0 }, { key: "rent", label: "Median rent", type: "money" }, { key: "gap", label: "Gap vs model", type: "pct" }], rows,
+      note: `${w.source}. Licence: ${w.licence}${w.share_alike ? " (share-alike)" : ""}. A ward with one area is one data point, not a ward median.` };
+  }
+  if (pl.table === "compare") {
+    const c = ASK.ctx; const rows = Object.keys(man).map((k) => { const x = c && c.cities[k]; return { city: cn(k), nl: x ? x.nightlights.cagr_2013_2024 : null, built: x ? x.built_up.growth_2000_2020 : null, ap: x ? x.airport.name : null, pax: x ? x.airport.passengers_2025_26 : null, apd: x ? x.airport.distance_km : null, years: man[k].rent_years.join(", ") || "none", r2: man[k].model_r2 }; });
+    return { title: "Compare cities", subtitle: "Regional context from district-level data, plus how much rent data and model each city has.", sort: "nl", dir: -1, filename: "citylens-city-comparison",
+      cols: [{ key: "city", label: "City" }, { key: "nl", label: "Nightlight growth / yr, 2013-24", type: "pct", dp: 1 }, { key: "built", label: "Built-up growth 2000-20", type: "pct" }, { key: "ap", label: "Nearest major airport" }, { key: "apd", label: "Airport distance (km)", type: "num", dp: 1 }, { key: "pax", label: "Airport passengers 2025-26", type: "num", dp: 0 }, { key: "years", label: "Rent years" }, { key: "r2", label: "Model honest R²", type: "num", dp: 2 }], rows,
+      note: (c ? c.caveat + " " : "") + (c ? c.sources.map((s) => s.attribution).join("; ") : "") };
+  }
+  if (pl.table === "model") {
+    const d = await askRent(pl.city), m = d.model, st = new Set(m.stable || []);
+    const rows = Object.entries(m.weights).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([k, v]) => ({ f: featLabel(k), w: v, s: st.size ? (st.has(k) ? "yes" : "no") : "n/a" }));
+    return { title: `What drives rent in ${cn(pl.city)}`, subtitle: `${m.feature_set}: ${m.n_features} factors, honest accuracy R² ${m.nested_cv_r2}. Weights are per standard deviation of the factor, on log rent. Negative = a penalty.`, sort: "w", dir: -1, filename: `model-weights-${pl.city}`,
+      cols: [{ key: "f", label: "Factor" }, { key: "w", label: "Weight", type: "num", dp: 3 }, { key: "s", label: "Sign stable in 90%+ of resamples" }], rows, note: "Many factors overlap, so single weights and signs are unstable unless marked stable; predictions use all of them." };
+  }
+  if (pl.table === "scorecard" || pl.table === "growth") {
+    const ds = await Promise.all(Object.keys(man).filter((k) => man[k].model).map(async (k) => [k, await askRent(k)]));
+    if (pl.table === "scorecard") return { title: "How accurate is the price model", subtitle: "Share of rent differences explained on areas the model never saw (nested cross-validation, selection included).", sort: "r2", dir: -1, filename: "model-scorecard",
+      cols: [{ key: "city", label: "City" }, { key: "r2", label: "Honest R²", type: "num", dp: 2 }, { key: "eq", label: "Old equal-weight score (in sample)", type: "num", dp: 2 }, { key: "n", label: "Area-years", type: "num", dp: 0 }, { key: "nf", label: "Factors", type: "num", dp: 0 }, { key: "fs", label: "Chosen model" }, { key: "yrs", label: "Rent years" }],
+      rows: ds.map(([k, d]) => ({ city: cn(k), r2: d.model.nested_cv_r2, eq: d.model.equal_weight_r2, n: d.model.n_obs, nf: d.model.n_features, fs: d.model.feature_set, yrs: d.model.years.join(", ") })), note: "An R² of 0.3 means about 70% of rent differences between areas are unexplained by these factors. Not investment advice." };
+    return { title: "Do high-growth areas look overvalued today?", subtitle: "Correlation between a first-year model error and later rent growth, against what measurement noise alone would produce.", filename: "growth-theory-test",
+      cols: [{ key: "city", label: "City" }, { key: "n", label: "Areas", type: "num", dp: 0 }, { key: "obs", label: "Observed correlation", type: "num", dp: 2 }, { key: "noise", label: "Pure-noise expectation", type: "num", dp: 2 }, { key: "pers", label: "Expectation with persistent mispricing", type: "num", dp: 2 }, { key: "rng", label: "90% range" }, { key: "read", label: "Reading" }],
+      rows: ds.filter(([, d]) => d.model.growth_null).map(([k, d]) => { const g = d.model.growth_null, p = g.with_persistence, inside = g.observed_rho >= p.null_rho_5_95[0] && g.observed_rho <= p.null_rho_5_95[1]; return { city: cn(k), n: g.n_areas, obs: g.observed_rho, noise: g.noise_only_rho_mean, pers: p.null_rho_mean, rng: p.null_rho_5_95.join(" to "), read: inside ? "Within noise: neither supports nor refutes" : "Outside the noise range" }; }),
+      note: "Cities with fewer than two rent years per area cannot be tested. Same-source repeat measurements would be needed for a clean test." };
+  }
+  if (pl.table === "sources") {
+    const rows = [], cities = pl.city ? [pl.city] : Object.keys(man);
+    for (const k of cities) { const d = man[k].rent ? await askRent(k) : null; if (d) for (const [id, s] of Object.entries(d.sources)) rows.push({ city: cn(k), layer: "Rent", src: s.title, tier: s.tier, note: s.basis }); }
+    for (const k of cities) for (const f of ["wards", "slums"]) { try { const j = await fetch(`data/${k}/${f}.json`).then((r) => (r.ok ? r.json() : null)); if (j) rows.push({ city: cn(k), layer: f === "wards" ? "Ward boundaries" : "Slum areas", src: j.source, tier: j.licence, note: j.share_alike ? "share-alike" : "" }); } catch (e) { /* none */ } }
+    if (ASK.ctx) for (const s of ASK.ctx.sources) rows.push({ city: "All", layer: "City context", src: s.attribution, tier: s.licence, note: "" });
+    return { title: "Data sources and licences" + (pl.city ? ` (${cn(pl.city)})` : ""), subtitle: "Tier open = free to reuse with credit; copyright_research and unlicensed_scraped are restricted (derived medians only).", filename: "citylens-sources",
+      cols: [{ key: "city", label: "City" }, { key: "layer", label: "Layer" }, { key: "src", label: "Source" }, { key: "tier", label: "Licence / tier" }, { key: "note", label: "Notes" }], rows, note: "Full list: ATTRIBUTION.md in the repository. Terms of the original portals were not independently verified." };
+  }
+  if (pl.table === "coverage") return { title: "What data exists for each city", subtitle: "From data/capabilities.json, rebuilt with the data.", filename: "citylens-coverage",
+    cols: [{ key: "city", label: "City" }, { key: "yrs", label: "Rent years" }, { key: "a", label: "Rent areas", type: "num", dp: 0 }, { key: "l", label: "Listings" }, { key: "w", label: "Wards" }, { key: "s", label: "Slums" }, { key: "m", label: "Metro" }, { key: "mod", label: "Model R²", type: "num", dp: 2 }],
+    rows: Object.entries(man).map(([k, v]) => ({ city: v.name, yrs: v.rent_years.join(", ") || "none", a: v.rent_areas, l: v.listings ? "yes" : "no", w: v.wards ? "yes" : "no", s: v.slums ? "yes" : "no", m: v.metro ? "yes" : "no", mod: v.model_r2 })), note: "Prayagraj and Jhansi have no rent data; wards, lakes and banks exist for all six." };
+  return null;
+}
+const askEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function askRender() {
+  const out = $("askOut"), E = AskEngine, st = { slots: ASK.slots, focus: ASK.focus, confirmed: !!ASK.focus && ASK.confirmed }, r = E.interpret(ASK.cat, ASK.idx, ASK.text, st, ASK.man); ASK.slots = r.slots; ASK.last = r;
+  if (r.focus && !ASK.focus && !r.questions.some((q) => q.id === "intent")) ASK.focus = r.focus;
+  const man = ASK.man.cities, chips = []; const S = r.slots;
+  if (S.city) chips.push(["city", man[S.city].name]); if (S.cities) chips.push(["cities", S.cities.map((c) => man[c].name).join(" + ")]); if (S.year) chips.push(["year", S.year]); if (S.bhk) chips.push(["bhk", S.bhk + " BHK"]); if (S.poi) chips.push(["poi", S.poi.join(", ")]);
+  let h = chips.length ? `<div class="askrow"><span class="asklab">Understood</span>${chips.map(([k, v]) => `<button class="askchip on" data-clr="${k}" title="Remove">${askEsc(v)} ×</button>`).join("")}</div>` : "";
+  if (r.weak && !r.focus) h += `<p class="asknote">I could not match that to a view. Try describing what you want to see (rent, wards, slums, places, growth, accuracy), or pick an example.</p><div class="askrow">${ASK_EXAMPLES.map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
+  const cur = r.focus || (r.ranked[0] && !r.weak ? r.ranked[0].id : null);
+  let shown = r.ranked.filter((x) => x.score >= (r.ranked[0].score * 0.45)).slice(0, 3);
+  if (r.focus) { const f = r.ranked.find((x) => x.id === r.focus) || (() => { const it = ASK.cat.intents.find((z) => z.id === r.focus), av = AskEngine.availability(it, S.city, ASK.man); return { id: it.id, kind: it.kind, title: it.title, blurb: it.blurb, why: [], available: av.ok, missing: av.missing }; })(); shown = r.slotOnly ? [f] : [f, ...shown.filter((x) => x.id !== r.focus)].slice(0, 3); }
+  if (!r.weak || r.focus) {
+    h += `<div class="asklab">${r.focus ? "Selected view" : "Closest matches"}</div>` + shown.map((x) => `<button class="askcard ${cur === x.id ? "on" : ""}" data-pick="${x.id}"><b>${askEsc(x.title)}</b><span class="kind">${x.kind}</span><small>${askEsc(x.blurb)}</small>${x.available ? "" : `<small class="warn">Not available for ${askEsc(S.city ? man[S.city].name : "this city")}: needs ${x.missing.join(", ")} data</small>`}${x.why.length ? `<small class="why">matched: ${askEsc(x.why.slice(0, 3).join(", "))}</small>` : ""}</button>`).join("");
+  }
+  const qs = r.questions.filter((q) => q.options.length); const blocking = qs.filter((q) => q.blocking);
+  for (const q of qs) h += `<div class="askq"><div class="asklab">${askEsc(q.text)}${q.blocking ? "" : " <i>(optional)</i>"}</div><div class="askrow">${q.options.map((o, i) => `<button class="askchip" data-q="${q.id}" data-o="${i}">${askEsc(o.label)}</button>`).join("")}</div></div>`;
+  if (cur && !blocking.length) {
+    const pl = E.plan(ASK.cat, cur, S, ASK.man); ASK.plan = pl;
+    h += pl.ok ? `<div class="askplan"><div class="asklab">What I will do</div><ol>${pl.steps.map((s) => `<li>${askEsc(s)}</li>`).join("")}</ol>${(pl.notes || []).map((n) => `<p class="asknote">${askEsc(n)}</p>`).join("")}<div class="askact"><button id="askGo" class="tbtn go">${pl.kind === "table" ? "Open table" : "Show on the map"}</button><span class="asknote">Add detail in the box above to refine, e.g. a year or another city.</span></div></div>` : `<p class="asknote warn">${askEsc(pl.reason)}</p>`;
+  }
+  out.innerHTML = h; ASK.lastQs = qs;
+  out.querySelectorAll("[data-ex]").forEach((b) => b.onclick = () => { $("askIn").value = ASK_EXAMPLES[+b.dataset.ex]; askSubmit(); });
+  out.querySelectorAll("[data-clr]").forEach((b) => b.onclick = () => { const k = b.dataset.clr; delete ASK.slots[k]; if (k === "city") delete ASK.slots.cities; ASK.text = ""; askRender(); });
+  out.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { ASK.focus = b.dataset.pick; ASK.confirmed = true; ASK.text = ""; askRender(); });
+  out.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => { const q = ASK.lastQs.find((z) => z.id === b.dataset.q), o = q.options[+b.dataset.o]; for (const [k, v] of Object.entries(o.set)) { if (k === "focus") { ASK.focus = v; ASK.confirmed = true; } else ASK.slots[k] = v; } ASK.text = ""; askRender(); });
+  if ($("askGo")) $("askGo").onclick = askGo;
+}
+async function askGo() {
+  const pl = ASK.plan; if (!pl || !pl.ok) return;
+  if (pl.kind === "map") { location.assign(location.pathname + AskEngine.toQuery(pl.params)); return; }
+  $("askGo").disabled = true; $("askGo").textContent = "Loading…";
+  try { const t = await askTable(pl); if (t) { closeAsk(); showTable(t); } else toast("That table is not available yet."); } catch (e) { toast("Could not build the table: " + e.message); }
+  if ($("askGo")) { $("askGo").disabled = false; $("askGo").textContent = "Open table"; }
+}
+function askSubmit() {
+  const v = $("askIn").value.trim(); if (!v) return; const before = ASK.focus; ASK.text = v;
+  const probe = AskEngine.interpret(ASK.cat, ASK.idx, v, { slots: ASK.slots, focus: before, confirmed: false }, ASK.man);
+  if (!probe.slotOnly) { ASK.focus = null; ASK.confirmed = false; }   // a new intent replaces the old one; slots such as the city carry over
+  askRender(); $("askIn").value = ""; if (!ASK.focus && ASK.last && ASK.last.focus && !ASK.last.questions.some((q) => q.id === "intent")) ASK.focus = ASK.last.focus;
+}
+async function openAsk() {
+  let p = $("askPanel");
+  if (!p) {
+    p = document.createElement("div"); p.id = "askPanel"; p.className = "askp"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Ask CityLens");
+    p.innerHTML = `<div class="askh"><b>Ask CityLens</b><button id="askX" class="tbtn round" aria-label="Close">×</button></div>
+      <form id="askForm" class="askform" autocomplete="off"><input id="askIn" type="text" placeholder="Describe what you want to see, in your own words…" aria-label="Describe what you want to see"><button class="tbtn go" type="submit">Ask</button></form>
+      <p class="asknote">Runs entirely in your browser: no account, no API, nothing sent anywhere. It matches your words to the views and tables below, asks what it needs, then opens the result.</p><div id="askOut"></div>`;
+    document.body.appendChild(p);
+    $("askX").onclick = closeAsk; $("askForm").onsubmit = (e) => { e.preventDefault(); askSubmit(); };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !p.hidden) closeAsk(); });
+  }
+  p.hidden = false; ASK.open = true; $("askBtn").classList.add("on"); $("askBtn").setAttribute("aria-expanded", "true");
+  try { await askLoad(); } catch (e) { $("askOut").innerHTML = `<p class="asknote warn">Could not load the catalogue (${askEsc(e.message)}).</p>`; return; }
+  if (!ASK.slots.city) { const c = $("city") && $("city").value; if (c && ASK.man.cities[c]) ASK.slots.city = c; }   // start from the city on screen
+  if (!$("askOut").innerHTML.trim()) $("askOut").innerHTML = `<div class="asklab">Try</div><div class="askrow">${ASK_EXAMPLES.map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
+  $("askOut").querySelectorAll("[data-ex]").forEach((b) => b.onclick = () => { $("askIn").value = ASK_EXAMPLES[+b.dataset.ex]; askSubmit(); }); $("askIn").focus();
+}
+function closeAsk() { const p = $("askPanel"); if (p) p.hidden = true; ASK.open = false; $("askBtn").classList.remove("on"); $("askBtn").setAttribute("aria-expanded", "false"); }
+$("askBtn").onclick = () => (ASK.open ? closeAsk() : openAsk());

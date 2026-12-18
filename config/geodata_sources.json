@@ -1,0 +1,67 @@
+{
+ "SBM_Wards": {
+  "file": "SBM_Wards.parquet",
+  "sha256": "ed54d754ea2521107bb3e75b91dce20ffbb9c93bb021c9642960d53cae6bb62f",
+  "rows": 70417
+ },
+ "BBMP_Bangalore_Slum_Boundaries": {
+  "file": "BBMP_Bangalore_Slum_Boundaries.parquet",
+  "sha256": "a0bd9ca844fb2213668c0d66fac91bb7a7e6b419a974171dfba8148c258e5718",
+  "rows": 509
+ },
+ "TRACGIS_GHMC_Slums": {
+  "file": "TRACGIS_GHMC_Slums.parquet",
+  "sha256": "815117635dd3ce8edc1b5ad1f80e03713bebf6f50259ede984eb206400272188",
+  "rows": 1351
+ },
+ "DUSIB_Delhi_Slum_Boundaries": {
+  "file": "DUSIB_Delhi_Slum_Boundaries.parquet",
+  "sha256": "a493bc77dc80fe2d722fca3a10e76a362d9fc4750a58f583003660368d759cc2",
+  "rows": 685
+ },
+ "DM_Pune_Wards_2022": {
+  "file": "DM_pune_2022.geojson",
+  "sha256": "0142d5477e5a18a7b2e03a1ef0184c0b2df1a41c728b2d2f4cb2a930573c6bb2",
+  "rows": 58
+ },
+ "DM_PCMC_Wards": {
+  "file": "DM_pcmc.geojson",
+  "sha256": "69980d37cc2302d975ff58687be8ef556d9044d5f760e32ea20e2dd15d925c4c",
+  "rows": 66
+ },
+ "DM_BBMP_Wards_2022": {
+  "file": "DM_bbmp.geojson",
+  "sha256": "b6d3eb73325a8a830f957c9d49bfb04feb8e67124dc805b3df87196e00befc48",
+  "rows": 243
+ },
+ "DM_Delhi_Wards": {
+  "file": "DM_delhi.geojson",
+  "sha256": "f331e967962383127eae891c01ed3f3762f2b029feb892641f2466787b3bed55",
+  "rows": 290
+ },
+ "RBI_Bank_Branches": {
+  "file": "bank-branches.parquet",
+  "sha256": "9c2b139abd485338ed9c4d3a7613df8370da081b985f58920698401beb55e2d0",
+  "rows": 162114
+ },
+ "WRIS_Lakes": {
+  "file": "WRIS_Lakes.parquet",
+  "sha256": "6d6cfafe7d6b499c5f0fc47fb17445ba99e2bcab1adef86f165343ba05478023",
+  "rows": 158106
+ },
+ "Nightlights_District_Panel": {
+  "file": "nightlights_district_panel.csv",
+  "sha256": "4098b5367fd38332a10695ee641eae7430482bfd13a0c85526f5b4f7716570ca",
+  "rows": 8333
+ },
+ "GHSL_Built_Up_District": {
+  "file": "district-built-up.csv",
+  "sha256": "ec7fea803b106c6adf02a1b12f6ad99cadb180d173ec6e1b22d526b0e2b44ce2",
+  "rows": 3200
+ },
+ "AAI_Airport_Traffic": {
+  "file": "cleaned-airports.parquet",
+  "sha256": "7b6ac5b75f45dbff613f3e55b67bfbba84239bdd91930d1a336a8b56d6b01ac9",
+  "rows": 145
+ }
+}

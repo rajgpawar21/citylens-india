@@ -1,0 +1,44 @@
+"""Ask engine regression: node eval of the catalogue on fixed query sets, plus data-manifest and context sanity."""
+import json, shutil, subprocess
+from pathlib import Path
+import pytest
+ROOT = Path(__file__).resolve().parents[1]
+NODE = shutil.which("node")
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_ask_eval_floors():
+    r = json.loads(subprocess.run([NODE, "scripts/ask_eval.js"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    for name, floor in {"dev": .95, "heldout": .9, "blind": .9, "blind2": .9}.items():
+        assert r["sets"][name]["top1"] >= floor, (name, r["sets"][name])
+        assert r["sets"][name]["top3"] >= .95, (name, r["sets"][name])
+    assert not r["slots"], r["slots"]
+    assert not r["questions"], r["questions"]
+
+
+def test_catalogue_is_well_formed():
+    cat = json.loads((ROOT / "web/ask_catalogue.json").read_text())
+    items = cat["intents"] if isinstance(cat, dict) else cat
+    ids = [i["id"] for i in items]
+    assert len(ids) == len(set(ids)) >= 20
+    for i in items:
+        assert i["kind"] in ("map", "table"), i["id"]
+        assert i["title"] and i["blurb"] and i["terms"] and i["examples"], i["id"]
+
+
+def test_manifest_is_current():
+    r = subprocess.run(["python3", "scripts/build_manifest.py", "--check"], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_index_json_is_still_the_city_list():
+    idx = json.loads((ROOT / "web/data/index.json").read_text())
+    assert isinstance(idx, list) and all({"key", "name"} <= set(c) for c in idx)
+
+
+def test_context_has_every_city_and_a_caveat():
+    ctx = json.loads((ROOT / "web/data/context.json").read_text())
+    cities = [c["key"] for c in json.loads((ROOT / "web/data/index.json").read_text())]
+    body = ctx.get("cities", ctx)
+    for c in cities:
+        assert c in body, c

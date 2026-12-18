@@ -1,0 +1,52 @@
+{
+ "_note": "Census 2011 district IDs (as used in the nightlights and built-up tables) that make up each city's urban region. Hyderabad and Delhi NCR span several districts. Districts are far larger than the cities, so these are regional context, not city measurements.",
+ "pune": {
+  "name": "Pune",
+  "districts": [
+   521
+  ]
+ },
+ "bengaluru": {
+  "name": "Bengaluru",
+  "districts": [
+   572
+  ]
+ },
+ "hyderabad": {
+  "name": "Hyderabad",
+  "districts": [
+   536,
+   537
+  ]
+ },
+ "delhi_ncr": {
+  "name": "Delhi NCR",
+  "districts": [
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   86,
+   141,
+   140,
+   88
+  ]
+ },
+ "prayagraj": {
+  "name": "Prayagraj",
+  "districts": [
+   175
+  ]
+ },
+ "jhansi": {
+  "name": "Jhansi",
+  "districts": [
+   166
+  ]
+ }
+}

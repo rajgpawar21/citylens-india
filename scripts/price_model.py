@@ -19,9 +19,10 @@ CATS = ["dining", "nightlife", "malls", "cinemas", "parks"]   # kept as five sep
 G_BASE = ["work"] + CATS + ["metro", "jobs", "dens", "built"]
 G_CONN = ["t_station", "stn15", "gain", "rel_gain", "jobs_drive", "classic", "office_mass", "height", "floors", "fric"]
 G_NBR = ["n2_work", "n2_life", "n2_metro", "n2_jobs", "n2_dens", "n5_work", "n5_life", "n5_metro", "n5_jobs"]
-POI = ["sez", "offices", "workland", "dining", "nightlife", "malls", "cinemas", "parks", "hospitals", "education"]
-G_POI = [f"poi_{k}" for k in POI] + ["d_airport", "d_sez", "d_hospital"]
-GROUPS = {"base": G_BASE, "base+connectivity": G_BASE + G_CONN, "base+neighbours": G_BASE + G_NBR, "base+poi": G_BASE + G_POI, "all": G_BASE + G_CONN + G_NBR + G_POI}
+POI = ["sez", "offices", "workland", "dining", "nightlife", "malls", "cinemas", "parks", "hospitals", "education", "banks"]
+G_POI = [f"poi_{k}" for k in POI] + ["d_airport", "d_sez", "d_hospital", "d_lake", "lake_ha"]
+G_SLUM = ["slum_share", "d_slum"]   # only for cities with a slum layer (Bengaluru, Hyderabad, Delhi NCR)
+GROUPS = {"base": G_BASE, "base+connectivity": G_BASE + G_CONN, "base+neighbours": G_BASE + G_NBR, "base+poi": G_BASE + G_POI + G_SLUM, "all": G_BASE + G_CONN + G_NBR + G_POI + G_SLUM}
 NO_METRO = {"metro", "t_station", "stn15", "gain", "rel_gain", "n2_metro", "n5_metro"}
 
 
@@ -43,7 +44,7 @@ def load(city):
         return out
     pois = {}
     for l in PT["layers"]:
-        if l["id"] in POI or l["id"] in ("airports",):
+        if l["id"] in POI or l["id"] in ("airports", "lakes"):
             pts = np.array([[q[0], q[1]] for q in l["items"]], float).reshape(-1, 2); pois[l["id"]] = (pts, cKDTree(pts) if len(pts) else None)
     static = {"dens": np.log1p(np.array(D["pop_km2"], float)), "built": np.array(D["cover"], float), "office_mass": np.log1p(np.array(P["office_mass"], float)),
               "height": np.array(D["height_m"], float), "floors": np.array(D["floors"], float), "fric": np.array(C["fric"][0], float)}
@@ -51,6 +52,19 @@ def load(city):
         t = pois.get(k, (None, None))[1]; static[f"poi_{k}"] = np.log1p(np.array([len(x) for x in t.query_ball_point(xy, 1.5)], float)) if t else np.zeros(n)
     for k, key in (("d_airport", "airports"), ("d_sez", "sez"), ("d_hospital", "hospitals")):
         t = pois.get(key, (None, None))[1]; static[k] = np.log1p(t.query(xy)[0]) if t else np.zeros(n)
+    sp = ROOT / f"web/data/{city}/slums.json"
+    if sp.exists():   # share of the 1.5 km disc covered by slum area (centroid-based) and log distance to the nearest slum
+        from shapely.geometry import Polygon
+        meta = json.load(open(ROOT / f"web/data/{city}/meta.json")); lon0, lat0 = meta["lonlat0"]; kx = 111.320 * np.cos(np.radians(lat0)); S_ = []
+        for sl in json.load(open(sp))["slums"]:
+            q = Polygon(sl["r"][0]); S_.append([(q.centroid.x - lon0) * kx, (q.centroid.y - lat0) * 110.574, sl.get("a") or q.area * kx * 110.574 * 1e6])
+        S_ = np.array(S_); st = cKDTree(S_[:, :2]); share = np.zeros(n)
+        for i, l in enumerate(st.query_ball_point(xy, 1.5)): share[i] = S_[l, 2].sum() / 1e6 / (np.pi * 1.5**2) if l else 0.0
+        static["slum_share"] = np.sqrt(share); static["d_slum"] = np.log1p(st.query(xy)[0])
+    lk = [l for l in PT["layers"] if l["id"] == "lakes"]   # nearest lake (log km) and lake area (ha) within 2 km
+    if lk and lk[0]["items"]:
+        L_ = np.array([[q[0], q[1], q[3]] for q in lk[0]["items"]], float); lt = cKDTree(L_[:, :2]); static["d_lake"] = np.log1p(lt.query(xy)[0])
+        static["lake_ha"] = np.log1p(np.array([L_[l, 2].sum() if l else 0.0 for l in lt.query_ball_point(xy, 2.0)]))
     F = {}
     for yi in range(len(yrs)):
         f = {"work": np.array(P["work"][yi], float), **{c: np.array(P["life"][c][yi], float) for c in CATS}, "metro": np.array(P["metro"][yi], float) if has_metro else np.zeros(n),
@@ -64,7 +78,7 @@ def load(city):
     ref = max(i for i, s_ in enumerate(sc) if not s_); keys = list(F[ref].keys())
     mu = {k: F[ref][k][valid].mean() for k in keys}; sd = {k: (F[ref][k][valid].std() or 1.0) for k in keys}
     drop = set() if has_metro else NO_METRO
-    allf = [k for k in GROUPS["all"] if k not in drop and F[ref][k][valid].std() > 1e-9]
+    allf = [k for k in GROUPS["all"] if k in F[ref] and k not in drop and F[ref][k][valid].std() > 1e-9]
     return dict(P=P, C=C, yrs=yrs, sc=sc, F=F, mu=mu, sd=sd, feats=allf, valid=valid, xy=xy, ref=ref, has_metro=has_metro)
 
 

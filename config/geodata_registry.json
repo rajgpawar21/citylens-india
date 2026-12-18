@@ -1,0 +1,268 @@
+{
+ "_note": "Layers taken from github.com/yashveeeeeeer/india-geodata (an aggregator). 'licence' is the label the aggregator gives; 'terms_verified' is false because the underlying municipal portals were not independently checked. scripts/check_compliance.py reads this file.",
+ "release_base": "https://github.com/yashveeeeeeer/india-geodata/releases/download/urban/boundaries/",
+ "layers": {
+  "SBM_Wards": {
+   "kind": "wards",
+   "file": "SBM_Wards.parquet",
+   "publisher": "Swachh Bharat Mission (MoHUA)",
+   "origin": "https://sbm.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Ward boundaries: Swachh Bharat Mission (MoHUA), via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "hyderabad",
+    "prayagraj",
+    "jhansi"
+   ],
+   "ulb_include": {
+    "hyderabad": [
+     "Greater Hyderabad Municipal Corporation"
+    ],
+    "prayagraj": [
+     "Prayagraj (M.Corp)",
+     "Allahabad Cantonment"
+    ],
+    "jhansi": [
+     "Jhansi",
+     "JHANSI CANTT."
+    ]
+   }
+  },
+  "BBMP_Bangalore_Slum_Boundaries": {
+   "kind": "slums",
+   "file": "BBMP_Bangalore_Slum_Boundaries.parquet",
+   "publisher": "BBMP",
+   "origin": "https://smartcities.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Slum boundaries: BBMP, via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "bengaluru"
+   ]
+  },
+  "DUSIB_Delhi_Slum_Boundaries": {
+   "kind": "slums",
+   "file": "DUSIB_Delhi_Slum_Boundaries.parquet",
+   "publisher": "DUSIB",
+   "origin": "https://smartcities.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Slum boundaries: DUSIB, via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "delhi_ncr"
+   ]
+  },
+  "TRACGIS_GHMC_Slums": {
+   "kind": "slums",
+   "file": "TRACGIS_GHMC_Slums.parquet",
+   "publisher": "TRACGIS / GHMC",
+   "origin": "https://smartcities.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Slum boundaries: TRACGIS / GHMC, via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "hyderabad"
+   ]
+  },
+  "DM_Pune_Wards_2022": {
+   "kind": "wards",
+   "publisher": "DataMeet Pune chapter (traced from PMC ward maps)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet Pune chapter, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/pune/pune-electoral-wards_2022.geojson",
+   "file": "DM_pune_2022.geojson",
+   "cities": [
+    "pune"
+   ],
+   "name": "Name2",
+   "code": "wardnum"
+  },
+  "DM_PCMC_Wards": {
+   "kind": "wards",
+   "publisher": "DataMeet Pune chapter (via Shelter Associates)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/pcmc/pcmc-electoral-wards.geojson",
+   "file": "DM_pcmc.geojson",
+   "cities": [
+    "pune"
+   ],
+   "name": "name",
+   "code": "wardnum"
+  },
+  "DM_BBMP_Wards_2022": {
+   "kind": "wards",
+   "publisher": "DataMeet (KSRSAC / KGIS, 243 wards, 2022)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet from KGIS, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/bangalore/BBMP.checked.geojson",
+   "file": "DM_bbmp.geojson",
+   "cities": [
+    "bengaluru"
+   ],
+   "name": "KGISWardName",
+   "code": "KGISWardNo"
+  },
+  "DM_Delhi_Wards": {
+   "kind": "wards",
+   "publisher": "DataMeet (ArcGIS Online scrape)",
+   "origin": "https://github.com/datameet/Municipal_Spatial_Data",
+   "licence": "CC-BY-SA-2.5-IN",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Ward boundaries: DataMeet, CC BY-SA 2.5 India",
+   "terms_verified": false,
+   "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/urban/municipal-boundaries/delhi/Delhi_Wards.geojson",
+   "file": "DM_delhi.geojson",
+   "cities": [
+    "delhi_ncr"
+   ],
+   "name": "Ward_Name",
+   "code": "Ward_No"
+  },
+  "RBI_Bank_Branches": {
+   "kind": "points",
+   "layer_id": "banks",
+   "label": "Bank branches (RBI)",
+   "group": "Services",
+   "color": "#7bd389",
+   "file": "bank-branches.parquet",
+   "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/india-banking-outlets-2026-12/bank-branches.parquet",
+   "publisher": "RBI via Indian Open Maps",
+   "origin": "https://data.rbi.org.in/DBIE/#/banking-outlet",
+   "licence": "CC0-1.0 (compilation); original agency terms apply",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Bank branches: RBI Banking Outlet Locator via Indian Open Maps and India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "pune",
+    "bengaluru",
+    "hyderabad",
+    "delhi_ncr",
+    "prayagraj",
+    "jhansi"
+   ]
+  },
+  "WRIS_Lakes": {
+   "kind": "points",
+   "layer_id": "lakes",
+   "label": "Lakes (India-WRIS, 2 ha+)",
+   "group": "Environment",
+   "color": "#4aa3df",
+   "file": "WRIS_Lakes.parquet",
+   "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/water/waterbodies/WRIS_Lakes.parquet",
+   "publisher": "India-WRIS (CWC / MoJS)",
+   "origin": "https://indiawris.gov.in/",
+   "licence": "CC0-1.0",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Lakes: India-WRIS, via India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "pune",
+    "bengaluru",
+    "hyderabad",
+    "delhi_ncr",
+    "prayagraj",
+    "jhansi"
+   ]
+  },
+  "Nightlights_District_Panel": {
+   "kind": "table",
+   "file": "nightlights_district_panel.csv",
+   "publisher": "Earth Observation Group (VIIRS) aggregated by India Geodata; DataMeet Census 2011 districts",
+   "origin": "https://eogdata.mines.edu/products/vnl/",
+   "licence": "MIT (aggregation); CC-BY-4.0 (EOG VIIRS); CC-BY-2.5-IN (DataMeet districts)",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Nightlights: Earth Observation Group, Payne Institute, Colorado School of Mines (CC BY 4.0), district panel by India Geodata, DataMeet districts (CC BY 2.5 India)",
+   "terms_verified": false,
+   "cities": [
+    "pune",
+    "bengaluru",
+    "hyderabad",
+    "delhi_ncr",
+    "prayagraj",
+    "jhansi"
+   ]
+  },
+  "GHSL_Built_Up_District": {
+   "kind": "table",
+   "file": "district-built-up.csv",
+   "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/ghsl-india-built-1975-2020/district-built-up.csv",
+   "publisher": "European Commission JRC (GHS-BUILT-S R2023A) aggregated by India Geodata",
+   "origin": "https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php",
+   "licence": "EC reuse (CC BY 4.0 equivalent)",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Built-up surface: European Union, JRC GHS-BUILT-S R2023A (Pesaresi and Politis 2023), district sums by India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "pune",
+    "bengaluru",
+    "hyderabad",
+    "delhi_ncr",
+    "prayagraj",
+    "jhansi"
+   ]
+  },
+  "AAI_Airport_Traffic": {
+   "kind": "table",
+   "file": "cleaned-airports.parquet",
+   "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/india-airport-traffic-2026-12/cleaned-airports.parquet",
+   "publisher": "Airports Authority of India; locations OurAirports (public domain)",
+   "origin": "https://www.aai.aero/",
+   "licence": "AAI source terms; OurAirports public domain",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Airport passengers: Airports Authority of India traffic reports, cleaned by India Geodata",
+   "terms_verified": false,
+   "cities": [
+    "pune",
+    "bengaluru",
+    "hyderabad",
+    "delhi_ncr",
+    "prayagraj",
+    "jhansi"
+   ]
+  }
+ },
+ "not_used": {
+  "DataMeet Municipal_Spatial_Data (Pune, PCMC, Bangalore wards)": "CC BY-SA 2.5 India (share-alike) in the city READMEs, while the aggregator labels the folder CC-BY-4.0. Not used; SBM wards (CC0) cover the same cities.",
+  "WB_AMRUT_Localities": "West Bengal only, outside our cities.",
+  "Pune, Prayagraj, Jhansi slums": "No slum layer for these cities in the aggregator.",
+  "SBM_Wards for Pune, Bengaluru, Delhi": "Incomplete there (Pune 42 of 58 prabhags, BBMP 196 of 243, MCD 231 of 290); DataMeet files are complete but share-alike.",
+  "DataMeet GHMC wards": "Derived from OpenStreetMap (ODbL share-alike); SBM GHMC (CC0) used instead.",
+  "Susewind assembly-constituency nightlights and AC building change": "CC BY-NC-SA 4.0 (non-commercial, share-alike). Not used; district-level nightlights (CC BY) are used for the city context table.",
+  "Delhi GTFS (bus, metro)": "Delhi Transport Stack licence agreement, not an open licence; Delhi only.",
+  "Overture places": "Mixed CDLA/CC0/Apache per record, 270 MB+ per large state; OSM layers already give category counts.",
+  "Building footprints (Microsoft, Google, urban)": "Multi-GB per state, ODbL for Microsoft; heights and cover already derived from OSM in density.json.",
+  "Urban roads, education facilities, health facilities": "Redundant with our OSM-derived roads, schools and hospitals (same ODbL source family).",
+  "Police stations": "Licence 'Unspecified' in the aggregator metadata.",
+  "SHRUG, internet speeds": "CC BY-NC-SA 4.0 (non-commercial).",
+  "Flood atlas by district": "Uses its own district IDs (742) that do not match Census 2011 IDs; a join could silently pair the wrong districts. Not used until a verified crosswalk exists.",
+  "Municipal finance, PMAY-U": "State or district level with partial coverage, no city-level key we could verify; left out of the context table."
+ }
+}
