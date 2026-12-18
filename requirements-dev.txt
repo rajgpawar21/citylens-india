@@ -2,4 +2,4 @@
 pandas>=2.0
 scikit-learn>=1.4
 geopandas>=1.0      # only for scripts/build_geodata.py, not for tests
-playwright>=1.45    # only for the browser smoke test
+playwright>=1.66.0    # only for the browser smoke test
