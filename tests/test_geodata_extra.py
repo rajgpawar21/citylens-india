@@ -54,3 +54,8 @@ def test_new_layers_have_sha_records():
 def test_overture_credit_present_in_attribution():
     t = (ROOT / "ATTRIBUTION.md").read_text()
     assert "Overture" in t and "Foursquare" in t
+
+
+def test_coverage_doc_is_current():
+    r = subprocess.run(["python3", "scripts/build_coverage.py", "--check"], cwd=ROOT)
+    assert r.returncode == 0, "run python scripts/build_coverage.py"
