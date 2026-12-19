@@ -13,7 +13,7 @@ async function cvRender() {
     ["Corridors", d.corridors_curated ? "yes" : c.corridors ? "part" : "none", c.corridors ? `${d.corridors_curated || 0} curated, ${d.corridors_osm || 0} road bands (OSM)` : "none", d.corridors],
     ["Metro", c.metro ? "yes" : "none", c.metro ? "lines and stations" : "no metro in this city", d.metro],
     ["Wards", c.wards ? "yes" : "none", c.wards ? "boundaries" : "none", d.wards],
-    ["Slums", c.slums ? (d.slums_licence === "ODbL-1.0" ? "part" : "yes") : "none", c.slums ? (d.slums_licence === "ODbL-1.0" ? "few, OSM-tagged (lower bound)" : "official polygons") : "none found", d.slums],
+    ["Slums", c.slums ? (d.slums_licence === "ODbL-1.0" ? "part" : "yes") : (d.slum_counts ? "part" : "none"), (c.slums ? (d.slums_licence === "ODbL-1.0" ? "few OSM-tagged polygons (lower bound)" : "official polygons") : "no polygons") + (d.slum_counts ? "; official ward counts (tables)" : ""), d.slums || d.slum_counts],
     ["News", nw ? "yes" : "part", nw ? `${nw} items` : "updates daily", NW && NW.data ? NW.data.updated : null]];
   const dot = { yes: "●", part: "◐", none: "○" }, col = { yes: "#3fa66b", part: "#e0a030", none: "#8892a6" };
   const el = document.createElement("div"); el.id = "cvBlock"; el.className = "cvb";
