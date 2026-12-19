@@ -257,3 +257,10 @@ button.ghost{background:transparent}
 .tblscroll td{padding:7px 10px;border-bottom:1px solid #ffffff0d}.tblscroll tr:hover td{background:#ffffff08}.tblscroll .n{text-align:right;font-variant-numeric:tabular-nums}
 .tblnote{color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.45}
 @media (max-width:760px){.tbtn.ask{padding:0 9px}}
+
+/* rent UI upgrade */
+.rt-view{margin-top:8px;grid-template-columns:repeat(4,1fr)}.rt-view button{font-size:12px;padding:6px 4px}
+.rt-find{width:100%;margin:8px 0 2px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-size:13px}
+#rtList li b em{font-style:normal;color:var(--mute);font-weight:500;margin-right:4px;font-size:11px}#rtList li.more{display:block;text-align:center;color:var(--accent);font-size:12px;border-style:dashed}
+#rtLegend .rthist{display:flex;align-items:flex-end;gap:2px;height:28px;margin:8px 0 3px}#rtLegend .rthist i{flex:1;background:var(--line);border-radius:2px 2px 0 0;display:block}
+#rtLegend .rtq{margin-top:6px;font-size:11px;color:var(--mute);line-height:1.4}

@@ -142,7 +142,7 @@ function syncURL() {
   const q = new URLSearchParams(), D = P.data;
   q.set("city", $("city").value);
   if (RT.tab && RT.data) q.set("rent", RT.mode); else if (CR.on && P.layer === "composite") q.set("corridors", "1"); else if (P.layer !== "composite") q.set("layer", P.layer);
-  if (RT.tab && RT.data) { q.set("ry", RT.year); q.set("rb", RT.bhk); if (RT.flip) q.set("rf", "1"); }
+  if (RT.tab && RT.data) { q.set("ry", RT.year); q.set("rb", RT.bhk); if (RT.flip) q.set("rf", "1"); if (RT.view && RT.view !== "both") q.set("rv", RT.view); }
   if (typeof RL !== "undefined" && RL.on) { q.set("rl", "1"); if (RL.bhk) q.set("rlb", RL.bhk); }
   { const g = [GE.wOn && "wards", GE.sOn && "slums", !GE.shade && "noshade"].filter(Boolean); if (g.length) q.set("geo", g.join(",")); }
   if ($("persona").value !== "buyer") q.set("persona", $("persona").value);
