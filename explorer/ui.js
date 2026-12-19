@@ -71,7 +71,9 @@ $("shareBtn").onclick = async () => {
 function welcome() {
   const seen = guard(() => localStorage.getItem("ttm-welcome"), "1"); if (seen) return;
   $("welcome").hidden = false;
-  $("welcomeOk").onclick = () => { $("welcome").hidden = true; guard(() => localStorage.setItem("ttm-welcome", "1")); };
+  const done = () => { $("welcome").hidden = true; guard(() => localStorage.setItem("ttm-welcome", "1")); };
+  $("welcomeOk").onclick = done;
+  if (matchMedia("(max-width:720px)").matches) { setTimeout(done, 7000); cv.addEventListener("pointerdown", done, { once: true }); }   // on a phone the card covers the map, so it leaves on first touch or after 7 s
 }
 
 /* ---------- viewpoint chips ---------- */
@@ -234,3 +236,9 @@ loadCity = async function (key) {
   if (P.data) { buildChips(); relabelSliders(); dpBuildMenu(); dpLegend(); uiSync(); }
 };
 buildTabs(); place(); welcome();
+
+/* Phones: the search box is behind a magnifier button so the top bar fits on one row. */
+(function () { const t = document.getElementById("searchTog"), b = document.getElementById("searchBox"); if (!t || !b) return;
+  t.onclick = () => { b.classList.toggle("mopen"); if (b.classList.contains("mopen")) document.getElementById("search").focus(); };
+  document.addEventListener("click", (e) => { if (b.classList.contains("mopen") && !b.contains(e.target) && e.target !== t) b.classList.remove("mopen"); });
+  document.getElementById("results").addEventListener("click", () => b.classList.remove("mopen")); })();

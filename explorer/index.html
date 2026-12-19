@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CityLens">
+<meta name="theme-color" content="#14171f">
 <title>CityLens India · travel-time maps and micro-market signals</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
@@ -16,7 +21,7 @@
   <nav id="tabs" aria-label="What to look at"></nav>
   <div class="topr">
     <button id="askBtn" class="tbtn ask" aria-haspopup="dialog" aria-expanded="false" title="Describe what you want to see in your own words">✦ Ask</button>
-    <div id="searchBox"><input id="search" type="search" placeholder="Search a place or point…" aria-label="Search a place, station, SEZ, mall or corridor" autocomplete="off"><div id="results" hidden></div></div>
+    <button id="searchTog" class="tbtn round" aria-label="Search a place" title="Search a place">&#128269;</button><div id="searchBox"><input id="search" type="search" placeholder="Search a place or point…" aria-label="Search a place, station, SEZ, mall or corridor" autocomplete="off"><div id="results" hidden></div></div>
     <button id="dataBtn" class="tbtn" aria-haspopup="true" aria-expanded="false">Data points <i>▾</i></button>
     <button id="layersBtn" class="tbtn txt" aria-haspopup="true" aria-expanded="false">More layers <i>▾</i></button>
     <button id="shareBtn" class="tbtn txt" title="Copy a link to this exact view">Share</button>
