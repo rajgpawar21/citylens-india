@@ -445,7 +445,7 @@
    "origin": "https://data.humdata.org/dataset/hotosm_ind_education_facilities",
    "licence": "ODbL-1.0",
    "tier": "share_alike",
-   "attribution": "Education facilities: \u00a9 OpenStreetMap contributors (ODbL) via HOT and India Geodata"
+   "attribution": "Education facilities: © OpenStreetMap contributors (ODbL) via HOT and India Geodata"
   },
   "GSDL_Localities": {
    "kind": "points",
@@ -569,7 +569,7 @@
    "origin": "https://github.com/teamookla/ookla-open-data",
    "licence": "CC-BY-NC-SA-4.0",
    "tier": "noncommercial",
-   "attribution": "Speedtest\u00ae by Ookla\u00ae Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata"
+   "attribution": "Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata"
   },
   "Ookla_Fixed_Tiles": {
    "kind": "tiles",
@@ -593,7 +593,7 @@
    "origin": "https://github.com/teamookla/ookla-open-data",
    "licence": "CC-BY-NC-SA-4.0",
    "tier": "noncommercial",
-   "attribution": "Speedtest\u00ae by Ookla\u00ae Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata"
+   "attribution": "Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata"
   },
   "CityFinance_ULB": {
    "kind": "table",
@@ -673,7 +673,7 @@
    "origin": "https://github.com/teamookla/ookla-open-data",
    "licence": "CC-BY-NC-SA-4.0",
    "tier": "noncommercial",
-   "attribution": "Speedtest\u00ae by Ookla\u00ae, Q3 2026, CC BY-NC-SA 4.0; district medians by India Geodata"
+   "attribution": "Speedtest® by Ookla®, Q3 2026, CC BY-NC-SA 4.0; district medians by India Geodata"
   },
   "Susewind_AC_Nightlights": {
    "kind": "table",
@@ -725,7 +725,7 @@
    "licence": "ODbL-1.0",
    "tier": "share_alike",
    "share_alike": true,
-   "attribution": "Informal settlements: \u00a9 OpenStreetMap contributors (ODbL); polygons tagged informal=yes or residential=slum, a lower bound, not an official slum list",
+   "attribution": "Informal settlements: © OpenStreetMap contributors (ODbL); polygons tagged informal=yes or residential=slum, a lower bound, not an official slum list",
    "terms_verified": true,
    "cities": [
     "pune",
@@ -771,6 +771,7 @@
   "Flood atlas by district (IIT Gandhinagar)": "Only numeric district IDs, no names or geometry in the aggregator; the IDs (742) do not match Census-2011 IDs and no verified crosswalk exists. The IMD flood inventory (polygons) and the Delhi 2023 Sentinel-1 flood map are used instead.",
   "Building footprints (Microsoft, Google Open Buildings tiles)": "Multi-GB per state or tile. Replaced by the WorldPop district series of building count, surface and volume 2016-2023, which is used in the city context table.",
   "Urban roads, health facilities": "Evaluated: same OpenStreetMap source family as the roads, hospitals and clinics already in the viewer; Overture hospitals and HOT education points were added as independent second sources instead.",
-  "SHRUG": "Not present as a file in the aggregator; only referenced in the census README, and its terms are CC BY-NC-SA. Nothing to build from."
+  "SHRUG": "Not present as a file in the aggregator; only referenced in the census README, and its terms are CC BY-NC-SA. Nothing to build from.",
+  "Pune ward-wise slum counts (OpenCity, from Pune Municipal Corporation)": "Tabular ward and prabhag counts, area and population of declared slums, published on data.opencity.in; the page states no licence, shows no coordinates and no direct download link, so it is neither a polygon layer nor cleared for reuse. Prayagraj and Jhansi: no open slum polygons or tables found."
  }
 }

@@ -65,7 +65,9 @@ def test_osm_corridors_are_labelled_and_bounded():
     import numpy as np
     for c in ("prayagraj", "jhansi"):
         d = json.load(open(ROOT / f"web/data/{c}/corridors.json")); v = sum(json.load(open(ROOT / f"web/data/{c}/cells.json"))["valid"])
-        assert d["corridors"] and all(k["type"] == "Highway corridor (OSM)" and "not a market-growth" in k["public"] for k in d["corridors"]), c
+        osm = [k for k in d["corridors"] if k["id"].startswith("osm_")]; cur = [k for k in d["corridors"] if not k["id"].startswith("osm_")]
+        assert d["corridors"] and all(k["type"] == "Highway corridor (OSM)" and "not a market-growth" in k["public"] for k in osm), c
+        assert all("approximate" in k["public"] and ("Master Plan" in k["public"] or "(" in k["public"]) for k in cur), c   # curated corridors must cite a source and admit approximate geometry
         assert all(3 <= len(k["cells"]) <= 0.25 * v for k in d["corridors"]), c
 
 

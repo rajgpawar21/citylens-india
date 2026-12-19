@@ -1,0 +1,104 @@
+{
+ "bengaluru": {
+  "flags": {
+   "rent": true,
+   "listings": true,
+   "model": true,
+   "corridors": true,
+   "metro": true,
+   "wards": true,
+   "slums": true
+  },
+  "counts": {
+   "rent_areas": 270,
+   "societies": 77,
+   "point_layers": 23
+  },
+  "model_r2": 0.266
+ },
+ "delhi_ncr": {
+  "flags": {
+   "rent": true,
+   "listings": true,
+   "model": true,
+   "corridors": true,
+   "metro": true,
+   "wards": true,
+   "slums": true
+  },
+  "counts": {
+   "rent_areas": 115,
+   "societies": 0,
+   "point_layers": 24
+  },
+  "model_r2": 0.357
+ },
+ "hyderabad": {
+  "flags": {
+   "rent": true,
+   "listings": true,
+   "model": true,
+   "corridors": true,
+   "metro": true,
+   "wards": true,
+   "slums": true
+  },
+  "counts": {
+   "rent_areas": 205,
+   "societies": 104,
+   "point_layers": 22
+  },
+  "model_r2": 0.529
+ },
+ "jhansi": {
+  "flags": {
+   "rent": false,
+   "listings": false,
+   "model": false,
+   "corridors": true,
+   "metro": false,
+   "wards": true,
+   "slums": false
+  },
+  "counts": {
+   "rent_areas": 0,
+   "societies": 0,
+   "point_layers": 21
+  },
+  "model_r2": 0
+ },
+ "prayagraj": {
+  "flags": {
+   "rent": false,
+   "listings": false,
+   "model": false,
+   "corridors": true,
+   "metro": false,
+   "wards": true,
+   "slums": false
+  },
+  "counts": {
+   "rent_areas": 0,
+   "societies": 0,
+   "point_layers": 21
+  },
+  "model_r2": 0
+ },
+ "pune": {
+  "flags": {
+   "rent": true,
+   "listings": true,
+   "model": true,
+   "corridors": true,
+   "metro": true,
+   "wards": true,
+   "slums": true
+  },
+  "counts": {
+   "rent_areas": 133,
+   "societies": 0,
+   "point_layers": 22
+  },
+  "model_r2": 0.329
+ }
+}

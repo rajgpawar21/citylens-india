@@ -75,3 +75,11 @@ Share of the 1.5 km disc covered by slum area and log distance to the nearest sl
 
 ## Banks and lakes (added with the geodata expansion)
 Features from RBI bank branches (`banks` count in the POI group) and WRIS lakes (`d_lake`, `lake_ha`). Nested honest R2 after refit: pune 0.33, bengaluru 0.31, hyderabad 0.41, delhi_ncr 0.36. Banks and lakes helped Delhi NCR clearly in the plain CV (banks positive, lake distance negative) and were flat elsewhere. Banks are a proxy for commercial activity and may partly proxy density. District-level context (`web/data/context.json`: nightlights, built-up, airports) is regional only: districts are larger than the cities, so it is shown in the Compare cities table and not used as a within-city feature.
+
+## Can the model be extrapolated to cities without rent data? (Dec 2026)
+
+`scripts/pooled_loco.py` fits one pooled ridge on the four rent cities using only features every city has (work access, five amenity categories, jobs, density, built-up share; z-scored within city, rent demeaned within city-year) and predicts each city while it is held out. Result (`config/price_model/pooled_loco.json`): held-out R² Pune -0.04, Bengaluru 0.17, Hyderabad 0.26, Delhi NCR 0.05; Spearman 0.18, 0.42, 0.59, 0.39. The pooled weights do not carry over reliably, so **no extrapolated rent index is published for Prayagraj or Jhansi**. They stay without a price model until a rent source exists.
+
+## Societies (Hyderabad)
+
+`scripts/master_add_societies.py` builds named housing societies from the exported Hyderabad listing points: at least 3 two-BHK listings in the same year under the same society name, generic labels ("Standalone Building", "Apartment") dropped, same-name clusters more than 3 km wide dropped. 104 societies (all 2021, source R29). Restricted tier like the listings themselves.

@@ -1,0 +1,47 @@
+{
+ "features": [
+  "work",
+  "dining",
+  "nightlife",
+  "malls",
+  "cinemas",
+  "parks",
+  "jobs",
+  "dens",
+  "built"
+ ],
+ "cities": {
+  "pune": {
+   "r2": -0.037,
+   "spearman": 0.175,
+   "n": 159
+  },
+  "bengaluru": {
+   "r2": 0.171,
+   "spearman": 0.42,
+   "n": 364
+  },
+  "hyderabad": {
+   "r2": 0.264,
+   "spearman": 0.585,
+   "n": 223
+  },
+  "delhi_ncr": {
+   "r2": 0.048,
+   "spearman": 0.386,
+   "n": 122
+  }
+ },
+ "pooled_weights": {
+  "work": 0.038,
+  "dining": 0.12,
+  "nightlife": -0.002,
+  "malls": 0.056,
+  "cinemas": -0.03,
+  "parks": 0.151,
+  "jobs": -0.01,
+  "dens": -0.139,
+  "built": -0.104
+ },
+ "verdict": "does not transfer well enough to extrapolate"
+}

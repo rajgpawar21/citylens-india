@@ -322,3 +322,6 @@ html,body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
   #dataBtn{font-size:0}#dataBtn::before{content:"Data";font-size:12px}#dataBtn i{font-size:11px}
   .citysel select{max-width:84px}
 }
+.cvb{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cvr{display:grid;grid-template-columns:14px 118px 1fr;gap:6px;font-size:12px;padding:1px 0}
+.cvr i{font-style:normal}.cvr em{font-style:normal;color:var(--mute)}.cvn{display:block;color:var(--mute);margin-top:3px}

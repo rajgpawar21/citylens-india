@@ -3,6 +3,8 @@ generated: scripts/build_osm_extra.py from OpenStreetMap named motorway and trun
   roads
 sources:
   osm: OpenStreetMap contributors, ODbL
+  masterplan: The Realty Today, Prayagraj Master Plan 2031 (14 Sep 2025); India TV
+    News (25 May 2026)
 corridors:
 - id: osm_ganga_expressway
   name: Ganga Expressway
@@ -19,8 +21,11 @@ corridors:
   - - 81.776
     - 25.6194
   half_width_km: 1.5
-  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
-    the road, not a market-growth assessment.
+  public: 'Highway corridor drawn from OpenStreetMap road geometry (ODbL). India TV
+    News (25 May 2026): Prayagraj property averages about Rs 7,900-8,000 per sq ft,
+    with industry experts expecting a 20-40% rise as the Ganga Expressway (Meerut
+    to Prayagraj) opens; the expert expectation is opinion, not our estimate. A band
+    along the road, not a market-growth assessment.'
 - id: osm_nh30
   name: NH30 (Lucknow–Rewa)
   type: Highway corridor (OSM)
@@ -126,3 +131,46 @@ corridors:
   half_width_km: 1.5
   public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
     the road, not a market-growth assessment.
+- id: naini
+  name: Naini (south bank, industrial and residential)
+  type: Master-plan suburb
+  spine:
+  - - 81.845
+    - 25.41
+  - - 81.8591
+    - 25.3927
+  - - 81.866
+    - 25.372
+  half_width_km: 2.0
+  public: 'Prayagraj Master Plan 2031 as reported by The Realty Today (14 Sep 2025):
+    commercial use allowed on 42 major roads (29 under the 2021 plan); Naini is named
+    among the suburbs. Spine through the Naini place node in OpenStreetMap, approximate.'
+- id: jhunsi
+  name: Jhunsi (east of the Sangam)
+  type: Master-plan suburb
+  spine:
+  - - 81.88
+    - 25.435
+  - - 81.9138
+    - 25.4281
+  - - 81.945
+    - 25.42
+  half_width_km: 2.0
+  public: 'Prayagraj Master Plan 2031 as reported by The Realty Today (14 Sep 2025):
+    commercial use allowed on 42 major roads (29 under the 2021 plan); Jhunsi is named
+    among the suburbs. Spine through the Jhusi place node in OpenStreetMap, approximate.'
+- id: phaphamau
+  name: Phaphamau (north, Lucknow road)
+  type: Master-plan suburb
+  spine:
+  - - 81.856
+    - 25.5
+  - - 81.8563
+    - 25.5288
+  - - 81.85
+    - 25.56
+  half_width_km: 2.0
+  public: 'Prayagraj Master Plan 2031 as reported by The Realty Today (14 Sep 2025):
+    commercial use allowed on 42 major roads (29 under the 2021 plan); Phaphamau is
+    named among the suburbs. Spine through the Phaphamau place node in OpenStreetMap,
+    approximate.'
