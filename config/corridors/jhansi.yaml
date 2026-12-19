@@ -1,0 +1,96 @@
+city: jhansi
+generated: scripts/build_osm_extra.py from OpenStreetMap named motorway and trunk
+  roads
+sources:
+  osm: OpenStreetMap contributors, ODbL
+corridors:
+- id: osm_nh27
+  name: NH27
+  type: Highway corridor (OSM)
+  spine:
+  - - 78.4568
+    - 25.4601
+  - - 78.4791
+    - 25.4593
+  - - 78.5639
+    - 25.4994
+  - - 78.5914
+    - 25.4857
+  - - 78.6265
+    - 25.4672
+  - - 78.6563
+    - 25.4679
+  - - 78.6917
+    - 25.4738
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_nh44
+  name: NH44 (Jhansi–Gwalior / Kanpur)
+  type: Highway corridor (OSM)
+  spine:
+  - - 78.5037
+    - 25.5461
+  - - 78.5312
+    - 25.5117
+  - - 78.5441
+    - 25.5015
+  - - 78.4824
+    - 25.4552
+  - - 78.4814
+    - 25.432
+  - - 78.4873
+    - 25.4065
+  - - 78.5178
+    - 25.3831
+  - - 78.5383
+    - 25.3555
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_nh539
+  name: NH539
+  type: Highway corridor (OSM)
+  spine:
+  - - 78.6508
+    - 25.4121
+  - - 78.6479
+    - 25.4019
+  - - 78.6459
+    - 25.3943
+  - - 78.6448
+    - 25.3865
+  - - 78.6433
+    - 25.3762
+  - - 78.6435
+    - 25.3676
+  - - 78.6418
+    - 25.3555
+  - - 78.6411
+    - 25.3494
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_jhansi__mauranipur_highway
+  name: Jhansi–Mauranipur Highway
+  type: Highway corridor (OSM)
+  spine:
+  - - 78.7034
+    - 25.3917
+  - - 78.6885
+    - 25.4
+  - - 78.6787
+    - 25.4081
+  - - 78.6622
+    - 25.4144
+  - - 78.65
+    - 25.4175
+  - - 78.6432
+    - 25.4285
+  - - 78.6383
+    - 25.4414
+  - - 78.6478
+    - 25.4649
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.

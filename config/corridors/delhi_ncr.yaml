@@ -1,0 +1,203 @@
+city: delhi_ncr
+sources:
+  anarock: https://websitemedia.anarock.com/media/NCR_Q1_2026_Residential_Market_Viewpoints_fdadfa9e4a.pdf
+  anarock_dwarka: https://websitemedia.anarock.com/media/Dwarka_Expressway_Micro_Market_Report_f0a36b2d33.pdf
+  theprint: https://theprint.in/ani-press-releases/connectivity-push-fuels-rise-of-high-potential-micro-markets-across-ncr/2944136/
+  osm: OpenStreetMap contributors, ODbL (road geometry and place anchors)
+corridors:
+- id: dwarka_expressway
+  name: Dwarka Expressway
+  type: Gurugram, emerging premium
+  spine:
+  - - 77.0517
+    - 28.5523
+  - - 77.0357
+    - 28.5351
+  - - 77.0221
+    - 28.5173
+  - - 77.0095
+    - 28.503
+  - - 76.9955
+    - 28.4894
+  - - 76.9738
+    - 28.4693
+  - - 76.9622
+    - 28.4524
+  - - 76.9699
+    - 28.4173
+  half_width_km: 1.8
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Dwarka Expressway
+    quoted rent 2 BHK Rs 25,000 to 37,000, about Rs 14,000/sq ft, +4% on the quarter;
+    the corridor took 27% of 2025 NCR launches (Cushman and Wakefield via press release).'
+- id: golf_course_ext
+  name: Golf Course Extension Road and SPR belt
+  type: Gurugram, premium
+  spine:
+  - - 77.0246
+    - 28.4007
+  - - 77.0443
+    - 28.4013
+  - - 77.0542
+    - 28.4048
+  - - 77.0662
+    - 28.4092
+  - - 77.0795
+    - 28.4141
+  - - 77.0914
+    - 28.4172
+  - - 77.1081
+    - 28.421
+  - - 77.1179
+    - 28.4296
+  half_width_km: 1.8
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Golf Course
+    Extension and Southern Peripheral Road listed in the Gurugram zone; New Gurugram
+    quoted rent 2 BHK Rs 22,000 to 35,000, about Rs 13,300/sq ft, +4% on the quarter.'
+- id: sohna_road
+  name: Sohna Road
+  type: Gurugram, mid-market
+  spine:
+  - - 77.0331
+    - 28.4454
+  - - 77.0384
+    - 28.424
+  - - 77.04
+    - 28.4183
+  - - 77.0425
+    - 28.4095
+  - - 77.045
+    - 28.4007
+  - - 77.0479
+    - 28.3924
+  - - 77.0529
+    - 28.3849
+  half_width_km: 1.6
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Sohna Road
+    and Sohna listed in the Gurugram zone (62% of NCR launches in the quarter).'
+- id: noida_expressway
+  name: Noida–Greater Noida Expressway
+  type: Noida, IT-office belt
+  spine:
+  - - 77.4887
+    - 28.4498
+  - - 77.4608
+    - 28.4628
+  - - 77.4394
+    - 28.4804
+  - - 77.4191
+    - 28.4952
+  - - 77.391
+    - 28.5068
+  - - 77.3717
+    - 28.5233
+  - - 77.3541
+    - 28.5349
+  - - 77.33
+    - 28.5523
+  half_width_km: 1.8
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Noida Expressway
+    and Sector 150 named; Sector 150 quoted rent 2 BHK Rs 23,000 to 35,000, about
+    Rs 14,600/sq ft, +2% on the quarter.'
+- id: yamuna_expressway
+  name: Yamuna Expressway (Greater Noida)
+  type: Greater Noida, airport-linked
+  spine:
+  - - 77.5053
+    - 28.4372
+  - - 77.5156
+    - 28.4162
+  - - 77.5257
+    - 28.3969
+  - - 77.5319
+    - 28.3847
+  - - 77.5385
+    - 28.3635
+  - - 77.5441
+    - 28.3457
+  - - 77.5506
+    - 28.3247
+  - - 77.5573
+    - 28.3029
+  half_width_km: 2.0
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Yamuna Expressway
+    listed in the Greater Noida zone (17% of launches, 19% of sales).'
+- id: mg_gurgaon_nh48
+  name: Delhi–Gurugram Expressway (NH48) and MG Road
+  type: Gurugram, established core
+  spine:
+  - - 77.1357
+    - 28.5714
+  - - 77.1231
+    - 28.5452
+  - - 77.0977
+    - 28.5207
+  - - 77.0946
+    - 28.5054
+  - - 77.0625
+    - 28.4728
+  - - 77.0354
+    - 28.4478
+  - - 77.0091
+    - 28.4344
+  - - 76.9896
+    - 28.4045
+  half_width_km: 1.6
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): MG Road and
+    Golf Course Road named in the Gurugram zone (43% of NCR sales).'
+- id: greater_noida_west
+  name: Greater Noida West
+  type: Greater Noida, large-format housing
+  spine:
+  - - 77.429
+    - 28.596
+  - - 77.4254
+    - 28.6105
+  - - 77.4234
+    - 28.619
+  - - 77.42
+    - 28.63
+  half_width_km: 2.0
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Greater Noida
+    West quoted rent 2 BHK Rs 19,000 to 26,000, about Rs 10,000/sq ft, +3% on the
+    quarter. Spine through the Gaur City anchors in OpenStreetMap (approximate).'
+- id: ghaziabad_nh24
+  name: Ghaziabad east (Vaishali, Vasundhara, Siddharth Vihar, NH-24)
+  type: Ghaziabad, established
+  spine:
+  - - 77.3347
+    - 28.6472
+  - - 77.3733
+    - 28.662
+  - - 77.4113
+    - 28.6405
+  half_width_km: 2.0
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Indirapuram,
+    Vasundhara, Vaishali, Siddharth Vihar and NH-24 named in the Ghaziabad zone; NH-24
+    quoted rent 2 BHK Rs 15,000 to 20,500, about Rs 7,000/sq ft, +2%. Spine through
+    OpenStreetMap place anchors (approximate).'
+- id: raj_nagar_ext
+  name: Raj Nagar Extension
+  type: Ghaziabad, mid-market
+  spine:
+  - - 77.433
+    - 28.678
+  - - 77.44
+    - 28.69
+  - - 77.447
+    - 28.7
+  half_width_km: 2.0
+  public: 'Anarock, NCR Q1 2026 Residential Market Viewpoints (zonal): Raj Nagar Extension
+    quoted rent 2 BHK Rs 16,000 to 23,000, about Rs 6,750/sq ft, +4% on the quarter.
+    Spine drawn from the general location (approximate; no OpenStreetMap place anchor).'
+- id: knowledge_park
+  name: Knowledge Park and Pari Chowk (Greater Noida)
+  type: Greater Noida, education and office
+  spine:
+  - - 77.4814
+    - 28.4785
+  - - 77.503
+    - 28.464
+  half_width_km: 2.0
+  public: Knowledge Park corridor named for growing office and educational activity
+    (ANI/NewsVoir press release, Dec 2025; promotional). Pari Chowk listed in the
+    Greater Noida zone by Anarock. Spine through the Knowledge Park III anchor (approximate).

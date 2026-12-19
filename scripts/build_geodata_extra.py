@@ -22,6 +22,10 @@ def get(name):
 
 def read_points(name, p):
     spec = REG["layers"][name]
+    if name == "GatiShakti_Industrial_Parks":   # footprints (centroids) plus point records that have no footprint within 500 m
+        fp = gpd.read_parquet(p); fp["geometry"] = fp.geometry.representative_point(); q = CACHE / spec["file2"]
+        if not q.exists(): import urllib.request; q.write_bytes(urllib.request.urlopen(spec["url2"], timeout=600).read())
+        pt = gpd.read_parquet(q); f_utm, p_utm = fp.to_crs(32644), pt.to_crs(32644); near = p_utm.geometry.apply(lambda g: f_utm.geometry.distance(g).min() < 500); return gpd.GeoDataFrame(__import__("pandas").concat([fp, pt[~near.values]]), crs=4326)
     if p.suffix == ".zip":
         d = CACHE / "ov" / p.stem; d.mkdir(parents=True, exist_ok=True)
         if not (d / spec["member"]).exists(): zipfile.ZipFile(p).extractall(d)
@@ -51,7 +55,7 @@ def flood_points(p, box, xy):
 
 def build_points(cities, prov):
     for name, spec in REG["layers"].items():
-        if spec["kind"] not in ("points", "tiles", "raster_points") or "member" not in spec and spec.get("layer_id") in ("banks", "lakes"): continue
+        if spec.get("builder") or spec["kind"] not in ("points", "tiles", "raster_points") or "member" not in spec and spec.get("layer_id") in ("banks", "lakes"): continue
         if spec["layer_id"] in ("banks", "lakes"): continue
         p, h = get(name)
         if p is None: continue
@@ -75,6 +79,9 @@ def build_points(cities, prov):
                 elif name == "Police_Stations_BPRD":
                     for r in s.itertuples(): x, y = xy(r.geometry.x, r.geometry.y); items.append([x, y, txt(r.ps).title(), txt(r.district).title()[:24]])
                     extra = "2019 list; only a handful of stations carry coordinates precise to a block."
+                elif name == "GatiShakti_Industrial_Parks":
+                    for r in s.itertuples(): x, y = xy(r.geometry.x, r.geometry.y); items.append([x, y, txt(r.park_name).title()[:44] or "Industrial park", txt(r.park_type)[:24]])
+                    extra = "Parks and estates from the GatiShakti inventory; type shown. Completeness and operating status not verified."
                 elif name == "HOT_Education_Facilities":
                     for r in s.itertuples(): x, y = xy(r.geometry.x if r.geometry.geom_type == "Point" else r.geometry.centroid.x, r.geometry.y if r.geometry.geom_type == "Point" else r.geometry.centroid.y); items.append([x, y, txt(r.name)[:44] or txt(r.amenity), txt(r.amenity)[:20]])
                 elif name == "GSDL_Localities":

@@ -22,9 +22,10 @@ def test_wards_are_complete_and_inside_the_city(city):
 
 
 def test_slums_only_where_a_source_exists():
-    have = {p.parent.name for p in ROOT.glob("web/data/*/slums.json")}; assert have == SLUM_CITIES
+    have = {p.parent.name for p in ROOT.glob("web/data/*/slums.json")}; assert have == SLUM_CITIES | {"pune"}   # Pune: thin OSM-tagged layer only
     for c in have:
-        d = json.load(open(ROOT / f"web/data/{c}/slums.json")); assert d["source"] and d["licence"] and len(d["slums"]) > 100
+        d = json.load(open(ROOT / f"web/data/{c}/slums.json")); assert d["source"] and d["licence"] and len(d["slums"]) > (0 if c == "pune" else 100)
+        if c == "pune": assert d["licence"] == "ODbL-1.0" and d["share_alike"] and "lower bound" in d["source"]
         assert all(s["r"] for s in d["slums"]) and all((s.get("a") or 1) > 0 for s in d["slums"])
 
 

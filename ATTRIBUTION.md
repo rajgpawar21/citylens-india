@@ -21,9 +21,11 @@ Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata)
 | Flood_Delhi_2023 | Earth Observatory of Singapore, Remote Sensing Lab (EOS-RS) via HDX | CC BY (contains modified Copernicus Sentinel data) | no | delhi_ncr | no |
 | GHSL_Built_Up_District | European Commission JRC (GHS-BUILT-S R2023A) aggregated by India Geodata | EC reuse (CC BY 4.0 equivalent) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | GSDL_Localities | Geo-Spatial Delhi Limited (Government of NCT of Delhi) | CC0-1.0 (compilation); original agency terms apply | no | delhi_ncr | no |
+| GatiShakti_Industrial_Parks | PM GatiShakti via Indian Open Maps | Source terms (Indian Open Maps, original provider terms) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | HOT_Education_Facilities | Humanitarian OpenStreetMap Team, OpenStreetMap contributors | ODbL-1.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | IMD_Flood_Inventory | HydroSense Lab, IIT Delhi (Saharia et al.) | CC-BY-4.0 | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Nightlights_District_Panel | Earth Observation Group (VIIRS) aggregated by India Geodata; DataMeet Census 2011 districts | MIT (aggregation); CC-BY-4.0 (EOG VIIRS); CC-BY-2.5-IN (DataMeet districts) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| OSM_Informal_Settlements | OpenStreetMap contributors (Geofabrik extracts) | ODbL-1.0 | yes | pune, prayagraj, jhansi | yes |
 | Ookla_District_Speeds | Ookla via India Geodata (district medians) | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Ookla_Fixed_Tiles | Ookla Speedtest Global Performance Maps (via AWS), cleaned by India Geodata | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Ookla_Mobile_Tiles | Ookla Speedtest Global Performance Maps (via AWS), cleaned by India Geodata | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
@@ -60,9 +62,11 @@ Required credit text for each layer (shown in the viewer next to the layer). Lay
 - **Flood_Delhi_2023** (open): Flood map: EOS-RS (CC BY); contains modified Copernicus Sentinel data processed by ESA; preliminary v0.9, likely flooding not surveyed extent
 - **GHSL_Built_Up_District** (open): Built-up surface: European Union, JRC GHS-BUILT-S R2023A (Pesaresi and Politis 2023), district sums by India Geodata
 - **GSDL_Localities** (open): Delhi localities: GSDL via India Geodata
+- **GatiShakti_Industrial_Parks** (open): Industrial parks: PM GatiShakti via Indian Open Maps and India Geodata; original provider terms apply
 - **HOT_Education_Facilities** (share_alike): Education facilities: © OpenStreetMap contributors (ODbL) via HOT and India Geodata
 - **IMD_Flood_Inventory** (open): Flood events 2014-2016 by district: India Flood Inventory, HydroSense Lab IIT Delhi, CC BY 4.0
 - **Nightlights_District_Panel** (open): Nightlights: Earth Observation Group, Payne Institute, Colorado School of Mines (CC BY 4.0), district panel by India Geodata, DataMeet districts (CC BY 2.5 India)
+- **OSM_Informal_Settlements** (share_alike): Informal settlements: © OpenStreetMap contributors (ODbL); polygons tagged informal=yes or residential=slum, a lower bound, not an official slum list
 - **Ookla_District_Speeds** (noncommercial): Speedtest® by Ookla®, Q3 2026, CC BY-NC-SA 4.0; district medians by India Geodata
 - **Ookla_Fixed_Tiles** (noncommercial): Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata
 - **Ookla_Mobile_Tiles** (noncommercial): Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata
@@ -132,5 +136,6 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 | R26 | 99acres Pune rent listings (senhorinfinito/rental_price_analysis Data/train.csv) | unlicensed_scraped |
 | R27 | KONU Hyderabad sale and rent listings (NoBroker MagicBricks SquareYards 99acres) | unlicensed_scraped |
 | R28 | Bengaluru renter copilot and rent radar (VijayAdithyaBK and rajveer-2004) | unlicensed_scraped |
+| R29 | Hyderabad NoBroker rent listings (azeem110201/House-Rent-Dataset hyd_v2.csv) | unlicensed_scraped |
 
 Tiers `copyright_research` and `unlicensed_scraped` are restricted; see `config/release_policy.json` and `docs/RENT_LAYER.md`.
