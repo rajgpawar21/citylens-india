@@ -37,6 +37,17 @@ def parse_rss(xml_text):
     return out
 
 
+def is_noise(title):
+    n = norm(title); return any(k in n for k in CFG.get("noise", []))
+
+
+def similar(a, b):
+    A, B = set(norm(a).split()), set(norm(b).split()); return len(A & B) / max(1, len(A | B)) >= 0.6
+
+
+AMBIG = {"srinagar", "jaipur", "kanpur", "ahmedabad", "aurangabad"}   # place names that are also famous elsewhere: need the city named too
+
+
 def classify(title):
     """Best topic by weight among keyword hits; risk topic is reported separately so a positive topic is still found."""
     n = " " + norm(title) + " "; hits = {}
@@ -52,6 +63,18 @@ def classify(title):
     return topic, w
 
 
+BIG = {"delhi", "mumbai", "kanpur", "gwalior", "lucknow", "varanasi", "agra", "bhopal", "nagpur", "chennai", "kolkata", "jaipur", "patna", "dehradun"}
+
+
+def city_terms(city):
+    return [norm(q) for q in CFG["cities"][city]["q"]]
+
+
+def mentions_city(title, city):
+    n = " " + norm(title) + " "
+    return any(" " + t + " " in n for t in city_terms(city))
+
+
 def gazetteer(city):
     """Names of places on the map: rent areas, corridors, SEZ / park / station points. -> list of (norm name, display, kind, x, y)."""
     d = ROOT / "web/data" / city; g = {}
@@ -65,7 +88,7 @@ def gazetteer(city):
     if (d / "corridors.json").exists():
         for c in json.loads((d / "corridors.json").read_text()).get("corridors", []):
             sp = c.get("spine") or []; mid = sp[len(sp) // 2] if sp else (None, None)
-            add(c["name"], "corridor", mid[0], mid[1]); [add(p, "corridor", mid[0], mid[1], 6) for p in re.split(r"[–/-]", c["name"]) if len(p.strip()) > 5]
+            add(c["name"], "corridor", mid[0], mid[1]); [add(p.strip(" ()"), "corridor", mid[0], mid[1], 6) for p in re.split(r"[–/-]", c["name"]) if len(norm(p)) > 5 and norm(p) not in BIG]
     return g
 
 
@@ -92,8 +115,15 @@ def build(items_by_city, today, prev=None):
             seen.add(key)
             if (today - dt.date.fromisoformat(it["date"])).days > keep: continue
             topic, w = classify(it["title"])
-            if not topic: continue
-            items.append({"title": it["title"], "url": it["url"], "source": it["source"], "date": it["date"], "topic": topic, "weight": w, "places": place(it["title"], gaz)})
+            if not topic or is_noise(it["title"]): continue
+            if any(similar(it["title"], j["title"]) for j in items): continue   # same story from another outlet
+            places = place(it["title"], gaz)
+            # relevance gate: the headline must name the city (or its metro authority) or a place on this city's map;
+            # a bare area name that is also a famous other place (e.g. Srinagar) only counts together with the city name
+            if not mentions_city(it["title"], city): places = [p for p in places if norm(p["name"]) not in AMBIG]
+            if not mentions_city(it["title"], city) and not [p for p in places if p["kind"] == "corridor" or len(norm(p["name"])) >= 8]: continue
+            if not mentions_city(it["title"], city): places = [p for p in places if p["kind"] == "corridor" or len(norm(p["name"])) >= 8]
+            items.append({"title": it["title"], "url": it["url"], "source": it["source"], "date": it["date"], "topic": topic, "weight": w, "places": places})
         items.sort(key=lambda i: (i["date"], abs(i["weight"])), reverse=True); items = items[: CFG["max_items_per_city"]]
         acc = {}
         for i in items:

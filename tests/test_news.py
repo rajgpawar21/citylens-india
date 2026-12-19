@@ -40,3 +40,21 @@ def test_digest_ranks_by_impact_and_window(tmp_path):
     assert rows[0]["impact"] > rows[1]["impact"]
     sub, md, hh = nd.render(rows, mv, today, 14)
     assert "Hinjewadi" in md and "<ol>" in hh and "Wagholi" in hh
+
+
+def test_relevance_gate_drops_other_cities_and_national_items():
+    import datetime as dt
+    t = dt.date(2026, 12, 19); mk = lambda title: {"title": title, "url": "u", "source": "s", "date": "2026-12-18"}
+    pool = [mk("Siemens leases 2.44 lakh sq ft for GCC in Pune"), mk("GCCs to sustain India office demand in 2027"), mk("Leh airport new terminal opened"), mk("Hyderabad Metro secures loan")]
+    res = bn.build({"hyderabad": pool, "pune": pool, "prayagraj": pool}, t)["cities"]
+    assert [i["title"] for i in res["hyderabad"]["items"]] == ["Hyderabad Metro secures loan"]
+    assert [i["title"] for i in res["pune"]["items"]] == ["Siemens leases 2.44 lakh sq ft for GCC in Pune"]
+    assert not res["prayagraj"]["items"]
+
+
+def test_noise_dupes_and_ambiguous_names():
+    import datetime as dt
+    t = dt.date(2026, 12, 19); mk = lambda title: {"title": title, "url": "u", "source": "s", "date": "2026-12-18"}
+    res = bn.build({"pune": [mk("Pune Metro ticketing outage crowds stations"), mk("MahaMetro surveys metro link from Kalyani Nagar to Pune airport"), mk("MahaMetro surveys 3KM metro link from Kalyani Nagar to Pune Airport"), mk("Pune IT park near Hinjewadi expands")]}, t)["cities"]["pune"]
+    assert len(res["items"]) == 2 and not any("outage" in i["title"] for i in res["items"])
+    assert bn.is_noise("Metro services briefly affected after person enters tracks")
