@@ -14,3 +14,12 @@ The **News** button opens current development headlines for the open city and a 
 **Operations.** `web/data/news.json` ships empty until the first run. The workflow commits it to `main` (if branch protection refuses the bot, it still publishes the site) and republishes the explorer. If most feeds fail the previous file is kept. Feed terms are the publishers' and Google's; the repo stores headlines and links only.
 
 **Not tested here.** The sandbox cannot reach news hosts, so the live fetch has not been run. The parser, classifier, placement and index are tested on a fixture (`tests/fixtures/news_pune.xml`, invented headlines used only in tests).
+
+## Fortnightly email digest
+
+`.github/workflows/news-digest.yml` runs every Monday 09:00 IST and proceeds on even ISO weeks (about every 14 days); you can also run it by hand and limit it to some cities. It ranks the last 14 days of items by impact (topic weight x recency, a little extra when the item is placed on a known area) and adds the top catalyst areas per city.
+
+- **No setup:** it opens a GitHub issue with the digest. Watch the repo (Watch > Custom > Issues) and GitHub emails you each one.
+- **Own inbox, HTML email:** add repo secrets `MAIL_HOST`, `MAIL_PORT` (465 or 587), `MAIL_USER`, `MAIL_PASS` (an app password), `MAIL_TO` (comma-separated), optionally `MAIL_FROM`. The same run then sends it by SMTP.
+
+Not run live from the sandbox; the ranking and rendering are unit-tested. Depends on `news.json` being populated by the daily job.

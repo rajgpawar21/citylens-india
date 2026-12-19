@@ -29,3 +29,14 @@ def test_shipped_news_file_valid():
     assert set(d["cities"]) == set(bn.CFG["cities"])
     for c in d["cities"].values():
         for i in c["items"]: assert i["url"].startswith("http") and set(i) >= {"title", "url", "source", "date", "topic"}
+
+
+def test_digest_ranks_by_impact_and_window(tmp_path):
+    import datetime as dt, news_digest as nd
+    today = dt.date(2026, 12, 19)
+    data = bn.build({"pune": bn.parse_rss((ROOT / "tests/fixtures/news_pune.xml").read_text())}, today)
+    rows, mv = nd.rank(data, today, days=14)
+    assert [r["topic"] for r in rows][0] == "it_hub" and len(rows) == 2      # the September metro item is outside the window
+    assert rows[0]["impact"] > rows[1]["impact"]
+    sub, md, hh = nd.render(rows, mv, today, 14)
+    assert "Hinjewadi" in md and "<ol>" in hh and "Wagholi" in hh

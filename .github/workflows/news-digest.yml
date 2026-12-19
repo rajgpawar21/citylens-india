@@ -1,0 +1,47 @@
+name: Fortnightly news digest
+
+# Two delivery routes:
+#  1. Always: opens a GitHub issue with the ranked digest; anyone watching the repo gets it by email (no secrets needed).
+#  2. Optional: if repo secrets MAIL_HOST, MAIL_PORT, MAIL_USER, MAIL_PASS, MAIL_TO are set, also sends an HTML email by SMTP.
+# Cron cannot say "every 14 days", so it fires every Monday and only proceeds on even ISO weeks (or when run by hand).
+on:
+  schedule: [{ cron: "30 3 * * 1" }]   # Monday 09:00 IST, after the daily news job
+  workflow_dispatch:
+    inputs:
+      cities: { description: "Comma-separated city keys to include (blank = all)", required: false, default: "" }
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Even ISO week only (unless manual)
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ $(( 10#$(date +%V) % 2 )) -ne 0 ]; then echo "run=no" >> "$GITHUB_OUTPUT"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Build digest
+        if: steps.gate.outputs.run == 'yes'
+        id: build
+        run: |
+          cd scripts && SUBJECT=$(python news_digest.py --out-dir ../digest --cities "${{ github.event.inputs.cities }}") && cd ..
+          echo "subject=$SUBJECT" >> "$GITHUB_OUTPUT"
+      - name: Open issue (email via GitHub notifications)
+        if: steps.gate.outputs.run == 'yes'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh issue create --title "${{ steps.build.outputs.subject }}" --body-file digest/digest.md --label news-digest || gh issue create --title "${{ steps.build.outputs.subject }}" --body-file digest/digest.md
+      - name: Send SMTP email (optional)
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python scripts/send_digest.py "${{ steps.build.outputs.subject }}" digest/digest.md digest/digest.html
