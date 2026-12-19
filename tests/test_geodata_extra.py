@@ -59,3 +59,11 @@ def test_overture_credit_present_in_attribution():
 def test_coverage_doc_is_current():
     r = subprocess.run(["python3", "scripts/build_coverage.py", "--check"], cwd=ROOT)
     assert r.returncode == 0, "run python scripts/build_coverage.py"
+
+
+def test_osm_corridors_are_labelled_and_bounded():
+    import numpy as np
+    for c in ("delhi_ncr", "prayagraj", "jhansi"):
+        d = json.load(open(ROOT / f"web/data/{c}/corridors.json")); v = sum(json.load(open(ROOT / f"web/data/{c}/cells.json"))["valid"])
+        assert d["corridors"] and all(k["type"] == "Highway corridor (OSM)" and "not a market-growth" in k["public"] for k in d["corridors"]), c
+        assert all(3 <= len(k["cells"]) <= 0.25 * v for k in d["corridors"]), c

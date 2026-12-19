@@ -16,6 +16,7 @@
     "education": "Schools and colleges",
     "hospitals": "Hospitals",
     "hubs": "Curated job hubs",
+    "industrial": "Industrial parks and estates (GatiShakti)",
     "lakes": "Lakes (India-WRIS, 2 ha+)",
     "malls": "Malls",
     "nightlife": "Bars and pubs",
@@ -45,7 +46,7 @@
    "wards": true
   },
   "delhi_ncr": {
-   "corridors": false,
+   "corridors": true,
    "listings": true,
    "metro": true,
    "model": true,
@@ -60,6 +61,7 @@
     "education": "Schools and colleges",
     "flood2023": "Delhi flooding, 12 Jul 2023 (Sentinel-1)",
     "hospitals": "Hospitals",
+    "industrial": "Industrial parks and estates (GatiShakti)",
     "lakes": "Lakes (India-WRIS, 2 ha+)",
     "localities": "Delhi localities",
     "malls": "Malls",
@@ -102,6 +104,7 @@
     "edu_hot": "Schools and colleges (HOT OSM)",
     "education": "Schools and colleges",
     "hospitals": "Hospitals",
+    "industrial": "Industrial parks and estates (GatiShakti)",
     "lakes": "Lakes (India-WRIS, 2 ha+)",
     "malls": "Malls",
     "nightlife": "Bars and pubs",
@@ -129,7 +132,7 @@
    "wards": true
   },
   "jhansi": {
-   "corridors": false,
+   "corridors": true,
    "listings": false,
    "metro": false,
    "model": false,
@@ -143,6 +146,7 @@
     "edu_hot": "Schools and colleges (HOT OSM)",
     "education": "Schools and colleges",
     "hospitals": "Hospitals",
+    "industrial": "Industrial parks and estates (GatiShakti)",
     "lakes": "Lakes (India-WRIS, 2 ha+)",
     "malls": "Malls",
     "nightlife": "Bars and pubs",
@@ -165,7 +169,7 @@
    "wards": true
   },
   "prayagraj": {
-   "corridors": false,
+   "corridors": true,
    "listings": false,
    "metro": false,
    "model": false,
@@ -179,6 +183,7 @@
     "edu_hot": "Schools and colleges (HOT OSM)",
     "education": "Schools and colleges",
     "hospitals": "Hospitals",
+    "industrial": "Industrial parks and estates (GatiShakti)",
     "lakes": "Lakes (India-WRIS, 2 ha+)",
     "malls": "Malls",
     "nightlife": "Bars and pubs",
@@ -215,6 +220,7 @@
     "edu_hot": "Schools and colleges (HOT OSM)",
     "education": "Schools and colleges",
     "hospitals": "Hospitals",
+    "industrial": "Industrial parks and estates (GatiShakti)",
     "lakes": "Lakes (India-WRIS, 2 ha+)",
     "malls": "Malls",
     "nightlife": "Bars and pubs",
@@ -237,7 +243,7 @@
     2025,
     2026
    ],
-   "slums": false,
+   "slums": true,
    "societies": 0,
    "wards": true
   }

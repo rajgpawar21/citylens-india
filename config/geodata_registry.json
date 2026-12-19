@@ -714,6 +714,50 @@
     "prayagraj",
     "jhansi"
    ]
+  },
+  "OSM_Informal_Settlements": {
+   "kind": "slums",
+   "builder": "osm",
+   "file": "data/<city>-latest.osm.pbf",
+   "url": "https://download.geofabrik.de/asia/india.html",
+   "publisher": "OpenStreetMap contributors (Geofabrik extracts)",
+   "origin": "https://www.openstreetmap.org/copyright",
+   "licence": "ODbL-1.0",
+   "tier": "share_alike",
+   "share_alike": true,
+   "attribution": "Informal settlements: \u00a9 OpenStreetMap contributors (ODbL); polygons tagged informal=yes or residential=slum, a lower bound, not an official slum list",
+   "terms_verified": true,
+   "cities": [
+    "pune",
+    "prayagraj",
+    "jhansi"
+   ]
+  },
+  "GatiShakti_Industrial_Parks": {
+   "kind": "points",
+   "layer_id": "industrial",
+   "label": "Industrial parks and estates (GatiShakti)",
+   "group": "Jobs",
+   "color": "#d68c45",
+   "file": "ind_parks_fp.parquet",
+   "file2": "ind_parks_pts.parquet",
+   "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/india-industrial-parks-2026-12/cleaned-park-footprints.parquet",
+   "url2": "https://github.com/yashveeeeeeer/india-geodata/releases/download/india-industrial-parks-2026-12/cleaned-park-points.parquet",
+   "publisher": "PM GatiShakti via Indian Open Maps",
+   "origin": "https://github.com/ramSeraph/indianopenmaps/blob/main/DATA_LICENSE.md",
+   "licence": "Source terms (Indian Open Maps, original provider terms)",
+   "tier": "open",
+   "share_alike": false,
+   "attribution": "Industrial parks: PM GatiShakti via Indian Open Maps and India Geodata; original provider terms apply",
+   "terms_verified": false,
+   "cities": [
+    "pune",
+    "bengaluru",
+    "hyderabad",
+    "delhi_ncr",
+    "prayagraj",
+    "jhansi"
+   ]
   }
  },
  "not_used": {

@@ -42,7 +42,7 @@ if __name__ == "__main__":
     for city in sys.argv[1:] or CITIES:
         box = city_box(city); out_dir = ROOT / f"web/data/{city}"
         for name, spec in REG["layers"].items():
-            if city not in spec["cities"]: continue
+            if city not in spec["cities"] or spec.get("builder"): continue
             if name not in cache:
                 p, h = fetch(name); cache[name] = load(name, p); prov[name] = {"file": spec["file"], "sha256": h, "rows": int(len(cache[name]))}
             g = cache[name]; g = g.cx[box[0]:box[2], box[1]:box[3]]

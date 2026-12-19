@@ -1,0 +1,140 @@
+city: delhi_ncr
+generated: scripts/build_osm_extra.py from OpenStreetMap named motorway and trunk
+  roads
+sources:
+  osm: OpenStreetMap contributors, ODbL
+corridors:
+- id: osm_delhi__meerut_expressway
+  name: Delhi–Meerut Expressway
+  type: Highway corridor (OSM)
+  spine:
+  - - 77.2673
+    - 28.6031
+  - - 77.3222
+    - 28.6288
+  - - 77.3734
+    - 28.6322
+  - - 77.4083
+    - 28.6403
+  - - 77.4702
+    - 28.6503
+  - - 77.5062
+    - 28.6816
+  - - 77.5336
+    - 28.71
+  - - 77.5632
+    - 28.7388
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_yamuna_expressway
+  name: Yamuna Expressway
+  type: Highway corridor (OSM)
+  spine:
+  - - 77.5053
+    - 28.4372
+  - - 77.5156
+    - 28.4162
+  - - 77.5257
+    - 28.3969
+  - - 77.5319
+    - 28.3847
+  - - 77.5385
+    - 28.3635
+  - - 77.5441
+    - 28.3457
+  - - 77.5506
+    - 28.3247
+  - - 77.5573
+    - 28.3029
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_dndkmp_expressway
+  name: DND–KMP Expressway
+  type: Highway corridor (OSM)
+  spine:
+  - - 77.3351
+    - 28.3053
+  - - 77.3401
+    - 28.3584
+  - - 77.3361
+    - 28.3961
+  - - 77.3278
+    - 28.4267
+  - - 77.3191
+    - 28.455
+  - - 77.3162
+    - 28.4952
+  - - 77.3064
+    - 28.5258
+  - - 77.2859
+    - 28.572
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_grand_trunk_road
+  name: Grand Trunk Road (GT Karnal Road)
+  type: Highway corridor (OSM)
+  spine:
+  - - 77.558
+    - 28.5702
+  - - 77.5035
+    - 28.6021
+  - - 77.4529
+    - 28.6421
+  - - 77.4152
+    - 28.6717
+  - - 77.1437
+    - 28.7809
+  - - 77.1267
+    - 28.8463
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_gurgaon_rewari_narnaul_singh
+  name: Gurugram–Manesar–Rewari road
+  type: Highway corridor (OSM)
+  spine:
+  - - 77.0066
+    - 28.4517
+  - - 76.9814
+    - 28.4417
+  - - 76.9603
+    - 28.4295
+  - - 76.939
+    - 28.4256
+  - - 76.916
+    - 28.4212
+  - - 76.8973
+    - 28.4136
+  - - 76.8731
+    - 28.3995
+  - - 76.8524
+    - 28.388
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_delhidehradun_expressway
+  name: Delhi–Dehradun Expressway
+  type: Highway corridor (OSM)
+  spine:
+  - - 77.2713
+    - 28.6309
+  - - 77.2562
+    - 28.6658
+  - - 77.255
+    - 28.696
+  - - 77.2611
+    - 28.7406
+  - - 77.2793
+    - 28.7673
+  - - 77.2739
+    - 28.8089
+  - - 77.2675
+    - 28.8311
+  - - 77.2505
+    - 28.8745
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.

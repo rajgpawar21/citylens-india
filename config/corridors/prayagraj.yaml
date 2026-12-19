@@ -1,0 +1,128 @@
+city: prayagraj
+generated: scripts/build_osm_extra.py from OpenStreetMap named motorway and trunk
+  roads
+sources:
+  osm: OpenStreetMap contributors, ODbL
+corridors:
+- id: osm_ganga_expressway
+  name: Ganga Expressway
+  type: Highway corridor (OSM)
+  spine:
+  - - 81.8176
+    - 25.5814
+  - - 81.811
+    - 25.5838
+  - - 81.788
+    - 25.6085
+  - - 81.7787
+    - 25.6161
+  - - 81.776
+    - 25.6194
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_nh30
+  name: NH30 (Lucknow–Rewa)
+  type: Highway corridor (OSM)
+  spine:
+  - - 81.7639
+    - 25.5527
+  - - 81.8495
+    - 25.5293
+  - - 81.8615
+    - 25.4942
+  - - 81.8624
+    - 25.4634
+  - - 81.8625
+    - 25.4365
+  - - 81.8404
+    - 25.3916
+  - - 81.8369
+    - 25.362
+  - - 81.828
+    - 25.3293
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_nh35
+  name: NH35
+  type: Highway corridor (OSM)
+  spine:
+  - - 81.7615
+    - 25.2781
+  - - 81.7924
+    - 25.2831
+  - - 81.8039
+    - 25.2893
+  - - 81.9294
+    - 25.3108
+  - - 81.959
+    - 25.2867
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_rewa_road
+  name: Rewa Road
+  type: Highway corridor (OSM)
+  spine:
+  - - 81.8405
+    - 25.396
+  - - 81.8402
+    - 25.378
+  - - 81.8353
+    - 25.3586
+  - - 81.8307
+    - 25.3452
+  - - 81.8282
+    - 25.3307
+  - - 81.8165
+    - 25.3091
+  - - 81.8066
+    - 25.2955
+  - - 81.798
+    - 25.2826
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_mirzapur_road
+  name: Mirzapur Road
+  type: Highway corridor (OSM)
+  spine:
+  - - 81.8645
+    - 25.4086
+  - - 81.8642
+    - 25.3935
+  - - 81.8699
+    - 25.3818
+  - - 81.8774
+    - 25.3695
+  - - 81.8873
+    - 25.3548
+  - - 81.8949
+    - 25.3465
+  - - 81.9041
+    - 25.3346
+  - - 81.9149
+    - 25.3218
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.
+- id: osm_grand_trunk_road
+  name: Grand Trunk Road
+  type: Highway corridor (OSM)
+  spine:
+  - - 82.005
+    - 25.4221
+  - - 81.8361
+    - 25.4371
+  - - 81.8089
+    - 25.4404
+  - - 81.754
+    - 25.449
+  - - 81.7122
+    - 25.4556
+  - - 81.6589
+    - 25.4925
+  half_width_km: 1.5
+  public: Highway corridor drawn from OpenStreetMap road geometry (ODbL). A band along
+    the road, not a market-growth assessment.

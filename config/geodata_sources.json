@@ -161,5 +161,15 @@
  "WorldPop_Building_Change_District": {
   "file": "building_change_series.json",
   "sha256": "6f7f2d01fe68bc8419ee132251be3105a71f69ebd100039d44e05aefddcea006"
+ },
+ "OSM_Informal_Settlements": {
+  "file": "data/pune-latest.osm.pbf (per city extract, Geofabrik)",
+  "sha256": "a1083753e7b2350b33cb498dd01a1ea3a1a4281f035b74758b7f47a7763d2711",
+  "rows": 4
+ },
+ "GatiShakti_Industrial_Parks": {
+  "file": "ind_parks_fp.parquet",
+  "sha256": "8a5bc884bc306569aca4abc6afa4ec5f90f841bce9ae0e461d34b28655304190",
+  "rows": 3999
  }
 }
