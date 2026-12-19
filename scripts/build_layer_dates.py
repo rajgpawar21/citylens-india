@@ -3,7 +3,7 @@ Used by the viewer's Coverage block. Run after rebuilding data, before committin
 import json, subprocess
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; D = ROOT / "web/data"
-FILES = {"rent": ["rent.full.json", "rent.json"], "listings": ["rent_listings.json"], "corridors": ["corridors.json"], "points": ["points.json"], "slums": ["slums.json"], "wards": ["wards.json"], "metro": ["proximity.json"]}
+FILES = {"rent": ["rent.full.json", "rent.json"], "listings": ["rent_listings.json"], "corridors": ["corridors.json"], "points": ["points.json"], "slums": ["slums.json"], "wards": ["wards.json"], "metro": ["proximity.json"], "slum_counts": ["slum_wards.json"]}
 
 
 def last(p):

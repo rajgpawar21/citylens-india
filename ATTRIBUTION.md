@@ -103,7 +103,11 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 - **Building footprints (Microsoft, Google Open Buildings tiles)**: Multi-GB per state or tile. Replaced by the WorldPop district series of building count, surface and volume 2016-2023, which is used in the city context table.
 - **Urban roads, health facilities**: Evaluated: same OpenStreetMap source family as the roads, hospitals and clinics already in the viewer; Overture hospitals and HOT education points were added as independent second sources instead.
 - **SHRUG**: Not present as a file in the aggregator; only referenced in the census README, and its terms are CC BY-NC-SA. Nothing to build from.
-- **Pune ward-wise slum counts (OpenCity, from Pune Municipal Corporation)**: Tabular ward and prabhag counts, area and population of declared slums, published on data.opencity.in; the page states no licence, shows no coordinates and no direct download link, so it is neither a polygon layer nor cleared for reuse. Prayagraj and Jhansi: no open slum polygons or tables found.
+- **Slum polygons for Prayagraj and Jhansi**: No open slum polygons or tables found.
+
+## Other open sources
+
+- **Pune slum counts** (`web/data/pune/slum_wards.json`, inputs in `config/external/pune_slums/`): Pune Municipal Corporation ward-wise, zone (D-25) and prabhag slum tables, via OpenCity.in, licence shown there as Other (Public Domain). Undated; counts only, no coordinates.
 
 ## Price and rent sources
 

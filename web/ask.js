@@ -54,18 +54,20 @@ async function askTable(pl) {
       note: "Cities with fewer than two rent years per area cannot be tested. Same-source repeat measurements would be needed for a clean test." };
   }
   if (pl.table === "extra") {
-    const load = async (k, f) => { const o = [`data/${k}/extra.json`, `data/${k}/restricted/extra.json`], out = {}; for (const u of o) { try { const r = await fetch(u); if (r.ok) Object.assign(out, await r.json()); } catch (e) { /* absent */ } } return out; };
+    const load = async (k, f) => { const o = [`data/${k}/extra.json`, `data/${k}/restricted/extra.json`, `data/${k}/slum_wards.json`], out = {}; for (const u of o) { try { const r = await fetch(u); if (r.ok) Object.assign(out, await r.json()); } catch (e) { /* absent */ } } return out; };
     const cities = pl.city ? [pl.city] : Object.keys(man), all = await Promise.all(cities.map(async (k) => [k, await load(k)])), key = pl.what, rows = [];
     const M = { finance: ["Municipal income and expenditure", [["n", "Urban local body"], ["type", "Type"], ["inc22", "Income 2021-22 (Rs)", "num"], ["exp22", "Expenditure 2021-22 (Rs)", "num"], ["inc23", "Income 2022-23 (Rs)", "num"], ["exp23", "Expenditure 2022-23 (Rs)", "num"]], "inc23"],
       pmay: ["Housing under PMAY-U", [["n", "Urban area"], ["sanctioned", "Houses sanctioned", "num"], ["grounded", "Grounded", "num"], ["completed", "Completed", "num"], ["invest_cr", "Investment (Rs crore)", "num"]], "sanctioned"],
       flood_events: ["Reported flood events, 2014-2016", [["id", "Event"], ["start", "Start"], ["cause", "Main cause"], ["districts", "Districts affected"]], null],
+      slum_wards: ["Slums by ward office (Pune Municipal Corporation)", [["n", "Ward office"], ["pop", "Ward population", "num"], ["slum_pop", "Slum population", "num"], ["slum_share", "Slum share of population %", "num"], ["slums", "Slums", "num"], ["declared", "Declared slums", "num"], ["slum_ha", "Slum area (ha)", "num"], ["structures", "Slum structures", "num"]], "slum_share"],
+      slum_prabhags: ["Slum households by prabhag (Pune Municipal Corporation)", [["n", "Prabhag"], ["office", "Ward office"], ["slum_hh", "Slum households", "num"], ["slum_area", "Slum area (unit not stated)", "num"]], "slum_hh"],
       speeds: ["Internet speeds by district, Q3 2026", [["district", "District"], ["connection", "Connection"], ["down_mbps", "Download Mbps", "num"], ["up_mbps", "Upload Mbps", "num"], ["latency_ms", "Latency ms", "num"], ["tests", "Tests", "num"]], "down_mbps"],
       ac_nightlights: ["Night-light brightness by assembly constituency", [["n", "Constituency"], ["pc", "Parliamentary seat"], ["area_km2", "Area km²", "num"], ["rad_early", "Brightness 2012-14", "num"], ["rad_late", "Brightness 2022-24", "num"], ["growth_pct", "Change %", "num"]], "growth_pct"] }[key];
     const src = {}; for (const [k, d] of all) { for (const r of d[key] || []) rows.push({ city: cn(k), ...r }); Object.assign(src, d.sources || {}); }
     if (!rows.length) return null;
     return { title: M[0] + (pl.city ? ` (${cn(pl.city)})` : ""), subtitle: `${rows.length} rows.`, sort: M[2], dir: -1, filename: "citylens-" + key,
-      cols: [{ key: "city", label: "City" }, ...M[1].map(([k, l, t]) => ({ key: k, label: l, ...(t ? { type: "num", dp: k.includes("mbps") || k.includes("rad") || k.includes("growth") || k.includes("invest") ? 1 : 0 } : {}) }))], rows,
-      note: (src[key] || "") + ". Areas are matched to the city by location, not by name. Boundaries of the body can extend beyond the mapped city." };
+      cols: [{ key: "city", label: "City" }, ...M[1].map(([k, l, t]) => ({ key: k, label: l, ...(t ? { type: "num", dp: k.includes("mbps") || k.includes("rad") || k.includes("growth") || k.includes("invest") || k === "slum_share" || k === "slum_ha" ? 1 : 0 } : {}) }))], rows,
+      note: (src[key] || "") + (key.startsWith("slum_") ? ". Counts by administrative unit as published by the municipal corporation; the file states no year (population is at 2011 Census scale) and no coordinates. Ward systems differ between files, so they are not joined to the map's ward polygons." : ". Areas are matched to the city by location, not by name. Boundaries of the body can extend beyond the mapped city.") };
   }
   if (pl.table === "sources") {
     const rows = [], cities = pl.city ? [pl.city] : Object.keys(man);

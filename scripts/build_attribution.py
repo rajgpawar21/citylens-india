@@ -13,7 +13,7 @@ def render():
     for n, l in sorted(reg["layers"].items()): L.append(f"- **{n}** ({l['tier']}): {l['attribution']}")
     L += ["", "Overture places: credit Overture Maps Foundation and contributors; the Foursquare notice (https://opensource.foursquare.com/places-notice-txt/) travels with redistributed Overture data.", "", "Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards.json` carry the same licence. Reuse of those files must keep it.", "", "### Considered and not used", ""]
     L += [f"- **{k}**: {v}" for k, v in reg["not_used"].items()]
-    L += ["", "## Price and rent sources", "", "| ID | Source | Licence tier |", "|---|---|---|"]
+    L += ["", "## Other open sources", "", "- **Pune slum counts** (`web/data/pune/slum_wards.json`, inputs in `config/external/pune_slums/`): Pune Municipal Corporation ward-wise, zone (D-25) and prabhag slum tables, via OpenCity.in, licence shown there as Other (Public Domain). Undated; counts only, no coordinates.", "", "## Price and rent sources", "", "| ID | Source | Licence tier |", "|---|---|---|"]
     for r in csv.DictReader(open(ROOT / "data/master/sources.csv")): L.append(f"| {r['id']} | {r['source'].replace('|', '/')} | {r['licence_tier']} |")
     L += ["", "Tiers `copyright_research` and `unlicensed_scraped` are restricted; see `config/release_policy.json` and `docs/RENT_LAYER.md`.", ""]
     return "\n".join(L)

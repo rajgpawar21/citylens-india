@@ -1110,6 +1110,64 @@
     "table": "extra",
     "what": "ac_nightlights"
    }
+  },
+  {
+   "id": "table_slum_wards",
+   "kind": "table",
+   "title": "Pune slums by ward office",
+   "blurb": "Slum population, share of population, number of slums and slum area for each Pune Municipal Corporation ward office.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": false,
+   "terms": [
+    "slum population",
+    "slum share",
+    "slums by ward",
+    "ward wise slums",
+    "pune slums",
+    "slum population by ward",
+    "how many slums",
+    "slum households",
+    "slum ward office"
+   ],
+   "examples": [
+    "slum population by ward in pune",
+    "which pune ward has the most slums",
+    "pune slum share by ward"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "slum_wards"
+   }
+  },
+  {
+   "id": "table_slum_prabhags",
+   "kind": "table",
+   "title": "Pune slum households by prabhag",
+   "blurb": "Slum households and slum area for each of Pune's 76 prabhags (older numbering).",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": false,
+   "terms": [
+    "slum households by prabhag",
+    "prabhag slums",
+    "prabhag wise slum"
+   ],
+   "examples": [
+    "slum households by prabhag in pune"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "slum_prabhags"
+   }
   }
  ]
 }

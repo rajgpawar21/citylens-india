@@ -82,3 +82,11 @@ def test_hyderabad_listings_have_sources_and_valid_rows():
     d = json.load(open(ROOT / "web/data/hyderabad/rent_listings.json"))
     assert len(d["rows"]) > 5000 and set(r[6] for r in d["rows"]) <= set(d["sources"])
     assert all(r[2] in (1, 2, 3) and 2000 <= r[3] <= 500000 for r in d["rows"])
+
+
+def test_pune_slum_ward_counts():
+    d = json.load(open(ROOT / "web/data/pune/slum_wards.json"))
+    assert len(d["slum_wards"]) == 14 and len(d["slum_prabhags"]) == 76 and d["slum_zones"]
+    for w in d["slum_wards"]: assert 0 < w["slum_share"] < 100 and w["slum_pop"] < w["pop"], w["n"]
+    tot = sum(w["slum_pop"] for w in d["slum_wards"]) / sum(w["pop"] for w in d["slum_wards"])
+    assert 0.2 < tot < 0.35 and "Public Domain" in d["licence"]
