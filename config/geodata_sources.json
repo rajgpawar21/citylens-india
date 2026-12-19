@@ -63,5 +63,103 @@
   "file": "cleaned-airports.parquet",
   "sha256": "7b6ac5b75f45dbff613f3e55b67bfbba84239bdd91930d1a336a8b56d6b01ac9",
   "rows": 145
+ },
+ "Overture_Restaurants": {
+  "file": "ov_restaurant.zip",
+  "sha256": "664900e6d246e5f0325428e34c0d9864005723b9e7a92f26a159f0728d975a66",
+  "rows": 181997
+ },
+ "Overture_Hotels": {
+  "file": "ov_hotel.zip",
+  "sha256": "73839f39a7179b291579076014b30d3dde53c223bdc80bd3864f0a3a13d8870a",
+  "rows": 134059
+ },
+ "Overture_Pharmacies": {
+  "file": "ov_pharmacy.zip",
+  "sha256": "0783897906be76640398afcfc163b02ea656b9f3404b8b56819d1d17ed997eff",
+  "rows": 47235
+ },
+ "Overture_ATMs": {
+  "file": "ov_atm.zip",
+  "sha256": "24a1985641e805f7c476574c227a1306d6efcbb024f5bdbc40a2ebd96e5eb305",
+  "rows": 44838
+ },
+ "Overture_Fuel": {
+  "file": "ov_gas.zip",
+  "sha256": "31de6c3e98b1cbe829b37d030b52f89c3e944819ffa6481e8e2f755dc5b7e9b8",
+  "rows": 52563
+ },
+ "Overture_Hospitals": {
+  "file": "ov_hospital.zip",
+  "sha256": "6137d8920d0c3a4f86a47b0859053879c27bfcb4cbf0c23cdb10360c9a78cc66",
+  "rows": 95601
+ },
+ "Overture_Government": {
+  "file": "ov_govt.zip",
+  "sha256": "31a0d6bdea316e9453fa8ae44b8520ee4c6ffa79d9697ef495b07206998afd3b",
+  "rows": 43991
+ },
+ "HOT_Education_Facilities": {
+  "file": "edu.geojson",
+  "sha256": "6849421db7ba5f1552397dab92834f96eeebf94647e6176a5bc08a0e2f858aa2",
+  "rows": 19502
+ },
+ "GSDL_Localities": {
+  "file": "gsdl_localities.parquet",
+  "sha256": "c7d0bfce92861be6cb3376a37efb9d129b886b636cdfd053a26b446c87d5fb23",
+  "rows": 396
+ },
+ "Flood_Delhi_2023": {
+  "file": "flood_delhi_2023.tif",
+  "sha256": "a5cb37bae9d5b3a7b853fb39904e295efb2d58ae883991ce05eba8714d6d2e72"
+ },
+ "Police_Stations_BPRD": {
+  "file": "police.geojson",
+  "sha256": "b6766355be02c5e0bf8caaace077dc3c39f1df0056db2f7b1170fbf943f60d28",
+  "rows": 16459
+ },
+ "Delhi_Bus_Stops": {
+  "file": "delhi_bus_stops.geojson",
+  "sha256": "a97e9b3b8567769e710cb17b6a384773a67a3c6a55766c5f5094f014c7204d38",
+  "rows": 6862
+ },
+ "Delhi_Metro_Stops": {
+  "file": "delhi_metro_stops.geojson",
+  "sha256": "3964715628b1ef0204b3e98ed5b063de0eb7adf3ad83806202c61b805f140626",
+  "rows": 262
+ },
+ "Ookla_Mobile_Tiles": {
+  "file": "speeds_mobile.parquet",
+  "sha256": "006fd0875acf777da47a2bc4b8fd57e3e2c821473e12e98162e1e527cfa902c5",
+  "rows": 442831
+ },
+ "Ookla_Fixed_Tiles": {
+  "file": "speeds_fixed.parquet",
+  "sha256": "2c72d34b5da1ce3e411baacc708bb637cca9a08d75ee6aeb592bba91986faadd",
+  "rows": 292870
+ },
+ "CityFinance_ULB": {
+  "file": "fin_ulb.parquet",
+  "sha256": "e0fba94de05ef39c7976af5bcc7c61d108b6319603e8eb9dc4245c402e90f654"
+ },
+ "PMAY_U_Cities": {
+  "file": "pmay_cities.parquet",
+  "sha256": "41594496b0bcf38e86741db64322a7ba502b4bc439c71763a88db2627851a59e"
+ },
+ "IMD_Flood_Inventory": {
+  "file": "flood_inventory.geojson",
+  "sha256": "a5863ca18be500b960a988ac1896eb21a651e8e77199b2cc192820ab44792c37"
+ },
+ "Ookla_District_Speeds": {
+  "file": "speeds_district.csv",
+  "sha256": "133d71520a2bd4c8e6c65aa8a4775a2e9cd8f448a3ef5d9cae10614ecfdb6b33"
+ },
+ "Susewind_AC_Nightlights": {
+  "file": "nightlights_ac_viirs.parquet",
+  "sha256": "3c5714a65f71687b221b09e5edea9d04b36d5dfd5c80c0d51ef29d8d5744c750"
+ },
+ "WorldPop_Building_Change_District": {
+  "file": "building_change_series.json",
+  "sha256": "6f7f2d01fe68bc8419ee132251be3105a71f69ebd100039d44e05aefddcea006"
  }
 }

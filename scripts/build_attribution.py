@@ -9,7 +9,9 @@ def render():
         "## City geography layers", "", "Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata). The licence column is the label given there; `terms verified` is `no` because the underlying portals were not independently checked.", "",
         "| Layer | Publisher | Licence | Share-alike | Cities | Terms verified |", "|---|---|---|---|---|---|"]
     for n, l in sorted(reg["layers"].items()): L.append(f"| {n} | {l['publisher']} | {l['licence']} | {'yes' if l['share_alike'] else 'no'} | {', '.join(l['cities'])} | {'yes' if l['terms_verified'] else 'no'} |")
-    L += ["", "Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards.json` carry the same licence. Reuse of those files must keep it.", "", "### Considered and not used", ""]
+    L += ["", "### Credit lines", "", "Required credit text for each layer (shown in the viewer next to the layer). Layers in tiers `noncommercial` and `unverified` are built locally only and are not deployed unless `config/release_policy.json` allows it.", ""]
+    for n, l in sorted(reg["layers"].items()): L.append(f"- **{n}** ({l['tier']}): {l['attribution']}")
+    L += ["", "Overture places: credit Overture Maps Foundation and contributors; the Foursquare notice (https://opensource.foursquare.com/places-notice-txt/) travels with redistributed Overture data.", "", "Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards.json` carry the same licence. Reuse of those files must keep it.", "", "### Considered and not used", ""]
     L += [f"- **{k}**: {v}" for k, v in reg["not_used"].items()]
     L += ["", "## Price and rent sources", "", "| ID | Source | Licence tier |", "|---|---|---|"]
     for r in csv.DictReader(open(ROOT / "data/master/sources.csv")): L.append(f"| {r['id']} | {r['source'].replace('|', '/')} | {r['licence_tier']} |")

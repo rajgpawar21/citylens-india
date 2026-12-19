@@ -267,6 +267,34 @@
   [
    "what data do you have for each city",
    "table_coverage"
+  ],
+  [
+   "municipal finance for pune",
+   "table_finance"
+  ],
+  [
+   "how much does the corporation earn and spend",
+   "table_finance"
+  ],
+  [
+   "pmay houses in hyderabad",
+   "table_pmay"
+  ],
+  [
+   "has pune flooded before",
+   "table_flood_events"
+  ],
+  [
+   "table of past flood events",
+   "table_flood_events"
+  ],
+  [
+   "how fast is broadband in delhi",
+   "table_speeds"
+  ],
+  [
+   "which constituencies are getting brighter at night",
+   "table_ac_nightlights"
   ]
  ],
  "heldout": [
@@ -381,6 +409,30 @@
    {
     "city": "pune",
     "bhk": 3
+   }
+  ],
+  [
+   "show police stations in pune",
+   {
+    "poi": [
+     "police"
+    ]
+   }
+  ],
+  [
+   "hotels in delhi",
+   {
+    "poi": [
+     "ov_hotels"
+    ]
+   }
+  ],
+  [
+   "flooding in delhi",
+   {
+    "poi": [
+     "flood2023"
+    ]
    }
   ]
  ],
