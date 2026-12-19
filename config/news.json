@@ -1,0 +1,25 @@
+{
+  "_note": "Topic weights express how much a development tends to matter for locality valuation (employment anchors and mobility first). They are judgement priors, not fitted values; see docs/NEWS.md.",
+  "half_life_days": 90,
+  "keep_days": 365,
+  "max_items_per_city": 120,
+  "topics": {
+    "sez":      {"label": "SEZ / industrial", "weight": 1.0, "kw": ["sez", "special economic zone", "industrial park", "industrial corridor", "manufacturing hub", "semiconductor", "fab plant", "electronics manufacturing"]},
+    "it_hub":   {"label": "IT hub / office", "weight": 1.0, "kw": ["it park", "it hub", "tech park", "it campus", "global capability cent", "gcc", "office space", "office leasing", "business park", "data cent", "software park", "techzone", "infopark", "campus expansion", "new campus", "headquarters"]},
+    "metro":    {"label": "Metro / rail", "weight": 0.9, "kw": ["metro", "rrts", "namo bharat", "suburban rail", "rapid rail", "monorail", "railway station redevelopment", "regional rail"]},
+    "road":     {"label": "Expressway / roads", "weight": 0.8, "kw": ["expressway", "ring road", "outer ring", "orr", "flyover", "elevated corridor", "highway", "bypass", "grade separator", "bridge across"]},
+    "airport":  {"label": "Airport", "weight": 0.8, "kw": ["airport", "aerotropolis", "air cargo", "terminal expansion"]},
+    "planning": {"label": "Master plan / zoning", "weight": 0.6, "kw": ["master plan", "development plan", "tod policy", "transit oriented", "fsi", "zoning", "land pooling", "township policy", "smart city", "special planning authority"]},
+    "housing":  {"label": "Housing supply / prices", "weight": 0.4, "kw": ["residential launch", "housing sales", "rent rise", "rental yield", "property prices", "new launches", "township"]},
+    "risk":     {"label": "Risk (flood / ban)", "weight": -0.5, "kw": ["flood", "waterlogging", "demolition", "encroachment drive", "construction ban", "stay on", "project scrapped", "withdraws plans", "cancelled"]}
+  },
+  "cities": {
+    "pune": {"q": ["Pune", "Pimpri Chinchwad", "PMRDA"]},
+    "bengaluru": {"q": ["Bengaluru", "Bangalore"]},
+    "hyderabad": {"q": ["Hyderabad", "HMDA", "Telangana"]},
+    "delhi_ncr": {"q": ["Gurugram", "Noida", "Greater Noida", "Delhi NCR", "Ghaziabad"]},
+    "prayagraj": {"q": ["Prayagraj", "Allahabad"]},
+    "jhansi": {"q": ["Jhansi", "Bundelkhand"]}
+  },
+  "queries": ["{c} SEZ", "{c} IT park", "{c} metro", "{c} expressway", "{c} airport", "{c} office space leasing", "{c} master plan"]
+}

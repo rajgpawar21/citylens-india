@@ -271,3 +271,13 @@ button.ghost{background:transparent}
 .askans th:first-child,.askans td:first-child{text-align:left}
 .askans .tbtn{margin:4px 6px 0 0}
 .asksmart{display:block;font-size:12px;margin:4px 0;opacity:.85}
+.newsp{left:auto;right:12px;transform:none;width:min(430px,calc(100% - 24px))}
+.nwlist,.nwcat{list-style:none;margin:4px 0 8px;padding:0}
+.nwlist li{display:grid;grid-template-columns:10px 1fr;column-gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18);font-size:13px}
+.nwlist li small{grid-column:2;opacity:.7}
+.nwlist a{color:inherit}
+.nwdot{width:8px;height:8px;border-radius:50%;margin-top:5px}
+.nwcat li{display:grid;grid-template-columns:1fr 90px 34px;gap:8px;align-items:center;padding:3px 0;font-size:13px;cursor:pointer}
+.nwcat em{font-style:normal;text-align:right;opacity:.8}
+.nwbar{height:6px;background:rgba(127,127,127,.2);border-radius:3px;overflow:hidden}.nwbar i{display:block;height:100%}
+.askchip.on{background:var(--accent,#b8860b);color:#fff}
