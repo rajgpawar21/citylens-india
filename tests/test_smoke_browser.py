@@ -22,3 +22,22 @@ def test_city_loads_without_errors(server, city, rent):
         pg.evaluate("GE.wOn = true; GE.sOn = !!GE.slums; requestDraw()"); pg.wait_for_timeout(500)
         if rent: assert pg.evaluate("RT.on === true"), "Rents tab did not activate"
         b.close(); assert not errs, errs
+
+
+def test_rent_surface_survives_smooth_colours(server):
+    """Regression: with 'Smooth colours' on, the cells are drawn on a small off-screen canvas; the rent surface must still land on the real canvas, at the same place and strength."""
+    import io
+    from PIL import Image
+    def coloured(png):
+        im = Image.open(io.BytesIO(png)).convert("RGB").crop((380, 80, 1000, 700)); px = list(im.getdata())
+        return sum(1 for r, g, b in px if max(r, g, b) - min(r, g, b) > 60) / len(px)
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1100, "height": 760}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune&rent=actual&rb=2&ry=2025&rv=surface"); pg.wait_for_timeout(3000); pg.evaluate("document.getElementById('welcome').hidden = true")
+        off = coloured(pg.screenshot()); pg.evaluate("document.getElementById('smooth').click()"); pg.wait_for_timeout(1200); on = coloured(pg.screenshot())
+        b.close()
+    assert not errs, errs
+    assert off > 0.05, "surface not drawn at all"
+    assert 0.6 < on / off < 1.6, (off, on)

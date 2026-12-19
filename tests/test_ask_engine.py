@@ -65,3 +65,15 @@ console.log(JSON.stringify(out));"""
     assert out.get("max") in (None, "")
     assert out.get("order") in (None, "")
     assert (out.get("topn") or 0) <= 100
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_unmatched_text_does_not_inherit_the_last_view():
+    js = r"""
+const E = require('./web/ask_engine.js'), fs = require('fs'); const cat = JSON.parse(fs.readFileSync('web/ask_catalogue.json')), man = JSON.parse(fs.readFileSync('web/data/capabilities.json'));
+const idx = E.buildIndex(cat); const st = { slots: { city: 'pune' }, focus: 'sez', confirmed: false };
+const a = E.interpret(cat, idx, 'what is the weather', st, man), b = E.interpret(cat, idx, '2025', st, man), c = E.interpret(cat, idx, 'in hyderabad', st, man);
+console.log(JSON.stringify([a.slotOnly, b.slotOnly, c.slotOnly]));"""
+    r = subprocess.run([NODE, "-e", js], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-400:]
+    assert json.loads(r.stdout) == [False, True, True]   # chit-chat starts a new (unmatched) question; a bare year or city refines the last one

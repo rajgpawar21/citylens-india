@@ -106,7 +106,8 @@
   function interpret(cat, index, text, state, man) {
     state = state || {}; const { slots, found } = extractSlots(text, state.slots); const ranked = rank(index, text, slots, found, man, state.focus);
     const contentTokens = expand(text).filter(([t]) => !Object.values(CITY_ALIASES).flat().includes(t) && !/^20\d\d$/.test(t) && !/^\d$/.test(t) && t !== "bhk" && !["latest", "current", "now", "recent", "today", "earliest"].includes(t));
-    const slotOnly = !!state.focus && contentTokens.length <= 1;
+    const setsSlot = Object.entries(found).some(([k, v]) => v && !/^(wantsTable|wantsMap|cross)$/.test(k) && (!Array.isArray(v) || v.length));
+    const slotOnly = !!state.focus && contentTokens.length <= 1 && setsSlot;   // a bare reply such as "2025" or "in Pune" refines the last question; other text starts a new one
     const top = ranked[0], second = ranked[1], weak = !top || top.score < 1.2;
     const focusId = slotOnly ? state.focus : weak ? null : top.id; const it = focusId ? cat.intents.find((x) => x.id === focusId) : null;
     const questions = [];

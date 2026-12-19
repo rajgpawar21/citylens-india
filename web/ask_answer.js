@@ -74,20 +74,21 @@
     const all = [];
     for (const c of cities) { const d = env.data[c]; if (!d) continue; const Y = latestYear(d, plan.year); for (const r of rowsFor(d, Y, bhk, env, c)) { r.city = env.cityName(c); r.cityKey = c; r.year = Y; if (plan.near && env.lens) r.lensv = env.lens(c, r, plan.near); all.push(r); } }
     if (!all.length) { out.kind = "none"; out.title = "No rent data"; out.summary = "None of the cities in scope has rent data yet. Prayagraj and Jhansi have none."; out.rows = []; out.cols = []; return out; }
+    let near = plan.near;
+    if (near && !all.some((r) => r.lensv != null)) { out.notes.push("Access scores are only computed for the city open on the map, so this list is ordered by rent. Open that city to rank by access."); near = null; }
     let rows = all.filter((r) => (plan.min == null || r.rent >= plan.min) && (plan.max == null || r.rent <= plan.max));
     const m = plan.metric, dir = plan.order === "desc" ? -1 : 1;
     if (m !== "rent") rows = rows.filter((r) => r[m] != null).sort((a, b) => dir * (a[m] - b[m]));
-    else if (plan.near && rows.some((r) => r.lensv != null)) rows = rows.filter((r) => r.lensv != null).sort((a, b) => b.lensv - a.lensv || a.rent - b.rent);
+    else if (near && rows.some((r) => r.lensv != null)) rows = rows.filter((r) => r.lensv != null).sort((a, b) => b.lensv - a.lensv || a.rent - b.rent);
     else rows = rows.sort((a, b) => (plan.order === "desc" ? -1 : 1) * (a.rent - b.rent));
     const total = rows.length; out.all = rows; rows = rows.slice(0, plan.topn || 10);
     out.kind = "rank"; out.rows = rows; out.highlight = rows.map((r) => r.name); out.city = cities.length === 1 ? cities[0] : null; out.year = rows[0] ? rows[0].year : null;
-    out.cols = [["name", "Area"], ...(cities.length > 1 ? [["city", "City"]] : []), ["rent", `${bhk} BHK rent / month`, "money"], ...(plan.near ? [["lensv", plan.near === "work" ? "Jobs access (0-100)" : plan.near === "metro" ? "Metro access (0-100)" : "Daily-life access (0-100)", "num0"]] : []), ["change", "Change since earliest", "pct"], ["gap", "Gap vs model", "pct"]];
+    out.cols = [["name", "Area"], ...(cities.length > 1 ? [["city", "City"]] : []), ["rent", `${bhk} BHK rent / month`, "money"], ...(near ? [["lensv", near === "work" ? "Jobs access (0-100)" : near === "metro" ? "Metro access (0-100)" : "Daily-life access (0-100)", "num0"]] : []), ["change", "Change since earliest", "pct"], ["gap", "Gap vs model", "pct"]];
     const bud = plan.min != null && plan.max != null ? ` between ${inr(plan.min)} and ${inr(plan.max)}` : plan.max != null ? ` under ${inr(plan.max)}` : plan.min != null ? ` above ${inr(plan.min)}` : "";
-    const what = m === "gap" ? (plan.order === "desc" ? "most above the model's expectation" : "most below the model's expectation") : m === "change" ? (plan.order === "desc" ? "biggest rent rise" : "biggest rent fall") : plan.near ? (plan.near === "work" ? "best job access first" : plan.near === "metro" ? "best metro access first" : "best daily-life access first") : plan.order === "desc" ? "most expensive first" : "cheapest first";
+    const what = m === "gap" ? (plan.order === "desc" ? "most above the model's expectation" : "most below the model's expectation") : m === "change" ? (plan.order === "desc" ? "biggest rent rise" : "biggest rent fall") : near ? (near === "work" ? "best job access first" : near === "metro" ? "best metro access first" : "best daily-life access first") : plan.order === "desc" ? "most expensive first" : "cheapest first";
     out.title = `${bhk} BHK areas${bud}: ${what}`;
     const f0 = rows[0], fv = m === "gap" ? `${pct(f0.gap)} vs the model` : m === "change" ? `${pct(f0.change)} since ${f0.since}` : `${inr(f0.rent)}/month`;
     out.summary = rows.length ? `${total} area${total === 1 ? "" : "s"} match${total === 1 ? "es" : ""}; showing ${rows.length}. First: ${f0.name} (${f0.city}), ${fv}${m !== "rent" ? `, rent ${inr(f0.rent)}/month` : ""}.` : `No ${bhk} BHK area matches${bud}. Try a higher budget or another city.`;
-    if (plan.near && !(env.lens && rows.some((r) => r.lensv != null))) out.notes.push("Access scores are available for the city currently open on the map. Open that city to rank by access.");
     return out;
   }
   function validatePlan(p, env) {   // the optional language model may only fill known fields with values from known sets
