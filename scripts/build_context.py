@@ -32,7 +32,12 @@ if __name__ == "__main__":
                     "nightlights": {"years": [int(y) for y in yrs], "mean_radiance": mean, "cagr_2013_2024": round((mean[i24] / mean[i13]) ** (1 / 11) - 1, 4)},
                     "built_up": {"years": [int(y) for y in b.index], "km2": [round(float(v), 1) for v in b.values], "growth_2000_2020": round(float(b[2020] / b[2000] - 1), 3), "growth_1990_2020": round(float(b[2020] / b[1990] - 1), 3)},
                     "airport": {"name": str(ap2["name"]), "distance_km": round(float(ap2["d"]), 1), "passengers_2025_26": int(ap2["passengers_2025"]), "passengers_2024_25": int(ap2["passengers_2024"]) if pd.notna(ap2["passengers_2024"]) else None}}
-    used = ["Nightlights_District_Panel", "GHSL_Built_Up_District", "AAI_Airport_Traffic"]
+    import hashlib; bp = CACHE / REG["layers"]["WorldPop_Building_Change_District"]["file"]; prov["WorldPop_Building_Change_District"] = {"file": bp.name, "sha256": hashlib.sha256(bp.read_bytes()).hexdigest()}
+    bc = json.load(open(bp)); yrs_b = bc["years"]
+    for key in out:
+        tot = np.array([r["series"] for i in CITY[key]["districts"] for r in [bc["regions"].get(f"district-census2011:{i:03d}")] if r], float).sum(0)   # years x [count, surface m2, volume]
+        out[key]["buildings"] = {"years": yrs_b, "count": [int(v) for v in tot[:, 0]], "growth_count_2016_2023": round(float(tot[-1, 0] / tot[0, 0] - 1), 3), "growth_volume_2016_2023": round(float(tot[-1, 2] / tot[0, 2] - 1), 3)}
+    used = ["Nightlights_District_Panel", "GHSL_Built_Up_District", "AAI_Airport_Traffic", "WorldPop_Building_Change_District"]
     json.dump({"cities": out, "sources": [{"id": u, "attribution": REG["layers"][u]["attribution"], "licence": REG["layers"][u]["licence"]} for u in used],
                "caveat": "District-level context. Districts are much larger than the cities (Delhi NCR sums 13 districts), so these describe the region around each city, not the built-up city itself."}, open(ROOT / "web/data/context.json", "w"), separators=(",", ":"))
     json.dump(prov, open(ROOT / "config/geodata_sources.json", "w"), indent=1)

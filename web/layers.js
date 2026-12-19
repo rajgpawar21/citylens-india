@@ -148,6 +148,7 @@ const dpOrigLoad = loadCity;
 loadCity = async function (key) {
   DP.data = null; DP.hits = []; DP.focus = null; DP.on = new Set();
   try { DP.data = await getJSON("data/" + key + "/points.json"); } catch (e) { DP.data = null; }
+  try { const r = await fetch("data/" + key + "/restricted/points.json"); if (r.ok && DP.data) { const x = await r.json(); for (const l of x.layers) { l.restricted = true; DP.data.layers.push(l); } } } catch (e) { /* restricted layers exist only in local builds */ }
   await dpOrigLoad(key);
   const want = (new URLSearchParams(location.search).get("pts") || "").split(",").filter(Boolean);
   for (const id of want) if (dpLayers().some((l) => l.id === id && l.id !== "metro" && l.id !== "corridors")) DP.on.add(id);

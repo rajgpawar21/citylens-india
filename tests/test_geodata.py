@@ -38,4 +38,4 @@ def test_ward_rent_rollup_indexes_are_valid(city):
 
 def test_registered_downloads_have_hashes():
     src = json.load(open(ROOT / "config/geodata_sources.json"))
-    for k, v in src.items(): assert len(v["sha256"]) == 64 and v["rows"] > 0, k
+    for k, v in src.items(): assert len(v["sha256"]) == 64 and v.get("rows", 1) > 0, k

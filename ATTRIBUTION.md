@@ -10,17 +10,79 @@ Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata)
 |---|---|---|---|---|---|
 | AAI_Airport_Traffic | Airports Authority of India; locations OurAirports (public domain) | AAI source terms; OurAirports public domain | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | BBMP_Bangalore_Slum_Boundaries | BBMP | CC0-1.0 | no | bengaluru | no |
+| CityFinance_ULB | CityFinance, Ministry of Housing and Urban Affairs; boundaries Swachh Bharat Mission via bharatlas | GODL-India | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | DM_BBMP_Wards_2022 | DataMeet (KSRSAC / KGIS, 243 wards, 2022) | CC-BY-SA-2.5-IN | yes | bengaluru | no |
 | DM_Delhi_Wards | DataMeet (ArcGIS Online scrape) | CC-BY-SA-2.5-IN | yes | delhi_ncr | no |
 | DM_PCMC_Wards | DataMeet Pune chapter (via Shelter Associates) | CC-BY-SA-2.5-IN | yes | pune | no |
 | DM_Pune_Wards_2022 | DataMeet Pune chapter (traced from PMC ward maps) | CC-BY-SA-2.5-IN | yes | pune | no |
 | DUSIB_Delhi_Slum_Boundaries | DUSIB | CC0-1.0 | no | delhi_ncr | no |
+| Delhi_Bus_Stops | Delhi Transport Stack (DTC, DIMTS) | Delhi Transport Stack licence agreement (not an open licence) | no | delhi_ncr | no |
+| Delhi_Metro_Stops | Delhi Transport Stack (DMRC) | Delhi Transport Stack licence agreement (not an open licence) | no | delhi_ncr | no |
+| Flood_Delhi_2023 | Earth Observatory of Singapore, Remote Sensing Lab (EOS-RS) via HDX | CC BY (contains modified Copernicus Sentinel data) | no | delhi_ncr | no |
 | GHSL_Built_Up_District | European Commission JRC (GHS-BUILT-S R2023A) aggregated by India Geodata | EC reuse (CC BY 4.0 equivalent) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| GSDL_Localities | Geo-Spatial Delhi Limited (Government of NCT of Delhi) | CC0-1.0 (compilation); original agency terms apply | no | delhi_ncr | no |
+| HOT_Education_Facilities | Humanitarian OpenStreetMap Team, OpenStreetMap contributors | ODbL-1.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| IMD_Flood_Inventory | HydroSense Lab, IIT Delhi (Saharia et al.) | CC-BY-4.0 | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Nightlights_District_Panel | Earth Observation Group (VIIRS) aggregated by India Geodata; DataMeet Census 2011 districts | MIT (aggregation); CC-BY-4.0 (EOG VIIRS); CC-BY-2.5-IN (DataMeet districts) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Ookla_District_Speeds | Ookla via India Geodata (district medians) | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Ookla_Fixed_Tiles | Ookla Speedtest Global Performance Maps (via AWS), cleaned by India Geodata | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Ookla_Mobile_Tiles | Ookla Speedtest Global Performance Maps (via AWS), cleaned by India Geodata | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_ATMs | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_Fuel | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_Government | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_Hospitals | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_Hotels | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_Pharmacies | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_Restaurants | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| PMAY_U_Cities | Ministry of Housing and Urban Affairs (PMAY-U) | Source terms (Government of India, PMAY-U reports) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Police_Stations_BPRD | Bureau of Police Research and Development (via datta07/INDIAN-SHAPEFILES) | Unspecified | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | RBI_Bank_Branches | RBI via Indian Open Maps | CC0-1.0 (compilation); original agency terms apply | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | SBM_Wards | Swachh Bharat Mission (MoHUA) | CC0-1.0 | no | hyderabad, prayagraj, jhansi | no |
+| Susewind_AC_Nightlights | Raphael Susewind (assembly-constituency nightlights) | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | TRACGIS_GHMC_Slums | TRACGIS / GHMC | CC0-1.0 | no | hyderabad | no |
 | WRIS_Lakes | India-WRIS (CWC / MoJS) | CC0-1.0 | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| WorldPop_Building_Change_District | WorldPop, University of Southampton (Google Open Buildings 2.5D Temporal), aggregated to Census-2011 districts by India Geodata | CC BY 4.0 (district series; the assembly-constituency series is non-commercial and not used) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+
+### Credit lines
+
+Required credit text for each layer (shown in the viewer next to the layer). Layers in tiers `noncommercial` and `unverified` are built locally only and are not deployed unless `config/release_policy.json` allows it.
+
+- **AAI_Airport_Traffic** (open): Airport passengers: Airports Authority of India traffic reports, cleaned by India Geodata
+- **BBMP_Bangalore_Slum_Boundaries** (open): Slum boundaries: BBMP, via India Geodata
+- **CityFinance_ULB** (open): Municipal income and expenditure: CityFinance (MoHUA) via India Geodata, GODL-India
+- **DM_BBMP_Wards_2022** (share_alike): Ward boundaries: DataMeet from KGIS, CC BY-SA 2.5 India
+- **DM_Delhi_Wards** (share_alike): Ward boundaries: DataMeet, CC BY-SA 2.5 India
+- **DM_PCMC_Wards** (share_alike): Ward boundaries: DataMeet, CC BY-SA 2.5 India
+- **DM_Pune_Wards_2022** (share_alike): Ward boundaries: DataMeet Pune chapter, CC BY-SA 2.5 India
+- **DUSIB_Delhi_Slum_Boundaries** (open): Slum boundaries: DUSIB, via India Geodata
+- **Delhi_Bus_Stops** (unverified): Delhi bus stops: Delhi Transport Stack, DTC and DIMTS, snapshot 2026-11-29
+- **Delhi_Metro_Stops** (unverified): Delhi metro stops: Delhi Transport Stack and DMRC, snapshot 2026-11-29
+- **Flood_Delhi_2023** (open): Flood map: EOS-RS (CC BY); contains modified Copernicus Sentinel data processed by ESA; preliminary v0.9, likely flooding not surveyed extent
+- **GHSL_Built_Up_District** (open): Built-up surface: European Union, JRC GHS-BUILT-S R2023A (Pesaresi and Politis 2023), district sums by India Geodata
+- **GSDL_Localities** (open): Delhi localities: GSDL via India Geodata
+- **HOT_Education_Facilities** (share_alike): Education facilities: © OpenStreetMap contributors (ODbL) via HOT and India Geodata
+- **IMD_Flood_Inventory** (open): Flood events 2014-2016 by district: India Flood Inventory, HydroSense Lab IIT Delhi, CC BY 4.0
+- **Nightlights_District_Panel** (open): Nightlights: Earth Observation Group, Payne Institute, Colorado School of Mines (CC BY 4.0), district panel by India Geodata, DataMeet districts (CC BY 2.5 India)
+- **Ookla_District_Speeds** (noncommercial): Speedtest® by Ookla®, Q3 2026, CC BY-NC-SA 4.0; district medians by India Geodata
+- **Ookla_Fixed_Tiles** (noncommercial): Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata
+- **Ookla_Mobile_Tiles** (noncommercial): Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata
+- **Overture_ATMs** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **Overture_Fuel** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **Overture_Government** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **Overture_Hospitals** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **Overture_Hotels** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **Overture_Pharmacies** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **Overture_Restaurants** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **PMAY_U_Cities** (open): PMAY-U houses by urban area: MoHUA via India Geodata; each source retains its terms
+- **Police_Stations_BPRD** (unverified): Police stations: BPR&D 2019 via INDIAN-SHAPEFILES and India Geodata; licence unspecified
+- **RBI_Bank_Branches** (open): Bank branches: RBI Banking Outlet Locator via Indian Open Maps and India Geodata
+- **SBM_Wards** (open): Ward boundaries: Swachh Bharat Mission (MoHUA), via India Geodata
+- **Susewind_AC_Nightlights** (noncommercial): Assembly-constituency nightlights: Susewind, CC BY-NC-SA 4.0, via India Geodata
+- **TRACGIS_GHMC_Slums** (open): Slum boundaries: TRACGIS / GHMC, via India Geodata
+- **WRIS_Lakes** (open): Lakes: India-WRIS, via India Geodata
+- **WorldPop_Building_Change_District** (open): Building count and volume 2016-2023: WorldPop / Google Open Buildings 2.5D Temporal, CC BY 4.0; contains modified Copernicus Sentinel data; aggregated to districts by India Geodata
+
+Overture places: credit Overture Maps Foundation and contributors; the Foursquare notice (https://opensource.foursquare.com/places-notice-txt/) travels with redistributed Overture data.
 
 Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards.json` carry the same licence. Reuse of those files must keep it.
 
@@ -31,15 +93,12 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 - **Pune, Prayagraj, Jhansi slums**: No slum layer for these cities in the aggregator.
 - **SBM_Wards for Pune, Bengaluru, Delhi**: Incomplete there (Pune 42 of 58 prabhags, BBMP 196 of 243, MCD 231 of 290); DataMeet files are complete but share-alike.
 - **DataMeet GHMC wards**: Derived from OpenStreetMap (ODbL share-alike); SBM GHMC (CC0) used instead.
-- **Susewind assembly-constituency nightlights and AC building change**: CC BY-NC-SA 4.0 (non-commercial, share-alike). Not used; district-level nightlights (CC BY) are used for the city context table.
-- **Delhi GTFS (bus, metro)**: Delhi Transport Stack licence agreement, not an open licence; Delhi only.
-- **Overture places**: Mixed CDLA/CC0/Apache per record, 270 MB+ per large state; OSM layers already give category counts.
-- **Building footprints (Microsoft, Google, urban)**: Multi-GB per state, ODbL for Microsoft; heights and cover already derived from OSM in density.json.
 - **Urban roads, education facilities, health facilities**: Redundant with our OSM-derived roads, schools and hospitals (same ODbL source family).
-- **Police stations**: Licence 'Unspecified' in the aggregator metadata.
-- **SHRUG, internet speeds**: CC BY-NC-SA 4.0 (non-commercial).
 - **Flood atlas by district**: Uses its own district IDs (742) that do not match Census 2011 IDs; a join could silently pair the wrong districts. Not used until a verified crosswalk exists.
-- **Municipal finance, PMAY-U**: State or district level with partial coverage, no city-level key we could verify; left out of the context table.
+- **Flood atlas by district (IIT Gandhinagar)**: Only numeric district IDs, no names or geometry in the aggregator; the IDs (742) do not match Census-2011 IDs and no verified crosswalk exists. The IMD flood inventory (polygons) and the Delhi 2023 Sentinel-1 flood map are used instead.
+- **Building footprints (Microsoft, Google Open Buildings tiles)**: Multi-GB per state or tile. Replaced by the WorldPop district series of building count, surface and volume 2016-2023, which is used in the city context table.
+- **Urban roads, health facilities**: Evaluated: same OpenStreetMap source family as the roads, hospitals and clinics already in the viewer; Overture hospitals and HOT education points were added as independent second sources instead.
+- **SHRUG**: Not present as a file in the aggregator; only referenced in the census README, and its terms are CC BY-NC-SA. Nothing to build from.
 
 ## Price and rent sources
 

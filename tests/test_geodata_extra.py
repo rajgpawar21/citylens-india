@@ -1,0 +1,56 @@
+"""Extra layers: provenance, licence gate, restricted files never tracked."""
+import json, subprocess
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+REG = json.load(open(ROOT / "config/geodata_registry.json"))["layers"]
+RESTRICTED = {"noncommercial", "unverified"}
+CITIES = ["pune", "bengaluru", "hyderabad", "delhi_ncr", "prayagraj", "jhansi"]
+tracked = lambda: subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+
+
+def test_restricted_layers_are_not_tracked():
+    pol = json.load(open(ROOT / "config/release_policy.json"))
+    bad = [f for f in tracked() if "/restricted/" in f]
+    assert not bad or pol["allow_restricted_layers_in_site"], bad[:3]
+
+
+def test_restricted_dir_is_gitignored():
+    assert "web/data/*/restricted/" in (ROOT / ".gitignore").read_text()
+
+
+def test_every_restricted_layer_is_in_a_tier_the_check_knows():
+    for n, l in REG.items():
+        assert l["tier"] in {"open", "share_alike"} | RESTRICTED, n
+        if l["tier"] in RESTRICTED: assert l["terms_verified"] is False, n
+        if "NC" in l["licence"]: assert l["tier"] == "noncommercial", n
+        if l["licence"] == "Unspecified" or "not an open licence" in l["licence"]: assert l["tier"] == "unverified", n
+
+
+def test_public_points_layers_name_open_sources():
+    for c in CITIES:
+        for l in json.load(open(ROOT / f"web/data/{c}/points.json"))["layers"]:
+            if l.get("ext"):
+                assert l["ext"] in REG and REG[l["ext"]]["tier"] not in RESTRICTED, (c, l["id"])
+                assert l["licence"] and l["source"], (c, l["id"])
+
+
+def test_public_extra_tables_name_open_sources():
+    n = 0
+    for c in CITIES:
+        p = ROOT / f"web/data/{c}/extra.json"
+        if p.exists():
+            d = json.load(open(p)); n += 1
+            for k, src in d["ext"].items(): assert REG[src]["tier"] not in RESTRICTED, (c, k)
+    assert n == len(CITIES)
+
+
+def test_new_layers_have_sha_records():
+    src = json.load(open(ROOT / "config/geodata_sources.json"))
+    for n, l in REG.items():
+        if l["tier"] in {"open", "share_alike"} and l["kind"] in ("points", "raster_points", "table") and any((ROOT / f"web/data/{c}/points.json").exists() for c in l["cities"]):
+            assert n in src, n
+
+
+def test_overture_credit_present_in_attribution():
+    t = (ROOT / "ATTRIBUTION.md").read_text()
+    assert "Overture" in t and "Foursquare" in t

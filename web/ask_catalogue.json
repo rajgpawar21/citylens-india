@@ -943,6 +943,173 @@
     "type": "table",
     "table": "coverage"
    }
+  },
+  {
+   "id": "table_finance",
+   "kind": "table",
+   "title": "Municipal income and expenditure",
+   "blurb": "What the city's municipal bodies earn and spend (FY 2021-22 and 2022-23), from CityFinance.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "municipal finance",
+    "municipal budget",
+    "corporation budget",
+    "civic body income",
+    "municipal income",
+    "how rich is the corporation",
+    "city revenue",
+    "civic spending",
+    "urban local body",
+    "ulb finances"
+   ],
+   "examples": [
+    "municipal finance for pune",
+    "how much does the corporation spend",
+    "civic body income and expenditure"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "finance"
+   }
+  },
+  {
+   "id": "table_pmay",
+   "kind": "table",
+   "title": "Housing under PMAY-U",
+   "blurb": "Affordable houses sanctioned, grounded and completed under PMAY-U in the urban areas of each city.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "pmay",
+    "pradhan mantri awas",
+    "affordable housing scheme",
+    "housing scheme",
+    "houses sanctioned",
+    "government housing",
+    "awas yojana",
+    "subsidised housing",
+    "low income housing"
+   ],
+   "examples": [
+    "pmay houses near hyderabad",
+    "government housing scheme numbers",
+    "how many affordable houses were built"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "pmay"
+   }
+  },
+  {
+   "id": "table_flood_events",
+   "kind": "table",
+   "title": "Reported flood events, 2014-2016",
+   "blurb": "IMD-reported flood events that touched the city's districts, with dates and causes.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "flood history",
+    "flood events",
+    "past floods",
+    "flood risk",
+    "flood prone",
+    "flood record",
+    "waterlogging history",
+    "has it flooded",
+    "flood table",
+    "flood events table"
+   ],
+   "examples": [
+    "flood history of pune",
+    "past flood events in bengaluru",
+    "table of floods"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "flood_events"
+   }
+  },
+  {
+   "id": "table_speeds",
+   "kind": "table",
+   "title": "Internet speeds by district",
+   "blurb": "Median download, upload and latency for fixed and mobile internet, Q3 2026 (local builds only, non-commercial data).",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "internet speed table",
+    "broadband speed",
+    "download speed",
+    "mobile data speed",
+    "connectivity table",
+    "wifi speed",
+    "latency",
+    "how fast is the internet",
+    "network speed by city"
+   ],
+   "examples": [
+    "internet speed table for pune",
+    "how fast is broadband in delhi",
+    "mobile data speed by city"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "speeds"
+   }
+  },
+  {
+   "id": "table_ac_nightlights",
+   "kind": "table",
+   "title": "Night-light brightness by assembly constituency",
+   "blurb": "Satellite night-light brightness, 2012-14 versus 2022-24, for the assembly constituencies inside the city (local builds only, non-commercial data).",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "nightlights",
+    "night lights",
+    "night light brightness",
+    "economic activity from space",
+    "constituency nightlights",
+    "luminosity",
+    "satellite lights",
+    "assembly constituency",
+    "vidhan sabha"
+   ],
+   "examples": [
+    "nightlights by constituency in pune",
+    "which parts are getting brighter at night",
+    "satellite night lights table"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "ac_nightlights"
+   }
   }
  ]
 }

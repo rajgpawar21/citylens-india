@@ -9,6 +9,7 @@ const featLabel = (k) => FEATURE_LABELS[k] || (k.startsWith("poi_") ? "Places ne
 async function askLoad() {
   if (ASK.ready) return; const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
   const [cat, man, ctx] = await Promise.all([j("ask_catalogue.json"), j("data/capabilities.json"), j("data/context.json").catch(() => null)]);
+  await Promise.all(Object.keys(man.cities).map(async (k) => { try { const r = await fetch(`data/${k}/restricted/points.json`); if (r.ok) for (const l of (await r.json()).layers) man.cities[k].point_layers[l.id] = l.label; } catch (e) { /* local builds only */ } }));
   Object.assign(ASK, { cat, man, ctx, idx: AskEngine.buildIndex(cat), ready: true });
 }
 async function askRent(city) { for (const f of ["rent.full.json", "rent.json"]) { try { const r = await fetch(`data/${city}/${f}`); if (r.ok) return r.json(); } catch (e) { /* try next */ } } return null; }
@@ -29,9 +30,9 @@ async function askTable(pl) {
       note: `${w.source}. Licence: ${w.licence}${w.share_alike ? " (share-alike)" : ""}. A ward with one area is one data point, not a ward median.` };
   }
   if (pl.table === "compare") {
-    const c = ASK.ctx; const rows = Object.keys(man).map((k) => { const x = c && c.cities[k]; return { city: cn(k), nl: x ? x.nightlights.cagr_2013_2024 : null, built: x ? x.built_up.growth_2000_2020 : null, ap: x ? x.airport.name : null, pax: x ? x.airport.passengers_2025_26 : null, apd: x ? x.airport.distance_km : null, years: man[k].rent_years.join(", ") || "none", r2: man[k].model_r2 }; });
+    const c = ASK.ctx; const rows = Object.keys(man).map((k) => { const x = c && c.cities[k]; return { city: cn(k), nl: x ? x.nightlights.cagr_2013_2024 : null, built: x ? x.built_up.growth_2000_2020 : null, bld: x && x.buildings ? x.buildings.growth_count_2016_2023 : null, ap: x ? x.airport.name : null, pax: x ? x.airport.passengers_2025_26 : null, apd: x ? x.airport.distance_km : null, years: man[k].rent_years.join(", ") || "none", r2: man[k].model_r2 }; });
     return { title: "Compare cities", subtitle: "Regional context from district-level data, plus how much rent data and model each city has.", sort: "nl", dir: -1, filename: "citylens-city-comparison",
-      cols: [{ key: "city", label: "City" }, { key: "nl", label: "Nightlight growth / yr, 2013-24", type: "pct", dp: 1 }, { key: "built", label: "Built-up growth 2000-20", type: "pct" }, { key: "ap", label: "Nearest major airport" }, { key: "apd", label: "Airport distance (km)", type: "num", dp: 1 }, { key: "pax", label: "Airport passengers 2025-26", type: "num", dp: 0 }, { key: "years", label: "Rent years" }, { key: "r2", label: "Model honest R²", type: "num", dp: 2 }], rows,
+      cols: [{ key: "city", label: "City" }, { key: "nl", label: "Nightlight growth / yr, 2013-24", type: "pct", dp: 1 }, { key: "built", label: "Built-up growth 2000-20", type: "pct" }, { key: "bld", label: "Building count growth 2016-23", type: "pct" }, { key: "ap", label: "Nearest major airport" }, { key: "apd", label: "Airport distance (km)", type: "num", dp: 1 }, { key: "pax", label: "Airport passengers 2025-26", type: "num", dp: 0 }, { key: "years", label: "Rent years" }, { key: "r2", label: "Model honest R²", type: "num", dp: 2 }], rows,
       note: (c ? c.caveat + " " : "") + (c ? c.sources.map((s) => s.attribution).join("; ") : "") };
   }
   if (pl.table === "model") {
@@ -49,6 +50,20 @@ async function askTable(pl) {
       cols: [{ key: "city", label: "City" }, { key: "n", label: "Areas", type: "num", dp: 0 }, { key: "obs", label: "Observed correlation", type: "num", dp: 2 }, { key: "noise", label: "Pure-noise expectation", type: "num", dp: 2 }, { key: "pers", label: "Expectation with persistent mispricing", type: "num", dp: 2 }, { key: "rng", label: "90% range" }, { key: "read", label: "Reading" }],
       rows: ds.filter(([, d]) => d.model.growth_null).map(([k, d]) => { const g = d.model.growth_null, p = g.with_persistence, inside = g.observed_rho >= p.null_rho_5_95[0] && g.observed_rho <= p.null_rho_5_95[1]; return { city: cn(k), n: g.n_areas, obs: g.observed_rho, noise: g.noise_only_rho_mean, pers: p.null_rho_mean, rng: p.null_rho_5_95.join(" to "), read: inside ? "Within noise: neither supports nor refutes" : "Outside the noise range" }; }),
       note: "Cities with fewer than two rent years per area cannot be tested. Same-source repeat measurements would be needed for a clean test." };
+  }
+  if (pl.table === "extra") {
+    const load = async (k, f) => { const o = [`data/${k}/extra.json`, `data/${k}/restricted/extra.json`], out = {}; for (const u of o) { try { const r = await fetch(u); if (r.ok) Object.assign(out, await r.json()); } catch (e) { /* absent */ } } return out; };
+    const cities = pl.city ? [pl.city] : Object.keys(man), all = await Promise.all(cities.map(async (k) => [k, await load(k)])), key = pl.what, rows = [];
+    const M = { finance: ["Municipal income and expenditure", [["n", "Urban local body"], ["type", "Type"], ["inc22", "Income 2021-22 (Rs)", "num"], ["exp22", "Expenditure 2021-22 (Rs)", "num"], ["inc23", "Income 2022-23 (Rs)", "num"], ["exp23", "Expenditure 2022-23 (Rs)", "num"]], "inc23"],
+      pmay: ["Housing under PMAY-U", [["n", "Urban area"], ["sanctioned", "Houses sanctioned", "num"], ["grounded", "Grounded", "num"], ["completed", "Completed", "num"], ["invest_cr", "Investment (Rs crore)", "num"]], "sanctioned"],
+      flood_events: ["Reported flood events, 2014-2016", [["id", "Event"], ["start", "Start"], ["cause", "Main cause"], ["districts", "Districts affected"]], null],
+      speeds: ["Internet speeds by district, Q3 2026", [["district", "District"], ["connection", "Connection"], ["down_mbps", "Download Mbps", "num"], ["up_mbps", "Upload Mbps", "num"], ["latency_ms", "Latency ms", "num"], ["tests", "Tests", "num"]], "down_mbps"],
+      ac_nightlights: ["Night-light brightness by assembly constituency", [["n", "Constituency"], ["pc", "Parliamentary seat"], ["area_km2", "Area km²", "num"], ["rad_early", "Brightness 2012-14", "num"], ["rad_late", "Brightness 2022-24", "num"], ["growth_pct", "Change %", "num"]], "growth_pct"] }[key];
+    const src = {}; for (const [k, d] of all) { for (const r of d[key] || []) rows.push({ city: cn(k), ...r }); Object.assign(src, d.sources || {}); }
+    if (!rows.length) return null;
+    return { title: M[0] + (pl.city ? ` (${cn(pl.city)})` : ""), subtitle: `${rows.length} rows.`, sort: M[2], dir: -1, filename: "citylens-" + key,
+      cols: [{ key: "city", label: "City" }, ...M[1].map(([k, l, t]) => ({ key: k, label: l, ...(t ? { type: "num", dp: k.includes("mbps") || k.includes("rad") || k.includes("growth") || k.includes("invest") ? 1 : 0 } : {}) }))], rows,
+      note: (src[key] || "") + ". Areas are matched to the city by location, not by name. Boundaries of the body can extend beyond the mapped city." };
   }
   if (pl.table === "sources") {
     const rows = [], cities = pl.city ? [pl.city] : Object.keys(man);

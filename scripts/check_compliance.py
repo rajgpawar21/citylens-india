@@ -8,13 +8,15 @@ Exit code 1 if any check fails. Checks:
   5. public rent.json files contain only open-tier sources
   6. restricted rent files are only present when config/release_policy.json allows it (warning if the repo is public)
   7. no tracked file over 25 MB, no obvious secrets in tracked text files
-  8. ATTRIBUTION.md is up to date (scripts/build_attribution.py)"""
+  8. restricted-licence layers (non-commercial/unverified) never tracked unless the owner flag allows it
+  9. ATTRIBUTION.md is up to date (scripts/build_attribution.py)"""
 import csv, fnmatch, json, os, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OPEN_TIERS = {"gov_public", "crowd_unverified", "own", "public_filing"}
 ALL_TIERS = OPEN_TIERS | {"copyright_research", "unlicensed_scraped"}
 LAYER_TIERS = {"open", "share_alike"}
+RESTRICTED_LAYER_TIERS = {"noncommercial", "unverified"}   # built locally only, see release_policy.json
 errors, warnings = [], []
 def err(m): errors.append(m)
 def warn(m): warnings.append(m)
@@ -25,7 +27,7 @@ def check_registry():
     for name, l in reg["layers"].items():
         for k in ("licence", "publisher", "origin", "attribution", "tier", "kind", "cities"):
             if not l.get(k): err(f"registry: layer {name} lacks '{k}'")
-        if l.get("tier") not in LAYER_TIERS: err(f"registry: layer {name} has tier {l.get('tier')!r}, allowed {sorted(LAYER_TIERS)}")
+        if l.get("tier") not in LAYER_TIERS | RESTRICTED_LAYER_TIERS: err(f"registry: layer {name} has tier {l.get('tier')!r}, allowed {sorted(LAYER_TIERS | RESTRICTED_LAYER_TIERS)}")
         if l.get("tier") == "share_alike" and not l.get("share_alike"): err(f"registry: {name} is tier share_alike but share_alike is not true")
         if "terms_verified" not in l: err(f"registry: {name} must say whether terms_verified")
         used = any((ROOT / f"web/data/{c}/{'wards' if l['kind'] == 'wards' else 'slums'}.json").exists() for c in l.get("cities", []))
@@ -53,6 +55,25 @@ def check_master():
         for i, s in d.get("sources", {}).items():
             if s.get("tier") not in OPEN_TIERS: err(f"{p.relative_to(ROOT)}: public rent file lists restricted source {i} ({s.get('tier')})")
 
+def check_restricted_layers(reg):
+    pol = json.load(open(ROOT / "config/release_policy.json")); files = [f for pat in pol.get("restricted_layer_files", []) for f in tracked() if fnmatch.fnmatch(f, pat)]
+    if files and not pol.get("allow_restricted_layers_in_site"): err(f"release policy forbids restricted-licence layers but {len(files)} are tracked, e.g. {files[0]}")
+    for f in files:
+        d = json.load(open(ROOT / f))
+        for l in (d.get("layers") or [d]):
+            if l.get("ext") and l["ext"] not in reg["layers"]: err(f"{f}: layer {l.get('id')} names {l['ext']!r}, not in the registry")
+    # a restricted-tier layer must never be written outside the restricted folder
+    rest = {n for n, l in reg["layers"].items() if l.get("tier") in RESTRICTED_LAYER_TIERS}
+    for f in tracked():
+        if f.startswith("web/data/") and f.endswith(".json") and "/restricted/" not in f and (ROOT / f).is_file() and (ROOT / f).stat().st_size < 5_000_000:
+            try: d = json.load(open(ROOT / f))
+            except Exception: continue
+            for k, n in (d.get("ext", {}) if isinstance(d, dict) and isinstance(d.get("ext"), dict) else {}).items():
+                if n in rest: err(f"{f}: table {k} comes from restricted-tier source {n} and must live under restricted/")
+                if n not in reg["layers"]: err(f"{f}: table {k} names {n!r}, not in the registry")
+            for l in (d.get("layers") if isinstance(d, dict) and isinstance(d.get("layers"), list) else []):
+                if isinstance(l, dict) and l.get("ext") in rest: err(f"{f}: layer {l.get('id')} comes from restricted-tier source {l['ext']} and must live under restricted/")
+
 def check_release_policy():
     pol = json.load(open(ROOT / "config/release_policy.json")); files = [f for pat in pol["restricted_files"] for f in tracked() if fnmatch.fnmatch(f, pat)]
     if files and not pol["allow_restricted_rent_in_site"]: err(f"release policy forbids restricted rent files but {len(files)} are tracked, e.g. {files[0]}")
@@ -76,7 +97,7 @@ def check_attribution():
     if r.returncode: err("ATTRIBUTION.md is out of date: run python scripts/build_attribution.py. " + r.stdout.strip()[:200])
 
 def main():
-    reg = check_registry(); check_built_layers(reg); check_master(); check_release_policy(); check_files(); check_attribution()
+    reg = check_registry(); check_built_layers(reg); check_master(); check_release_policy(); check_restricted_layers(reg); check_files(); check_attribution()
     for w in warnings: print(f"::warning::{w}")
     for e in errors: print(f"::error::{e}")
     print(f"compliance: {len(errors)} error(s), {len(warnings)} warning(s)"); return 1 if errors else 0
