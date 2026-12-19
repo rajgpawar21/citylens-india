@@ -17,6 +17,9 @@
     hospitals: ["hospital", "hospitals", "clinic", "clinics", "healthcare", "medical"], education: ["school", "schools", "college", "colleges", "university", "universities", "education"],
     offices: ["office", "offices", "workplace", "workplaces", "employer", "employers"], sez: ["sez", "sezs", "it park", "it parks", "tech park"], airports: ["airport", "airports"],
     banks: ["bank", "banks", "atm", "atms", "bank branch", "bank branches"], lakes: ["lake", "lakes", "pond", "ponds", "waterbody", "waterbodies", "water body"],
+    ov_hotels: ["hotel", "hotels", "stay", "lodging"], ov_pharmacies: ["pharmacy", "pharmacies", "chemist", "chemists", "drug store"], ov_fuel: ["petrol pump", "petrol pumps", "fuel", "petrol", "gas station", "gas stations"], ov_govt: ["government office", "government offices", "govt office"],
+    police: ["police", "police station", "police stations"], delhi_bus: ["bus stop", "bus stops"], delhi_metro: ["metro stop", "metro stops"], speed_mobile: ["mobile speed", "4g", "5g", "mobile internet", "mobile network"], speed_fixed: ["broadband", "wifi", "fibre", "fiber", "fixed internet", "internet speed", "internet speeds"],
+    flood2023: ["flood", "floods", "flooding", "flooded", "waterlogging"], localities: ["locality", "localities", "neighbourhood boundaries"],
   };
   const SYN = [   // canonical token -> words that mean the same in this domain
     ["expensive", ["pricey", "costly", "costliest", "priciest", "dear", "luxury", "premium", "highest"]], ["cheap", ["cheapest", "affordable", "budget", "inexpensive", "lowest", "bargain"]],
@@ -140,7 +143,7 @@
       const want = slots.poi || [], have = Object.keys(c.point_layers), ok = want.filter((p) => have.includes(p)), miss = want.filter((p) => !have.includes(p));
       if (!ok.length) return { ok: false, reason: `${c.name} has no ${want.join(", ")} layer.` }; if (miss.length) notes.push(`${c.name} has no ${miss.join(", ")} layer.`);
       params.pts = ok.join(","); steps.push(`Put ${ok.map((p) => c.point_layers[p]).join(", ")} on the map for ${c.name}.`);
-    } else if (a.type === "table") { steps.push(`Open the table "${it.title}"` + (c && !it.cross_city ? ` for ${c.name}` : "") + (year && (it.uses || []).includes("year") ? `, ${year}` : "") + "."); return { ok: true, kind: "table", table: a.table, city, year, bhk: slots.bhk || 2, steps, notes, title: it.title }; }
+    } else if (a.type === "table") { steps.push(`Open the table "${it.title}"` + (c && !it.cross_city ? ` for ${c.name}` : "") + (year && (it.uses || []).includes("year") ? `, ${year}` : "") + "."); return { ok: true, kind: "table", table: a.table, what: a.what, city, year, bhk: slots.bhk || 2, steps, notes, title: it.title }; }
     return { ok: true, kind: "map", params, steps, notes, title: it.title };
   }
 
