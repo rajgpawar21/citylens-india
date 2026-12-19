@@ -94,7 +94,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.407,
+   "model_r2": 0.529,
    "name": "Hyderabad",
    "point_layers": {
     "airports": "Airports",
@@ -121,7 +121,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 80,
+   "rent_areas": 205,
    "rent_years": [
     2021,
     2022,
