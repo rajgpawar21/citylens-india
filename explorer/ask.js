@@ -141,11 +141,12 @@ async function askGo() {
 async function askSubmit() {
   const v = $("askIn").value.trim(); if (!v) return; const before = ASK.focus; ASK.text = v;
   const probe = AskEngine.interpret(ASK.cat, ASK.idx, v, { slots: ASK.slots, focus: before, confirmed: false }, ASK.man);
-  let slotOnly = probe.slotOnly; try { if (slotOnly && typeof AskAnswer !== 'undefined') { const q = AskAnswer.parse(v, { ...ASK.slots }, await askEnv()); if (q.hasFilter || (q.areas && q.areas.length)) slotOnly = false; } } catch (e) { /* keep probe result */ }
+  let slotOnly = probe.slotOnly; try { if (slotOnly && typeof AskAnswer !== 'undefined') { const q = AskAnswer.parse(v, { ...(probe.slots || ASK.slots) }, await askEnv()); if (q.hasFilter || (q.areas && q.areas.length)) slotOnly = false; } } catch (e) { /* keep probe result */ }
   probe.slotOnly = slotOnly;
   if (!probe.slotOnly) { ASK.focus = null; ASK.confirmed = false; ASK.qtext = v; ASK.llmPlan = null; }   // a new intent replaces the old one; slots such as the city carry over
+  if (!probe.slotOnly) ASK.slots = ASK.slots.city ? { city: ASK.slots.city } : {};   // a new question keeps the city only; BHK, year and layer filters from the last one do not leak
+  if (!probe.slotOnly) ASK.slots = ASK.slots.city ? { city: ASK.slots.city } : {};   // a new question keeps the city only; BHK, year and layer filters from the last one do not leak
   askRender(); $("askIn").value = "";
-  if (!ASK.focus && ASK.last && ASK.last.focus && !ASK.last.questions.some((q) => q.id === "intent")) ASK.focus = ASK.last.focus;
   await askRefreshAnswer(v, probe.slotOnly);
 }
 async function askRefreshAnswer(v, slotOnly) {

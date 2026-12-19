@@ -41,6 +41,9 @@ function ruSurface() {
 const ruOrigCells = drawCells;
 drawCells = function () {
   ruOrigCells();
+  if (!S.deferTags) ruPaintSurface();   // when smoothing renders cells off-screen, the surface is painted afterwards on the real canvas (see drawCellsLayer below)
+};
+function ruPaintSurface() {
   if (!RT.on || !RT.tab || !S.cells || RT.view === "dots" || RT.view === "wards" || !RT.all || !RT.all.areas.length) return;
   const g = ruSurface(); if (!g.n) return; const C = S.cells, n = C.x.length, W = S.W, H = S.H, f = 4;
   const off = RU.off || (RU.off = document.createElement("canvas")); const ow = Math.ceil(W / f), oh = Math.ceil(H / f); if (off.width !== ow || off.height !== oh) { off.width = ow; off.height = oh; }
@@ -52,7 +55,9 @@ drawCells = function () {
     oc.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${g.alpha[i].toFixed(3)})`; oc.fillRect(sx - cw / 2, sy - ch / 2, cw, ch);
   }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.filter = "blur(7px)"; ctx.drawImage(off, 0, 0, ow, oh, 0, 0, ow * f * S.dpr, oh * f * S.dpr); ctx.restore(); ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-};
+}
+const ruOrigLayer = drawCellsLayer;
+drawCellsLayer = function () { ruOrigLayer(); if (S.smooth && S.cells) ruPaintSurface(); };
 rtColour = function (t) {
   if (RT.mode !== "actual") return rtVec(t) == null ? "#8892a6" : rtDiv(rtVec(t), RT.mode === "gap" ? 0.3 : 0.8);
   const { rank } = ruState(), c = ruRamp(rank(t.rent)); return `rgb(${c[0]},${c[1]},${c[2]})`;
