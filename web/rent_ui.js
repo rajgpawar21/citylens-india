@@ -108,3 +108,26 @@ rtLegendDraw = function () {
     const mo = $("rtList").querySelector("li.more"); if (mo) mo.onclick = () => { RU.more = true; rtRender(); };
   };
 })();
+
+/* Highlight areas passed from Ask ("hl" = names separated by |): ring + label them and fly to the group once the rent data is on screen. */
+const RU_HL = new Set(((new URLSearchParams(location.search).get("hl")) || "").split("|").map((s) => s.trim().toLowerCase()).filter(Boolean));
+let ruFlown = false;
+if (RU_HL.size) {
+  const drawBase = rtDraw;
+  rtDraw = function () {
+    drawBase();
+    if (!RT.on) return;
+    for (const t of RT.pts) {
+      if (t.kind !== "a" || !RU_HL.has(String(t.p.name).toLowerCase())) continue;
+      warp(t.p.x, t.p.y); const sx = toSX(WX), sy = toSY(WY);
+      ctx.strokeStyle = COL.text; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(sx, sy, 13, 0, 6.283); ctx.stroke();
+      ctx.font = "600 12px system-ui,sans-serif"; ctx.textBaseline = "middle"; const w = ctx.measureText(t.p.name).width;
+      ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.85; ctx.fillRect(sx + 16, sy - 9, w + 8, 18); ctx.globalAlpha = 1; ctx.fillStyle = COL.text; ctx.fillText(t.p.name, sx + 20, sy);
+    }
+    if (!ruFlown && RT.pts.length) {
+      const hit = RT.pts.filter((t) => t.kind === "a" && RU_HL.has(String(t.p.name).toLowerCase()));
+      if (hit.length) { ruFlown = true; const xs = hit.map((t) => t.p.x), ys = hit.map((t) => t.p.y), sp = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 2);
+        setTimeout(() => flyTo((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, Math.max(40, Math.min(110, 220 / sp))), 50); }
+    }
+  };
+}

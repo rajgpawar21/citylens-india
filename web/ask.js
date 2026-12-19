@@ -12,7 +12,9 @@ async function askLoad() {
   await Promise.all(Object.keys(man.cities).map(async (k) => { try { const r = await fetch(`data/${k}/restricted/points.json`); if (r.ok) for (const l of (await r.json()).layers) man.cities[k].point_layers[l.id] = l.label; } catch (e) { /* local builds only */ } }));
   Object.assign(ASK, { cat, man, ctx, idx: AskEngine.buildIndex(cat), ready: true });
 }
-async function askRent(city) { for (const f of ["rent.full.json", "rent.json"]) { try { const r = await fetch(`data/${city}/${f}`); if (r.ok) return r.json(); } catch (e) { /* try next */ } } return null; }
+const ASK_RC = {};
+async function askRent(city) { if (ASK_RC[city] !== undefined) return ASK_RC[city]; return (ASK_RC[city] = await askRent0(city)); }
+async function askRent0(city) { for (const f of ["rent.full.json", "rent.json"]) { try { const r = await fetch(`data/${city}/${f}`); if (r.ok) return r.json(); } catch (e) { /* try next */ } } return null; }
 async function askTable(pl) {
   const man = ASK.man.cities, cn = (c) => man[c].name, yr = (d, y) => (y === "latest" || !y ? d.years[d.years.length - 1] : y);
   if (pl.table === "areas") {
@@ -78,14 +80,36 @@ async function askTable(pl) {
     rows: Object.entries(man).map(([k, v]) => ({ city: v.name, yrs: v.rent_years.join(", ") || "none", a: v.rent_areas, l: v.listings ? "yes" : "no", w: v.wards ? "yes" : "no", s: v.slums ? "yes" : "no", m: v.metro ? "yes" : "no", mod: v.model_r2 })), note: "Prayagraj and Jhansi have no rent data; wards, lakes and banks exist for all six." };
   return null;
 }
+async function askEnv() {
+  const man = ASK.man.cities, ks = Object.keys(man).filter((k) => man[k].rent), data = {}, areas = {};
+  await Promise.all(ks.map(async (k) => { const d = await askRent(k); if (d) { data[k] = d; areas[k] = d.areas.map((a) => ({ name: a.name, s: a.s })); } }));
+  const cur = $("city") && $("city").value, cache = {};
+  const lens = (c, r, kind) => {   // access percentile (0-100) of the nearest map cell, for the city that is open on the map only
+    try {
+      if (c !== cur || typeof P === "undefined" || !P.data || !S.cells) return null; const y = rtYear(), D = P.data, i = rtNearest(r.x, r.y), key = kind;
+      const f = (j) => (kind === "work" ? D.work[y][j] : kind === "metro" ? (D.lines && D.lines.length ? D.metro[y][j] : null) : lifestyleAt(y, j)); if (f(i) == null) return null;
+      if (!cache[key]) cache[key] = Array.from({ length: S.cells.x.length }, (_, j) => (S.cells.valid[j] ? f(j) : null)).filter((v) => v != null).sort((a, b) => a - b);
+      const arr = cache[key], v = f(i); let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < v) lo = m + 1; else hi = m; } return Math.round((lo / Math.max(1, arr.length - 1)) * 100);
+    } catch (e) { return null; }
+  };
+  return { data, areas, cities: Object.keys(man), cityName: (c) => man[c].name, lens };
+}
+async function askAnswer(text, extra) {
+  if (typeof AskAnswer === "undefined") return null; const env = await askEnv(), plan = AskAnswer.parse(text, { ...ASK.slots }, env);
+  if (extra) { const ex = AskAnswer.validatePlan(extra, env) || {}, ru = plan.areas; Object.assign(plan, ex, { areas: ru });   // the model only fills what the rules left empty
+    for (const k of ["city", "bhk", "year", "min", "max", "topn", "order", "metric", "near"]) if (extra && ru && ex[k] != null && (k === "metric" ? plan.metric === "rent" : plan[k] == null || plan[k] === ex[k])) plan[k] = ex[k];
+    if (!plan.areas.length && ex.areas && ex.areas.length) { const pool = []; for (const c of plan.city ? [plan.city] : Object.keys(env.areas)) for (const a of env.areas[c] || []) pool.push({ ...a, city: c }); plan.areas = AskAnswer.matchAreas(AskAnswer.norm(ex.areas.join(" ; ")), pool).map((a) => ({ name: a.name, city: a.city })); }
+    plan.hasFilter = true; }
+  return AskAnswer.run(plan, env);
+}
 const askEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function askRender() {
   const out = $("askOut"), E = AskEngine, st = { slots: ASK.slots, focus: ASK.focus, confirmed: !!ASK.focus && ASK.confirmed }, r = E.interpret(ASK.cat, ASK.idx, ASK.text, st, ASK.man); ASK.slots = r.slots; ASK.last = r;
   if (r.focus && !ASK.focus && !r.questions.some((q) => q.id === "intent")) ASK.focus = r.focus;
   const man = ASK.man.cities, chips = []; const S = r.slots;
   if (S.city) chips.push(["city", man[S.city].name]); if (S.cities) chips.push(["cities", S.cities.map((c) => man[c].name).join(" + ")]); if (S.year) chips.push(["year", S.year]); if (S.bhk) chips.push(["bhk", S.bhk + " BHK"]); if (S.poi) chips.push(["poi", S.poi.join(", ")]);
-  let h = chips.length ? `<div class="askrow"><span class="asklab">Understood</span>${chips.map(([k, v]) => `<button class="askchip on" data-clr="${k}" title="Remove">${askEsc(v)} ×</button>`).join("")}</div>` : "";
-  if (r.weak && !r.focus) h += `<p class="asknote">I could not match that to a view. Try describing what you want to see (rent, wards, slums, places, growth, accuracy), or pick an example.</p><div class="askrow">${ASK_EXAMPLES.map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
+  let h = askAnswerHtml(ASK.answer) + (chips.length ? `<div class="askrow"><span class="asklab">Understood</span>${chips.map(([k, v]) => `<button class="askchip on" data-clr="${k}" title="Remove">${askEsc(v)} ×</button>`).join("")}</div>` : "");
+  if (r.weak && !r.focus && !ASK.answer) h += `<p class="asknote">I could not match that to a view. Try describing what you want to see (rent, wards, slums, places, growth, accuracy), or pick an example.</p><div class="askrow">${ASK_EXAMPLES.map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
   const cur = r.focus || (r.ranked[0] && !r.weak ? r.ranked[0].id : null);
   let shown = r.ranked.filter((x) => x.score >= (r.ranked[0].score * 0.45)).slice(0, 3);
   if (r.focus) { const f = r.ranked.find((x) => x.id === r.focus) || (() => { const it = ASK.cat.intents.find((z) => z.id === r.focus), av = AskEngine.availability(it, S.city, ASK.man); return { id: it.id, kind: it.kind, title: it.title, blurb: it.blurb, why: [], available: av.ok, missing: av.missing }; })(); shown = r.slotOnly ? [f] : [f, ...shown.filter((x) => x.id !== r.focus)].slice(0, 3); }
@@ -94,7 +118,7 @@ function askRender() {
   }
   const qs = r.questions.filter((q) => q.options.length); const blocking = qs.filter((q) => q.blocking);
   for (const q of qs) h += `<div class="askq"><div class="asklab">${askEsc(q.text)}${q.blocking ? "" : " <i>(optional)</i>"}</div><div class="askrow">${q.options.map((o, i) => `<button class="askchip" data-q="${q.id}" data-o="${i}">${askEsc(o.label)}</button>`).join("")}</div></div>`;
-  if (cur && !blocking.length) {
+  if (cur) {
     const pl = E.plan(ASK.cat, cur, S, ASK.man); ASK.plan = pl;
     h += pl.ok ? `<div class="askplan"><div class="asklab">What I will do</div><ol>${pl.steps.map((s) => `<li>${askEsc(s)}</li>`).join("")}</ol>${(pl.notes || []).map((n) => `<p class="asknote">${askEsc(n)}</p>`).join("")}<div class="askact"><button id="askGo" class="tbtn go">${pl.kind === "table" ? "Open table" : "Show on the map"}</button><span class="asknote">Add detail in the box above to refine, e.g. a year or another city.</span></div></div>` : `<p class="asknote warn">${askEsc(pl.reason)}</p>`;
   }
@@ -103,7 +127,7 @@ function askRender() {
   out.querySelectorAll("[data-clr]").forEach((b) => b.onclick = () => { const k = b.dataset.clr; delete ASK.slots[k]; if (k === "city") delete ASK.slots.cities; ASK.text = ""; askRender(); });
   out.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { ASK.focus = b.dataset.pick; ASK.confirmed = true; ASK.text = ""; askRender(); });
   out.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => { const q = ASK.lastQs.find((z) => z.id === b.dataset.q), o = q.options[+b.dataset.o]; for (const [k, v] of Object.entries(o.set)) { if (k === "focus") { ASK.focus = v; ASK.confirmed = true; } else ASK.slots[k] = v; } ASK.text = ""; askRender(); });
-  if ($("askGo")) $("askGo").onclick = askGo;
+  if ($("askGo")) $("askGo").onclick = askGo; askAnswerWire();
 }
 async function askGo() {
   const pl = ASK.plan; if (!pl || !pl.ok) return;
@@ -112,11 +136,35 @@ async function askGo() {
   try { const t = await askTable(pl); if (t) { closeAsk(); showTable(t); } else toast("That table is not available yet."); } catch (e) { toast("Could not build the table: " + e.message); }
   if ($("askGo")) { $("askGo").disabled = false; $("askGo").textContent = "Open table"; }
 }
-function askSubmit() {
+async function askSubmit() {
   const v = $("askIn").value.trim(); if (!v) return; const before = ASK.focus; ASK.text = v;
   const probe = AskEngine.interpret(ASK.cat, ASK.idx, v, { slots: ASK.slots, focus: before, confirmed: false }, ASK.man);
-  if (!probe.slotOnly) { ASK.focus = null; ASK.confirmed = false; }   // a new intent replaces the old one; slots such as the city carry over
-  askRender(); $("askIn").value = ""; if (!ASK.focus && ASK.last && ASK.last.focus && !ASK.last.questions.some((q) => q.id === "intent")) ASK.focus = ASK.last.focus;
+  let slotOnly = probe.slotOnly; try { if (slotOnly && typeof AskAnswer !== 'undefined') { const q = AskAnswer.parse(v, { ...ASK.slots }, await askEnv()); if (q.hasFilter || (q.areas && q.areas.length)) slotOnly = false; } } catch (e) { /* keep probe result */ }
+  probe.slotOnly = slotOnly;
+  if (!probe.slotOnly) { ASK.focus = null; ASK.confirmed = false; ASK.qtext = v; ASK.llmPlan = null; }   // a new intent replaces the old one; slots such as the city carry over
+  askRender(); $("askIn").value = "";
+  if (!ASK.focus && ASK.last && ASK.last.focus && !ASK.last.questions.some((q) => q.id === "intent")) ASK.focus = ASK.last.focus;
+  await askRefreshAnswer(v, probe.slotOnly);
+}
+async function askRefreshAnswer(v, slotOnly) {
+  const out = $("askOut"); if (!out) return; let extra = null;
+  if (ASK.smart && ASK.llm && !slotOnly) { out.insertAdjacentHTML("afterbegin", `<p class="asknote" id="askThink">Thinking…</p>`); try { extra = await ASK.llm.plan(v, ASK); ASK.llmPlan = extra; } catch (e) { ASK.smartErr = e.message; } if ($("askThink")) $("askThink").remove(); }
+  else if (slotOnly) extra = ASK.llmPlan || null;
+  try { ASK.answer = await askAnswer(slotOnly && ASK.qtext ? ASK.qtext : v, extra); } catch (e) { ASK.answer = null; }
+  if (ASK.answer && ASK.smart && ASK.llm && ASK.answer.rows && ASK.answer.rows.length) { try { ASK.answer.nice = await ASK.llm.explain(v, ASK.answer); } catch (e) { /* grounded template summary is used */ } }
+  askRender();
+}
+function askFmt(v, t) { if (v == null || v === "") return "–"; if (t === "money") return "₹" + Math.round(v).toLocaleString("en-IN"); if (t === "pct") return (v > 0 ? "+" : "") + Math.round(v * 100) + "%"; if (t === "pct0") return Math.round(v * 100) + "%"; if (t === "num0") return Math.round(v); return askEsc(v); }
+function askAnswerHtml(a) {
+  if (!a) return ""; const cols = a.cols || [], rows = (a.rows || []).slice(0, 8);
+  const tbl = rows.length ? `<div class="askans-t"><table><thead><tr>${cols.map((c) => `<th>${askEsc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${askFmt(r[c[0]], c[2])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+  const acts = rows.length && a.city ? `<button class="tbtn go" id="askAnsMap">Show on map</button>` : ""; const tb = (a.all || a.rows || []).length > 3 ? `<button class="tbtn" id="askAnsTbl">Open all ${(a.all || a.rows).length} rows</button>` : "";
+  return `<div class="askans"><div class="asklab">Answer</div><b>${askEsc(a.title)}</b><p>${askEsc(a.nice || a.summary || "")}</p>${tbl}<div class="askact">${acts}${tb}</div>${(a.notes || []).slice(0, 2).map((n) => `<p class="asknote">${askEsc(n)}</p>`).join("")}${a.nice ? `<p class="asknote">Wording by the in-browser model; every number comes from the table above.</p>` : ""}</div>`;
+}
+function askAnswerWire() {
+  const a = ASK.answer; if (!a) return;
+  if ($("askAnsMap")) $("askAnsMap").onclick = () => { const q = new URLSearchParams(); q.set("city", a.city); q.set("rent", a.plan && a.plan.metric === "gap" ? "gap" : a.plan && a.plan.metric === "change" ? "change" : "actual"); if (a.year) q.set("ry", a.year); q.set("rb", a.bhk || 2); q.set("hl", (a.highlight || []).slice(0, 12).join("|")); location.assign(location.pathname + "?" + q.toString()); };
+  if ($("askAnsTbl")) $("askAnsTbl").onclick = () => { const all = a.all || a.rows, cols = a.cols; closeAsk(); showTable({ title: a.title, subtitle: a.summary, filename: "citylens-answer", cols: cols.map((c) => ({ key: c[0], label: c[1], ...(c[2] === "money" ? { type: "money" } : c[2] === "pct" || c[2] === "pct0" ? { type: "pct" } : c[2] ? { type: "num", dp: 0 } : {}) })), rows: all, note: (a.notes || []).join(" ") }); };
 }
 async function openAsk() {
   let p = $("askPanel");
@@ -124,9 +172,9 @@ async function openAsk() {
     p = document.createElement("div"); p.id = "askPanel"; p.className = "askp"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Ask CityLens");
     p.innerHTML = `<div class="askh"><b>Ask CityLens</b><button id="askX" class="tbtn round" aria-label="Close">×</button></div>
       <form id="askForm" class="askform" autocomplete="off"><input id="askIn" type="text" placeholder="Describe what you want to see, in your own words…" aria-label="Describe what you want to see"><button class="tbtn go" type="submit">Ask</button></form>
-      <p class="asknote">Runs entirely in your browser: no account, no API, nothing sent anywhere. It matches your words to the views and tables below, asks what it needs, then opens the result.</p><div id="askOut"></div>`;
+      <p class="asknote">Runs entirely in your browser: no account, no API, nothing sent anywhere. It matches your words to the views and tables below, asks what it needs, then opens the result.</p><label class="asksmart" id="askSmartL" hidden><input type="checkbox" id="askSmart"> Smart mode <span id="askSmartS"></span></label><div id="askOut"></div>`;
     document.body.appendChild(p);
-    $("askX").onclick = closeAsk; $("askForm").onsubmit = (e) => { e.preventDefault(); askSubmit(); };
+    askSmartInit(); $("askX").onclick = closeAsk; $("askForm").onsubmit = (e) => { e.preventDefault(); askSubmit(); };
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !p.hidden) closeAsk(); });
   }
   p.hidden = false; ASK.open = true; $("askBtn").classList.add("on"); $("askBtn").setAttribute("aria-expanded", "true");
@@ -137,3 +185,16 @@ async function openAsk() {
 }
 function closeAsk() { const p = $("askPanel"); if (p) p.hidden = true; ASK.open = false; $("askBtn").classList.remove("on"); $("askBtn").setAttribute("aria-expanded", "false"); }
 $("askBtn").onclick = () => (ASK.open ? closeAsk() : openAsk());
+
+/* Optional in-browser language model (see ask_llm.js). Off by default; the first switch-on downloads the weights. */
+function askSmartInit() {
+  if (typeof AskLLM === "undefined" || !AskLLM.supported()) return;   // no WebGPU: the rule-based Ask is all there is
+  const l = $("askSmartL"), c = $("askSmart"), st = $("askSmartS"); l.hidden = false; l.title = "Runs a small language model inside your browser (WebGPU). One-time download of several hundred MB, no account, no API. Numbers still come from the data tables.";
+  const on = async () => {
+    st.textContent = "loading…";
+    try { await AskLLM.load("light", (p) => { st.textContent = Math.round((p.progress || 0) * 100) + "%"; }); ASK.llm = AskLLM; ASK.smart = true; st.textContent = "on"; try { localStorage.setItem("clAskSmart", "1"); } catch (e) { /* optional */ } }
+    catch (e) { c.checked = false; ASK.smart = false; st.textContent = "unavailable"; }
+  };
+  c.onchange = () => { if (c.checked) on(); else { ASK.smart = false; st.textContent = ""; try { localStorage.removeItem("clAskSmart"); } catch (e) { /* optional */ } } };
+  try { if (localStorage.getItem("clAskSmart") === "1") { c.checked = true; on(); } } catch (e) { /* optional */ }
+}

@@ -21,3 +21,11 @@ Button **Ask** in the viewer header. No API, no model download, no cost: it runs
 ## Licence gate for layers (added with the extra geodata)
 Layers whose licence is non-commercial (Ookla speed tiles and district speeds, assembly-constituency nightlights) or unspecified/not open (police stations, Delhi bus and metro stops) are tier `noncommercial` or `unverified`. They are built into `web/data/<city>/restricted/` (git-ignored), show in a local run, and are never deployed unless `allow_restricted_layers_in_site` in `config/release_policy.json` is set to true by the owner. `scripts/check_compliance.py` fails if such files are tracked while the flag is false, or if a public file names a restricted source.
 Build order: `export_points.py`, `build_geodata_points.py`, `build_geodata_extra.py`, `build_context.py`, `build_manifest.py`, `build_attribution.py`.
+
+## Answer layer and Smart mode (v2)
+
+Ask now answers questions directly instead of only routing to a view. `web/ask_answer.js` parses area names (with small typo tolerance), budgets ("under 25k", "15 to 20k"), top-N, cheapest/priciest, over/underpriced (gap vs model), rent rise/fall, and "near jobs/metro/daily life", then computes the answer from the rent tables. Results show a short templated summary, a table, **Show on map** (opens the rent layer with those areas ringed and labelled, via the `hl` URL parameter) and **Open all rows**. Every number comes from the data; nothing is generated.
+
+**Smart mode** (optional, shown only when the browser has WebGPU) loads a small language model in the page (`web/ask_llm.js`, WebLLM, no API or account, one-time download of several hundred MB). It is used only to (1) turn free-form wording into a JSON plan, which is validated against known cities/ranges and can only fill what the rules left empty, and (2) reword the computed answer, rejected if it contains any figure not in the result table. If it is unavailable or fails, the rule-based answer is shown.
+
+Limits: the answer layer covers rent questions for cities with rent data (Pune, Bengaluru, Hyderabad, Delhi NCR); other topics still route to views and tables. Smart mode could not be exercised in the build sandbox (no WebGPU or model host access); its validation logic is unit-tested with mocked output only.

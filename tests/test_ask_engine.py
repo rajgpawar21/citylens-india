@@ -42,3 +42,26 @@ def test_context_has_every_city_and_a_caveat():
     body = ctx.get("cities", ctx)
     for c in cities:
         assert c in body, c
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_ask_answer_layer_cases():
+    r = json.loads(subprocess.run([NODE, "scripts/ask_answer_eval.js"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    assert not r["failures"], r["failures"]
+    assert r["answered"] >= 15
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_llm_plan_validation_rejects_invented_values():
+    """A model reply is only a suggestion: unknown cities, absurd budgets and non-numeric fields must be dropped (mocked model output)."""
+    js = r"""
+const A = require('./web/ask_answer.js');
+const env = { cities: ['pune','hyderabad'], areas: { pune: [{name:'Baner'}], hyderabad: [{name:'Gachibowli'}] } };
+const out = A.validatePlan({ city:'mumbai', areas:['Baner'], bhk:9, max:'lots', min:-5, order:'sideways', metric:'rent', topn:1e9 }, env) || {};
+console.log(JSON.stringify(out));"""
+    out = json.loads(subprocess.run([NODE, "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    assert out.get("city") in (None, "")
+    assert out.get("bhk") in (None, 0, "")
+    assert out.get("max") in (None, "")
+    assert out.get("order") in (None, "")
+    assert (out.get("topn") or 0) <= 100

@@ -1,0 +1,182 @@
+[
+ [
+  "what is the rent in Kharadi",
+  {
+   "kind": "area",
+   "areas": [
+    "Kharadi"
+   ],
+   "city": "pune"
+  }
+ ],
+ [
+  "Baner vs Aundh",
+  {
+   "kind": "compare",
+   "areas": [
+    "Baner",
+    "Aundh"
+   ]
+  }
+ ],
+ [
+  "compare rent in koramangala and indiranagar",
+  {
+   "kind": "compare",
+   "areas": [
+    "Koramangala",
+    "Indiranagar"
+   ]
+  }
+ ],
+ [
+  "how is Koramangla doing",
+  {
+   "kind": "area",
+   "areas": [
+    "Koramangala"
+   ]
+  }
+ ],
+ [
+  "2 bhk under 25k in pune",
+  {
+   "kind": "rank",
+   "max": 25000,
+   "bhk": 2,
+   "city": "pune",
+   "within": [
+    0,
+    25000
+   ]
+  }
+ ],
+ [
+  "flats below 20000 in hyderabad",
+  {
+   "kind": "rank",
+   "max": 20000,
+   "city": "hyderabad",
+   "within": [
+    0,
+    20000
+   ]
+  }
+ ],
+ [
+  "between 15 and 20k bengaluru 1bhk",
+  {
+   "kind": "rank",
+   "min": 15000,
+   "max": 20000,
+   "bhk": 1,
+   "within": [
+    15000,
+    20000
+   ]
+  }
+ ],
+ [
+  "cheapest areas in hyderabad",
+  {
+   "kind": "rank",
+   "order": "asc",
+   "areas": [],
+   "ordered": {
+    "key": "rent",
+    "dir": 1
+   }
+  }
+ ],
+ [
+  "top 5 most expensive areas in bengaluru",
+  {
+   "kind": "rank",
+   "topn": 5,
+   "order": "desc",
+   "ordered": {
+    "key": "rent",
+    "dir": -1
+   }
+  }
+ ],
+ [
+  "top 5 overpriced areas in bengaluru",
+  {
+   "kind": "rank",
+   "topn": 5,
+   "metric": "gap",
+   "order": "desc",
+   "ordered": {
+    "key": "gap",
+    "dir": -1
+   }
+  }
+ ],
+ [
+  "which areas look undervalued in delhi",
+  {
+   "kind": "rank",
+   "metric": "gap",
+   "order": "asc"
+  }
+ ],
+ [
+  "which areas rose most in bengaluru",
+  {
+   "kind": "rank",
+   "metric": "change",
+   "order": "desc",
+   "ordered": {
+    "key": "change",
+    "dir": -1
+   }
+  }
+ ],
+ [
+  "where can I live near jobs under 30k in hyderabad",
+  {
+   "kind": "rank",
+   "max": 30000,
+   "near": "work",
+   "city": "hyderabad"
+  }
+ ],
+ [
+  "rent in jubilee hills vs gachibowli",
+  {
+   "kind": "compare",
+   "areas": [
+    "Jubilee Hills",
+    "Gachibowli"
+   ]
+  }
+ ],
+ [
+  "3 bhk rents in prayagraj",
+  {
+   "kind": null
+  }
+ ],
+ [
+  "tell me a joke",
+  {
+   "kind": null
+  }
+ ],
+ [
+  "how accurate is the price model",
+  {
+   "kind": null
+  }
+ ],
+ [
+  "rent in wakad 2023",
+  {
+   "kind": "area",
+   "areas": [
+    "Wakad"
+   ]
+  }
+ ]
+]
