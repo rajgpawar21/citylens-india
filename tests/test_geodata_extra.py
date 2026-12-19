@@ -63,7 +63,20 @@ def test_coverage_doc_is_current():
 
 def test_osm_corridors_are_labelled_and_bounded():
     import numpy as np
-    for c in ("delhi_ncr", "prayagraj", "jhansi"):
+    for c in ("prayagraj", "jhansi"):
         d = json.load(open(ROOT / f"web/data/{c}/corridors.json")); v = sum(json.load(open(ROOT / f"web/data/{c}/cells.json"))["valid"])
         assert d["corridors"] and all(k["type"] == "Highway corridor (OSM)" and "not a market-growth" in k["public"] for k in d["corridors"]), c
         assert all(3 <= len(k["cells"]) <= 0.25 * v for k in d["corridors"]), c
+
+
+def test_delhi_corridors_are_curated_and_sourced():
+    d = json.load(open(ROOT / "web/data/delhi_ncr/corridors.json")); v = sum(json.load(open(ROOT / "web/data/delhi_ncr/cells.json"))["valid"])
+    assert len(d["corridors"]) >= 8 and "anarock" in d["sources"]
+    assert all(3 <= len(k["cells"]) <= 0.25 * v and "Anarock" in k["public"] or "Knowledge Park" in k["public"] for k in d["corridors"])
+    assert any("approximate" in k["public"] for k in d["corridors"]), "approximate spines must say so"
+
+
+def test_hyderabad_listings_have_sources_and_valid_rows():
+    d = json.load(open(ROOT / "web/data/hyderabad/rent_listings.json"))
+    assert len(d["rows"]) > 5000 and set(r[6] for r in d["rows"]) <= set(d["sources"])
+    assert all(r[2] in (1, 2, 3) and 2000 <= r[3] <= 500000 for r in d["rows"])

@@ -136,5 +136,6 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 | R26 | 99acres Pune rent listings (senhorinfinito/rental_price_analysis Data/train.csv) | unlicensed_scraped |
 | R27 | KONU Hyderabad sale and rent listings (NoBroker MagicBricks SquareYards 99acres) | unlicensed_scraped |
 | R28 | Bengaluru renter copilot and rent radar (VijayAdithyaBK and rajveer-2004) | unlicensed_scraped |
+| R29 | Hyderabad NoBroker rent listings (azeem110201/House-Rent-Dataset hyd_v2.csv) | unlicensed_scraped |
 
 Tiers `copyright_research` and `unlicensed_scraped` are restricted; see `config/release_policy.json` and `docs/RENT_LAYER.md`.

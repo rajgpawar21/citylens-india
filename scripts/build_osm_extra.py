@@ -9,8 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_geodata import ROOT, REG, KL, KE, city_box, rings
 from shapely.geometry import Polygon, box as sbox
 SLUM_CITIES = ["pune", "prayagraj", "jhansi"]
-CORR = {   # OSM name (exact) -> label; chosen from the longest named motorway/trunk roads in each extract
-    "delhi_ncr": [("Delhi - Meerut Expressway", "Delhi–Meerut Expressway"), ("Yamuna Expressway", "Yamuna Expressway"), ("DND-KMP Expressway", "DND–KMP Expressway"), ("Grand Trunk Road", "Grand Trunk Road (GT Karnal Road)"), ("Gurgaon Rewari Narnaul Singhana Road", "Gurugram–Manesar–Rewari road"), ("Delhi-Dehradun Expressway", "Delhi–Dehradun Expressway")],
+CORR = {   # OSM name (exact) -> label; chosen from the longest named motorway/trunk roads in each extract. Delhi NCR has curated market corridors instead (scripts/build_delhi_corridors.py).
     "prayagraj": [("Ganga Expressway", "Ganga Expressway"), ("NH30", "NH30 (Lucknow–Rewa)"), ("NH35", "NH35"), ("Rewa Road", "Rewa Road"), ("Mirzapur Road", "Mirzapur Road"), ("Grand Trunk Road", "Grand Trunk Road")],
     "jhansi": [("NH27", "NH27"), ("NH44", "NH44 (Jhansi–Gwalior / Kanpur)"), ("NH539", "NH539"), ("Jhansi - Mauranipur Highway", "Jhansi–Mauranipur Highway")],
 }
@@ -34,6 +33,25 @@ def slums(city, prov):
     spec = REG["layers"]["OSM_Informal_Settlements"]
     json.dump({"source": spec["attribution"], "licence": spec["licence"], "share_alike": True, "slums": out}, open(ROOT / f"web/data/{city}/slums.json", "w"), separators=(",", ":"))
     prov["OSM_Informal_Settlements"] = {"file": f"data/{city}-latest.osm.pbf (per city extract, Geofabrik)", "sha256": sha(ROOT / f"data/{city}-latest.osm.pbf"), "rows": len(out)}; print(city, "slums", len(out))
+
+def osm_spines(city, names, roads=("motorway", "trunk", "primary"), clip=None):
+    """Median-binned spine (8 bins along the principal axis) for each OSM road name, clipped to the city box. Names may be a list of aliases joined by '|'."""
+    box = city_box(city, 1.0); meta = json.load(open(ROOT / f"web/data/{city}/meta.json")); lon0, lat0 = meta["lonlat0"]; alias = {a: n for n in names for a in n.split("|")}; pts = {n: [] for n in names}
+    for o in osmium.FileProcessor(str(ROOT / f"data/{city}-latest.osm.pbf")).with_locations().with_filter(osmium.filter.KeyFilter("highway")):
+        k = o.tags.get("name") if o.is_way() else None
+        if k not in alias or o.tags.get("highway") not in roads: continue
+        try: pts[alias[k]] += [(n.lon, n.lat) for n in o.nodes if box[0] <= n.lon <= box[2] and box[1] <= n.lat <= box[3] and (not clip or alias[k] not in clip or (clip[alias[k]][0] <= n.lon <= clip[alias[k]][2] and clip[alias[k]][1] <= n.lat <= clip[alias[k]][3]))]
+        except Exception: pass
+    out = {}
+    for n in names:
+        P = np.array(pts[n])
+        if len(P) < 12: continue
+        c = P.mean(0); f = np.array([math.cos(math.radians(lat0)), 1]); vt = np.linalg.svd((P - c) * f, full_matrices=False)[2]; t = ((P - c) * f) @ vt[0]; edges = np.linspace(t.min(), t.max(), 9); spine = []
+        for a, b in zip(edges[:-1], edges[1:]):
+            m = (t >= a) & (t <= b)
+            if m.sum() >= 3: spine.append([round(float(np.median(P[m, 0])), 4), round(float(np.median(P[m, 1])), 4)])
+        if len(spine) >= 3: out[n] = spine
+    return out
 
 def corridors(city):
     cx = np.array(json.load(open(ROOT / f"web/data/{city}/cells.json"))["x"], float); box = city_box(city, 1.0); names = {n for n, _ in CORR[city]}; pts = {n: [] for n in names}

@@ -91,7 +91,7 @@
   },
   "hyderabad": {
    "corridors": true,
-   "listings": false,
+   "listings": true,
    "metro": true,
    "model": true,
    "model_r2": 0.407,
