@@ -53,7 +53,7 @@ def load(city):
     for k, key in (("d_airport", "airports"), ("d_sez", "sez"), ("d_hospital", "hospitals")):
         t = pois.get(key, (None, None))[1]; static[k] = np.log1p(t.query(xy)[0]) if t else np.zeros(n)
     sp = ROOT / f"web/data/{city}/slums.json"
-    if sp.exists():   # share of the 1.5 km disc covered by slum area (centroid-based) and log distance to the nearest slum
+    if sp.exists() and json.load(open(sp)).get("licence") != "ODbL-1.0":   # official slum layers only: the thin OSM-tagged layer (Pune) is an unofficial lower bound and would encode mapping effort, not slums. Share of the 1.5 km disc covered by slum area (centroid-based) and log distance to the nearest slum
         from shapely.geometry import Polygon
         meta = json.load(open(ROOT / f"web/data/{city}/meta.json")); lon0, lat0 = meta["lonlat0"]; kx = 111.320 * np.cos(np.radians(lat0)); S_ = []
         for sl in json.load(open(sp))["slums"]:
