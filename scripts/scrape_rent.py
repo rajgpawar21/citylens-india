@@ -1,0 +1,135 @@
+"""Polite rent-listing collector for Housing.com and NoBroker, live and from the Internet Archive (for past years).
+Runs where the network is open (your laptop or the GitHub Actions workflow .github/workflows/scrape-rent.yml); the Claude sandbox cannot reach these sites.
+Rules built in: robots.txt is read first and disallowed paths are skipped; one request every --delay seconds (default 4) with jitter; a clear User-Agent;
+no login, no captcha or block bypass (HTTP 403/429/captcha pages stop that host for the run); only public listing pages; resumable (already-seen URLs are skipped).
+Output: data/raw/scraped/<site>_<mode>.jsonl, one JSON per listing: site, url, city, locality, bhk, sqft, rent, furnishing, seen (YYYY-MM-DD capture or fetch date), mode.
+Modes:
+  wayback  list archived listing URLs via the Wayback CDX API (one capture per URL), fetch the archived copy, parse it. Gives dated past data (2016 onward where archived).
+  live     read the site's public sitemap(s), keep rent listing URLs of the chosen cities, fetch and parse.
+Usage: python scripts/scrape_rent.py wayback --site housing --city bengaluru --from 2016 --to 2025 --limit 3000
+       python scripts/scrape_rent.py live --site nobroker --city pune --limit 2000
+Ingest afterwards with: python scripts/master_add_scraped.py"""
+import argparse, json, random, re, sys, time, urllib.parse, urllib.request, urllib.robotparser, gzip
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "data/raw/scraped"
+UA = "CityLensResearchBot/1.0 (+https://github.com/rajgpawar21/citylens-india; non-commercial research; respects robots.txt)"
+CITY_SLUG = {"bengaluru": ("bengaluru", "bangalore"), "pune": ("pune",), "hyderabad": ("hyderabad",), "delhi_ncr": ("delhi", "gurgaon", "gurugram", "noida", "greater-noida", "ghaziabad", "faridabad")}
+SITES = {"housing": {"host": "housing.com", "prefix": "https://housing.com/rent/", "sitemaps": ["https://housing.com/sitemap.xml"]},
+         "nobroker": {"host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/rent/", "sitemaps": ["https://www.nobroker.in/sitemap.xml"]}}
+_last = {}; _blocked = set(); _robots = {}
+
+def robots(host):
+    if host not in _robots:
+        rp = urllib.robotparser.RobotFileParser(); rp.set_url(f"https://{host}/robots.txt")
+        try: rp.read()
+        except Exception: rp = None
+        _robots[host] = rp
+    return _robots[host]
+
+def allowed(url):
+    rp = robots(urllib.parse.urlparse(url).netloc)
+    return True if rp is None else rp.can_fetch(UA, url)
+
+def get(url, delay, retries=2):
+    host = urllib.parse.urlparse(url).netloc
+    if host in _blocked: return None
+    if "web.archive.org" not in host and not allowed(url): return None
+    for t in range(retries + 1):
+        w = delay + random.uniform(0, delay / 2) - (time.time() - _last.get(host, 0))
+        if w > 0: time.sleep(w)
+        _last[host] = time.time()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip", "Accept-Language": "en-IN,en;q=0.8"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                b = r.read(); b = gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
+                txt = b.decode("utf-8", "replace")
+                if re.search(r"captcha|are you a robot|access denied", txt[:4000], re.I): _blocked.add(host); print("block page from", host, "- stopping this host"); return None
+                return txt
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429): _blocked.add(host); print("HTTP", e.code, "from", host, "- stopping this host (no bypass)"); return None
+            if e.code == 404: return None
+        except Exception: pass
+        time.sleep(delay * (t + 1))
+    return None
+
+def city_of(text):
+    t = text.lower()
+    for c, slugs in CITY_SLUG.items():
+        if any(re.search(rf"(?<![a-z]){s}(?![a-z])", t) for s in slugs): return c
+    return None
+
+_num = lambda s: int(re.sub(r"[^\d]", "", s)) if s and re.sub(r"[^\d]", "", s) else None
+def parse_listing(url, html):
+    """Parse one listing page. Slug gives BHK, sqft, locality, city; the page text gives rent (JSON-LD price, og:title/description or the first rupee amount)."""
+    u = urllib.parse.unquote(url).lower(); d = {"url": url}
+    m = re.search(r"(\d+)-?bhk", u) or re.search(r"(\d+)[- ]bhk", html[:6000], re.I); d["bhk"] = int(m.group(1)) if m else None
+    m = re.search(r"-(\d{3,5})-sqft", u) or re.search(r"([\d,]{3,6})\s*(?:sq\.?\s?ft|sqft)", html[:20000], re.I); d["sqft"] = _num(m.group(1)) if m else None
+    m = re.search(r"on-rent-in-(.+?)(?:-(?:bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida|ghaziabad|faridabad))?(?:/|$|\?)", u) or re.search(r"for-rent-in-(.+?)(?:_|/|$|\?)", u)
+    loc = m.group(1) if m else None
+    if loc:
+        loc = re.sub(r"-(bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida)$", "", loc); d["locality"] = re.sub(r"\s+", " ", loc.replace("-", " ").replace("_", " ")).strip().title()
+    else: d["locality"] = None
+    d["city"] = city_of(u) or city_of(html[:3000])
+    rent = None
+    for pat in (r'"price"\s*:\s*"?([\d.]+)"?', r'"rent(?:Amount)?"\s*:\s*"?(\d{4,7})', r"og:title\"[^>]*content=\"[^\"]*?₹\s*([\d,]+)", r"₹\s*([\d,]{4,9})"):
+        mm = re.search(pat, html)
+        if mm:
+            v = _num(mm.group(1).split(".")[0])
+            if v and 2000 <= v <= 500000: rent = v; break
+    d["rent"] = rent
+    m = re.search(r"(fully|semi|un)[- ]?furnished", html[:30000], re.I); d["furnishing"] = m.group(0).lower().replace(" ", "-") if m else None
+    return d
+
+def valid(d, city):
+    return bool(d.get("rent") and d.get("locality") and d.get("bhk") in (1, 2, 3) and d.get("city") == city)
+
+def seen_urls(f):
+    return {json.loads(l)["url"] for l in open(f)} if f.exists() else set()
+
+def wayback_urls(site, city, y0, y1, limit, delay):
+    """CDX: one capture per distinct listing URL, status 200, in the year window."""
+    s = SITES[site]; out = []
+    pat = urllib.parse.quote(s["prefix"] + "*", safe="*:/"); 
+    q = f"https://web.archive.org/cdx/search/cdx?url={pat}&output=json&fl=timestamp,original&filter=statuscode:200&collapse=urlkey&from={y0}&to={y1}&limit={limit*8}"
+    txt = get(q, delay)
+    if not txt: return out
+    rows = json.loads(txt)[1:]
+    slugs = CITY_SLUG[city]
+    for ts, orig in rows:
+        if any(sl in orig.lower() for sl in slugs): out.append((ts, orig))
+    random.Random(1).shuffle(out); return out[:limit]
+
+def live_urls(site, city, limit, delay):
+    s = SITES[site]; todo = list(s["sitemaps"]); seen = set(); out = []
+    while todo and len(out) < limit * 3:
+        sm = todo.pop(0)
+        if sm in seen: continue
+        seen.add(sm); txt = get(sm, delay)
+        if not txt: continue
+        for loc in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", txt):
+            if loc.endswith((".xml", ".xml.gz")) and ("rent" in loc.lower() or "sitemap" in loc.lower()): todo.append(loc)
+            elif loc.startswith(s["prefix"]) or ("/rent/" in loc and s["host"] in loc):
+                if any(sl in loc.lower() for sl in CITY_SLUG[city]): out.append(loc)
+    random.Random(2).shuffle(out); return out[:limit]
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["wayback", "live"]); ap.add_argument("--site", choices=list(SITES), required=True); ap.add_argument("--city", choices=list(CITY_SLUG), required=True)
+    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0)
+    a = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True); f = OUT / f"{a.site}_{a.mode}.jsonl"; done = seen_urls(f); n = ok = 0
+    if a.mode == "wayback": todo = [(ts, u) for ts, u in wayback_urls(a.site, a.city, a.y0, a.y1, a.limit, a.delay)]
+    else: todo = [(time.strftime("%Y%m%d"), u) for u in live_urls(a.site, a.city, a.limit, a.delay)]
+    print(len(todo), "candidate URLs")
+    with open(f, "a") as fh:
+        for ts, u in todo:
+            if u in done: continue
+            src = f"https://web.archive.org/web/{ts}id_/{u}" if a.mode == "wayback" else u
+            html = get(src, a.delay)
+            if html is None:
+                if urllib.parse.urlparse(src).netloc in _blocked: break
+                continue
+            n += 1; d = parse_listing(u, html)
+            if valid(d, a.city):
+                d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
+    print(f"fetched {n}, kept {ok} valid listings -> {f}")
+
+if __name__ == "__main__": main()

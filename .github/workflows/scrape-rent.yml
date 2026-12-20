@@ -1,0 +1,27 @@
+name: Scrape rent listings
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "wayback (past years) or live", default: wayback}
+      years_from: {default: "2016"}
+      years_to: {default: "2025"}
+      limit: {description: "listings per site per city", default: "1500"}
+permissions: {contents: write}
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        city: [bengaluru, pune, hyderabad, delhi_ncr]
+        site: [housing, nobroker]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python scripts/scrape_rent.py ${{ inputs.mode }} --site ${{ matrix.site }} --city ${{ matrix.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scraped-${{ matrix.site }}-${{ matrix.city }}-${{ inputs.mode }}
+          path: data/raw/scraped/*.jsonl
