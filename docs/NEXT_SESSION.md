@@ -63,3 +63,10 @@ Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, la
 - Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and the `Claude-Session:` line from the session reminder. `data/` and `outputs/` are git-ignored, so use `git add -f`.
 - After any pipeline or viewer change: `python -m pytest -q`, `python3 -I scripts/make_manifest.py`, then the viewer sweep on the changed city.
 - Findings that disappoint get reported plainly (e.g. score vs rent R² 0.09); do not tune the model until it flatters the idea.
+
+## Open items (2026-12-21)
+- Rent history run (workflow "Scrape rent listings", wayback 2016-2026, limit 1000) in progress: when done, read the job logs, ingest the zips with `master_add_scraped.py`, rebuild the rent exports and models, check year counts per city. Then test `live` mode with limit 40.
+- Pixel-level night-lights layer (colour composite of 2013, 2018, 2023 as in rajgpawar21/night-time-lights) waits for a raw VIIRS export from Earth Engine.
+- Lights score is not part of the rent model: tested, no gain at constituency resolution (`config/nightlights_model_test.json`).
+- Prayagraj and Jhansi: no rent or model data (no source).
+- Before the repo or site goes public: set `allow_restricted_layers_in_site` and `allow_restricted_rent_in_site` to false in `config/release_policy.json` and re-add `web/data/*/restricted/` and `data/master/master_prices_full.csv` to `.gitignore`.
