@@ -142,5 +142,7 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 | R27 | KONU Hyderabad sale and rent listings (NoBroker MagicBricks SquareYards 99acres) | unlicensed_scraped |
 | R28 | Bengaluru renter copilot and rent radar (VijayAdithyaBK and rajveer-2004) | unlicensed_scraped |
 | R29 | Hyderabad NoBroker rent listings (azeem110201/House-Rent-Dataset hyd_v2.csv) | unlicensed_scraped |
+| R30 | Anarock published micro-market rents (2019 / 2022 / 2023) | copyright_research |
+| R31 | Bengaluru NoBroker rent listings (anurodhmohapatra/Bengaluru-House-Rent-Prediction) | unlicensed_scraped |
 
 Tiers `copyright_research` and `unlicensed_scraped` are restricted; see `config/release_policy.json` and `docs/RENT_LAYER.md`.

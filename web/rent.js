@@ -124,7 +124,8 @@ function rtRender() {
   if (!RT.on || !RT.data || !$("rentSec") || $("rentSec").hidden) return;
   rtCompute(); const ys = RT.data.years, A = RT.all.areas, bh = RT.bhk;
   $("rtMode").querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.m === RT.mode); b.disabled = b.dataset.m === "change" && ys.length < 2; });
-  $("rtYears").innerHTML = ys.map((y) => `<button data-y="${y}" class="${y === RT.year ? "on" : ""}">${y}</button>`).join("") + (ys.length > 1 ? `<button id="rtPlay" title="Play through the years">${RT.timer ? "❚❚" : "▶"}</button>` : "");
+  const rtN = {}; for (const a of RT.data.areas) for (const y in a.s) if (a.s[y]["r" + bh]) rtN[y] = (rtN[y] || 0) + 1; const rtBest = Math.max(1, ...Object.values(rtN)); const rtThin = (y) => (rtN[y] || 0) < Math.max(12, rtBest * 0.2);
+  $("rtYears").innerHTML = ys.map((y) => `<button data-y="${y}" class="${y === RT.year ? "on" : ""}${rtThin(y) ? " thin" : ""}" title="${rtN[y] || 0} areas with ${bh} BHK rent${rtThin(y) ? " (sparse year: the map will be mostly empty)" : ""}">${y}${rtThin(y) ? "*" : ""}</button>`).join("") + (ys.length > 1 ? `<button id="rtPlay" title="Play through the years">${RT.timer ? "❚❚" : "▶"}</button>` : "");
   $("rtYears").querySelectorAll("button[data-y]").forEach((b) => b.onclick = () => { rtStop(); RT.year = +b.dataset.y; rtRender(); requestDraw(); });
   if ($("rtPlay")) $("rtPlay").onclick = () => {
     if (RT.timer) { rtStop(); return rtRender(); }
@@ -140,7 +141,7 @@ function rtRender() {
   const withBase = A.filter((t) => t.chg != null);
   const sum = RT.mode === "change" ? (withBase.length ? `<b>${rtPct(rtMedian(withBase.map((t) => t.chg)))}</b> median change across ${withBase.length} areas, ${rtMinYear(withBase)}–${RT.year}` : "No area has an earlier year to compare with in this city.")
     : RT.mode === "gap" ? (RT.usedModel ? `Fitted model for this city explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences on areas it was not trained on (equal-weight score: ${Math.round(RT.data.model.equal_weight_r2 * 100)}% in sample). Places priced above it are where the market pays a premium the pillars do not explain.` : RT.fit.areas ? `Score explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences across ${RT.fit.areas.n} areas${RT.fit.areas.r2 < 0.3 ? ". Low, so read the gaps as differences from a weak trend, not as bargains." : "."}` : "Too few areas for a fit.")
-    : A.length ? `<b>${rtV(rtMedian(A.map((t) => t.rent)))}</b> median ${bh} BHK rent per month, ${A.length} areas${RT.all.socs.length && RT.showSoc ? ` and ${RT.all.socs.length} societies` : ""}, ${RT.year}` : `No ${bh} BHK rents for ${RT.year}.`;
+    : A.length ? `${rtThin(RT.year) ? `<b style="color:#b45309">Sparse year:</b> only ${A.length} areas have a ${bh} BHK rent for ${RT.year}, so most of the map is empty. Pick a year without * for full coverage. ` : ""}<b>${rtV(rtMedian(A.map((t) => t.rent)))}</b> median ${bh} BHK rent per month, ${A.length} areas${RT.all.socs.length && RT.showSoc ? ` and ${RT.all.socs.length} societies` : ""}, ${RT.year}` : `No ${bh} BHK rents for ${RT.year}.`;
   $("rtSum").innerHTML = sum;
   let rows = A.filter((t) => val(t) != null && isFinite(val(t))).sort((a, b) => val(b) - val(a)); RT.rank = rows.slice();
   if (RT.flip) rows = rows.slice().reverse(); RT.rankShown = rows;
