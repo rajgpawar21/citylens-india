@@ -9,14 +9,14 @@ Modes:
 Usage: python scripts/scrape_rent.py wayback --site housing --city bengaluru --from 2016 --to 2025 --limit 3000
        python scripts/scrape_rent.py live --site nobroker --city pune --limit 2000
 Ingest afterwards with: python scripts/master_add_scraped.py"""
-import argparse, json, random, re, sys, time, urllib.parse, urllib.request, urllib.robotparser, gzip
+import argparse, json, random, re, sys, threading, time, concurrent.futures, urllib.parse, urllib.request, urllib.robotparser, gzip
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "data/raw/scraped"
 UA = "CityLensResearchBot/1.0 (+https://github.com/rajgpawar21/citylens-india; non-commercial research; respects robots.txt)"
 CITY_SLUG = {"bengaluru": ("bengaluru", "bangalore"), "pune": ("pune",), "hyderabad": ("hyderabad",), "delhi_ncr": ("delhi", "gurgaon", "gurugram", "noida", "greater-noida", "ghaziabad", "faridabad")}
 SITES = {"housing": {"host": "housing.com", "prefix": "https://housing.com/rent/", "cdx": "housing.com/rent/", "must": "on-rent-in", "sitemaps": ["https://housing.com/sitemap.xml"]},
          "nobroker": {"host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/", "cdx": "nobroker.in/property/", "must": "for-rent-in", "sitemaps": ["https://www.nobroker.in/sitemap.xml"]}}
-_last = {}; _blocked = set(); _robots = {}
+_last = {}; _blocked = set(); _robots = {}; _gate = threading.Lock()
 
 def robots(host):
     if host not in _robots:
@@ -35,9 +35,10 @@ def get(url, delay, retries=2, timeout=40):
     if host in _blocked: return None
     if "web.archive.org" not in host and not allowed(url): return None
     for t in range(retries + 1):
-        w = delay + random.uniform(0, delay / 2) - (time.time() - _last.get(host, 0))
-        if w > 0: time.sleep(w)
-        _last[host] = time.time()
+        with _gate:   # start requests to one host at least `delay` seconds apart, even with several workers; the waiting for each answer overlaps
+            w = delay + random.uniform(0, delay / 2) - (time.time() - _last.get(host, 0))
+            if w > 0: time.sleep(w)
+            _last[host] = time.time()
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip", "Accept-Language": "en-IN,en;q=0.8"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -118,28 +119,32 @@ def live_urls(site, city, limit, delay):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["wayback", "live"]); ap.add_argument("--site", choices=list(SITES), required=True); ap.add_argument("--city", choices=list(CITY_SLUG), required=True)
-    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290)
+    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290); ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True); f = OUT / f"{a.site}_{a.mode}.jsonl"; done = seen_urls(f); n = ok = 0
     if a.mode == "wayback": todo = [(ts, u) for ts, u in wayback_urls(a.site, a.city, a.y0, a.y1, a.limit, a.delay)]
     else: todo = [(time.strftime("%Y%m%d"), u) for u in live_urls(a.site, a.city, a.limit, a.delay)]
     print(len(todo), "candidate URLs", flush=True); t0 = time.time(); why = {}; dbg = OUT / "debug"; dbg.mkdir(exist_ok=True); saved = 0
-    with open(f, "a") as fh:
-        for ts, u in todo:
-            if u in done: continue
+    todo = [(ts, u) for ts, u in todo if u not in done]
+    def fetch(item):
+        ts, u = item; src = f"https://web.archive.org/web/{ts}id_/{u}" if a.mode == "wayback" else u
+        return ts, u, src, get(src, a.delay)
+    stop = False
+    with open(f, "a") as fh, concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as ex:
+        for i in range(0, len(todo), a.workers * 4):
             if time.time() - t0 > a.max_minutes * 60: print("time budget reached, stopping cleanly", flush=True); break
-            src = f"https://web.archive.org/web/{ts}id_/{u}" if a.mode == "wayback" else u
-            html = get(src, a.delay)
-            if html is None:
-                why["no page"] = why.get("no page", 0) + 1
-                if urllib.parse.urlparse(src).netloc in _blocked: break
-                continue
-            n += 1; d = parse_listing(u, html)
-            if valid(d, a.city):
-                d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
-            else:
-                r = "no rent" if not d.get("rent") else "no locality" if not d.get("locality") else "bhk not 1-3" if d.get("bhk") not in (1, 2, 3) else "city mismatch"; why[r] = why.get(r, 0) + 1
-                if saved < 6 and r == "no rent": (dbg / f"{a.site}_{a.city}_{ts}_{saved}.html").write_text(html[:40000]); saved += 1
-            if n % 50 == 0: print(f"progress: fetched {n}, kept {ok}, rejected {why}, {int((time.time() - t0) / 60)} min", flush=True)
+            for ts, u, src, html in ex.map(fetch, todo[i:i + a.workers * 4]):
+                if html is None:
+                    why["no page"] = why.get("no page", 0) + 1
+                    if urllib.parse.urlparse(src).netloc in _blocked: stop = True
+                    continue
+                n += 1; d = parse_listing(u, html)
+                if valid(d, a.city):
+                    d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
+                else:
+                    r = "no rent" if not d.get("rent") else "no locality" if not d.get("locality") else "bhk not 1-3" if d.get("bhk") not in (1, 2, 3) else "city mismatch"; why[r] = why.get(r, 0) + 1
+                    if saved < 6 and r == "no rent": (dbg / f"{a.site}_{a.city}_{ts}_{saved}.html").write_text(html[:40000]); saved += 1
+                if n % 50 == 0: print(f"progress: fetched {n}, kept {ok}, rejected {why}, {int((time.time() - t0) / 60)} min", flush=True)
+            if stop: break
     print(f"fetched {n}, kept {ok} valid listings -> {f}; rejected: {why}", flush=True)
 
 if __name__ == "__main__": main()
