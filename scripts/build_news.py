@@ -118,6 +118,8 @@ def build(items_by_city, today, prev=None):
             if not topic or is_noise(it["title"]): continue
             if any(similar(it["title"], j["title"]) for j in items): continue   # same story from another outlet
             places = place(it["title"], gaz)
+            # same topic, same first place, within 3 days: one story told by several outlets in different words (counted once so the index is not inflated)
+            if places and any(j["topic"] == topic and j["places"] and j["places"][0]["name"] == places[0]["name"] and abs((dt.date.fromisoformat(j["date"]) - dt.date.fromisoformat(it["date"])).days) <= 3 for j in items): continue
             # relevance gate: the headline must name the city (or its metro authority) or a place on this city's map;
             # a bare area name that is also a famous other place (e.g. Srinagar) only counts together with the city name
             if not mentions_city(it["title"], city): places = [p for p in places if norm(p["name"]) not in AMBIG]

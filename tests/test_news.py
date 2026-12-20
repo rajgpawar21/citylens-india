@@ -58,3 +58,10 @@ def test_noise_dupes_and_ambiguous_names():
     res = bn.build({"pune": [mk("Pune Metro ticketing outage crowds stations"), mk("MahaMetro surveys metro link from Kalyani Nagar to Pune airport"), mk("MahaMetro surveys 3KM metro link from Kalyani Nagar to Pune Airport"), mk("Pune IT park near Hinjewadi expands")]}, t)["cities"]["pune"]
     assert len(res["items"]) == 2 and not any("outage" in i["title"] for i in res["items"])
     assert bn.is_noise("Metro services briefly affected after person enters tracks")
+
+
+def test_same_story_different_words_and_incident_items():
+    import datetime as dt
+    t = dt.date(2026, 12, 19); mk = lambda title, d="2026-12-17": {"title": title, "url": "u", "source": "s", "date": d}
+    res = bn.build({"pune": [mk("TCS leases four floors at Wagholi IT park in Pune"), mk("TCS signs long-term Wagholi IT park lease Pune"), mk("Falling cement damages a car near Baner metro construction Pune"), mk("Driver escapes unhurt as material falls at Baner Metro site Pune"), mk("Pune IT park lease at Wagholi expands", "2026-11-01")]}, t)["cities"]["pune"]
+    assert len(res["items"]) == 2 and not any("car" in i["title"].lower() for i in res["items"])   # the later Wagholi item is a separate story (weeks apart)
