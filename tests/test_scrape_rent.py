@@ -12,3 +12,6 @@ def test_robots_blocks(monkeypatch):
     class R:
         def can_fetch(self, ua, u): return False
     monkeypatch.setitem(s._robots, "housing.com", R()); assert not s.allowed("https://housing.com/rent/x")
+def test_parse_nobroker_and_k_rent():
+    d = s.parse_listing("https://www.nobroker.in/property/2-bhk-apartment-for-rent-in-koramangala_bangalore/ff8081/detail", "<div>Rent ₹38 K</div>")
+    assert d["bhk"] == 2 and d["locality"] == "Koramangala" and d["city"] == "bengaluru" and d["rent"] == 38000

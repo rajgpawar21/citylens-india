@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "data/raw/scraped"
 UA = "CityLensResearchBot/1.0 (+https://github.com/rajgpawar21/citylens-india; non-commercial research; respects robots.txt)"
 CITY_SLUG = {"bengaluru": ("bengaluru", "bangalore"), "pune": ("pune",), "hyderabad": ("hyderabad",), "delhi_ncr": ("delhi", "gurgaon", "gurugram", "noida", "greater-noida", "ghaziabad", "faridabad")}
-SITES = {"housing": {"host": "housing.com", "prefix": "https://housing.com/rent/", "sitemaps": ["https://housing.com/sitemap.xml"]},
-         "nobroker": {"host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/rent/", "sitemaps": ["https://www.nobroker.in/sitemap.xml"]}}
+SITES = {"housing": {"host": "housing.com", "prefix": "https://housing.com/rent/", "cdx": "housing.com/rent/", "must": "on-rent-in", "sitemaps": ["https://housing.com/sitemap.xml"]},
+         "nobroker": {"host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/", "cdx": "nobroker.in/property/", "must": "for-rent-in", "sitemaps": ["https://www.nobroker.in/sitemap.xml"]}}
 _last = {}; _blocked = set(); _robots = {}
 
 def robots(host):
@@ -30,7 +30,7 @@ def allowed(url):
     rp = robots(urllib.parse.urlparse(url).netloc)
     return True if rp is None else rp.can_fetch(UA, url)
 
-def get(url, delay, retries=2):
+def get(url, delay, retries=2, timeout=40):
     host = urllib.parse.urlparse(url).netloc
     if host in _blocked: return None
     if "web.archive.org" not in host and not allowed(url): return None
@@ -40,7 +40,7 @@ def get(url, delay, retries=2):
         _last[host] = time.time()
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip", "Accept-Language": "en-IN,en;q=0.8"})
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 b = r.read(); b = gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
                 txt = b.decode("utf-8", "replace")
                 if re.search(r"captcha|are you a robot|access denied", txt[:4000], re.I): _blocked.add(host); print("block page from", host, "- stopping this host"); return None
@@ -76,6 +76,10 @@ def parse_listing(url, html):
         if mm:
             v = _num(mm.group(1).split(".")[0])
             if v and 2000 <= v <= 500000: rent = v; break
+    if rent is None:
+        mm = re.search(r"₹\s*([\d.]+)\s*(k|l|lac|lacs|lakh)\b", html[:60000], re.I)
+        if mm:
+            v = float(mm.group(1)) * (1000 if mm.group(2).lower() == "k" else 100000); rent = int(v) if 2000 <= v <= 500000 else None
     d["rent"] = rent
     m = re.search(r"(fully|semi|un)[- ]?furnished", html[:30000], re.I); d["furnishing"] = m.group(0).lower().replace(" ", "-") if m else None
     return d
@@ -87,17 +91,16 @@ def seen_urls(f):
     return {json.loads(l)["url"] for l in open(f)} if f.exists() else set()
 
 def wayback_urls(site, city, y0, y1, limit, delay):
-    """CDX: one capture per distinct listing URL, status 200, in the year window."""
-    s = SITES[site]; out = []
-    pat = urllib.parse.quote(s["prefix"] + "*", safe="*:/"); 
-    q = f"https://web.archive.org/cdx/search/cdx?url={pat}&output=json&fl=timestamp,original&filter=statuscode:200&collapse=urlkey&from={y0}&to={y1}&limit={limit*8}"
-    txt = get(q, delay)
-    if not txt: return out
-    rows = json.loads(txt)[1:]
-    slugs = CITY_SLUG[city]
-    for ts, orig in rows:
-        if any(sl in orig.lower() for sl in slugs): out.append((ts, orig))
-    random.Random(1).shuffle(out); return out[:limit]
+    """CDX with server-side filters (rent listing URLs of this city only), earliest capture per distinct listing URL (that capture date is roughly the listing date)."""
+    s = SITES[site]; slugs = "|".join(re.escape(x) for x in CITY_SLUG[city]); must = re.escape(s["must"])
+    flt = urllib.parse.quote(f"original:.*{must}.*({slugs}).*", safe="")
+    q = (f"https://web.archive.org/cdx/search/cdx?url={s['cdx']}&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}"
+         f"&collapse=urlkey&from={y0}&to={y1}&limit={limit * 3}")
+    txt = get(q, delay, timeout=120); out = []
+    if not txt: print("CDX query returned nothing (blocked, rate-limited or empty)"); return out
+    try: rows = json.loads(txt)[1:]
+    except Exception: print("CDX answer was not JSON:", txt[:200]); return out
+    out = [(ts, orig) for ts, orig in rows]; random.Random(1).shuffle(out); return out[:limit]
 
 def live_urls(site, city, limit, delay):
     s = SITES[site]; todo = list(s["sitemaps"]); seen = set(); out = []
@@ -114,22 +117,28 @@ def live_urls(site, city, limit, delay):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["wayback", "live"]); ap.add_argument("--site", choices=list(SITES), required=True); ap.add_argument("--city", choices=list(CITY_SLUG), required=True)
-    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0)
+    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290)
     a = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True); f = OUT / f"{a.site}_{a.mode}.jsonl"; done = seen_urls(f); n = ok = 0
     if a.mode == "wayback": todo = [(ts, u) for ts, u in wayback_urls(a.site, a.city, a.y0, a.y1, a.limit, a.delay)]
     else: todo = [(time.strftime("%Y%m%d"), u) for u in live_urls(a.site, a.city, a.limit, a.delay)]
-    print(len(todo), "candidate URLs")
+    print(len(todo), "candidate URLs", flush=True); t0 = time.time(); why = {}; dbg = OUT / "debug"; dbg.mkdir(exist_ok=True); saved = 0
     with open(f, "a") as fh:
         for ts, u in todo:
             if u in done: continue
+            if time.time() - t0 > a.max_minutes * 60: print("time budget reached, stopping cleanly", flush=True); break
             src = f"https://web.archive.org/web/{ts}id_/{u}" if a.mode == "wayback" else u
             html = get(src, a.delay)
             if html is None:
+                why["no page"] = why.get("no page", 0) + 1
                 if urllib.parse.urlparse(src).netloc in _blocked: break
                 continue
             n += 1; d = parse_listing(u, html)
             if valid(d, a.city):
                 d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
-    print(f"fetched {n}, kept {ok} valid listings -> {f}")
+            else:
+                r = "no rent" if not d.get("rent") else "no locality" if not d.get("locality") else "bhk not 1-3" if d.get("bhk") not in (1, 2, 3) else "city mismatch"; why[r] = why.get(r, 0) + 1
+                if saved < 6 and r == "no rent": (dbg / f"{a.site}_{a.city}_{ts}_{saved}.html").write_text(html[:40000]); saved += 1
+            if n % 50 == 0: print(f"progress: fetched {n}, kept {ok}, rejected {why}, {int((time.time() - t0) / 60)} min", flush=True)
+    print(f"fetched {n}, kept {ok} valid listings -> {f}; rejected: {why}", flush=True)
 
 if __name__ == "__main__": main()
