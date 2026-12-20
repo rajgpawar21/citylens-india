@@ -15,3 +15,12 @@ def test_robots_blocks(monkeypatch):
 def test_parse_nobroker_and_k_rent():
     d = s.parse_listing("https://www.nobroker.in/property/2-bhk-apartment-for-rent-in-koramangala_bangalore/ff8081/detail", "<div>Rent ₹38 K</div>")
     assert d["bhk"] == 2 and d["locality"] == "Koramangala" and d["city"] == "bengaluru" and d["rent"] == 38000
+def test_recaptcha_script_in_body_is_not_a_block(monkeypatch):
+    import io, urllib.request
+    class R(io.BytesIO):
+        headers = {}
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+    page = b"<html><head><title>2 BHK for rent</title><script src='https://www.google.com/recaptcha/api.js'>captcha</script></head><body>ok</body></html>"
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: R(page)); s._blocked.clear(); s._last.clear()
+    assert s.get("https://web.archive.org/web/2020id_/https://housing.com/rent/x", 0.01) is not None and "web.archive.org" not in s._blocked

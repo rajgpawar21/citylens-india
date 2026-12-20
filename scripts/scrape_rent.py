@@ -43,7 +43,8 @@ def get(url, delay, retries=2, timeout=40):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 b = r.read(); b = gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
                 txt = b.decode("utf-8", "replace")
-                if re.search(r"captcha|are you a robot|access denied", txt[:4000], re.I): _blocked.add(host); print("block page from", host, "- stopping this host"); return None
+                ti = re.search(r"<title[^>]*>(.*?)</title>", txt[:20000], re.I | re.S)   # judge by the page title only: ordinary listing pages embed reCAPTCHA scripts, so scanning the body gave false blocks
+                if ti and re.search(r"captcha|are you a robot|access denied|attention required|just a moment", ti.group(1), re.I): _blocked.add(host); print("block page from", host, "- stopping this host"); return None
                 return txt
         except urllib.error.HTTPError as e:
             if e.code in (403, 429): _blocked.add(host); print("HTTP", e.code, "from", host, "- stopping this host (no bypass)"); return None
