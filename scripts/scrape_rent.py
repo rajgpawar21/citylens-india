@@ -98,7 +98,11 @@ def wayback_urls(site, city, y0, y1, limit, delay):
     flt = urllib.parse.quote(f"original:.*{must}.*({slugs}).*", safe="")
     q = (f"https://web.archive.org/cdx/search/cdx?url={s['cdx']}&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}"
          f"&collapse=urlkey&from={y0}&to={y1}&limit={limit * 3}")
-    txt = get(q, delay, timeout=120); out = []
+    txt = None; out = []
+    for attempt in range(5):   # the archive index is flaky when several jobs ask at once: back off properly (30, 60, 90, 120 s)
+        txt = get(q, delay, retries=0, timeout=150)
+        if txt: break
+        print(f"CDX attempt {attempt + 1} failed; waiting {30 * (attempt + 1)} s", flush=True); time.sleep(30 * (attempt + 1)); _blocked.discard("web.archive.org")
     if not txt: print("CDX query returned nothing (blocked, rate-limited or empty)"); return out
     try: rows = json.loads(txt)[1:]
     except Exception: print("CDX answer was not JSON:", txt[:200]); return out
@@ -119,8 +123,8 @@ def live_urls(site, city, limit, delay):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["wayback", "live"]); ap.add_argument("--site", choices=list(SITES), required=True); ap.add_argument("--city", choices=list(CITY_SLUG), required=True)
-    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290); ap.add_argument("--workers", type=int, default=4)
-    a = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True); f = OUT / f"{a.site}_{a.mode}.jsonl"; done = seen_urls(f); n = ok = 0
+    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--startup-jitter", type=float, default=0)
+    a = ap.parse_args(); time.sleep(random.uniform(0, a.startup_jitter)); OUT.mkdir(parents=True, exist_ok=True); f = OUT / f"{a.site}_{a.mode}.jsonl"; done = seen_urls(f); n = ok = 0
     if a.mode == "wayback": todo = [(ts, u) for ts, u in wayback_urls(a.site, a.city, a.y0, a.y1, a.limit, a.delay)]
     else: todo = [(time.strftime("%Y%m%d"), u) for u in live_urls(a.site, a.city, a.limit, a.delay)]
     print(len(todo), "candidate URLs", flush=True); t0 = time.time(); why = {}; dbg = OUT / "debug"; dbg.mkdir(exist_ok=True); saved = 0
