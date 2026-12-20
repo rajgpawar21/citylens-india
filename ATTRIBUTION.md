@@ -25,6 +25,8 @@ Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata)
 | HOT_Education_Facilities | Humanitarian OpenStreetMap Team, OpenStreetMap contributors | ODbL-1.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | IMD_Flood_Inventory | HydroSense Lab, IIT Delhi (Saharia et al.) | CC-BY-4.0 | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Nightlights_District_Panel | Earth Observation Group (VIIRS) aggregated by India Geodata; DataMeet Census 2011 districts | MIT (aggregation); CC-BY-4.0 (EOG VIIRS); CC-BY-2.5-IN (DataMeet districts) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Nightlights_Harmonized_AC_PC | Raphael Susewind (assembly and parliamentary constituency boundaries) via India Geodata harmonized nightlights | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr | no |
+| Nightlights_Harmonized_District | India Geodata harmonized district nightlights (Li et al. 2020 DMSP-scale, Chen et al. 2021 VIIRS-scale) and 2026 monthly VIIRS | CC-BY-4.0 (EOG VIIRS, Li, Chen); MIT (aggregation); CC-BY-2.5-IN (DataMeet districts) | no | pune, bengaluru, hyderabad, delhi_ncr | no |
 | OSM_Informal_Settlements | OpenStreetMap contributors (Geofabrik extracts) | ODbL-1.0 | yes | pune, prayagraj, jhansi | yes |
 | Ookla_District_Speeds | Ookla via India Geodata (district medians) | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Ookla_Fixed_Tiles | Ookla Speedtest Global Performance Maps (via AWS), cleaned by India Geodata | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
@@ -66,6 +68,8 @@ Required credit text for each layer (shown in the viewer next to the layer). Lay
 - **HOT_Education_Facilities** (share_alike): Education facilities: © OpenStreetMap contributors (ODbL) via HOT and India Geodata
 - **IMD_Flood_Inventory** (open): Flood events 2014-2016 by district: India Flood Inventory, HydroSense Lab IIT Delhi, CC BY 4.0
 - **Nightlights_District_Panel** (open): Nightlights: Earth Observation Group, Payne Institute, Colorado School of Mines (CC BY 4.0), district panel by India Geodata, DataMeet districts (CC BY 2.5 India)
+- **Nightlights_Harmonized_AC_PC** (noncommercial): Assembly and parliamentary constituency nightlights: Susewind (CC BY-NC-SA 4.0) via India Geodata; EOG VIIRS, Li and Chen harmonization (CC BY 4.0)
+- **Nightlights_Harmonized_District** (open): Nightlights by district: India Geodata from Earth Observation Group VIIRS (CC BY 4.0), Li et al. 2020 and Chen et al. 2021 harmonization (CC BY 4.0), Census 2011 districts (DataMeet, CC BY 2.5 India)
 - **OSM_Informal_Settlements** (share_alike): Informal settlements: © OpenStreetMap contributors (ODbL); polygons tagged informal=yes or residential=slum, a lower bound, not an official slum list
 - **Ookla_District_Speeds** (noncommercial): Speedtest® by Ookla®, Q3 2026, CC BY-NC-SA 4.0; district medians by India Geodata
 - **Ookla_Fixed_Tiles** (noncommercial): Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata

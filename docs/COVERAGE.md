@@ -59,6 +59,7 @@ Built into `web/data/<city>/restricted/` on a local run and never deployed unles
 |---|---|---|
 | Delhi bus stops (DTC, DIMTS) | unverified | delhi_ncr |
 | Delhi metro stops (DMRC GTFS) | unverified | delhi_ncr |
+| Nightlights_Harmonized_AC_PC | noncommercial | pune, bengaluru, hyderabad, delhi_ncr |
 | Ookla_District_Speeds | noncommercial | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi |
 | Fixed broadband speed (Ookla tiles) | noncommercial | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi |
 | Mobile download speed (Ookla tiles) | noncommercial | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi |

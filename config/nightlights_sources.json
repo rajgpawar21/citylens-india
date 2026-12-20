@@ -1,0 +1,10 @@
+{"_note": "Inputs for scripts/build_nightlights.py, cached in data/external_cache/nl/ (git-ignored). All are India Geodata releases (https://yashveeeeeeer.github.io/india-geodata/nightlights/).",
+ "files": {
+  "nightlights_district_harmonized.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-boundaries-2026-11/nightlights_district_harmonized.parquet",
+  "nightlights_ac_harmonized.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-boundaries-2026-11/nightlights_ac_harmonized.parquet",
+  "nightlights_susewind-pc_harmonized.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-editions-2026-11/nightlights_susewind-pc_harmonized.parquet",
+  "nightlights_district-census2011_viirs-monthly-2026.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-editions-2026-11/nightlights_district-census2011_viirs-monthly-2026.parquet",
+  "nightlights_district-census2011_viirs-partial-2026.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-editions-2026-11/nightlights_district-census2011_viirs-partial-2026.parquet",
+  "nightlights_susewind-ac_viirs-monthly-2026.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-editions-2026-11/nightlights_susewind-ac_viirs-monthly-2026.parquet",
+  "nightlights_susewind-ac_viirs-partial-2026.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-editions-2026-11/nightlights_susewind-ac_viirs-partial-2026.parquet",
+  "nightlights_susewind-pc_viirs-monthly-2026.parquet": "https://github.com/yashveeeeeeer/india-geodata/releases/download/nightlights-editions-2026-11/nightlights_susewind-pc_viirs-monthly-2026.parquet"}}

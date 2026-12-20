@@ -171,5 +171,13 @@
   "file": "ind_parks_fp.parquet",
   "sha256": "8a5bc884bc306569aca4abc6afa4ec5f90f841bce9ae0e461d34b28655304190",
   "rows": 3999
+ },
+ "Nightlights_Harmonized_District": {
+  "file": "nightlights_district_harmonized.parquet",
+  "sha256": "95444f7c79e84a88007b1ea90b73f05dcccfacb3b233f4462d60db694b442886"
+ },
+ "Nightlights_Harmonized_AC_PC": {
+  "file": "nightlights_ac_harmonized.parquet",
+  "sha256": "0c5a17a01ee0682b6f7b30c8b19c7ebc522a520e3b974261932b7de7741661da"
  }
 }
