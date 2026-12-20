@@ -11,7 +11,7 @@ from build_geodata import ROOT, city_box
 from build_geodata_points import to_xy
 from shapely.geometry import box as sbox
 from shapely.ops import transform
-NL = ROOT / "data/external_cache/nl"; CITIES = ["pune", "bengaluru", "hyderabad", "delhi_ncr"]
+NL = ROOT / "data/external_cache/nl"; CITIES = ["pune", "bengaluru", "hyderabad", "delhi_ncr", "prayagraj", "jhansi"]
 F = {k: NL / v for k, v in {"dh": "nightlights_district_harmonized.parquet", "dm": "nightlights_district-census2011_viirs-monthly-2026.parquet", "dp": "nightlights_district-census2011_viirs-partial-2026.parquet",
      "ah": "nightlights_ac_harmonized.parquet", "am": "nightlights_susewind-ac_viirs-monthly-2026.parquet", "ap": "nightlights_susewind-ac_viirs-partial-2026.parquet",
      "ph": "nightlights_susewind-pc_harmonized.parquet", "pm": "nightlights_susewind-pc_viirs-monthly-2026.parquet"}.items()}
@@ -36,6 +36,35 @@ def series(h, m, p, ids, kind):
     if mv: out["latest_month"] = str(months[len(mon) - 1 - next(i for i, v in enumerate(reversed(mon)) if v is not None)])
     return out
 
+EPOCHS = (2013, 2018, 2023)   # red, green, blue of the colour composite (the "2013-18-23" version of rajgpawar21/night-time-lights, after Somdeep Kundu)
+
+def epoch(u, y):
+    d = dict(zip(u["years"], u["chen"])); v = [d.get(k) for k in (y - 1, y, y + 1) if d.get(k) is not None]; return float(np.mean(v)) if v else None
+
+def add_scores(units):
+    """Per unit: red/green/blue composite of three epochs (0-1, scaled by the city's own 95th percentile), a change class, and a 0-100 Lights score.
+    Score = half level (percentile of ln radiance, 2024-25 mean) + half change (percentile of ln(2023-25 mean / 2018-20 mean)), so a brightening unit is lifted and a dimming one lowered
+    relative to units of equal brightness. Percentiles are within the units shown for the city, so the score is relative, not absolute."""
+    rows = []
+    for u in units:
+        e = [epoch(u, y) for y in EPOCHS]; late = np.mean([v for v in u["chen"][-2:] if v is not None]) if any(v is not None for v in u["chen"][-2:]) else None
+        d = dict(zip(u["years"], u["chen"])); a = [d.get(y) for y in (2018, 2019, 2020)]; b = [d.get(y) for y in (2023, 2024, 2025)]
+        a = [v for v in a if v]; b = [v for v in b if v]
+        chg = math.log(np.mean(b) / np.mean(a)) if a and b else None
+        rows.append((u, e, late, chg))
+    ok = [r for r in rows if r[2] and r[2] > 0 and r[3] is not None]
+    if len(ok) < 3: return
+    hi = float(np.percentile([v for r in rows for v in r[1] if v], 95)) or 1.0
+    rk = lambda xs: {id(x[0]): i / max(1, len(xs) - 1) for i, x in enumerate(xs)}
+    L = rk(sorted(ok, key=lambda r: r[2])); C = rk(sorted(ok, key=lambda r: r[3]))
+    for u, e, late, chg in rows:
+        if all(v and v > 0 for v in e):   # hue = how the three epochs differ (x2.2 exaggeration, as unit means change far less than single pixels); brightness = level
+            gm = math.exp(np.mean([math.log(v) for v in e])); lv = min(1.0, (late or gm) / hi); br = 0.45 + 0.55 * lv ** 0.5
+            u["rgb"] = [round(min(1.0, max(0.05, (0.62 + 2.2 * math.log(v / gm)) * br)), 3) for v in e]
+        if id(u) in L:
+            u["nl_change_log"] = round(chg, 3); u["lights_level_pct"] = round(100 * L[id(u)]); u["lights_change_pct"] = round(100 * C[id(u)]); u["lights_score"] = round(50 * L[id(u)] + 50 * C[id(u)])
+            r = math.exp(chg); u["nl_class"] = "brightening fast" if r > 1.5 else "brightening" if r > 1.15 else "steady" if r > 0.87 else "dimming" if r > 0.67 else "fading"
+
 def main(cities):
     for k, f in F.items():
         if not f.exists(): raise SystemExit(f"missing {f.name}: see config/nightlights_sources.json")
@@ -51,6 +80,7 @@ def main(cities):
             s = series(dh, dm, dp, [i], "d"); nm = dh[dh.region_id == i].iloc[0]; per.append({"name": nm.region_name, "state": nm.state_name, **s})
         op = {"city": city, "districts": per, "pooled": series(dh, dm, dp, did, "d"), "source": "Nightlights by district: India Geodata (yashveeeeeeer/india-geodata) from Earth Observation Group VIIRS (CC BY 4.0), Li et al. 2020 and Chen et al. 2021 harmonization (CC BY 4.0), Census 2011 districts (DataMeet, CC BY 2.5 India). Aggregation MIT.",
               "notes": "li = DMSP-style digital number 0-63 (comparable 1992-2024); chen = VIIRS-style radiance nW/cm2/sr (comparable 1992-2025); 1992-2012 chen is a model estimate, not a measurement. 2026 is partial (Jan-Oct monthly VIIRS)."}
+        add_scores(per); add_scores([op["pooled"]]) if False else None
         (base).mkdir(parents=True, exist_ok=True); json.dump(op, open(base / "nightlights.json", "w"), separators=(",", ":"))
         # constituencies whose centre lies in the city box
         bb = sbox(*city_box(city, 0.0)); sel = acg[acg.geometry.representative_point().within(bb)]
@@ -74,6 +104,7 @@ def main(cities):
         for (st, n), nm in sorted(pcs.items(), key=lambda t: t[1]):
             rid = f"susewind-pc:{st}:{n}"
             if rid in set(ph.region_id): plist.append({"name": nm, "state": st, **series(ph, pm, pm.iloc[0:0], [rid], "p")})
+        add_scores(acs); add_scores(plist)
         rp = {"city": city, "acs": sorted(acs, key=lambda a: -(a["chen"][-1] or 0)), "pcs": plist, "source": "Assembly and parliamentary constituency nightlights: Susewind (CC BY-NC-SA 4.0) via India Geodata; EOG VIIRS, Li and Chen harmonization (CC BY 4.0). Non-commercial use only.",
               "notes": "Constituency boundaries are the 2014 Susewind set, applied to all years. Rent columns are the median 2-BHK rent of map areas whose centre lies in the constituency (few areas in some years)."}
         (base / "restricted").mkdir(parents=True, exist_ok=True); json.dump(rp, open(base / "restricted" / "nightlights.json", "w"), separators=(",", ":"))

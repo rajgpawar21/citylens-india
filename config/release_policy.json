@@ -6,10 +6,10 @@
     "web/data/*/rent_listings.json"
   ],
   "decided_by": "repo owner",
-  "decided_on": "2026-12-11",
-  "allow_restricted_layers_in_site": false,
+  "decided_on": "2026-12-20",
+  "allow_restricted_layers_in_site": true,
   "restricted_layer_files": [
     "web/data/*/restricted/*"
   ],
-  "_layers_note": "Layers whose licence is non-commercial (tier 'noncommercial') or unspecified/unverified (tier 'unverified') are built to web/data/<city>/restricted/ (git-ignored) so they show in a local build. They are only committed and deployed if this flag is true AND the owner has confirmed the use is permitted by each licence. Default false."
+  "_layers_note": "Owner decision of 2026-12-20: everything is shown on the site and committed to main, including non-commercial and unverified layers (web/data/<city>/restricted/*) and the full master table, because the repository will be made private later. Set both flags to false before the repo or site goes public; scripts/check_compliance.py then fails if restricted files are tracked."
 }

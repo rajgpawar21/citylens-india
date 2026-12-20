@@ -15,7 +15,8 @@ def test_restricted_layers_are_not_tracked():
 
 
 def test_restricted_dir_is_gitignored():
-    assert "web/data/*/restricted/" in (ROOT / ".gitignore").read_text()
+    pol = json.load(open(ROOT / "config/release_policy.json"))
+    assert pol.get("allow_restricted_layers_in_site") or "web/data/*/restricted/" in (ROOT / ".gitignore").read_text()   # owner may allow them in main (private repo); otherwise they must stay ignored
 
 
 def test_every_restricted_layer_is_in_a_tier_the_check_knows():

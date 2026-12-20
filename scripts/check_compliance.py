@@ -61,7 +61,8 @@ def check_restricted_layers(reg):
     for f in files:
         d = json.load(open(ROOT / f))
         for l in (d.get("layers") or [d]):
-            if l.get("ext") and l["ext"] not in reg["layers"]: err(f"{f}: layer {l.get('id')} names {l['ext']!r}, not in the registry")
+            for e in ((l.get("ext") if isinstance(l.get("ext"), dict) else {None: l.get("ext")}).values() if l.get("ext") else []):
+                if e not in reg["layers"]: err(f"{f}: layer {l.get('id')} names {e!r}, not in the registry")
     # a restricted-tier layer must never be written outside the restricted folder
     rest = {n for n, l in reg["layers"].items() if l.get("tier") in RESTRICTED_LAYER_TIERS}
     for f in tracked():
