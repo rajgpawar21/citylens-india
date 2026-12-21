@@ -114,6 +114,21 @@
   "spearman_future_score_change_vs_growth": -0.291,
   "p_future": 0.2578
  },
+ "estimator": "ridge:base+connectivity",
+ "cv_all_candidates": {
+  "ridge:base": 0.445,
+  "ridge:base+connectivity": 0.53,
+  "ridge:base+neighbours": 0.453,
+  "ridge:base+poi": 0.44,
+  "ridge:all": 0.492,
+  "pca:all": 0.338,
+  "enet:all": 0.513
+ },
+ "estimator_picks_in_nested_folds": {
+  "ridge:base+neighbours": 1,
+  "ridge:base+connectivity": 6,
+  "enet:all": 3
+ },
  "validation": {
   "nested_cv_r2": {
    "selected_inside": 0.512,
@@ -314,20 +329,5 @@
    "excess_rho_over_noise": 0.577,
    "later_resid_vs_growth_rho": 0.802
   }
- },
- "estimator": "ridge:base+connectivity",
- "cv_all_candidates": {
-  "ridge:base": 0.445,
-  "ridge:base+connectivity": 0.53,
-  "ridge:base+neighbours": 0.453,
-  "ridge:base+poi": 0.44,
-  "ridge:all": 0.492,
-  "pca:all": 0.338,
-  "enet:all": 0.513
- },
- "estimator_picks_in_nested_folds": {
-  "ridge:base+neighbours": 1,
-  "ridge:base+connectivity": 6,
-  "enet:all": 3
  }
 }

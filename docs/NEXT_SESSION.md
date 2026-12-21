@@ -70,3 +70,5 @@ Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, la
 - Lights score is not part of the rent model: tested, no gain at constituency resolution (`config/nightlights_model_test.json`).
 - Prayagraj and Jhansi: no rent or model data (no source).
 - Before the repo or site goes public: set `allow_restricted_layers_in_site` and `allow_restricted_rent_in_site` to false in `config/release_policy.json` and re-add `web/data/*/restricted/` and `data/master/master_prices_full.csv` to `.gitignore`.
+
+- Pune NoBroker wayback batch (903 listings, 99.7% 1 BHK) is held out in `data/raw/scraped_held/` because it lowered the Pune model; see docs/RENT_SCRAPING.md. Further Pune rent breadth must come from live mode or 2 BHK-rich sources.
