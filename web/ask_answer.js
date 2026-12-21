@@ -46,7 +46,8 @@
     return plan;
   }
   const inr = (v) => "₹" + Math.round(v).toLocaleString("en-IN"), pct = (g) => (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
-  const latestYear = (d, y) => String(y && d.years.map(String).includes(String(y)) ? y : d.years[d.years.length - 1]);
+  const goodYears = (d) => { const n = {}; for (const a of d.areas) for (const y in a.s) if (a.s[y].r2 > 0 || a.s[y].r1 > 0 || a.s[y].r3 > 0) n[y] = (n[y] || 0) + 1; const best = Math.max(1, ...Object.values(n)); const ok = d.years.map(String).filter((y) => (n[y] || 0) >= Math.max(8, best * 0.2)); return ok.length ? ok : d.years.map(String); };   // a year with a handful of areas is not "the latest" for answers
+  const latestYear = (d, y) => String(y && d.years.map(String).includes(String(y)) ? y : goodYears(d).slice(-1)[0]);
   const val = (a, y, b) => { const e = a.s[y]; return e && e["r" + b] > 0 ? e["r" + b] : 0; };
   function rowsFor(d, Y, bhk, env, city) {
     const first = d.years.map(String)[0]; const base = d.areas.map((a) => { const r = val(a, Y, bhk); if (!r) return null; let b0 = 0, by = null; for (const y of d.years.map(String)) { if (+y >= +Y) break; const v = val(a, y, bhk); if (v) { b0 = v; by = y; break; } }

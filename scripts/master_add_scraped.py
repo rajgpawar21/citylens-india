@@ -6,7 +6,10 @@ from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]; P = ROOT / "data/master/master_prices_full.csv"
 SID = {"housing": "R32", "nobroker": "R33"}
-norm = lambda s: re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
+def clean(s):   # URL slugs carry noise such as "banashankari bangalore for rs 8000"
+    s = re.sub(r"\b(for|at|rs|inr)\b.*$", "", str(s).lower()); s = re.sub(r"\b(bangalore|bengaluru|pune|hyderabad|delhi|gurgaon|gurugram|noida|ghaziabad|faridabad|greater noida|secunderabad|rent|flat|apartment|house)\b", " ", s)
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", s)).strip()
+norm = clean
 L = [json.loads(l) for f in (ROOT / "data/raw/scraped").glob("*.jsonl") for l in open(f)]
 if not L: raise SystemExit("no scraped files yet")
 old = list(csv.DictReader(open(P))); cols = list(old[0].keys()); keep = [r for r in old if r["source_id"] not in SID.values()]
@@ -14,11 +17,11 @@ m = pd.DataFrame(keep); m = m[m.lat.astype(str).ne("") & m.lat.notna()].copy(); 
 gz = m.groupby(["city", "k"])[["lat", "lon"]].median()
 df = pd.DataFrame(L); df["year"] = df.seen.str[:4].astype(int); df["k"] = df.locality.map(norm); new = []; skipped = 0
 for (site, city, k, b, y), g in df.groupby(["site", "city", "k", "bhk", "year"]):
-    if len(g) < 3: continue
-    if (city, k) not in gz.index: skipped += len(g); continue
-    la, lo = gz.loc[(city, k)]
-    new.append(dict(city=city, locality=g.locality.iloc[0], lat=round(la, 5), lon=round(lo, 5), asset_class="flat_rent", metric=f"median_{int(b)}bhk_rent", unit="INR/month", value=round(float(g.rent.median())), value_low=round(float(g.rent.quantile(.1))), value_high=round(float(g.rent.quantile(.9))),
+    if len(g) < 4: continue
+    if not k: continue
+    la, lo = gz.loc[(city, k)] if (city, k) in gz.index else ("", "")   # no coordinates yet: scripts/rent_geocode_areas.py places it from OpenStreetMap names, unmatched names are dropped there
+    new.append(dict(city=city, locality=k.title(), lat=round(la, 5) if la != "" else "", lon=round(lo, 5) if lo != "" else "", asset_class="flat_rent", metric=f"median_{int(b)}bhk_rent", unit="INR/month", value=round(float(g.rent.median())), value_low=round(float(g.rent.quantile(.1))), value_high=round(float(g.rent.quantile(.9))),
                     period=y, year=y, basis=f"median of {site} listings ({g['mode'].iloc[0]})", source_id=SID[site], licence_tier="unlicensed_scraped", quality="D", imputed=0, impute_method="", notes=f"{len(g)} listings"))
 with open(P, "w", newline="") as f:
     w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(keep + [{k: r.get(k, "") for k in cols} for r in new])
-print("added", len(new), "rows; listings skipped for unmatched locality:", skipped)
+print("added", len(new), "rows;", sum(1 for r in new if r["lat"] == ""), "without coordinates (to be placed by rent_geocode_areas.py)")

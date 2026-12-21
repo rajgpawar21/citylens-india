@@ -1,25 +1,25 @@
 [
  {
   "city": "pune",
-  "n_obs": 149,
+  "n_obs": 146,
   "n_acs": 10,
   "feature_set": "ridge:all",
   "n_areas": 110,
   "n_distinct_acs_used": 10,
-  "cv_r2_base": 0.384,
-  "cv_r2_plus_level": 0.375,
-  "cv_r2_plus_change": 0.384,
-  "cv_r2_plus_level+change": 0.375,
-  "cv_r2_nl_only": -0.015,
+  "cv_r2_base": 0.369,
+  "cv_r2_plus_level": 0.366,
+  "cv_r2_plus_change": 0.368,
+  "cv_r2_plus_level+change": 0.378,
+  "cv_r2_nl_only": -0.014,
   "weights_level_chg_chgneg": [
-   0.003,
-   -0.001,
+   0.005,
+   0.0,
    0.0
   ],
   "growth_test": {
-   "n_areas": 39,
-   "spearman_nl_change_vs_later_rent_growth": 0.117,
-   "p": 0.4767
+   "n_areas": 36,
+   "spearman_nl_change_vs_later_rent_growth": 0.126,
+   "p": 0.4642
   }
  },
  {
@@ -47,43 +47,48 @@
  },
  {
   "city": "hyderabad",
-  "n_obs": 218,
+  "n_obs": 234,
   "n_acs": 23,
   "feature_set": "ridge:base+connectivity",
-  "n_areas": 186,
+  "n_areas": 185,
   "n_distinct_acs_used": 21,
-  "cv_r2_base": 0.532,
-  "cv_r2_plus_level": 0.542,
-  "cv_r2_plus_change": 0.528,
-  "cv_r2_plus_level+change": 0.536,
-  "cv_r2_nl_only": 0.081,
+  "cv_r2_base": 0.52,
+  "cv_r2_plus_level": 0.534,
+  "cv_r2_plus_change": 0.524,
+  "cv_r2_plus_level+change": 0.53,
+  "cv_r2_nl_only": 0.113,
   "weights_level_chg_chgneg": [
-   -0.066,
-   0.021,
-   -0.033
-  ]
+   -0.082,
+   0.094,
+   -0.05
+  ],
+  "growth_test": {
+   "n_areas": 17,
+   "spearman_nl_change_vs_later_rent_growth": 0.214,
+   "p": 0.4099
+  }
  },
  {
   "city": "delhi_ncr",
-  "n_obs": 125,
+  "n_obs": 124,
   "n_acs": 85,
-  "feature_set": "ridge:base+poi",
+  "feature_set": "ridge:base+connectivity",
   "n_areas": 88,
-  "n_distinct_acs_used": 46,
-  "cv_r2_base": 0.366,
-  "cv_r2_plus_level": 0.363,
-  "cv_r2_plus_change": 0.367,
-  "cv_r2_plus_level+change": 0.362,
-  "cv_r2_nl_only": 0.037,
+  "n_distinct_acs_used": 50,
+  "cv_r2_base": 0.424,
+  "cv_r2_plus_level": 0.413,
+  "cv_r2_plus_change": 0.429,
+  "cv_r2_plus_level+change": 0.416,
+  "cv_r2_nl_only": 0.043,
   "weights_level_chg_chgneg": [
-   0.037,
-   0.001,
-   -0.026
+   0.059,
+   -0.002,
+   -0.29
   ],
   "growth_test": {
-   "n_areas": 25,
+   "n_areas": 24,
    "spearman_nl_change_vs_later_rent_growth": 0.136,
-   "p": 0.5177
+   "p": 0.5275
   }
  }
 ]
