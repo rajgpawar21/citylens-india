@@ -1,6 +1,6 @@
 # Master price table (branch `feature/master-price-table`)
 
-One long table of every price observation we hold: `data/master/master_prices.csv` (open tiers, committed) and `master_prices_full.csv` (all tiers, git-ignored). Source registry: `data/master/sources.csv`. Build: `python scripts/build_master.py --irs <india-realestate-signals clone> [--listings <dir with *_rent.csv>]`.
+One long table of every price observation we hold: `data/master/master_prices.csv` (open tiers, committed) and `master_prices_full.csv` (all tiers; committed since 2026-12-20 under the owner decision, see `docs/RENT_LAYER.md`). Source registry: `data/master/sources.csv`. Build: `python scripts/build_master.py --irs <india-realestate-signals clone> [--listings <dir with *_rent.csv>]`.
 
 **Classes:** `flat_rent`, `flat_buy`, `land_buy`, `land_lease`, `comm_lease`, `comm_buy`.
 **Licence tiers:** `gov_public`, `crowd_unverified`, `own` go in the public file. `copyright_research` (broker reports, private research use) and `unlicensed_scraped` (listing dumps of unknown origin) stay in the local full file only.

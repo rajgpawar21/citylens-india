@@ -40,7 +40,7 @@ Gotcha: the git stop hook reports "unpushed commits" for new branches because th
 
 Long table, one row per observation: `city, locality, lat, lon, asset_class, metric, unit, value, value_low, value_high, period, year, basis, source_id, licence_tier, quality, imputed, impute_method, notes`. Classes: `flat_rent, flat_buy, land_buy, land_lease, comm_lease, comm_buy`. Basis matters and must not be mixed silently: quoted/asking vs registered vs guidance/circle value vs index vs tenant-reported.
 
-Licence tiers: `gov_public`, `crowd_unverified`, `own` go in the committed `master_prices.csv`. `copyright_research` (broker reports, "private research use") and `unlicensed_scraped` (listing dumps of unknown origin) go only in the git-ignored `master_prices_full.csv`. Never commit those.
+Licence tiers: `gov_public`, `crowd_unverified`, `own` go in the committed `master_prices.csv`. `copyright_research` (broker reports, "private research use") and `unlicensed_scraped` (listing dumps of unknown origin) go only in `master_prices_full.csv`. Owner decision 2026-12-20: that file is now committed too (private repo planned); re-ignore it before going public.
 
 Gap filling, in this order, always adding new rows flagged `imputed=1` with the method named, never overwriting:
 1. **Chain-link a city index** (RBI HPI / NHB RESIDEX) to give each city a dense quarterly series; rebase all to one base period.

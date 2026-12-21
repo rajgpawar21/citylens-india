@@ -17,7 +17,7 @@ Every push and pull request runs `.github/workflows/ci.yml`. The two publishing 
 
 ## Rules for changes
 - New external data: add it to `config/geodata_registry.json` first (licence, origin, share-alike, `terms_verified`), build it with a script that records the sha256, then run `python scripts/build_attribution.py`.
-- Restricted data never goes in a public file. Before making the repo or site public set `allow_restricted_rent_in_site` to `false` in `config/release_policy.json`.
+- Restricted data never goes in a public file. Before making the repo or site public set `allow_restricted_rent_in_site` and `allow_restricted_layers_in_site` to `false` in `config/release_policy.json` (both are true since 2026-12-20 by owner decision).
 - Refitting a model (`price_model.py`, `price_model_final.py`, `price_model_checks.py`) must keep the floors in `tests/test_model_guardrails.py`. Raise a floor when a model improves; never lower one to make a build pass.
 
 ## Still to do on GitHub (cannot be set from code)

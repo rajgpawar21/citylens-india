@@ -19,7 +19,7 @@ Button **Ask** in the viewer header. No API, no model download, no cost: it runs
 `tests/test_ask_engine.py` runs `scripts/ask_eval.js` with floors, checks the catalogue and the manifest. CI runs it in the `checks` job.
 
 ## Licence gate for layers (added with the extra geodata)
-Layers whose licence is non-commercial (Ookla speed tiles and district speeds, assembly-constituency nightlights) or unspecified/not open (police stations, Delhi bus and metro stops) are tier `noncommercial` or `unverified`. They are built into `web/data/<city>/restricted/` (git-ignored), show in a local run, and are never deployed unless `allow_restricted_layers_in_site` in `config/release_policy.json` is set to true by the owner. `scripts/check_compliance.py` fails if such files are tracked while the flag is false, or if a public file names a restricted source.
+Layers whose licence is non-commercial (Ookla speed tiles and district speeds, assembly-constituency nightlights) or unspecified/not open (police stations, Delhi bus and metro stops) are tier `noncommercial` or `unverified`. They are built into `web/data/<city>/restricted/` (committed since 2026-12-20 under the owner decision), show on the site while `allow_restricted_layers_in_site` in `config/release_policy.json` is set to true by the owner. `scripts/check_compliance.py` fails if such files are tracked while the flag is false, or if a public file names a restricted source.
 Build order: `export_points.py`, `build_geodata_points.py`, `build_geodata_extra.py`, `build_context.py`, `build_manifest.py`, `build_attribution.py`.
 
 ## Answer layer and Smart mode (v2)

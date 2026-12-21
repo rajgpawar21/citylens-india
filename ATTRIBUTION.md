@@ -49,7 +49,7 @@ Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata)
 
 ### Credit lines
 
-Required credit text for each layer (shown in the viewer next to the layer). Layers in tiers `noncommercial` and `unverified` are built locally only and are not deployed unless `config/release_policy.json` allows it.
+Required credit text for each layer (shown in the viewer next to the layer). Layers in tiers `noncommercial` and `unverified` were built locally only; since 2026-12-20 they are deployed because `config/release_policy.json` allows it.
 
 - **AAI_Airport_Traffic** (open): Airport passengers: Airports Authority of India traffic reports, cleaned by India Geodata
 - **BBMP_Bangalore_Slum_Boundaries** (open): Slum boundaries: BBMP, via India Geodata
