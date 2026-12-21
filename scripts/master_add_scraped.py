@@ -16,7 +16,7 @@ old = list(csv.DictReader(open(P))); cols = list(old[0].keys()); keep = [r for r
 m = pd.DataFrame(keep); m = m[m.lat.astype(str).ne("") & m.lat.notna()].copy(); m["lat"] = pd.to_numeric(m.lat, errors="coerce"); m["lon"] = pd.to_numeric(m.lon, errors="coerce"); m = m.dropna(subset=["lat", "lon"]); m["k"] = m.locality.map(norm)
 gz = m.groupby(["city", "k"])[["lat", "lon"]].median()
 AI = json.load(open(ROOT / "config/locality_geo_ai.json"))["places"]   # AI-estimated and independently cross-checked centres (config/locality_geo_ai.json)
-df = pd.DataFrame(L); df["year"] = df.seen.str[:4].astype(int); df["k"] = df.locality.map(norm); new = []; skipped = 0
+df = pd.DataFrame(L).drop_duplicates("url"); df["year"] = df.seen.str[:4].astype(int); df["k"] = df.locality.map(norm); new = []; skipped = 0
 for (site, city, k, b, y), g in df.groupby(["site", "city", "k", "bhk", "year"]):
     if len(g) < 4: continue
     if not k: continue

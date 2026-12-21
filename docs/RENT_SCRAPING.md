@@ -20,3 +20,10 @@
 
 ## Caveats
 Listing sites' terms of service probably forbid automated collection. This is for research use in a private repository; figures are removed on request. Asking prices are not transaction rents.
+
+## Repeatable pipeline (since 2026-12-21)
+1. **Scrape:** run the workflow "Scrape rent listings" (all 8 jobs) or "Scrape rent listings (one site and city)". Each job now also pushes its listings to the `scraped-data` branch (`listings/<site>_<city>_<mode>_<time>_<run>.jsonl`), so no artifact download is needed.
+2. **Intake:** `python scripts/rent_intake.py --branch` (or `--zips <dir>` for downloaded artifact zips).
+3. **Refresh:** `python scripts/rent_refresh.py` ingests (duplicates by URL removed, at least 4 listings per locality, BHK and year), places localities from OpenStreetMap names, refits the models in the right order, exports the rents, rebuilds the manifests, runs the compliance check and the tests, and prints areas per year and model R² per city. `--no-models` skips the refit.
+4. **Unplaced names:** `data/raw/scraped/unplaced.csv` lists localities that could not be placed. Ask Claude to estimate and cross-check them (two independent estimates must agree within 2.5 km; ambiguous names stay out) into `config/locality_geo_ai.json`, then run step 3 again.
+5. Commit and push to `main`.

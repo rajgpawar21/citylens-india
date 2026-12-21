@@ -23,6 +23,8 @@ jobs:
       - timeout-minutes: 320
         run: python -u scripts/scrape_rent.py ${{ inputs.mode }} --site ${{ matrix.site }} --city ${{ matrix.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --startup-jitter 180
       - if: always()
+        run: scripts/ci_push_scraped.sh ${{ matrix.site }} ${{ matrix.city }} ${{ inputs.mode }}
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: scraped-${{ matrix.site }}-${{ matrix.city }}-${{ inputs.mode }}
