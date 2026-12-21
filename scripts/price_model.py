@@ -100,23 +100,73 @@ def comp_z(M, i, yi):   # equal-weight work / life (average of the five categori
     return float(np.mean([z("work"), z("life")] + ([z("metro")] if M["has_metro"] else [])))
 
 
-def rows(city, M):
-    R = json.load(open(ROOT / f"web/data/{city}/rent.full.json")); out = []
-    last = len(M["yrs"]) - 1
+def _key(t): return " ".join("".join(ch if ch.isalnum() else " " for ch in str(t).lower()).split())
+
+
+def size_offsets(R):
+    """How much a 1 BHK and a 3 BHK cost relative to a 2 BHK in the SAME area and year (paired log differences, so location cancels out).
+    Used to put every size on one 2 BHK-equivalent scale, so that all sizes train one model. Per-year offsets are shrunk to the city-wide one (15 pseudo-pairs)."""
+    d = {1: {}, 3: {}}
     for a in R["areas"]:
-        i = cell_of(M, a["x"], a["y"])
         for y, e in a["s"].items():
-            if "r2" not in e or e.get("implied"): continue
-            yi = prox_year(M, int(y)); fut = comp_z(M, i, last) - comp_z(M, i, yi) if last > yi else 0.0
-            out.append(dict(area=a["name"], year=int(y), ly=math.log(e["r2"]), z=zfeat(M, i, yi), fut=fut, cell=i, yi=yi))
+            if e.get("implied") or not e.get("r2"): continue
+            for b in (1, 3):
+                if e.get("r%d" % b): d[b].setdefault(y, []).append(math.log(e["r%d" % b] / e["r2"]))
+    out = {"global": {"1": 0.0, "2": 0.0, "3": 0.0}, "by_year": {}, "n_pairs": {}}
+    for b in (1, 3):
+        allv = [v for l in d[b].values() for v in l]; g = float(np.median(allv)) if allv else (-0.35 if b == 1 else 0.35); out["global"][str(b)] = round(g, 4); out["n_pairs"][str(b)] = len(allv)
+        for y, l in d[b].items(): out["by_year"].setdefault(y, {})[str(b)] = round((sum(l) + 15 * g) / (len(l) + 15), 4)
     return out
 
 
-def design(rs, use_fut):
+def size_noise(R, off):
+    """Noise of each size on the common scale, from how much sizes of the SAME area-year disagree: Var(l1-l2)=s1+s2, Var(l3-l2)=s3+s2, Var(l1-l3)=s1+s3 (variances).
+    Sizes that disagree more with the others (e.g. 3 BHK in Delhi NCR) get less weight in the fit. Falls back to equal weights when there are too few pairs."""
+    D = {"12": [], "32": [], "13": []}
+    for a in R["areas"]:
+        for y, e in a["s"].items():
+            if e.get("implied"): continue
+            l = {b: math.log(e["r%d" % b]) - offset(off, y, b) for b in (1, 2, 3) if e.get("r%d" % b)}
+            for k in D:
+                i, j = int(k[0]), int(k[1])
+                if i in l and j in l: D[k].append(l[i] - l[j])
+    if min(len(v) for v in D.values()) < 15: return {"1": 0.15, "2": 0.15, "3": 0.15}
+    a_, b_, d_ = (float(np.var(D[k])) for k in ("12", "32", "13")); s2 = (a_ + b_ - d_) / 2; s1, s3 = a_ - s2, b_ - s2
+    return {k: round(max(v, 0.003) ** 0.5, 3) for k, v in zip("123", (s1, s2, s3))}
+
+
+def offset(off, y, b):
+    return 0.0 if int(b) == 2 else off["by_year"].get(str(y), {}).get(str(b), off["global"][str(b)])
+
+
+INCLUDE_SOC = False   # society medians (2 BHK) lowered held-out accuracy when pooled in (Bengaluru -0.04, Hyderabad -0.03 R2; societies sit at building level, areas at locality level), so they stay a display and cross-check layer
+
+
+def rows(city, M):
+    """One row per (area or society, year, size) with ANY observed rent. `ly` is the log rent on the 2 BHK-equivalent scale (size offset removed), `ly_raw` the log rent itself."""
+    R = json.load(open(ROOT / f"web/data/{city}/rent.full.json")); out = []; off = size_offsets(R); sg = size_noise(R, off); ref = float(np.median(list(sg.values())))
+    last = len(M["yrs"]) - 1
+    def add(name, x, y_, y, b, v, soc=False):
+        i = cell_of(M, x, y_); yi = prox_year(M, int(y)); fut = comp_z(M, i, last) - comp_z(M, i, yi) if last > yi else 0.0
+        out.append(dict(area=name, soc=soc, sw=min(2.0, max(0.4, ref / sg[str(b)])), year=int(y), bhk=b, ly=math.log(v) - offset(off, y, b), ly_raw=math.log(v), z=zfeat(M, i, yi), fut=fut, cell=i, yi=yi))
+    for a in R["areas"]:
+        for y, e in a["s"].items():
+            if e.get("implied"): continue
+            for b in (1, 2, 3):
+                if e.get("r%d" % b): add(_key(a["name"]), a["x"], a["y"], y, b, e["r%d" % b])
+    if INCLUDE_SOC:
+        for t in R.get("societies", []):
+            for y, e in t["s"].items():
+                if e.get("r2"): add(_key(t.get("area") or t["name"]), t["x"], t["y"], y, 2, e["r2"], True)
+    return out
+
+
+def design(rs, use_fut, weighted=True):
     ys = sorted({r["year"] for r in rs}); y = np.array([r["ly"] for r in rs]); X = np.array([np.r_[r["z"], r["fut"]] if use_fut else r["z"] for r in rs])
     yr = np.array([r["year"] for r in rs]); Xd = X.copy(); yd = y.copy()
     for t in ys:
         m = yr == t; Xd[m] -= X[m].mean(0); yd[m] -= y[m].mean()
+    if weighted and rs and "sw" in rs[0]: sw = np.array([r["sw"] for r in rs]); Xd = Xd * sw[:, None]; yd = yd * sw   # size weights (1 / noise of that size)
     return Xd, yd, yr, ys
 
 
@@ -157,7 +207,9 @@ def fit_city(city):
         tr, te = f != q, f == q
         if te.sum() and tr.sum() > 10: wq, _ = nnls(Xd[tr], yd[tr]); oof[te] = yd[te] - Xd[te] @ wq
     by = {}; cell_of_name = {r["area"]: r["cell"] for r in rs}
-    for j, r in enumerate(rs): by.setdefault(r["area"], []).append((r["year"], r["ly"], oof[j], r["fut"]))
+    ay = {}
+    for j, r in enumerate(rs): ay.setdefault((r["area"], r["year"]), []).append((r["ly"], oof[j], r["fut"]))   # several sizes of one area-year count once (their mean)
+    for (a_, y_), v in ay.items(): by.setdefault(a_, []).append((y_, float(np.mean([q[0] for q in v])), float(np.mean([q[1] for q in v])), float(np.mean([q[2] for q in v]))))
     pairs = []
     for a, v in by.items():
         v.sort()

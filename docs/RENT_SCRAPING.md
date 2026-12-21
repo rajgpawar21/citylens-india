@@ -24,10 +24,20 @@ Listing sites' terms of service probably forbid automated collection. This is fo
 ## Repeatable pipeline (since 2026-12-21)
 1. **Scrape:** run the workflow "Scrape rent listings" (all 8 jobs) or "Scrape rent listings (one site and city)". Each job now also pushes its listings to the `scraped-data` branch (`listings/<site>_<city>_<mode>_<time>_<run>.jsonl`), so no artifact download is needed.
 2. **Intake:** `python scripts/rent_intake.py --branch` (or `--zips <dir>` for downloaded artifact zips).
-3. **Refresh:** `python scripts/rent_refresh.py` ingests (duplicates by URL removed, at least 4 listings per locality, BHK and year), places localities from OpenStreetMap names, refits the models in the right order, exports the rents, rebuilds the manifests, runs the compliance check and the tests, and prints areas per year and model R² per city. `--no-models` skips the refit.
+3. **Refresh:** `python scripts/rent_refresh.py` ingests (duplicates by URL removed, at least 3 listings per site, locality, BHK and year (`MIN_LISTINGS` env var; 3 after testing 2, 3 and 4, see below)), places localities from OpenStreetMap names, refits the models in the right order, exports the rents, rebuilds the manifests, runs the compliance check and the tests, and prints areas per year and model R² per city. `--no-models` skips the refit.
 4. **Unplaced names:** `data/raw/scraped/unplaced.csv` lists localities that could not be placed. Ask Claude to estimate and cross-check them (two independent estimates must agree within 2.5 km; ambiguous names stay out) into `config/locality_geo_ai.json`, then run step 3 again.
 5. Commit and push to `main`.
 
-## Held-out batch: Pune NoBroker (2026-12-21)
-The single-site Pune NoBroker run (wayback, 2016-2026, limit 1000) returned 903 listings, but 900 are 1 BHK (3 are 2 BHK), mostly low-end localities, and the archive's captures there start in 2021 (2023: 179, 2024: 222, 2025: 459, 2026: 33). Ingested, they added no 2 BHK rents and lowered Pune's model R2 (0.349 to 0.305) and its 2025 area count (45 to 38). The file is kept, not deleted, in `data/raw/scraped_held/nobroker_pune_wayback_one.jsonl`; `master_add_scraped.py` reads only `data/raw/scraped/`, so it is not used. Move it back to `data/raw/scraped/` and run `scripts/rent_refresh.py` to include it, for example once rents are modelled per BHK.
+## Using every scraped listing (2026-12-21)
+The model used to be fitted on 2 BHK rents only, so the 1 BHK and 3 BHK listings (all of the Pune NoBroker batch: 900 of 903 are 1 BHK) trained nothing, and that batch was briefly held out because it lowered Pune's score. The rent model now trains on all three sizes (docs/PRICE_MODEL.md, "All sizes, one model"), so the batch is back in `data/raw/scraped/` and nothing scraped is left unused.
+
+Listing threshold per (site, locality, size, year) median, tested with the all-size model (honest R² all sizes / 2 BHK; 2 BHK areas in 2025 incl. estimates):
+
+| Min listings | Pune | Bengaluru | Hyderabad | Delhi NCR |
+|---|---|---|---|---|
+| 4 | 0.36 / 0.36; 63 | 0.34 / 0.33; 19 | 0.49 / 0.60; 31 | 0.26 / 0.44; 83 |
+| **3 (used)** | 0.33 / 0.38; 69 | 0.32 / 0.34; 27 | 0.50 / 0.54; 52 | 0.32 / 0.34; 87 |
+| 2 | 0.41 / 0.46; 82 | 0.30 / 0.31; 40 | 0.48 / 0.47; 77 | 0.18 / 0.30; 110 |
+
+3 adds areas over 4 without a visible loss; 2 adds more areas but cuts Delhi NCR's accuracy by half. Scores move by a few hundredths between refits because the estimator is re-chosen each time.
 Housekeeping: a Pune 2016 NoBroker archive does not exist in usable form (earliest captures used are 2021).

@@ -71,4 +71,6 @@ Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, la
 - Prayagraj and Jhansi: no rent or model data (no source).
 - Before the repo or site goes public: set `allow_restricted_layers_in_site` and `allow_restricted_rent_in_site` to false in `config/release_policy.json` and re-add `web/data/*/restricted/` and `data/master/master_prices_full.csv` to `.gitignore`.
 
-- Pune NoBroker wayback batch (903 listings, 99.7% 1 BHK) is held out in `data/raw/scraped_held/` because it lowered the Pune model; see docs/RENT_SCRAPING.md. Further Pune rent breadth must come from live mode or 2 BHK-rich sources.
+- Rent model now trains on 1, 2 and 3 BHK together; missing sizes are estimated from the area's other sizes (docs/PRICE_MODEL.md). All scraped batches, including Pune NoBroker (903 listings, 1 BHK), are in use. Refresh order is in `scripts/rent_refresh.py`: export, models (`price_model.py`, `_final`, `_checks`, `_sizes`), export again.
+- Weak spots of the all-size model: Delhi NCR 1 BHK (R² 0.10), years with fewer than 12 observations get no estimate (2019, 2022, 2023 mostly), societies are not in training. Ideas: size-specific location weights, a smoothed year effect for sparse years.
+- Further Pune breadth must come from live mode (never run) or 2 BHK-rich sources.

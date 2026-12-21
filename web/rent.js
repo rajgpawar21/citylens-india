@@ -4,7 +4,7 @@
  * Modes: actual rent, rent vs the rent a CityLens score would predict, and change since the earliest year a place has data.
  * The "expected" rent is a weighted log-linear fit across the dots of that year, so it means "relative to the other places",
  * and its R² is always shown. Different years can come from different sources, so change is indicative only (shown on the card). Loaded after layers.js. */
-const RT = { data: null, on: false, tab: false, sel: null, flip: false, rank: [], hid: false, mode: "actual", bhk: 2, xvar: "comp", showSoc: true, fit: null, pts: [], year: null, timer: null };
+const RT = { der: true, data: null, on: false, tab: false, sel: null, flip: false, rank: [], hid: false, mode: "actual", bhk: 2, xvar: "comp", showSoc: true, fit: null, pts: [], year: null, timer: null };
 const RT_X = { model: "Fitted price model", comp: "Overall score", work: "Jobs access", life: "Daily-life access", jobs: "Jobs within reach" };
 
 function rtYear() { const ys = P.data.years; for (let i = ys.length - 1; i >= 0; i--) if (!ys[i].scenario) return i; return ys.length - 1; }
@@ -26,7 +26,10 @@ function rtFit(pts) {   // weighted least squares: ln(rent) = a + b·x
   for (const p of pts) { sxx += p.w * (p.x - mx) ** 2; sxy += p.w * (p.x - mx) * (p.ly - my); syy += p.w * (p.ly - my) ** 2; }
   const b = sxx > 0 ? sxy / sxx : 0; return { a: my - b * mx, b, r2: sxx > 0 && syy > 0 ? (sxy * sxy) / (sxx * syy) : 0, n: pts.length };
 }
-const rtVal = (t, y, bh) => { const e = t.s[y]; return e && e["r" + bh] > 0 ? e["r" + bh] : 0; };
+/* One model for all sizes (scripts/price_model.py, price_model_sizes.py): a size nobody reported in an area-year is estimated from that area's other sizes
+ * plus its location (field d1/d2/d3). rtObs = reported only; rtVal = reported, else estimated (when the "estimate" switch is on). */
+const rtObs = (t, y, bh) => { const e = t.s[y]; return e && e["r" + bh] > 0 ? e["r" + bh] : 0; };
+const rtVal = (t, y, bh) => { const e = t.s[y]; return rtObs(t, y, bh) || (RT.der && e && e["d" + bh] > 0 ? e["d" + bh] : 0); };
 function rtCompute() {
   if (!RT.data || !P.data || !S.cells) { RT.pts = []; return; }
   RT.cache = RT.cache || {};
@@ -34,20 +37,19 @@ function rtCompute() {
   const mk = (p, kind, w) => {
     const rent = rtVal(p, Y, kind === "a" ? bh : 2); if (!rent) return null;
     const i = RT.cache[kind + p.name] ?? (RT.cache[kind + p.name] = rtNearest(p.x, p.y));
-    let base = 0, by = null; for (const y of ys) { const v = rtVal(p, y, kind === "a" ? bh : 2); if (v) { base = v; by = y; break; } }
-    return { p, kind, i, x: rtX(i), rent, ly: Math.log(rent), w, base, by, chg: base ? rent / base - 1 : null };
+    const der = !rtObs(p, Y, kind === "a" ? bh : 2);   // estimated, not reported
+    let base = 0, by = null; for (const y of ys) { const v = rtObs(p, y, kind === "a" ? bh : 2); if (v) { base = v; by = y; break; } }   // change is measured between reported rents only
+    return { p, kind, i, x: rtX(i), rent, ly: Math.log(rent), w, base, by, der, chg: base && !der ? rent / base - 1 : null };
   };
   const areas = RT.data.areas.map((a) => mk(a, "a", Math.max(1, a.pins || 1))).filter(Boolean);
   const socs = bh === 2 ? RT.data.societies.map((a) => mk(a, "s", 1)).filter(Boolean) : [];
   const M = RT.data.model, useM = RT.xvar === "model" && M && M.years.includes(Y);
   RT.usedModel = useM;
-  if (useM) {   // expected rent comes from the per-city fitted model (scripts/price_model.py); other BHK sizes scale by the city's median ratio to 2 BHK in this year
-    let ratio = 1;
-    if (bh !== 2) { const q = RT.data.areas.map((a) => (a.s[Y] && a.s[Y]["r" + bh] > 0 && a.s[Y].r2 > 0 ? a.s[Y]["r" + bh] / a.s[Y].r2 : 0)).filter(Boolean); ratio = rtMedian(q) || 1; }
-    for (const t of areas.concat(socs)) { const e = t.p.s[Y]; t.exp = e && e.ex ? e.ex * (t.kind === "a" ? ratio : 1) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
-    const ok = areas.filter((t) => t.exp); RT.fit = { areas: { r2: M.cv_r2, n: ok.length, model: true }, socs: null };
+  if (useM) {   // expected rent of each size comes from the per-city model fitted on all sizes at once (x1/x2/x3 = location only)
+    for (const t of areas.concat(socs)) { const e = t.p.s[Y]; t.exp = e ? (t.kind === "a" ? e["x" + bh] || (bh === 2 ? e.ex : 0) : e.ex) || null : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
+    const ok = areas.filter((t) => t.exp), z = M.sizes && M.sizes.cv_r2_unweighted_out_of_area; RT.fit = { areas: { r2: (z && z[bh + "bhk"] != null ? z[bh + "bhk"] : M.cv_r2), n: ok.length, model: true }, socs: null };
   } else {
-    const fa = areas.length > 2 ? rtFit(areas) : null, fs = socs.length > 2 ? rtFit(socs) : null;
+    const fa = areas.filter((t) => !t.der).length > 2 ? rtFit(areas.filter((t) => !t.der)) : null, fs = socs.length > 2 ? rtFit(socs) : null;
     for (const t of areas) { t.exp = fa ? Math.exp(fa.a + fa.b * t.x) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
     for (const t of socs) { t.exp = fs ? Math.exp(fs.a + fs.b * t.x) : null; t.gap = t.exp ? t.rent / t.exp - 1 : null; }
     RT.fit = { areas: fa, socs: fs };
@@ -83,8 +85,9 @@ function rtDraw() {
     warp(t.p.x, t.p.y); const sx = toSX(WX), sy = toSY(WY); if (sx < -40 || sx > S.W + 40 || sy < -40 || sy > S.H + 40) continue;
     const isA = t.kind === "a", sel = RT.sel === t.p.name + t.kind, noData = RT.mode === "change" && t.chg == null;
     const r = (isA ? 6.5 + Math.min(5, Math.sqrt(t.p.pins || 9) * 0.35) : 3.6) * zoom * (sel ? 1.35 : 1);
-    ctx.globalAlpha = noData ? 0.4 : isA ? 0.92 : 0.8; ctx.fillStyle = rtColour(t); ctx.strokeStyle = sel ? COL.text : COL.bg; ctx.lineWidth = sel ? 2.4 : isA ? 1.6 : 1;
-    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = noData ? 0.4 : t.der ? 0.62 : isA ? 0.92 : 0.8; ctx.fillStyle = rtColour(t); ctx.strokeStyle = sel ? COL.text : COL.bg; ctx.lineWidth = sel ? 2.4 : isA ? 1.6 : 1;
+    if (t.der) { ctx.setLineDash([3, 2]); ctx.strokeStyle = sel ? COL.text : COL.mute || COL.text; ctx.lineWidth = sel ? 2.4 : 1.4; }   // dashed ring = estimated from the area's other sizes, not reported
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     if (isA && !noData && (sel || top.has(t.p.name + t.kind) || S.view.k > 90)) {
       ctx.font = `600 ${Math.round(11 * zoom)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text;
       const lab = t.p.name.split(" (")[0] + "  " + rtLabel(t); ctx.strokeText(lab, sx, sy - r - 8 * zoom); ctx.fillText(lab, sx, sy - r - 8 * zoom);
@@ -101,8 +104,8 @@ const rtOrigDescribe = dpDescribe;
 dpDescribe = function (h) {
   if (h[3] !== "rent") return rtOrigDescribe(h);
   const t = h[7], bh = t.kind === "a" ? RT.bhk : 2, v = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
-  const line2 = RT.mode === "change" && t.chg != null ? `${rtPct(t.chg)} since ${t.by}` : RT.mode === "gap" && t.gap != null ? `${rtPct(t.gap)} vs score-based expectation` : t.kind === "s" ? t.p.area : t.p.pins ? `${t.p.pins} reports` : "";
-  return `<b>${t.p.name}</b><br><small>${bh} BHK · ${RT.year}: <b>${v(t.rent)}</b>/month${line2 ? "<br>" + line2 : ""}<br>Click for the trend</small>`;
+  const est = t.der ? `<br><i>Estimated from this area's other sizes and its location, not reported</i>` : "", line2 = RT.mode === "change" && t.chg != null ? `${rtPct(t.chg)} since ${t.by}` : RT.mode === "gap" && t.gap != null ? `${rtPct(t.gap)} vs score-based expectation` : t.kind === "s" ? t.p.area : t.p.pins ? `${t.p.pins} reports` : "";
+  return `<b>${t.p.name}</b><br><small>${bh} BHK · ${RT.year}: <b>${v(t.rent)}</b>/month${line2 ? "<br>" + line2 : ""}${est}<br>Click for the trend</small>`;
 };
 cv.addEventListener("click", (e) => {
   if (!RT.on) return; const r = cv.getBoundingClientRect(), h = DP.hitAt && DP.hitAt(e.clientX - r.left, e.clientY - r.top);
@@ -124,8 +127,8 @@ function rtRender() {
   if (!RT.on || !RT.data || !$("rentSec") || $("rentSec").hidden) return;
   rtCompute(); const ys = RT.data.years, A = RT.all.areas, bh = RT.bhk;
   $("rtMode").querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.m === RT.mode); b.disabled = b.dataset.m === "change" && ys.length < 2; });
-  const rtN = {}; for (const a of RT.data.areas) for (const y in a.s) if (a.s[y]["r" + bh]) rtN[y] = (rtN[y] || 0) + 1; const rtBest = Math.max(1, ...Object.values(rtN)); const rtThin = (y) => (rtN[y] || 0) < Math.max(12, rtBest * 0.2);
-  $("rtYears").innerHTML = ys.map((y) => `<button data-y="${y}" class="${y === RT.year ? "on" : ""}${rtThin(y) ? " thin" : ""}" title="${rtN[y] || 0} areas with ${bh} BHK rent${rtThin(y) ? " (sparse year: the map will be mostly empty)" : ""}">${y}${rtThin(y) ? "*" : ""}</button>`).join("") + (ys.length > 1 ? `<button id="rtPlay" title="Play through the years">${RT.timer ? "❚❚" : "▶"}</button>` : "");
+  const rtN = {}; for (const a of RT.data.areas) for (const y in a.s) if (rtVal(a, y, bh)) rtN[y] = (rtN[y] || 0) + 1; const rtBest = Math.max(1, ...Object.values(rtN)); const rtThin = (y) => (rtN[y] || 0) < Math.max(12, rtBest * 0.2);
+  $("rtYears").innerHTML = ys.map((y) => `<button data-y="${y}" class="${y === RT.year ? "on" : ""}${rtThin(y) ? " thin" : ""}" title="${rtN[y] || 0} areas with ${bh} BHK rent${RT.der ? " (reported or estimated)" : ""}${rtThin(y) ? " (sparse year: the map will be mostly empty)" : ""}">${y}${rtThin(y) ? "*" : ""}</button>`).join("") + (ys.length > 1 ? `<button id="rtPlay" title="Play through the years">${RT.timer ? "❚❚" : "▶"}</button>` : "");
   $("rtYears").querySelectorAll("button[data-y]").forEach((b) => b.onclick = () => { rtStop(); RT.year = +b.dataset.y; rtRender(); requestDraw(); });
   if ($("rtPlay")) $("rtPlay").onclick = () => {
     if (RT.timer) { rtStop(); return rtRender(); }
@@ -136,12 +139,13 @@ function rtRender() {
   $("rtBhk").querySelectorAll("button").forEach((b) => b.onclick = () => { RT.bhk = +b.dataset.b; rtRender(); requestDraw(); });
   const xs = $("rtX"); xs.closest("div").hidden = RT.mode !== "gap";
   if (RT.mode === "gap") { const o = Object.entries(RT_X).filter(([k]) => k !== "model" || (RT.data.model && RT.data.model.years.includes(String(RT.year)))); if (!o.some(([k]) => k === RT.xvar)) RT.xvar = o[0][0]; xs.innerHTML = o.map(([k, v]) => `<option value="${k}" ${k === RT.xvar ? "selected" : ""}>${v}</option>`).join(""); }
+  const dc = $("rtDer"); if (dc) dc.checked = RT.der;
   const sc = $("rtSoc"); sc.checked = RT.showSoc; sc.disabled = bh !== 2 || !RT.data.societies.length; sc.closest("label").hidden = !RT.data.societies.length;
   const val = (t) => (RT.mode === "change" ? t.chg : RT.mode === "gap" ? t.gap : t.rent);
   const withBase = A.filter((t) => t.chg != null);
   const sum = RT.mode === "change" ? (withBase.length ? `<b>${rtPct(rtMedian(withBase.map((t) => t.chg)))}</b> median change across ${withBase.length} areas, ${rtMinYear(withBase)}–${RT.year}` : "No area has an earlier year to compare with in this city.")
-    : RT.mode === "gap" ? (RT.usedModel ? `Fitted model for this city explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences on areas it was not trained on (equal-weight score: ${Math.round(RT.data.model.equal_weight_r2 * 100)}% in sample). Places priced above it are where the market pays a premium the pillars do not explain.` : RT.fit.areas ? `Score explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences across ${RT.fit.areas.n} areas${RT.fit.areas.r2 < 0.3 ? ". Low, so read the gaps as differences from a weak trend, not as bargains." : "."}` : "Too few areas for a fit.")
-    : A.length ? `${rtThin(RT.year) ? `<b style="color:#b45309">Sparse year:</b> only ${A.length} areas have a ${bh} BHK rent for ${RT.year}, so most of the map is empty. Pick a year without * for full coverage. ` : ""}<b>${rtV(rtMedian(A.map((t) => t.rent)))}</b> median ${bh} BHK rent per month, ${A.length} areas${RT.all.socs.length && RT.showSoc ? ` and ${RT.all.socs.length} societies` : ""}, ${RT.year}` : `No ${bh} BHK rents for ${RT.year}.`;
+    : RT.mode === "gap" ? (RT.usedModel ? `Fitted model for this city (one model for 1, 2 and 3 BHK together) explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of ${bh} BHK rent differences on areas it was not trained on (equal-weight score: ${Math.round(RT.data.model.equal_weight_r2 * 100)}% in sample). Places priced above it are where the market pays a premium the pillars do not explain.` : RT.fit.areas ? `Score explains <b>${Math.round(RT.fit.areas.r2 * 100)}%</b> of rent differences across ${RT.fit.areas.n} areas${RT.fit.areas.r2 < 0.3 ? ". Low, so read the gaps as differences from a weak trend, not as bargains." : "."}` : "Too few areas for a fit.")
+    : A.length ? `${rtThin(RT.year) ? `<b style="color:#b45309">Sparse year:</b> only ${A.length} areas have a ${bh} BHK rent for ${RT.year}, so most of the map is empty. Pick a year without * for full coverage. ` : ""}<b>${rtV(rtMedian(A.map((t) => t.rent)))}</b> median ${bh} BHK rent per month, ${A.length} areas${A.some((t) => t.der) ? ` (${A.filter((t) => t.der).length} estimated from other sizes, dashed ring)` : ""}${RT.all.socs.length && RT.showSoc ? ` and ${RT.all.socs.length} societies` : ""}, ${RT.year}` : `No ${bh} BHK rents for ${RT.year}.`;
   $("rtSum").innerHTML = sum;
   let rows = A.filter((t) => val(t) != null && isFinite(val(t))).sort((a, b) => val(b) - val(a)); RT.rank = rows.slice();
   if (RT.flip) rows = rows.slice().reverse(); RT.rankShown = rows;
@@ -152,24 +156,32 @@ function rtRender() {
   rtDetail(); rtLegendDraw(); rtAbout();
 }
 function rtMinYear(ts) { return Math.min(...ts.map((t) => +t.by)); }
+function rtSizes(t) {   // what is reported and what is estimated for this place in the selected year
+  if (t.kind !== "a") return ""; const e = t.p.s[String(RT.year)]; if (!e) return "";
+  const c = [1, 2, 3].map((b) => e["r" + b] ? `${b} BHK <b>${rtV(e["r" + b])}</b>` : e["d" + b] ? `${b} BHK <i>${rtV(e["d" + b])} est.</i>` : `${b} BHK <span class="mute">n/a</span>`);
+  return `<div class="mute" style="font-size:12px;margin:2px 0 4px">${RT.year}: ${c.join(" · ")}${e.x2 ? ` · location alone predicts ${rtV(e.x2)} for 2 BHK` : ""}</div>`;
+}
 function rtDetail() {
   const el = $("rtDetail"), all = RT.all.areas.concat(RT.all.socs), t = all.find((x) => x.p.name + x.kind === RT.sel); el.hidden = !t; if (!t) return;
-  const bh = t.kind === "a" ? RT.bhk : 2, pts = RT.data.years.map((y) => [y, rtVal(t.p, String(y), bh)]).filter((q) => q[1] > 0);
+  const bh = t.kind === "a" ? RT.bhk : 2, pts = RT.data.years.map((y) => [y, rtVal(t.p, String(y), bh), !rtObs(t.p, String(y), bh)]).filter((q) => q[1] > 0);
   let svg = "";
   if (pts.length > 1) {
     const x0 = pts[0][0], x1 = pts[pts.length - 1][0], lo = Math.min(...pts.map((q) => q[1])) * 0.9, hi = Math.max(...pts.map((q) => q[1])) * 1.05, X = (y) => 24 + ((y - x0) / (x1 - x0)) * 252, Y = (v) => 66 - ((v - lo) / (hi - lo)) * 52;
-    svg = `<svg viewBox="0 0 300 84"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts.map((q) => X(q[0]) + "," + Y(q[1])).join(" ")}"/>${pts.map((q) => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.5" fill="var(--accent)"/><text x="${X(q[0])}" y="80" text-anchor="middle" font-size="9" fill="var(--mute)">${q[0]}</text><text x="${X(q[0])}" y="${Y(q[1]) - 7}" text-anchor="middle" font-size="9" fill="var(--text)">${rtK(q[1])}</text>`).join("")}</svg>`;
+    svg = `<svg viewBox="0 0 300 84"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts.map((q) => X(q[0]) + "," + Y(q[1])).join(" ")}"/>${pts.map((q) => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.5" fill="${q[2] ? "none" : "var(--accent)"}" stroke="var(--accent)" stroke-width="1.5"/><text x="${X(q[0])}" y="80" text-anchor="middle" font-size="9" fill="var(--mute)">${q[0]}</text><text x="${X(q[0])}" y="${Y(q[1]) - 7}" text-anchor="middle" font-size="9" fill="var(--text)">${rtK(q[1])}</text>`).join("")}</svg>`;
   }
   const src = (y) => { const e = t.p.s[y], d = e && RT.data.sources[e.src]; return d ? d.title : ""; };
-  el.innerHTML = `<h4>${t.p.name}</h4><div class="mute">${t.kind === "s" ? "Society in " + t.p.area : "Area"} · ${bh} BHK</div>${svg}<table>${pts.map((q) => `<tr><td>${q[0]}</td><td class="mute">${src(String(q[0])).slice(0, 38)}${t.p.s[q[0]] && t.p.s[q[0]].implied ? " (implied)" : ""}</td><td><b>${rtV(q[1])}</b></td></tr>`).join("")}</table>` + (pts.length < 2 ? `<p class="mute">Only one year of data for this place.</p>` : "");
+  el.innerHTML = `<h4>${t.p.name}</h4><div class="mute">${t.kind === "s" ? "Society in " + t.p.area : "Area"} · ${bh} BHK</div>${rtSizes(t)}${svg}<table>${pts.map((q) => `<tr><td>${q[0]}</td><td class="mute">${src(String(q[0])).slice(0, 38)}${t.p.s[q[0]] && t.p.s[q[0]].implied ? " (implied)" : ""}${q[2] ? " (estimated)" : ""}</td><td><b>${rtV(q[1])}</b></td></tr>`).join("")}</table>` + (pts.length < 2 ? `<p class="mute">Only one year of data for this place.</p>` : "");
 }
 function rtAbout() {
   const d = RT.data, used = Object.values(d.sources);
-  const mm = d.model ? `<p><b>Fitted price model</b> (${d.model.n_obs} area-years, out-of-sample R² ${Math.round(d.model.cv_r2 * 100)}%). Feature set "${d.model.feature_set}" (${d.model.n_features} features, chosen by cross-validation). Honest (nested) cross-validated R² ${d.model.nested_cv_r2 != null ? Math.round(d.model.nested_cv_r2 * 100) + "%" : "n/a"}. Largest weights whose sign held in at least 90% of bootstrap resamples (others overlap too much to read individually), negative = a penalty: ${Object.entries(d.model.weights).filter(([k]) => !d.model.stable || !d.model.stable.length || d.model.stable.includes(k)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v.toFixed(2)}`).join(", ")}.${d.model.growth_test ? ` Growth test: residual vs later growth rho ${d.model.growth_test.spearman_residual_vs_later_growth} (p ${d.model.growth_test.p}), so ${d.model.growth_test.p < 0.05 && d.model.growth_test.spearman_residual_vs_later_growth < 0 ? "no sign that high-priced areas grew faster; more consistent with mean reversion and noisy base-year rents" : "no reliable link between the model's residual and later growth"}.` : ""}</p>` : "";
+  const z = d.model && d.model.sizes, zc = z && z.cv_r2_unweighted_out_of_area, lo = z && z.leave_one_size_out, pc = (v) => (v == null ? "n/a" : Math.round(v * 100) + "%");
+  const sz = z ? `<p><b>One model for all sizes.</b> Every 1, 2 and 3 BHK rent in this city trains the same model, on a common scale (a 1 BHK costs about ${Math.round(Math.exp(z.offsets.global["1"]) * 100)}% and a 3 BHK about ${Math.round(Math.exp(z.offsets.global["3"]) * 100)}% of a 2 BHK in the same place), each size weighted by how reliable it is. Accuracy on areas it never saw, from location alone: 1 BHK ${pc(zc["1bhk"])}, 2 BHK ${pc(zc["2bhk"])}, 3 BHK ${pc(zc["3bhk"])}. A size nobody reported in an area is estimated from the sizes that were reported there plus the location (dashed rings; ${lo ? `tested by hiding one size of ${lo.n_held_out} area-years: R² ${pc(lo.r2_location_only)} from location alone, ${pc(lo.r2_location_plus_other_sizes)} with the area's other sizes, typical error ${lo.median_abs_error_with_other_sizes_pct}%` : "not yet tested"}). Society medians (2 BHK) are shown but not used to train it: adding them lowered accuracy on unseen areas.</p>` : "";
+  const mm = sz + (d.model ? `<p><b>Fitted price model</b> (${d.model.n_obs} area-years, out-of-sample R² ${Math.round(d.model.cv_r2 * 100)}%). Feature set "${d.model.feature_set}" (${d.model.n_features} features, chosen by cross-validation). Honest (nested) cross-validated R² ${d.model.nested_cv_r2 != null ? Math.round(d.model.nested_cv_r2 * 100) + "%" : "n/a"}. Largest weights whose sign held in at least 90% of bootstrap resamples (others overlap too much to read individually), negative = a penalty: ${Object.entries(d.model.weights).filter(([k]) => !d.model.stable || !d.model.stable.length || d.model.stable.includes(k)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v.toFixed(2)}`).join(", ")}.${d.model.growth_test ? ` Growth test: residual vs later growth rho ${d.model.growth_test.spearman_residual_vs_later_growth} (p ${d.model.growth_test.p}), so ${d.model.growth_test.p < 0.05 && d.model.growth_test.spearman_residual_vs_later_growth < 0 ? "no sign that high-priced areas grew faster; more consistent with mean reversion and noisy base-year rents" : "no reliable link between the model's residual and later growth"}.` : ""}</p>` : "");
   $("rtAbout").innerHTML = mm + `<p>Rents are monthly medians in ₹, unverified and not an index. Different years come from different sources, so changes are indicative. Dots are placed from OpenStreetMap names; places that could not be matched are left out.</p><ul>${used.map((s) => `<li>${s.url && s.url.startsWith("http") ? `<a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>` : s.title}</li>`).join("")}</ul>${d.full ? `<p><b>Data notice:</b> this view includes figures from listing-site dumps (c. 2021, unknown provenance, no licence) and broker research (Anarock, private-research-use terms). They are shown as area medians for research and review only, are not endorsed by those sources, and will be removed on request.</p>` : ""}`;
 }
 $("rtMode").querySelectorAll("button").forEach((b) => b.onclick = () => { RT.mode = b.dataset.m; RT.flip = false; rtRender(); requestDraw(); });
 $("rtX").onchange = (e) => { RT.xvar = e.target.value; rtRender(); requestDraw(); };
+if ($("rtDer")) $("rtDer").onchange = (e) => { RT.der = e.target.checked; rtRender(); requestDraw(); };
 $("rtSoc").onchange = (e) => { RT.showSoc = e.target.checked; rtRender(); requestDraw(); };
 $("rtFlip").onclick = () => { RT.flip = !RT.flip; rtRender(); };
 

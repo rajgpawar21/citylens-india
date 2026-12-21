@@ -56,7 +56,9 @@ def growth_null(rs, allf, feats_idx, nsim=3000):
     for q in range(5):
         tr, te = f != q, f == q; w = pm.nnls(X[tr], y[tr])[0]; oof[te] = y[te] - X[te] @ w
     by = {}
-    for j, r in enumerate(sel): by.setdefault(r["area"], []).append((r["year"], r["ly"], oof[j]))
+    ay = {}
+    for j, r in enumerate(sel): ay.setdefault((r["area"], r["year"]), []).append((r["ly"], oof[j]))
+    for (a_, y_), v in ay.items(): by.setdefault(a_, []).append((y_, float(np.mean([q[0] for q in v])), float(np.mean([q[1] for q in v]))))
     P = []
     for a, v in by.items():
         v.sort()

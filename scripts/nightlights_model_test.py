@@ -41,7 +41,7 @@ def run(city):
     M = pm.load(city); rs = pm.rows(city, M); cnt = {}
     for r in rs: cnt[r["year"]] = cnt.get(r["year"], 0) + 1
     ys = [y for y in cnt if cnt[y] >= 12]; rs = [r for r in rs if r["year"] in ys]
-    acs, which = nl_lookup(city); R = json.load(open(ROOT / f"web/data/{city}/rent.full.json")); loc = {a["name"]: which(a["x"], a["y"]) for a in R["areas"]}
+    acs, which = nl_lookup(city); R = json.load(open(ROOT / f"web/data/{city}/rent.full.json")); loc = {pm._key(a["name"]): which(a["x"], a["y"]) for a in R["areas"]}
     mj = json.load(open(ROOT / f"config/price_model/{city}.json")); best = mj["feature_set"]; allf = list(M["feats"]); idx = [allf.index(f) for f in mj["features"] if f in allf]
     base, ext = [], []
     for r in rs:

@@ -8,7 +8,7 @@ async function nwLoad() { if (NW.loaded) return; NW.loaded = true; try { NW.data
 const nwCity = () => (NW.data && S.meta && NW.data.cities[S.meta.key]) || { items: [], catalyst: [] };
 async function nwGaps() {   // rent gap vs model per area (latest year with a model value), to pair catalysts with value
   const k = S.meta.key; if (NW.gaps[k]) return NW.gaps[k]; const g = {};
-  try { const r = await getJSON("data/" + k + "/rent.full.json"); for (const a of r.areas || []) { const ys = Object.keys(a.s || {}).sort(); for (let i = ys.length - 1; i >= 0; i--) { const v = a.s[ys[i]]; if (v && v.r2 && v.ex) { g[a.name] = { gap: v.r2 / v.ex - 1, rent: v.r2, year: ys[i] }; break; } } } } catch (e) { /* no rent data for this city */ }
+  try { const r = await getJSON("data/" + k + "/rent.full.json"); for (const a of r.areas || []) { const ys = Object.keys(a.s || {}).sort(); for (let i = ys.length - 1; i >= 0; i--) { const v = a.s[ys[i]]; if (v && (v.r2 || v.d2) && v.ex) { g[a.name] = { gap: (v.r2 || v.d2) / v.ex - 1, rent: v.r2 || v.d2, year: ys[i], est: !v.r2 }; break; } } } } catch (e) { /* no rent data for this city */ }
   return (NW.gaps[k] = g);
 }
 function nwAge(d) { const n = Math.round((Date.now() - new Date(d + "T00:00:00Z")) / 864e5); return n <= 0 ? "today" : n < 31 ? n + " d ago" : n < 365 ? Math.round(n / 30) + " mo ago" : "1 y+ ago"; }

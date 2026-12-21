@@ -46,7 +46,8 @@ def ward_rollup(city, A, lon0, lat0, kx):
         pt = Point(lon0 + a["x"] / kx, lat0 + a["y"] / KL); hit = [flat[j][0] for j in tree.query(pt) if flat[j][1].contains(pt)]
         if not hit: continue
         for yr, e in a["s"].items():
-            if e.get("r2"): acc.setdefault(hit[0], {}).setdefault(yr, []).append((e["r2"], e.get("ex")))
+            v2 = e.get("r2") or e.get("d2")   # observed 2 BHK, else the 2 BHK derived from the area's other sizes
+            if v2: acc.setdefault(hit[0], {}).setdefault(yr, []).append((v2, e.get("ex")))
     out = {}
     for i, ys in acc.items():
         out[str(i)] = {yr: [len(v), round(float(np.median([r for r, _ in v]))), (round(float(np.mean([r / x - 1 for r, x in v if x])), 3) if any(x for _, x in v) else None)] for yr, v in ys.items()}
@@ -73,8 +74,8 @@ for city in sorted(df.city.unique()):
         if m: a["pins"] = int(m.group(1))
         e = a["s"].setdefault((y, r.source_id), {"src": r.source_id, "implied": r.metric == "rent_implied_1000sqft" or bool(r.imputed), "v": {}}); e["v"].setdefault(AREA_M[r.metric], []).append(r.value)
     MODEL = None; mp = ROOT / f"config/price_model/{city}.json"
-    if FULL and mp.exists():
-        MODEL = json.load(open(mp)); PM = pm.load(city); PM["feats"] = MODEL["features"]; mw = np.array([MODEL["weights"][k] for k in MODEL["features"]])
+    if FULL and mp.exists() and json.load(open(mp)).get("sizes"):   # a model without the size block is from before the all-size model: skipped until scripts/price_model_sizes.py has run
+        MODEL = json.load(open(mp)); SZ = MODEL.get("sizes"); PM = pm.load(city); PM["feats"] = MODEL["features"]; mw = np.array([MODEL["weights"][k] for k in MODEL["features"]])
     def expected(xv, yv, year):   # ln-model expected 2 BHK rent for a point and rent year, or None
         if not MODEL or str(year) not in MODEL["fe"]: return None
         i = pm.cell_of(PM, xv, yv); z = pm.zfeat(PM, i, pm.prox_year(PM, int(year))); return round(math.exp(MODEL["fe"][str(year)] + float(z @ mw)))
@@ -88,7 +89,15 @@ for city in sorted(df.city.unique()):
         s = {str(yr): {**{k: round(float(pd.Series(v).median())) for k, v in e["v"].items()}, "src": e["src"], **({"implied": 1} if e["implied"] else {})} for yr, (sid, e) in sorted(best.items())}
         for yr, e in s.items():
             ex = expected(x, y, yr)
-            if ex and not e.get("implied"): e["ex"] = ex
+            if not ex or e.get("implied"): continue
+            e["ex"] = ex   # 2 BHK expected from location (kept under this name for older readers)
+            seen = {b: e["r%d" % b] for b in (1, 2, 3) if e.get("r%d" % b)}; ex_b = {b: ex * math.exp(pm.offset(SZ["offsets"], yr, b)) for b in (1, 2, 3)}
+            for b in (1, 2, 3): e["x%d" % b] = round(ex_b[b])   # expected rent of each size from location alone
+            if seen:   # area effect from the sizes that ARE reported here, shrunk towards 0 (price_model_sizes.py): fills the sizes nobody reported
+                res = [math.log(v / ex_b[b]) for b, v in seen.items()]; sd = [SZ["noise_sd"][str(b)] for b in seen]; tau = SZ["tau"]
+                u = sum(r_ / q ** 2 for r_, q in zip(res, sd)) / (1 / tau ** 2 + sum(1 / q ** 2 for q in sd)); e["u"] = round(u, 3)
+                for b in (1, 2, 3):
+                    if b not in seen: e["d%d" % b] = round(ex_b[b] * math.exp(u))
         A.append({"name": a["name"], "x": x, "y": y, "pins": a["pins"] or 0, "s": s})
     A = merge_duplicates(A)
     S = []
@@ -97,7 +106,7 @@ for city in sorted(df.city.unique()):
         S.append({"name": " / ".join(dict.fromkeys(s["names"])), "area": s["area"], "x": x, "y": y, "s": {str(yr): {"r2": round(sum(v) / len(v)), **({"ex": expected(x, y, yr)} if expected(x, y, yr) else {})} for yr, v in sorted(s["v"].items())}})
     years = sorted({int(y) for a in A for y in a["s"]} | {int(y) for t in S for y in t["s"]})
     used = sorted({e["src"] for a in A for e in a["s"].values()})
-    mdl = None if not MODEL else {"weights": MODEL["weights"], "cv_r2": MODEL["cv_r2_fundamentals"], "feature_set": MODEL.get("feature_set"), "n_features": len(MODEL["features"]), "cv_by_feature_set": MODEL.get("cv_by_feature_set"), "equal_weight_r2": MODEL["r2_equal_weight_composite"], "n_obs": MODEL["n_obs"], "years": sorted(MODEL["fe"]), "growth_test": MODEL.get("growth_test"), "nested_cv_r2": MODEL["cv_r2_fundamentals"], "stable": [k for k, v in ((MODEL.get("validation") or {}).get("weight_stability_ridge") or {}).items() if v["sign_agree"] >= 0.9], "growth_null": (MODEL.get("validation") or {}).get("growth_vs_noise_null")}
+    mdl = None if not MODEL else {"weights": MODEL["weights"], "cv_r2": MODEL["cv_r2_fundamentals"], "feature_set": MODEL.get("feature_set"), "n_features": len(MODEL["features"]), "cv_by_feature_set": MODEL.get("cv_by_feature_set"), "equal_weight_r2": MODEL["r2_equal_weight_composite"], "n_obs": MODEL["n_obs"], "years": sorted(MODEL["fe"]), "growth_test": MODEL.get("growth_test"), "nested_cv_r2": MODEL["cv_r2_fundamentals"], "stable": [k for k, v in ((MODEL.get("validation") or {}).get("weight_stability_ridge") or {}).items() if v["sign_agree"] >= 0.9], "growth_null": (MODEL.get("validation") or {}).get("growth_vs_noise_null"), "sizes": MODEL.get("sizes")}
     wstats = ward_rollup(city, A, lon0, lat0, kx)
     out = {"city": city, "full": FULL, "model": mdl, "years": years, "areas": A, "societies": S, "ward_stats": wstats,
            "sources": {i: {"title": srcs.loc[i, "source"], "url": srcs.loc[i, "url"], "tier": srcs.loc[i, "licence_tier"], "basis": "tenant-reported median" if i == "R3" else "see sources.csv"} for i in used if i in srcs.index}}

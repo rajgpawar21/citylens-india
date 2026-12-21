@@ -52,7 +52,7 @@ const geoOrigDescribe = dpDescribe;
 dpDescribe = function (h) {
   if (h[3] === "ward") {
     const { w, st } = h[7], f = (v) => "₹" + Math.round(v).toLocaleString("en-IN");
-    return `<b>${w.n}</b><br><small>${w.u ? w.u + " · " : ""}ward ${w.c || ""}${st ? `<br>${RT.year}: median 2 BHK rent <b>${f(st[1])}</b> across ${st[0]} area${st[0] > 1 ? "s" : ""}${st[2] != null ? `<br>${st[2] >= 0 ? "+" : ""}${Math.round(st[2] * 100)}% vs the fitted model` : ""}` : ""}<br>${GE.wards.source}</small>`;
+    return `<b>${w.n}</b><br><small>${w.u ? w.u + " · " : ""}ward ${w.c || ""}${st ? `<br>${RT.year}: median 2 BHK rent (reported or estimated from other sizes) <b>${f(st[1])}</b> across ${st[0]} area${st[0] > 1 ? "s" : ""}${st[2] != null ? `<br>${st[2] >= 0 ? "+" : ""}${Math.round(st[2] * 100)}% vs the fitted model` : ""}` : ""}<br>${GE.wards.source}</small>`;
   }
   if (h[3] === "slum") { const s = h[7]; return `<b>${s.n || "Slum area"}</b><br><small>${s.t ? s.t + "<br>" : ""}${s.a ? "Area: " + Math.round(s.a).toLocaleString("en-IN") + " m²<br>" : ""}${s.hh ? "Households: " + Math.round(s.hh).toLocaleString("en-IN") + "<br>" : ""}${s.pop ? "Population: " + Math.round(s.pop).toLocaleString("en-IN") + "<br>" : ""}${GE.slumSrc}</small>`; }
   return geoOrigDescribe(h);

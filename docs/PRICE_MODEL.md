@@ -2,6 +2,42 @@
 
 `python scripts/price_model.py` fits one model per city (`config/price_model/<city>.json`); `scripts/export_rent.py --full` writes the expected rent of every area into `rent.full.json`; the Rents tab uses it under "Vs score → Expected rent from → Fitted price model".
 
+## All sizes, one model (2026-12-21)
+**What changed.** Until this date the model was fitted on 2 BHK rents only and every other size was shown by scaling with one city-wide ratio, so thousands of 1 BHK and 3 BHK medians (the whole Pune NoBroker batch is 1 BHK) trained nothing. Now every reported 1, 2 and 3 BHK rent trains the same model, and any size can be predicted for any area.
+
+**How.** (`scripts/price_model.py`, `scripts/price_model_sizes.py`, `scripts/export_rent.py`)
+1. *One scale.* The price of a 1 BHK and a 3 BHK relative to a 2 BHK in the same area and year is measured on paired observations (location cancels out; per-year values are shrunk to the city value). Every rent is moved to a 2 BHK-equivalent log scale: ln(rent) minus the size offset.
+2. *Weights by reliability.* Sizes that disagree more with the other sizes of the same area-year are noisier (3 BHK in Delhi NCR is the noisiest) and get less weight (1 / noise, capped 0.4 to 2).
+3. *One fit.* Demean within rent-year, z-scored pillars, ridge (or the elastic-net / PCA candidate that wins nested CV in `price_model_final.py`), grouped CV by area, so a held-out area contributes none of its sizes to training.
+4. *Expected rent per size.* `exp(year effect + size offset + w.z)` is exported as `x1`, `x2`, `x3` (`ex` = `x2`, kept for older readers).
+5. *Estimating a missing size.* Where an area-year has a reported size but not the one asked for, the residuals of the reported sizes (actual versus expected, on the common scale) are combined into one area effect `u`, shrunk toward zero by their noise and by `tau` (the spread of area effects the location cannot explain): `u = sum(e/s^2) / (1/tau^2 + sum(1/s^2))`. The estimate is `d_b = x_b * exp(u)` (fields `d1`, `d2`, `d3`; `u` is stored). A reported value is never replaced, and the map marks estimates with a dashed outline.
+
+| City | Rows (1/2/3 BHK) | Final model (features) | Honest R², all sizes pooled | R² from location alone: 1 / 2 / 3 BHK | 2 BHK only model, on 2 BHK | Size from the area's other sizes (hidden-size test) |
+|---|---|---|---|---|---|---|
+| Pune | 184 / 159 / 77 | enet:all (17) | 0.33 | 0.39 / 0.38 / 0.28 | 0.38 | R² 0.39 to 0.67; typical error 12% to 8% (n=290) |
+| Bengaluru | 301 / 455 / 224 | ridge:base+poi (28) | 0.32 | 0.38 / 0.34 / 0.22 | 0.32 | R² 0.36 to 0.56; typical error 14% to 11% (n=696) |
+| Hyderabad | 129 / 253 / 119 | ridge:all (47) | 0.50 | 0.55 / 0.54 / 0.41 | 0.51 | R² 0.48 to 0.67; typical error 13% to 11% (n=324) |
+| Delhi NCR | 117 / 135 / 158 | ridge:all (47) | 0.32 | 0.10 / 0.34 / 0.40 | 0.37 | R² 0.43 to 0.69; typical error 21% to 13% (n=259) |
+
+Size offsets and noise, from paired same-area same-year observations:
+
+| City | 1 BHK vs 2 BHK (same area, year) | 3 BHK vs 2 BHK | Noise of 1 / 2 / 3 BHK (log sd) | Spread of true area effects (tau) |
+|---|---|---|---|---|
+| Pune | 67% | 140% | 0.157 / 0.055 / 0.15 | 0.217 |
+| Bengaluru | 56% | 160% | 0.174 / 0.075 / 0.211 | 0.203 |
+| Hyderabad | 60% | 158% | 0.13 / 0.101 / 0.186 | 0.181 |
+| Delhi NCR | 65% | 158% | 0.201 / 0.089 / 0.327 | 0.39 |
+
+**Reading it honestly.**
+- Predicting a size from the area's other sizes works: on held-out area-years the R² rises from 0.37-0.48 (location alone) to 0.56-0.69 and the typical error drops by 2-8 points. That is why the map can now show a 2 BHK where only 1 or 3 BHK rents exist (2 BHK areas in 2025 with estimates: Pune 69 vs 39 reported, Delhi NCR 87 vs 30).
+- The pooled model is about as good as the 2 BHK-only model on 2 BHK from location alone (Pune 0.38 vs 0.39, Bengaluru 0.34 vs 0.32, Hyderabad 0.54 vs 0.51, Delhi NCR 0.34 vs 0.37). The gain is coverage and the cross-size estimate, not a better location model. Delhi NCR 1 BHK is poorly predicted (R² 0.10).
+- The headline honest R² (all sizes pooled, size-weighted, selection nested) is lower than the 2 BHK-only figures in the older tables below for Pune (0.33 vs 0.34-0.38 earlier fits) and Delhi NCR (0.32 vs 0.41) because the test set now includes the noisier sizes; do not compare it with the old table without that in mind. Test floors in `tests/test_model_guardrails.py` apply to the new figures.
+- **Societies** (2 BHK, building level) are not used for training: adding them to the pool lowered accuracy on unseen areas in Bengaluru (-0.04 R²) and Hyderabad (-0.03). They are shown on the map and in rankings, and their gap against the model is still computed. Switch: `price_model.INCLUDE_SOC`.
+- Scraped listings enter at 3 or more listings per (site, locality, size, year); 4 gave fewer areas, 2 lowered Delhi NCR's accuracy (see docs/RENT_SCRAPING.md).
+- Years with fewer than 12 observations across all sizes still get no fitted expectation, so no estimate is made for them (2019, 2022, 2023 for most cities).
+
+**Tables below** (before this section's date) describe the earlier 2 BHK-only fits; they are kept as the record of the feature-set and validation work, not as the current accuracy.
+
 ## Theory being tested
 1. Rent differences between places are driven by what a place offers today: jobs access (work), access to each of five daily-life categories (dining, nightlife, malls, cinemas, parks, each kept as its own feature), metro access, jobs reachable within 45 minutes, population density and built-up share: ten features.
 2. Markets are forward-looking, so places expected to improve are already priced up. A fundamentals-only model should therefore **under-predict places that later grow fastest**: its residual (actual minus expected) is the market's growth premium. If that is right, (a) the residual at the base year predicts later growth and (b) a forward term (score change to the last known year, including the 2027 scenario year) gets a positive weight.
@@ -10,7 +46,7 @@
 `base` (10): work, five life categories, metro, jobs within 45 min, density, built-up share. `connectivity` (+10): time to nearest station, stations within 15 min, metro gain and relative gain, jobs reachable by road, connected-activity score, office mass, building height and floors, friction. `neighbours` (+9): the mean of work, life, metro, jobs and density over cells within 2 km and 5 km (neighbouring-locality scores). `poi` (+13): counts of SEZ, offices, work land, dining, nightlife, malls, cinemas, parks, hospitals and schools within 1.5 km, plus distance to the nearest airport, SEZ and hospital. Per city, the set with the best grouped cross-validated R² is used (extra features must beat the smaller set by 0.005), so some optimism is built into the reported R².
 
 ## Method
-ln(2 BHK rent) is demeaned within rent-year (absorbs city-wide inflation and the level shift between sources), then regressed on z-scored pillars with ridge regression (signed weights; a negative weight is a penalty such as crowding or an old-core effect). Quality is measured by 5-fold cross-validation grouped by area, so it is out-of-sample. The growth test uses out-of-fold residuals on areas with two or more rent years.
+ln(rent) on the 2 BHK-equivalent scale (all sizes, see "All sizes, one model" above; before 2026-12-21: ln of 2 BHK rent only) is demeaned within rent-year (absorbs city-wide inflation and the level shift between sources), then regressed on z-scored pillars with ridge regression (signed weights; a negative weight is a penalty such as crowding or an old-core effect). Quality is measured by 5-fold cross-validation grouped by area, so it is out-of-sample. The growth test uses out-of-fold residuals on areas with two or more rent years.
 
 ## Results (full table, areas with at least 12 observations per year)
 | City | Area-years | R² equal-weight score (in sample) | Chosen feature set (n) | R² chosen (CV) | R² base 10 (CV) | Six largest weights | Residual vs later growth, Spearman |
