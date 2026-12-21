@@ -1,19 +1,19 @@
 [
  {
   "city": "pune",
-  "n_obs": 146,
+  "n_obs": 147,
   "n_acs": 10,
   "feature_set": "ridge:all",
-  "n_areas": 110,
+  "n_areas": 111,
   "n_distinct_acs_used": 10,
-  "cv_r2_base": 0.369,
-  "cv_r2_plus_level": 0.366,
-  "cv_r2_plus_change": 0.368,
-  "cv_r2_plus_level+change": 0.378,
-  "cv_r2_nl_only": -0.014,
+  "cv_r2_base": 0.342,
+  "cv_r2_plus_level": 0.365,
+  "cv_r2_plus_change": 0.34,
+  "cv_r2_plus_level+change": 0.366,
+  "cv_r2_nl_only": -0.024,
   "weights_level_chg_chgneg": [
    0.005,
-   0.0,
+   0.001,
    0.0
   ],
   "growth_test": {

@@ -1,7 +1,7 @@
 {
  "cities": {
   "bengaluru": {
-   "rent": "2026-12-20",
+   "rent": "2026-12-21",
    "listings": "2026-12-11",
    "corridors": "2026-12-05",
    "points": "2026-12-19",
@@ -13,7 +13,7 @@
    "slums_licence": "CC0-1.0"
   },
   "delhi_ncr": {
-   "rent": "2026-12-20",
+   "rent": "2026-12-21",
    "listings": "2026-12-11",
    "corridors": "2026-12-19",
    "points": "2026-12-19",
@@ -25,7 +25,7 @@
    "slums_licence": "CC0-1.0"
   },
   "hyderabad": {
-   "rent": "2026-12-20",
+   "rent": "2026-12-21",
    "listings": "2026-12-19",
    "corridors": "2026-12-05",
    "points": "2026-12-19",
@@ -53,7 +53,7 @@
    "corridors_osm": 6
   },
   "pune": {
-   "rent": "2026-12-20",
+   "rent": "2026-12-21",
    "listings": "2026-12-11",
    "corridors": "2026-12-05",
    "points": "2026-12-19",

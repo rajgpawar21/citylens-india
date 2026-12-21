@@ -10,7 +10,7 @@
    "slums": true
   },
   "counts": {
-   "rent_areas": 306,
+   "rent_areas": 308,
    "societies": 77,
    "point_layers": 23
   },
@@ -27,7 +27,7 @@
    "slums": true
   },
   "counts": {
-   "rent_areas": 149,
+   "rent_areas": 148,
    "societies": 0,
    "point_layers": 24
   },
@@ -95,7 +95,7 @@
    "slums": true
   },
   "counts": {
-   "rent_areas": 133,
+   "rent_areas": 137,
    "societies": 0,
    "point_layers": 22
   },

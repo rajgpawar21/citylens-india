@@ -1,0 +1,247 @@
+{
+ "_note": "Locality coordinates estimated by Claude and independently re-estimated blind by a second Claude instance; kept only where both agree within 2.5 km and the verifier was not 'low' confidence. Approximate locality centres, not surveyed. Names that disagreed or were ambiguous are left unplaced.",
+ "places": {
+  "bengaluru": {
+   "1st block koramangala": {
+    "lat": 12.934,
+    "lon": 77.622,
+    "agree_km": 0.65,
+    "verifier_confidence": "high"
+   },
+   "abbigere": {
+    "lat": 13.07,
+    "lon": 77.5095,
+    "agree_km": 2.11,
+    "verifier_confidence": "medium"
+   },
+   "andrahalli": {
+    "lat": 13.0425,
+    "lon": 77.497,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "anekal": {
+    "lat": 12.7095,
+    "lon": 77.695,
+    "agree_km": 0.11,
+    "verifier_confidence": "high"
+   },
+   "attibele": {
+    "lat": 12.78,
+    "lon": 77.77,
+    "agree_km": 0.22,
+    "verifier_confidence": "high"
+   },
+   "bagalakunte": {
+    "lat": 13.057,
+    "lon": 77.507,
+    "agree_km": 0.69,
+    "verifier_confidence": "medium"
+   },
+   "banashankari stage i": {
+    "lat": 12.9335,
+    "lon": 77.556,
+    "agree_km": 0.77,
+    "verifier_confidence": "medium"
+   },
+   "bannerughatta": {
+    "lat": 12.8,
+    "lon": 77.577,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "bapuji nagar": {
+    "lat": 12.9535,
+    "lon": 77.531,
+    "agree_km": 0.89,
+    "verifier_confidence": "medium"
+   },
+   "basaveshwara nagar": {
+    "lat": 12.9895,
+    "lon": 77.5385,
+    "agree_km": 0.15,
+    "verifier_confidence": "high"
+   },
+   "bikasipura": {
+    "lat": 12.892,
+    "lon": 77.5645,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   }
+  },
+  "delhi_ncr": {
+   "dlf phase 2": {
+    "lat": 28.4865,
+    "lon": 77.0895,
+    "agree_km": 0.56,
+    "verifier_confidence": "high"
+   },
+   "greater kailash i": {
+    "lat": 28.549,
+    "lon": 77.2395,
+    "agree_km": 0.54,
+    "verifier_confidence": "high"
+   },
+   "mehrauli": {
+    "lat": 28.518,
+    "lon": 77.185,
+    "agree_km": 0.22,
+    "verifier_confidence": "high"
+   },
+   "palam vihar": {
+    "lat": 28.5085,
+    "lon": 77.032,
+    "agree_km": 0.39,
+    "verifier_confidence": "high"
+   },
+   "sector 10a": {
+    "lat": 28.4864,
+    "lon": 77.03675,
+    "agree_km": 0.72,
+    "verifier_confidence": "medium"
+   },
+   "sector 128": {
+    "lat": 28.523,
+    "lon": 77.357,
+    "agree_km": 0.77,
+    "verifier_confidence": "medium"
+   },
+   "sector 23": {
+    "lat": 28.5065,
+    "lon": 77.0425,
+    "agree_km": 0.56,
+    "verifier_confidence": "medium"
+   },
+   "sector 24": {
+    "lat": 28.493,
+    "lon": 77.0945,
+    "agree_km": 0.29,
+    "verifier_confidence": "medium"
+   },
+   "sector 28": {
+    "lat": 28.475,
+    "lon": 77.093,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "sector 39": {
+    "lat": 28.4325,
+    "lon": 77.0425,
+    "agree_km": 0.74,
+    "verifier_confidence": "medium"
+   },
+   "sector 40": {
+    "lat": 28.444,
+    "lon": 77.053,
+    "agree_km": 1.06,
+    "verifier_confidence": "medium"
+   },
+   "sector 43": {
+    "lat": 28.4545,
+    "lon": 77.094,
+    "agree_km": 0.97,
+    "verifier_confidence": "medium"
+   },
+   "sector 45": {
+    "lat": 28.444,
+    "lon": 77.067,
+    "agree_km": 0.74,
+    "verifier_confidence": "medium"
+   },
+   "sector 47": {
+    "lat": 28.416,
+    "lon": 77.039,
+    "agree_km": 0.44,
+    "verifier_confidence": "medium"
+   },
+   "sector 57": {
+    "lat": 28.4195,
+    "lon": 77.086,
+    "agree_km": 0.79,
+    "verifier_confidence": "medium"
+   },
+   "sector 65": {
+    "lat": 28.399,
+    "lon": 77.066,
+    "agree_km": 0.39,
+    "verifier_confidence": "medium"
+   }
+  },
+  "hyderabad": {
+   "medchal": {
+    "lat": 17.6295,
+    "lon": 78.481,
+    "agree_km": 0.11,
+    "verifier_confidence": "high"
+   }
+  },
+  "pune": {
+   "ambegaon budruk": {
+    "lat": 18.46,
+    "lon": 73.8385,
+    "agree_km": 1.33,
+    "verifier_confidence": "medium"
+   },
+   "dhankawadi": {
+    "lat": 18.4605,
+    "lon": 73.8525,
+    "agree_km": 0.35,
+    "verifier_confidence": "medium"
+   },
+   "fursungi": {
+    "lat": 18.4755,
+    "lon": 73.977,
+    "agree_km": 0.24,
+    "verifier_confidence": "medium"
+   },
+   "gokhalenagar": {
+    "lat": 18.533,
+    "lon": 73.8335,
+    "agree_km": 0.25,
+    "verifier_confidence": "medium"
+   },
+   "hinjawadi village": {
+    "lat": 18.59,
+    "lon": 73.7365,
+    "agree_km": 0.39,
+    "verifier_confidence": "medium"
+   },
+   "keshav nagar": {
+    "lat": 18.5355,
+    "lon": 73.945,
+    "agree_km": 0.39,
+    "verifier_confidence": "medium"
+   },
+   "maan": {
+    "lat": 18.5825,
+    "lon": 73.699,
+    "agree_km": 1.0,
+    "verifier_confidence": "medium"
+   },
+   "manjari budruk": {
+    "lat": 18.5145,
+    "lon": 73.9945,
+    "agree_km": 1.38,
+    "verifier_confidence": "medium"
+   },
+   "mohammed wadi": {
+    "lat": 18.4695,
+    "lon": 73.9095,
+    "agree_km": 1.29,
+    "verifier_confidence": "medium"
+   },
+   "nerhe": {
+    "lat": 18.458,
+    "lon": 73.8215,
+    "agree_km": 0.94,
+    "verifier_confidence": "medium"
+   },
+   "new sangvi": {
+    "lat": 18.5705,
+    "lon": 73.8055,
+    "agree_km": 1.17,
+    "verifier_confidence": "medium"
+   }
+  }
+ }
+}

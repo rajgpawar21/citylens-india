@@ -33,7 +33,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 306,
+   "rent_areas": 308,
    "rent_years": [
     2019,
     2021,
@@ -81,7 +81,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 149,
+   "rent_areas": 148,
    "rent_years": [
     2019,
     2021,
@@ -247,7 +247,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 133,
+   "rent_areas": 137,
    "rent_years": [
     2019,
     2021,
