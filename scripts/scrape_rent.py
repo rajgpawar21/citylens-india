@@ -96,24 +96,78 @@ def parse_listing(url, html):
 def valid(d, city):
     return bool(d.get("rent") and d.get("locality") and d.get("bhk") in (1, 2, 3) and d.get("city") == city)
 
+
+def _amount(txt):
+    """First rupee amount in free text, in rupees: '₹ 1.25 Cr', '85 Lac', 'Rs 85,00,000', '₹ 8500000'."""
+    for pat in (r"(?:₹|rs\.?|inr)\s*([\d,.]+)\s*(cr(?:ore)?s?|lacs?|lakhs?|l)\b", r"(?:₹|rs\.?|inr)\s*([\d,]{7,11})\b"):
+        m = re.search(pat, txt, re.I)
+        if not m: continue
+        try: v = float(m.group(1).replace(",", ""))
+        except ValueError: continue
+        if len(m.groups()) > 1 and m.group(2):
+            v *= 1e7 if m.group(2).lower().startswith("c") else 1e5
+        if 5e5 <= v <= 5e8: return int(v)
+    return None
+
+def parse_sale(url, html):
+    """Parse one for-sale listing page: BHK, built-up area, locality and city from the slug (as for rents), asking price from JSON-LD, the title, or the first rupee amount."""
+    d = parse_listing(url, html); d.pop("rent", None); d.pop("furnishing", None); u = urllib.parse.unquote(url).lower(); price = None
+    for pat in (r'"price"\s*:\s*"?([\d.]+)"?',):
+        m = re.search(pat, html)
+        if m:
+            try: v = float(m.group(1))
+            except ValueError: v = 0
+            if 5e5 <= v <= 5e8: price = int(v); break
+    if price is None:
+        m = re.search(r"for-rs-(\d{6,9})(?:/|$|\?)", u); price = int(m.group(1)) if m and 5e5 <= int(m.group(1)) <= 5e8 else None
+    if price is None: price = _amount(html[:8000]) or _amount(html[:60000])
+    if not d.get("locality"):
+        _, loc = slug_info(url); d["locality"] = re.sub(r"\s+", " ", loc.replace("-", " ")).strip().title() if loc else None
+    d["price"] = price; d["psf"] = round(price / d["sqft"]) if price and d.get("sqft") else None
+    return d
+
+def valid_sale(d, city):
+    return bool(d.get("price") and d.get("sqft") and d.get("psf") and 1500 <= d["psf"] <= 90000 and d.get("locality") and d.get("bhk") in (1, 2, 3) and d.get("city") == city)
+
 def seen_urls(f):
     return {json.loads(l)["url"] for l in open(f)} if f.exists() else set()
 
-def wayback_urls(site, city, y0, y1, limit, delay):
-    """CDX with server-side filters (rent listing URLs of this city only), earliest capture per distinct listing URL (that capture date is roughly the listing date)."""
+def slug_info(url):
+    """Locality and BHK from the URL slug alone (no page fetch), so coverage can be balanced before anything is downloaded."""
+    u = urllib.parse.unquote(url).lower(); m = re.search(r"(\d+)-?bhk", u); bhk = int(m.group(1)) if m else None
+    m = re.search(r"(?:on-rent-in|for-rent-in|for-sale-in|on-sale-in|-in)-(.+?)(?:_|-(?:bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida|ghaziabad|faridabad))?(?:/|$|\?)", u)
+    loc = re.sub(r"-for-rs-\d+$", "", m.group(1).split("_")[0]) if m else None
+    return bhk, (re.sub(r"-(bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida)$", "", loc) if loc else None)
+
+def _cdx(site, city, y0, y1, n, delay):
     s = SITES[site]; slugs = "|".join(re.escape(x) for x in CITY_SLUG[city]); must = re.escape(s["must"])
     flt = urllib.parse.quote(f"original:.*{must}.*({slugs}).*", safe="")
     q = (f"https://web.archive.org/cdx/search/cdx?url={s['cdx']}&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}"
-         f"&collapse=urlkey&from={y0}&to={y1}&limit={limit * 3}")
-    txt = None; out = []
+         f"&collapse=urlkey&from={y0}&to={y1}&limit={n}")
     for attempt in range(5):   # the archive index is flaky when several jobs ask at once: back off properly (30, 60, 90, 120 s)
         txt = get(q, delay, retries=0, timeout=150)
         if txt: break
-        print(f"CDX attempt {attempt + 1} failed; waiting {30 * (attempt + 1)} s", flush=True); time.sleep(30 * (attempt + 1)); _blocked.discard("web.archive.org")
-    if not txt: print("CDX query returned nothing (blocked, rate-limited or empty)"); return out
-    try: rows = json.loads(txt)[1:]
-    except Exception: print("CDX answer was not JSON:", txt[:200]); return out
-    out = [(ts, orig) for ts, orig in rows]; random.Random(1).shuffle(out); return out[:limit]
+        print(f"CDX {y0}-{y1} attempt {attempt + 1} failed; waiting {30 * (attempt + 1)} s", flush=True); time.sleep(30 * (attempt + 1)); _blocked.discard("web.archive.org")
+    if not txt: print(f"CDX {y0}-{y1} returned nothing (blocked, rate-limited or empty)"); return []
+    try: return [(ts, orig) for ts, orig in json.loads(txt)[1:]]
+    except Exception: print("CDX answer was not JSON:", txt[:200]); return []
+
+def wayback_urls(site, city, y0, y1, limit, delay, per_cap=0):
+    """CDX with server-side filters (this portal and city only), earliest capture per distinct listing URL (that capture date is roughly the listing date).
+    limit = URLs per year. per_cap > 0: ask the index year by year and keep at most per_cap URLs per (locality, BHK, year), so every locality and every year is covered
+    before any single busy locality can use the quota; per_cap = 0 keeps the old random sample over the whole range."""
+    if not per_cap:
+        out = _cdx(site, city, y0, y1, limit * 3, delay); random.Random(1).shuffle(out); return out[:limit]
+    out = []
+    for y in range(y0, y1 + 1):
+        rows = _cdx(site, city, y, y, limit * 4, delay); random.Random(y).shuffle(rows); cnt = {}; keep = []
+        for ts, u in rows:
+            bhk, loc = slug_info(u)
+            if bhk not in (1, 2, 3) or not loc: continue
+            k = (loc, bhk); cnt[k] = cnt.get(k, 0) + 1
+            if cnt[k] <= per_cap: keep.append((ts, u))
+        print(f"{y}: {len(rows)} urls in the index, {len(keep)} kept ({len({k[0] for k in cnt})} localities)", flush=True); out += keep[:limit]
+    return out
 
 def live_urls(site, city, limit, delay):
     s = SITES[site]; todo = list(s["sitemaps"]); seen = set(); out = []
@@ -130,9 +184,9 @@ def live_urls(site, city, limit, delay):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["wayback", "live"]); ap.add_argument("--site", choices=list(SITES), required=True); ap.add_argument("--city", choices=list(CITY_SLUG), required=True)
-    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--startup-jitter", type=float, default=0)
+    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--per-cap", type=int, default=0, help="wayback: max URLs per locality, BHK and year (0 = plain random sample)"); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--startup-jitter", type=float, default=0)
     a = ap.parse_args(); time.sleep(random.uniform(0, a.startup_jitter)); OUT.mkdir(parents=True, exist_ok=True); f = OUT / f"{a.site}_{a.mode}.jsonl"; done = seen_urls(f); n = ok = 0
-    if a.mode == "wayback": todo = [(ts, u) for ts, u in wayback_urls(a.site, a.city, a.y0, a.y1, a.limit, a.delay)]
+    if a.mode == "wayback": todo = [(ts, u) for ts, u in wayback_urls(a.site, a.city, a.y0, a.y1, a.limit, a.delay, a.per_cap)]
     else: todo = [(time.strftime("%Y%m%d"), u) for u in live_urls(a.site, a.city, a.limit, a.delay)]
     print(len(todo), "candidate URLs", flush=True); t0 = time.time(); why = {}; dbg = OUT / "debug"; dbg.mkdir(exist_ok=True); saved = 0
     todo = [(ts, u) for ts, u in todo if u not in done]

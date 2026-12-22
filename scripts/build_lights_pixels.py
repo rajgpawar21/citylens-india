@@ -6,7 +6,7 @@ import json, math, sys
 from pathlib import Path
 import numpy as np
 ROOT = Path(__file__).resolve().parents[1]; EPOCHS = ["FY2014-15", "FY2018-19", "FY2022-23", "FY2023-24"]
-KL, KE = 111.32, 111.32  # km per degree (same constants as build_geodata)
+KL, KE = 110.574, 111.320  # km per degree, same constants as build_geodata
 CITIES = ["pune", "bengaluru", "hyderabad", "delhi_ncr"]; MIN_LIT = 0.3  # nW/cm2/sr: below this a pixel is treated as dark
 
 def build(city, tif=None, out=None):
