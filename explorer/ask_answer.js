@@ -48,10 +48,11 @@
   const inr = (v) => "₹" + Math.round(v).toLocaleString("en-IN"), pct = (g) => (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
   const goodYears = (d) => { const n = {}; for (const a of d.areas) for (const y in a.s) if (a.s[y].r2 > 0 || a.s[y].r1 > 0 || a.s[y].r3 > 0) n[y] = (n[y] || 0) + 1; const best = Math.max(1, ...Object.values(n)); const ok = d.years.map(String).filter((y) => (n[y] || 0) >= Math.max(8, best * 0.2)); return ok.length ? ok : d.years.map(String); };   // a year with a handful of areas is not "the latest" for answers
   const latestYear = (d, y) => String(y && d.years.map(String).includes(String(y)) ? y : goodYears(d).slice(-1)[0]);
-  const val = (a, y, b) => { const e = a.s[y]; return e && e["r" + b] > 0 ? e["r" + b] : 0; };
+  const obs = (a, y, b) => { const e = a.s[y]; return e && e["r" + b] > 0 ? e["r" + b] : 0; };   // reported
+  const val = (a, y, b) => { const e = a.s[y]; return obs(a, y, b) || (e && e["d" + b] > 0 ? e["d" + b] : 0); };   // reported, else estimated from the area's other sizes (one model for all sizes)
   function rowsFor(d, Y, bhk, env, city) {
-    const first = d.years.map(String)[0]; const base = d.areas.map((a) => { const r = val(a, Y, bhk); if (!r) return null; let b0 = 0, by = null; for (const y of d.years.map(String)) { if (+y >= +Y) break; const v = val(a, y, bhk); if (v) { b0 = v; by = y; break; } }
-      const ex = bhk === 2 && a.s[Y] && a.s[Y].ex ? a.s[Y].ex : null; return { name: a.name, rent: r, pins: a.pins || 0, change: b0 ? r / b0 - 1 : null, since: by, exp: ex, gap: ex ? r / ex - 1 : null, x: a.x, y: a.y }; }).filter(Boolean);
+    const first = d.years.map(String)[0]; const base = d.areas.map((a) => { const r = val(a, Y, bhk); if (!r) return null; const est = !obs(a, Y, bhk); let b0 = 0, by = null; for (const y of d.years.map(String)) { if (+y >= +Y) break; const v = obs(a, y, bhk); if (v) { b0 = v; by = y; break; } }
+      const ex = a.s[Y] && (a.s[Y]["x" + bhk] || (bhk === 2 && a.s[Y].ex)) || null; return { name: a.name, est, rent: r, pins: a.pins || 0, change: b0 && !est ? r / b0 - 1 : null, since: by, exp: ex, gap: ex ? r / ex - 1 : null, x: a.x, y: a.y }; }).filter(Boolean);
     const sorted = base.map((r) => r.rent).sort((a, b) => a - b); for (const r of base) { r.pctile = sorted.length > 1 ? sorted.filter((v) => v < r.rent).length / (sorted.length - 1) : 0.5; if (env.lens) { r.lens = {}; } }
     return base;
   }
@@ -68,7 +69,7 @@
       out.kind = rows.length > 1 ? "compare" : "area"; out.highlight = hl; out.city = plan.areas[0].city; out.year = rows[0].year; out.rows = rows;
       out.cols = [["name", "Area"], ["city", "City"], ["rent", `${bhk} BHK rent / month`, "money"], ["year", "Year"], ["change", "Change since earliest", "pct"], ["exp", "Model expects", "money"], ["gap", "Gap vs model", "pct"], ["pctile", "Pricier than % of areas", "pct0"]];
       out.title = rows.length > 1 ? "Comparison: " + rows.map((r) => r.name).join(" vs ") : rows[0].name + ", " + rows[0].city;
-      out.summary = rows.map((r) => `${r.name} (${r.city}): ${bhk} BHK ${inr(r.rent)}/month in ${r.year}${r.change != null ? `, ${pct(r.change)} since ${r.since}` : ""}.${r.exp ? " " : ""}${r.exp ? `The fitted model expects ${inr(r.exp)}, so it is ${Math.abs(Math.round(r.gap * 100))}% ${r.gap >= 0 ? "above" : "below"} that.` : ""} It is pricier than ${Math.round(r.pctile * 100)}% of areas in ${r.city}${r.pins < 2 ? " (one report only: treat as indicative)" : ""}.`).join(" ");
+      out.summary = rows.map((r) => `${r.name} (${r.city}): ${bhk} BHK ${inr(r.rent)}/month${r.est ? " (estimated from this area's other sizes, none reported)" : ""} in ${r.year}${r.change != null ? `, ${pct(r.change)} since ${r.since}` : ""}.${r.exp ? " " : ""}${r.exp ? `The fitted model expects ${inr(r.exp)}, so it is ${Math.abs(Math.round(r.gap * 100))}% ${r.gap >= 0 ? "above" : "below"} that.` : ""} It is pricier than ${Math.round(r.pctile * 100)}% of areas in ${r.city}${r.pins < 2 ? " (one report only: treat as indicative)" : ""}.`).join(" ");
       return out;
     }
     if (!plan.hasFilter) return null;
@@ -89,6 +90,8 @@
     const what = m === "gap" ? (plan.order === "desc" ? "most above the model's expectation" : "most below the model's expectation") : m === "change" ? (plan.order === "desc" ? "biggest rent rise" : "biggest rent fall") : near ? (near === "work" ? "best job access first" : near === "metro" ? "best metro access first" : "best daily-life access first") : plan.order === "desc" ? "most expensive first" : "cheapest first";
     out.title = `${bhk} BHK areas${bud}: ${what}`;
     const f0 = rows[0], fv = m === "gap" ? `${pct(f0.gap)} vs the model` : m === "change" ? `${pct(f0.change)} since ${f0.since}` : `${inr(f0.rent)}/month`;
+    if (rows.some((r) => r.est)) out.notes.push(`${rows.filter((r) => r.est).length} of the rows show a ${bhk} BHK rent estimated from the area's other sizes (marked "est."); the rest are reported.`);
+    for (const r of rows) if (r.est) r.name = r.name + " (est.)";
     out.summary = rows.length ? `${total} area${total === 1 ? "" : "s"} match${total === 1 ? "es" : ""}; showing ${rows.length}. First: ${f0.name} (${f0.city}), ${fv}${m !== "rent" ? `, rent ${inr(f0.rent)}/month` : ""}.` : `No ${bhk} BHK area matches${bud}. Try a higher budget or another city.`;
     return out;
   }

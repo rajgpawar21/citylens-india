@@ -72,8 +72,9 @@ rtDraw = function () {
     warp(t.p.x, t.p.y); const sx = toSX(WX), sy = toSY(WY); if (sx < -40 || sx > S.W + 40 || sy < -40 || sy > S.H + 40) continue;
     const isA = t.kind === "a", sel = RT.sel === t.p.name + t.kind, noData = (RT.mode === "change" && t.chg == null) || (RT.mode === "gap" && t.gap == null), thin = isA && (t.p.pins || 1) < 2;
     const r = (isA ? 5 + Math.min(3.5, Math.sqrt(t.p.pins || 4) * 0.3) : 3) * zoom * (sel ? 1.4 : 1);
-    ctx.globalAlpha = noData ? 0.35 : 0.95; ctx.fillStyle = noData ? "#8892a6" : rtColour(t); ctx.strokeStyle = sel ? COL.text : "rgba(255,255,255,.85)"; ctx.lineWidth = sel ? 2.6 : isA ? 1.4 : 0.9;
-    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = noData ? 0.35 : t.der ? 0.7 : 0.95; ctx.fillStyle = noData ? "#8892a6" : rtColour(t); ctx.strokeStyle = sel ? COL.text : "rgba(255,255,255,.85)"; ctx.lineWidth = sel ? 2.6 : isA ? 1.4 : 0.9;
+    if (t.der) { ctx.setLineDash([2.5, 2]); ctx.strokeStyle = sel ? COL.text : COL.text; ctx.lineWidth = sel ? 2.4 : 1.3; }   // dashed ring: size not reported here, estimated from the area's other sizes
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     if (thin && !sel) { ctx.strokeStyle = COL.bg; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy, r * 0.45, 0, 6.283); ctx.stroke(); }
     if (isA && !noData && (sel || top.has(t.p.name + t.kind) || S.view.k > 90)) labelQ.push({ t, sx, sy, r, pri: sel ? 3 : top.has(t.p.name + t.kind) ? 2 : 1 });
     DP.hits.push([sx, sy, Math.max(r, 7), "rent", 0, t.p.name, t.kind === "a" ? "Area rent" : "Society rent", t]);
@@ -93,7 +94,7 @@ rtLegendDraw = function () {
   const ramp = RT.mode === "actual" ? "linear-gradient(90deg,#ffeda0,#feb24c,#f03b20,#8c1450,#3c0a46)" : "linear-gradient(90deg,#4aa88c,#8892a6,#f0465a)";
   const title = RT.mode === "actual" ? `${RT.bhk} BHK rent per month, ${RT.year}` : RT.mode === "change" ? `Rent change, ${RT.year} vs earliest year` : `Rent vs score-based expectation, ${RT.year}`;
   el.innerHTML = `<div class="hd">${title}</div><div class="rthist">${hist.map((h) => `<i style="height:${Math.max(2, Math.round((h / mx) * 26))}px"></i>`).join("")}</div><div class="rtbar" style="background:${ramp}"></div>
-    <div class="ends"><span>${fmt(lo)}</span><span>median ${fmt(q(0.5))}</span><span>${fmt(hi)}</span></div><div class="rtq">${RT.mode === "actual" ? "Colours follow rank among areas: the middle colour is the median, so one outlier does not flatten the rest. " : ""}${A.length} areas${(RT.all.areas.filter((t) => (t.p.pins || 1) < 2).length) ? `; ringed dots rest on a single report` : ""}.</div>`;
+    <div class="ends"><span>${fmt(lo)}</span><span>median ${fmt(q(0.5))}</span><span>${fmt(hi)}</span></div><div class="rtq">${RT.mode === "actual" ? "Colours follow rank among areas: the middle colour is the median, so one outlier does not flatten the rest. " : ""}${A.length} areas${(RT.all.areas.filter((t) => (t.p.pins || 1) < 2).length) ? `; ringed dots rest on a single report` : ""}${A.some((t) => t.der) ? `; dashed outline = ${A.filter((t) => t.der).length} areas where ${RT.bhk} BHK was not reported and is estimated from the area's other sizes` : ""}.</div>`;
 };
 /* panel: view switch, search, longer ranking */
 (function () {
@@ -108,7 +109,7 @@ rtLegendDraw = function () {
     $("rtView").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === RT.view));
     if (!$("rtFind")) { const s = document.createElement("input"); s.id = "rtFind"; s.type = "search"; s.placeholder = "Find an area"; s.className = "rt-find"; $("rtListTitle").parentElement.after(s); s.oninput = () => { RU.q = s.value.trim().toLowerCase(); rtRender(); }; }
     const rows = (RT.rankShown || []).filter((t) => !RU.q || t.p.name.toLowerCase().includes(RU.q)), val = (t) => rtVec(t), mx = rows.length ? Math.max(...rows.map((t) => Math.abs(val(t)))) || 1 : 1, lim = RU.q ? 60 : RU.more ? 60 : 12;
-    $("rtList").innerHTML = rows.slice(0, lim).map((t, i) => `<li data-k="${t.p.name + t.kind}" class="${RT.sel === t.p.name + t.kind ? "sel" : ""}"><b><em>${i + 1}</em> ${t.p.name}</b><span>${RT.mode === "actual" ? rtV(t.rent) : rtPct(val(t))}</span><small>${RT.mode === "actual" ? (t.p.pins ? t.p.pins + " reports" : "") : (RT.mode === "gap" ? rtV(t.rent) + " vs " + rtV(t.exp) + " expected" : rtV(t.base) + " in " + t.by + " to " + rtV(t.rent))}</small><i style="width:${Math.round((Math.abs(val(t)) / mx) * 100)}%"></i></li>`).join("") + (rows.length > lim ? `<li class="more">Show more (${rows.length - lim})</li>` : "");
+    $("rtList").innerHTML = rows.slice(0, lim).map((t, i) => `<li data-k="${t.p.name + t.kind}" class="${RT.sel === t.p.name + t.kind ? "sel" : ""}"><b><em>${i + 1}</em> ${t.p.name}</b><span>${RT.mode === "actual" ? rtV(t.rent) : rtPct(val(t))}</span><small>${RT.mode === "actual" ? (t.der ? "estimated from other sizes" : t.p.pins ? t.p.pins + " reports" : "") : (RT.mode === "gap" ? rtV(t.rent) + " vs " + rtV(t.exp) + " expected" : rtV(t.base) + " in " + t.by + " to " + rtV(t.rent))}</small><i style="width:${Math.round((Math.abs(val(t)) / mx) * 100)}%"></i></li>`).join("") + (rows.length > lim ? `<li class="more">Show more (${rows.length - lim})</li>` : "");
     $("rtList").querySelectorAll("li[data-k]").forEach((li) => li.onclick = () => { const t = rows.find((x) => x.p.name + x.kind === li.dataset.k); RT.sel = RT.sel === li.dataset.k ? null : li.dataset.k; if (RT.sel && t) flyTo(t.p.x, t.p.y, Math.max(S.view.k, 70)); rtRender(); requestDraw(); });
     const mo = $("rtList").querySelector("li.more"); if (mo) mo.onclick = () => { RU.more = true; rtRender(); };
   };
