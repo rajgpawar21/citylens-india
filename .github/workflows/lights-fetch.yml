@@ -1,0 +1,19 @@
+name: Fetch night-light rasters
+on:
+  workflow_dispatch:
+    inputs: {step: {description: "list or fetch", default: list}}
+permissions: {contents: write}
+jobs:
+  lights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install rasterio numpy
+      - run: python -u scripts/fetch_lights_dataverse.py ${{ inputs.step }}
+      - if: inputs.step == 'fetch'
+        run: |
+          git config user.name lights-bot; git config user.email lights-bot@users.noreply.github.com
+          git checkout -q --orphan lights-data; git rm -rf -q . ; mkdir -p lights; cp data/raw/lights/*.tif lights/ ; git add lights; git commit -q -m "night-light rasters"; git push -q -f origin lights-data
