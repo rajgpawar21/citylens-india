@@ -7,7 +7,9 @@ on:
       mode: {default: wayback}
       years_from: {default: "2016"}
       years_to: {default: "2026"}
-      limit: {default: "1000"}
+      limit: {default: "1000", description: "URLs per year when per_cap > 0, else in total"}
+      per_cap: {default: "0", description: "max URLs per locality, BHK and year (0 = random sample)"}
+      save_samples: {default: "0"}
 permissions: {contents: write}
 jobs:
   scrape:
@@ -18,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - timeout-minutes: 320
-        run: python -u scripts/scrape_rent.py ${{ inputs.mode }} --site ${{ inputs.site }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }}
+        run: python -u scripts/scrape_rent.py ${{ inputs.mode }} --site ${{ inputs.site }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --per-cap ${{ inputs.per_cap }} --save-samples ${{ inputs.save_samples }}
       - if: always()
         run: scripts/ci_push_scraped.sh ${{ inputs.site }} ${{ inputs.city }} ${{ inputs.mode }}
       - if: always()
@@ -28,3 +30,4 @@ jobs:
           path: |
             data/raw/scraped/*.jsonl
             data/raw/scraped/debug/*
+            data/raw/scraped/samples/*

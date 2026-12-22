@@ -1,0 +1,26 @@
+name: Scrape sale listings (small test)
+on:
+  workflow_dispatch:
+    inputs:
+      years_from: {default: "2022"}
+      years_to: {default: "2026"}
+      limit: {default: "6", description: "URLs per year"}
+permissions: {contents: write}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [nobroker_sale, housing_sale, 99acres_sale]
+        city: [bengaluru, pune]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - timeout-minutes: 80
+        continue-on-error: true
+        run: python -u scripts/scrape_rent.py wayback --site ${{ matrix.site }} --city ${{ matrix.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --per-cap 1 --save-samples 4 --max-minutes 60
+      - if: always()
+        run: scripts/ci_push_scraped.sh ${{ matrix.site }} ${{ matrix.city }} wayback

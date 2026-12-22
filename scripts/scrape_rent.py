@@ -15,7 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "data/raw/scraped"
 UA = "CityLensResearchBot/1.0 (+https://github.com/rajgpawar21/citylens-india; non-commercial research; respects robots.txt)"
 CITY_SLUG = {"bengaluru": ("bengaluru", "bangalore"), "pune": ("pune",), "hyderabad": ("hyderabad",), "delhi_ncr": ("delhi", "gurgaon", "gurugram", "noida", "greater-noida", "ghaziabad", "faridabad")}
 SITES = {"housing": {"host": "housing.com", "prefix": "https://housing.com/rent/", "cdx": "housing.com/rent/", "must": "on-rent-in", "sitemaps": ["https://housing.com/sitemap.xml"]},
-         "nobroker": {"host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/", "cdx": "nobroker.in/property/", "must": "for-rent-in", "sitemaps": ["https://www.nobroker.in/sitemap.xml"]}}
+         "nobroker": {"host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/", "cdx": "nobroker.in/property/", "must": "for-rent-in", "sitemaps": ["https://www.nobroker.in/sitemap.xml"]},
+         # purchase (sale) pages. nobroker_sale = locality search pages (/property/sale/<city>/<Locality>/), housing_sale = project pages (...-for-resale-in-<locality>-<city>-<id>), 99acres_sale = listing pages
+         "nobroker_sale": {"kind": "sale", "host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/sale/", "cdx": "nobroker.in/property/sale/", "must": "property/sale/", "sitemaps": []},
+         "housing_sale": {"kind": "sale", "host": "housing.com", "prefix": "https://housing.com/in/buy/", "cdx": "housing.com/in/buy/", "must": "for-resale-in", "sitemaps": []},
+         "99acres_sale": {"kind": "sale", "host": "www.99acres.com", "prefix": "https://www.99acres.com/", "cdx": "99acres.com/", "must": "for-sale", "sitemaps": []}}
 _last = {}; _blocked = set(); _robots = {}; _gate = threading.Lock()
 
 def robots(host):
@@ -184,7 +188,7 @@ def live_urls(site, city, limit, delay):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["wayback", "live"]); ap.add_argument("--site", choices=list(SITES), required=True); ap.add_argument("--city", choices=list(CITY_SLUG), required=True)
-    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--per-cap", type=int, default=0, help="wayback: max URLs per locality, BHK and year (0 = plain random sample)"); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--startup-jitter", type=float, default=0)
+    ap.add_argument("--from", dest="y0", type=int, default=2016); ap.add_argument("--to", dest="y1", type=int, default=2025); ap.add_argument("--limit", type=int, default=1000); ap.add_argument("--save-samples", type=int, default=0, help="keep the raw HTML of the first N pages under data/raw/scraped/samples/ (to design a parser)"); ap.add_argument("--per-cap", type=int, default=0, help="wayback: max URLs per locality, BHK and year (0 = plain random sample)"); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--max-minutes", type=float, default=290); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--startup-jitter", type=float, default=0)
     a = ap.parse_args(); time.sleep(random.uniform(0, a.startup_jitter)); OUT.mkdir(parents=True, exist_ok=True); f = OUT / f"{a.site}_{a.mode}.jsonl"; done = seen_urls(f); n = ok = 0
     if a.mode == "wayback": todo = [(ts, u) for ts, u in wayback_urls(a.site, a.city, a.y0, a.y1, a.limit, a.delay, a.per_cap)]
     else: todo = [(time.strftime("%Y%m%d"), u) for u in live_urls(a.site, a.city, a.limit, a.delay)]
@@ -202,8 +206,12 @@ def main():
                     why["no page"] = why.get("no page", 0) + 1
                     if urllib.parse.urlparse(src).netloc in _blocked: stop = True
                     continue
-                n += 1; d = parse_listing(u, html)
-                if valid(d, a.city):
+                n += 1; sale = SITES[a.site].get("kind") == "sale"; d = parse_sale(u, html) if sale else parse_listing(u, html)
+                if n <= a.save_samples: sm = OUT / "samples"; sm.mkdir(exist_ok=True); (sm / f"{a.site}_{a.city}_{ts}_{n}.html").write_text(f"<!-- {u} -->\n" + html[:150000])
+                if sale:
+                    if valid_sale(d, a.city): d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
+                    else: r = "no price" if not d.get("price") else "no area" if not d.get("sqft") else "psf implausible" if not d.get("psf") or not 1500 <= d["psf"] <= 90000 else "no locality" if not d.get("locality") else "bhk not 1-3" if d.get("bhk") not in (1, 2, 3) else "city mismatch"; why[r] = why.get(r, 0) + 1
+                elif valid(d, a.city):
                     d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
                 else:
                     r = "no rent" if not d.get("rent") else "no locality" if not d.get("locality") else "bhk not 1-3" if d.get("bhk") not in (1, 2, 3) else "city mismatch"; why[r] = why.get(r, 0) + 1
