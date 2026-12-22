@@ -4,9 +4,10 @@
  * (app.js, lens.js, corridors.js, layers.js); it does not compute scores. */
 const UI = { mobile: false, cardIdx: -1 };
 const LT = { tab: false, on: false, data: null, rest: null, geo: "district", series: "chen", sel: null };   // Lights tab state (web/lights.js)
+const BY = { tab: false, on: false, data: null };   // Buy tab state (web/buy.js)
 const TABS = [
   ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"], ["lifestyle", "Daily life", "#e07bd0"],
-  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"],
+  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"],
 ];
 const COPY = {
   composite: ["Overall", "Where jobs, daily life and metro are all close: the best all-round places to live and work."],
@@ -16,6 +17,7 @@ const COPY = {
   sol: ["Standard of living", "Amenities, space and crowding combined. Residential areas only."],
   corridors: ["Corridors", "Named belts such as Hinjewadi–Wakad or HITEC City–Gachibowli, ranked on what you choose to weigh."],
   lights: ["Night lights", "How brightly each district or constituency shines at night, 1992 to 2026, next to what rents did there."],
+  buy: ["Buy", "Flat asking prices by area and year, the rent they could earn, and whether each area looks cheap or dear on rent, on growth, and on both."],
   rents: ["Rents", "What tenants pay each month, by area and year. Medians from the sources listed under About this data."],
   premium: ["Metro premium", "Extra jobs within reach because of the metro, compared with driving only."],
   pop: ["Population density", "People per km². Satellite-modelled and scaled to the 2011 census where we have it."],
@@ -40,13 +42,15 @@ function buildTabs() {
 }
 function selectTab(k) {
   closePops();
-  if (k === "lights") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = true; LT.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
+  BY.tab = BY.on = (k === "buy");
+  if (k === "buy") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
+  else if (k === "lights") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = true; LT.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
   else if (k === "rents") { P.chg = false; CR.on = false; LT.tab = false; LT.on = false; RT.tab = true; RT.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
   else if (k === "corridors") { P.chg = false; CR.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
   else { CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
   if (UI.mobile && $("panel").classList.contains("collapsed")) { /* keep the map visible on phones */ }
 }
-const activeTab = () => (LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
+const activeTab = () => (BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
 
 /* ---------- popovers ---------- */
 const POPS = [["layersMenu", "layersBtn"], ["dataMenu", "dataBtn"], ["mapOpts", "optsBtn"]];
@@ -118,8 +122,8 @@ function uiSync() {
   const tab = activeTab(), hasMetro = !!(P.data.lines && P.data.lines.length);
   $("tabs").querySelectorAll(".tab").forEach((b) => {
     const k = b.dataset.k; b.classList.toggle("on", k === tab); b.setAttribute("aria-selected", String(k === tab));
-    b.disabled = (k === "metro" && !hasMetro) || (k === "sol" && $("dl_sol").hidden) || (k === "corridors" && !CR.data) || (k === "rents" && !RT.data) || (k === "lights" && !LT.data);
-    b.title = b.disabled ? (k === "rents" ? "No rent data for this city yet" : k === "metro" ? "No metro in this city" : k === "corridors" ? "No corridors are defined for this city yet" : "Needs population data") : "";
+    b.disabled = (k === "metro" && !hasMetro) || (k === "sol" && $("dl_sol").hidden) || (k === "corridors" && !CR.data) || (k === "rents" && !RT.data) || (k === "lights" && !LT.data) || (k === "buy" && !BY.data);
+    b.title = b.disabled ? (k === "rents" ? "No rent data for this city yet" : k === "buy" ? "No purchase prices for this city yet" : k === "metro" ? "No metro in this city" : k === "corridors" ? "No corridors are defined for this city yet" : "Needs population data") : "";
   });
   const premium = document.querySelector('#pmodes input[value="premium"]'); if (premium) premium.closest("label").hidden = !hasMetro;
   $("layersBtn").firstChild.textContent = !tab ? `${(COPY[P.layer] || [""])[0]} ` : "More layers ";
@@ -127,14 +131,15 @@ function uiSync() {
   const corr = tab === "corridors";
   $("corrSec").hidden = !(corr && CR.data);
   const lights = tab === "lights"; $("lightSec").hidden = !lights; if (lights) lgRender();
-  const rents = tab === "rents"; $("rentSec").hidden = !rents; $("rtLegend").hidden = !rents; $("pLegend").hidden = rents || lights;
-  if (rents || lights) { $("pListSec").hidden = true; $("viewSec").hidden = true; $("scaleSec").hidden = true; $("chgSec").hidden = true; RT.hid = true; rtRender(); }
+  const buy = tab === "buy"; $("buySec").hidden = !buy; if (buy) byRender();
+  const rents = tab === "rents"; $("rentSec").hidden = !rents; $("rtLegend").hidden = !rents; $("pLegend").hidden = rents || lights || buy;
+  if (rents || lights || buy) { $("pListSec").hidden = true; $("viewSec").hidden = true; $("scaleSec").hidden = true; $("chgSec").hidden = true; RT.hid = true; rtRender(); }
   else if (RT.hid) { RT.hid = false; $("viewSec").hidden = false; $("pListSec").hidden = false; }
   if (!rents && corr) { $("pListSec").hidden = true; $("viewSec").hidden = false; $("scaleSec").hidden = true; $("chgSec").hidden = true; }
   $("chips").querySelectorAll("button").forEach((b) => { const on = $("persona").value === b.dataset.k; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
   headPost(); legendPost();
-  $("timeDock").hidden = ($("pyearSec").hidden && $("chgSec").hidden) || rents || lights;
-  if (rents || lights) $("legendCap").textContent = "";
+  $("timeDock").hidden = ($("pyearSec").hidden && $("chgSec").hidden) || rents || lights || buy;
+  if (rents || lights || buy) $("legendCap").textContent = "";
   $("viewSec").querySelector("h3").textContent = corr ? "Viewpoint for the Overall score" : "What matters to you?";
   const cm = ["inflation", "classic"].includes(P.layer);
   $("warpDock").hidden = false; $("shapeDet").hidden = false;
