@@ -22,7 +22,7 @@ jobs:
       - if: always()
         run: scripts/ci_push_scraped.sh ${{ inputs.site }} ${{ inputs.city }} ${{ inputs.mode }}
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: scraped-${{ inputs.site }}-${{ inputs.city }}-${{ inputs.mode }}-one
           path: |
