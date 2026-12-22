@@ -15,9 +15,12 @@ The **News** button opens current development headlines for the open city and a 
 
 **Not tested here.** The sandbox cannot reach news hosts, so the live fetch has not been run. The parser, classifier, placement and index are tested on a fixture (`tests/fixtures/news_pune.xml`, invented headlines used only in tests).
 
+## Archive
+`news.json` holds only the latest 120 items per city, none older than 365 days. Every item that passes the gates is also appended to `web/data/news_archive/<city>.json` (title, link, outlet, date, topic, places, first seen) by `scripts/build_news.py`; nothing is ever removed (test `test_archive_is_append_only`). The daily workflow commits it with `news.json`. In the explorer: News, then Archive (search, topic filter). It began on 2026-12-21 with the 344 items then in `news.json`; earlier headlines beyond the 120-item cap were not kept.
+
 ## Fortnightly email digest
 
-`.github/workflows/news-digest.yml` runs every Monday 09:00 IST and proceeds on even ISO weeks (about every 14 days); you can also run it by hand and limit it to some cities. It ranks the last 14 days of items by impact (topic weight x recency, a little extra when the item is placed on a known area) and adds the top catalyst areas per city.
+`.github/workflows/news-digest.yml` fires every Monday 09:00 IST (GitHub often starts it hours late) and proceeds every 14 days counted from 2026-12-21: 2027-01-04, 2027-01-18, and so on (the earlier even-ISO-week rule would have skipped three weeks over the year end); you can also run it by hand and limit it to some cities. It ranks the last 14 days of items by impact (topic weight x recency, a little extra when the item is placed on a known area) and adds the top catalyst areas per city.
 
 - **No setup:** it opens a GitHub issue with the digest. Watch the repo (Watch > Custom > Issues) and GitHub emails you each one.
 - **Own inbox, HTML email:** add repo secrets `MAIL_HOST`, `MAIL_PORT` (465 or 587), `MAIL_USER`, `MAIL_PASS` (an app password), `MAIL_TO` (comma-separated), optionally `MAIL_FROM`. The same run then sends it by SMTP.

@@ -24,3 +24,11 @@ def test_recaptcha_script_in_body_is_not_a_block(monkeypatch):
     page = b"<html><head><title>2 BHK for rent</title><script src='https://www.google.com/recaptcha/api.js'>captcha</script></head><body>ok</body></html>"
     monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: R(page)); s._blocked.clear(); s._last.clear()
     assert s.get("https://web.archive.org/web/2020id_/https://housing.com/rent/x", 0.01) is not None and "web.archive.org" not in s._blocked
+
+
+def test_old_nobroker_page_without_rupee_sign_is_parsed():
+    """Pre-2019 NoBroker pages say 'for Rs 12,000' (no rupee sign): the rent is read from the URL slug or the title. These were all rejected as 'no rent' before, which is why 2016-2018 looked empty."""
+    url = "http://www.nobroker.in/property/1-BHK-apartment-for-rent-in-Chinchwad-pune-for-rs-12000/ff80818152ab68e60152ad369d49190a/detail"
+    html = "<html><head><title>1 BHK in Chinchwad near Near IDBI for Rs 12,000 available immediately | Mumbai | nobroker.in</title></head><body>x</body></html>"
+    d = s.parse_listing(url, html); assert d["rent"] == 12000 and d["bhk"] == 1 and d["city"] == "pune" and d["locality"].lower().startswith("chinchwad") and s.valid(d, "pune")
+    d2 = s.parse_listing(url, "<html><title>no price here</title></html>"); assert d2["rent"] == 12000   # slug alone is enough

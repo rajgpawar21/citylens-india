@@ -41,3 +41,6 @@ Listing threshold per (site, locality, size, year) median, tested with the all-s
 
 3 adds areas over 4 without a visible loss; 2 adds more areas but cuts Delhi NCR's accuracy by half. Scores move by a few hundredths between refits because the estimator is re-chosen each time.
 Housekeeping: a Pune 2016 NoBroker archive does not exist in usable form (earliest captures used are 2021).
+
+## 2016-2018 were lost to a parser gap, not to the archive (2026-12-22)
+The six saved debug pages from the Pune NoBroker run are real 2016 listings ("1 BHK in Chinchwad ... for Rs 12,000"). Old NoBroker pages write the rent as "Rs 12,000" with no rupee sign, and in the URL (`...-for-rs-12000/...`), so the parser rejected every one as "no rent". That is why the earlier runs showed nothing before 2019 (the 2019 rows came from other sources). `parse_listing` now reads the rent from the URL slug and the title (test `test_old_nobroker_page_without_rupee_sign_is_parsed`); the six saved pages parse to 9,000, 12,000, 10,000, 7,000, 11,000. **No old pages have been re-fetched yet**: run "Scrape rent listings" (all 8 jobs) with years 2016 to 2020, limit 1000, then follow the repeatable pipeline above. Housing pages from those years may use another layout; the run's "rejected" counts will show it. Until then the explorer says 2016-2018 and 2020 have no data.

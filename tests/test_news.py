@@ -65,3 +65,12 @@ def test_same_story_different_words_and_incident_items():
     t = dt.date(2026, 12, 19); mk = lambda title, d="2026-12-17": {"title": title, "url": "u", "source": "s", "date": d}
     res = bn.build({"pune": [mk("TCS leases four floors at Wagholi IT park in Pune"), mk("TCS signs long-term Wagholi IT park lease Pune"), mk("Falling cement damages a car near Baner metro construction Pune"), mk("Driver escapes unhurt as material falls at Baner Metro site Pune"), mk("Pune IT park lease at Wagholi expands", "2026-11-01")]}, t)["cities"]["pune"]
     assert len(res["items"]) == 2 and not any("car" in i["title"].lower() for i in res["items"])   # the later Wagholi item is a separate story (weeks apart)
+
+
+def test_archive_is_append_only(tmp_path):
+    import datetime as dt, build_news as b
+    it = lambda t, d: {"title": t, "url": "https://x/" + t.replace(" ", ""), "source": "S", "date": d, "topic": "metro", "weight": 0.9, "places": [{"name": "Baner"}]}
+    b.archive_update({"pune": [it("Metro line two opens in Baner", "2026-12-01")]}, dt.date(2026, 12, 2), tmp_path)
+    b.archive_update({"pune": [it("Metro line two opens in Baner", "2026-12-01"), it("Airport terminal expansion cleared", "2026-12-10")]}, dt.date(2026, 12, 11), tmp_path)
+    b.archive_update({"pune": []}, dt.date(2027, 6, 1), tmp_path)   # an empty or capped run never removes anything
+    d = json.loads((tmp_path / "pune.json").read_text()); assert d["n"] == 2 and [i["date"] for i in d["items"]] == ["2026-12-10", "2026-12-01"] and d["items"][0]["first_seen"] == "2026-12-11"

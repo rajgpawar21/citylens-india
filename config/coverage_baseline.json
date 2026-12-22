@@ -11,7 +11,7 @@
   },
   "counts": {
    "rent_areas": 310,
-   "societies": 77,
+   "societies": 0,
    "point_layers": 23
   },
   "model_r2": 0.319
@@ -45,7 +45,7 @@
   },
   "counts": {
    "rent_areas": 207,
-   "societies": 104,
+   "societies": 0,
    "point_layers": 22
   },
   "model_r2": 0.5

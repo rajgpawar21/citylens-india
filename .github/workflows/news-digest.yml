@@ -3,9 +3,9 @@ name: Fortnightly news digest
 # Two delivery routes:
 #  1. Always: opens a GitHub issue with the ranked digest; anyone watching the repo gets it by email (no secrets needed).
 #  2. Optional: if repo secrets MAIL_HOST, MAIL_PORT, MAIL_USER, MAIL_PASS, MAIL_TO are set, also sends an HTML email by SMTP.
-# Cron cannot say "every 14 days", so it fires every Monday and only proceeds on even ISO weeks (or when run by hand).
+# Cron cannot say "every 14 days", so it fires every Monday and only proceeds when the days since 2026-12-21 divide by 14 (or when run by hand).
 on:
-  schedule: [{ cron: "30 3 * * 1" }]   # Monday 09:00 IST, after the daily news job
+  schedule: [{ cron: "30 3 * * 1" }]   # Monday 09:00 IST (GitHub often starts it 1 to 8 hours late), after the daily news job
   workflow_dispatch:
     inputs:
       cities: { description: "Comma-separated city keys to include (blank = all)", required: false, default: "" }
@@ -25,7 +25,9 @@ jobs:
       - name: Even ISO week only (unless manual)
         id: gate
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ $(( 10#$(date +%V) % 2 )) -ne 0 ]; then echo "run=no" >> "$GITHUB_OUTPUT"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
+          # every 14 days counted from Monday 2026-12-21 (the old even-ISO-week rule skipped three weeks over the 2026/2027 year end)
+          D=$(( ( $(date -u +%s) - $(date -u -d 2026-12-21 +%s) ) / 86400 ))
+          if [ "${{ github.event_name }}" = "schedule" ] && [ $(( D % 14 )) -ne 0 ]; then echo "run=no" >> "$GITHUB_OUTPUT"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
       - name: Build digest
         if: steps.gate.outputs.run == 'yes'
         id: build

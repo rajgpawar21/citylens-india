@@ -8,7 +8,7 @@ async function cvRender() {
   const nw = typeof NW !== "undefined" && NW.data && NW.data.cities[k] ? NW.data.cities[k].items.length : 0, dt = (v) => (v ? ` <small>· ${v}</small>` : "");
   const rows = [
     ["Rent areas", c.rent ? (c.rent_areas > 40 ? "yes" : "part") : "none", c.rent ? `${c.rent_areas} areas, ${(c.rent_years || []).join(", ")}` : "no rent data", d.rent],
-    ["Listings and societies", c.listings ? "yes" : "none", c.listings ? `listings${c.societies ? `, ${c.societies} societies` : ", no societies"}` : "none", d.listings],
+    ["Rent listings", c.listings ? "yes" : "none", c.listings ? "individual listings on the map" : "none", d.listings],
     ["Price model", c.model ? (c.model_r2 >= 0.4 ? "yes" : "part") : "none", c.model ? `honest R² ${c.model_r2}, a ranking guide` : "none: no rent data to fit", null],
     ["Corridors", d.corridors_curated ? "yes" : c.corridors ? "part" : "none", c.corridors ? `${d.corridors_curated || 0} curated, ${d.corridors_osm || 0} road bands (OSM)` : "none", d.corridors],
     ["Metro", c.metro ? "yes" : "none", c.metro ? "lines and stations" : "no metro in this city", d.metro],

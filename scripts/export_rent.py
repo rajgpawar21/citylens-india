@@ -64,7 +64,7 @@ for city in sorted(df.city.unique()):
     for _, r in d.iterrows():
         y = int(r.year); notes = str(r.notes)
         if r.metric == "society_median_2bhk_rent":
-            if pd.isna(r.lat): continue
+            continue   # society medians are not exported: too few (Bengaluru 2026, Hyderabad 2021 only) to show or to train on; they stay in the master table
             k = (round(r.lon, 5), round(r.lat, 5)); s = socs.setdefault(k, {"names": [], "area": notes.split(" · ")[0] if "·" in notes else "", "v": {}, "lon": r.lon, "lat": r.lat})
             s["names"].append(r.locality); s["v"].setdefault(y, []).append(r.value); continue
         if r.metric not in AREA_M: continue

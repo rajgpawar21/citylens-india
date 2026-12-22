@@ -69,6 +69,7 @@ def parse_listing(url, html):
     m = re.search(r"on-rent-in-(.+?)(?:-(?:bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida|ghaziabad|faridabad))?(?:/|$|\?)", u) or re.search(r"for-rent-in-(.+?)(?:_|/|$|\?)", u)
     loc = m.group(1) if m else None
     if loc:
+        loc = re.sub(r"-for-rs-\d+$", "", loc)
         loc = re.sub(r"-(bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida)$", "", loc); d["locality"] = re.sub(r"\s+", " ", loc.replace("-", " ").replace("_", " ")).strip().title()
     else: d["locality"] = None
     d["city"] = city_of(u) or city_of(html[:3000])
@@ -78,6 +79,12 @@ def parse_listing(url, html):
         if mm:
             v = _num(mm.group(1).split(".")[0])
             if v and 2000 <= v <= 500000: rent = v; break
+    if rent is None:   # pre-2019 NoBroker pages: no rupee sign; the rent is in the URL slug ("...-for-rs-12000") and in the title ("... for Rs 12,000 ...")
+        for pat, src in ((r"for-rs-(\d{4,7})(?:/|$|\?)", u), (r"for\s+rs\.?\s*([\d,]{4,9})", html[:6000])):
+            mm = re.search(pat, src, re.I)
+            if mm:
+                v = _num(mm.group(1))
+                if v and 2000 <= v <= 500000: rent = v; break
     if rent is None:
         mm = re.search(r"₹\s*([\d.]+)\s*(k|l|lac|lacs|lakh)\b", html[:60000], re.I)
         if mm:

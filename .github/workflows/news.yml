@@ -32,7 +32,7 @@ jobs:
       - name: Commit if changed (a protected main may refuse; the site is still updated below)
         run: |
           git config user.name "citylens-news-bot"; git config user.email "actions@users.noreply.github.com"
-          git add web/data/news.json
+          git add web/data/news.json web/data/news_archive
           git diff --cached --quiet || { git commit -m "news: daily update"; git push origin HEAD:main || echo "push to main refused; publishing only"; }
       - uses: peaceiris/actions-gh-pages@v4
         with:

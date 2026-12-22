@@ -74,3 +74,8 @@ Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, la
 - Rent model now trains on 1, 2 and 3 BHK together; missing sizes are estimated from the area's other sizes (docs/PRICE_MODEL.md). All scraped batches, including Pune NoBroker (903 listings, 1 BHK), are in use. Refresh order is in `scripts/rent_refresh.py`: export, models (`price_model.py`, `_final`, `_checks`, `_sizes`), export again.
 - Weak spots of the all-size model: Delhi NCR 1 BHK (R² 0.10), years with fewer than 12 observations get no estimate (2019, 2022, 2023 mostly), societies are not in training. Ideas: size-specific location weights, a smoothed year effect for sparse years.
 - Further Pune breadth must come from live mode (never run) or 2 BHK-rich sources.
+
+## Open items (2026-12-22)
+- Re-run the scrape for 2016-2020 (parser fixed, see docs/RENT_SCRAPING.md), then intake and refresh. Check areas per year and that the missing-year note in the Rents tab disappears for years that now have data.
+- News: `web/data/news_archive/<city>.json` is the append-only archive (seeded 2026-12-21 with 344 items); the News panel has Latest and Archive views. Digest e-mail runs every 14 days from 2026-12-21 (next: 2027-01-04).
+- Societies are out of the map and export (docs/RENT_LAYER.md).

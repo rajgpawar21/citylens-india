@@ -104,7 +104,7 @@ def decay(date, today, half):
 
 
 def build(items_by_city, today, prev=None):
-    half, keep = CFG["half_life_days"], CFG["keep_days"]; out = {"updated": today.isoformat(), "method": "docs/NEWS.md", "cities": {}}
+    half, keep = CFG["half_life_days"], CFG["keep_days"]; out = {"updated": today.isoformat(), "method": "docs/NEWS.md", "cities": {}}; arch = {}
     for city in CFG["cities"]:
         gaz = gazetteer(city) if (ROOT / "web/data" / city).exists() else {}
         seen, items = set(), []
@@ -126,7 +126,7 @@ def build(items_by_city, today, prev=None):
             if not mentions_city(it["title"], city) and not [p for p in places if p["kind"] == "corridor" or len(norm(p["name"])) >= 8]: continue
             if not mentions_city(it["title"], city): places = [p for p in places if p["kind"] == "corridor" or len(norm(p["name"])) >= 8]
             items.append({"title": it["title"], "url": it["url"], "source": it["source"], "date": it["date"], "topic": topic, "weight": w, "places": places})
-        items.sort(key=lambda i: (i["date"], abs(i["weight"])), reverse=True); items = items[: CFG["max_items_per_city"]]
+        items.sort(key=lambda i: (i["date"], abs(i["weight"])), reverse=True); arch[city] = list(items); items = items[: CFG["max_items_per_city"]]
         acc = {}
         for i in items:
             for p in i["places"]:
@@ -134,7 +134,24 @@ def build(items_by_city, today, prev=None):
                 a["raw"] += i["weight"] * decay(i["date"], today, half); a["n"] += 1
         cat = sorted(({"name": a["name"], "kind": a["kind"], "x": a["x"], "y": a["y"], "n": a["n"], "index": round(math.copysign(100 * (1 - math.exp(-abs(a["raw"]))), a["raw"]), 1)} for a in acc.values()), key=lambda a: -a["index"])
         out["cities"][city] = {"items": items, "catalyst": cat}
+    out["_archive"] = arch   # every item that passed the gates, before the per-city cap (written to web/data/news_archive/, removed from news.json)
     return out
+
+
+ARCH = ROOT / "web/data/news_archive"
+
+
+def archive_update(arch, today, out_dir=None):
+    """Append-only archive: every headline that ever passed the gates is kept, per city (web/data/news_archive/<city>.json). news.json keeps only the latest 120 items for 365 days; this file keeps all of them."""
+    d = out_dir or ARCH; d.mkdir(parents=True, exist_ok=True)
+    for city, items in arch.items():
+        f = d / f"{city}.json"; old = json.loads(f.read_text()) if f.exists() else {"city": city, "items": []}
+        seen = {norm(i["title"])[:90] for i in old["items"]} | {i["url"] for i in old["items"]}; new = 0
+        for i in items:
+            if norm(i["title"])[:90] in seen or i["url"] in seen: continue
+            old["items"].append({**i, "places": [p["name"] for p in i["places"]], "first_seen": today.isoformat()}); seen.add(norm(i["title"])[:90]); new += 1
+        old["items"].sort(key=lambda i: (i["date"], abs(i["weight"])), reverse=True); old["updated"] = today.isoformat(); old["n"] = len(old["items"])
+        f.write_text(json.dumps(old, ensure_ascii=False, separators=(",", ":"))); print("archive", city, "+%d" % new, "total", old["n"])
 
 
 def fetch(url):
@@ -157,7 +174,8 @@ def main():
                     except Exception as e: errs.append(f"{city}/{tpl}: {e}")
             got[city] = lst
         if len(errs) > 0.6 * len(CFG["cities"]) * len(CFG["queries"]): print("too many fetch failures; keeping the previous file:", errs[:3], file=sys.stderr); sys.exit(1)
-    res = build(got, today, prev); res["fetch_errors"] = len(errs)
+    res = build(got, today, prev); res["fetch_errors"] = len(errs); arch = res.pop("_archive")
+    if not a.out and not a.fixture and not a.empty: archive_update(arch, today)
     out.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":"))); print({c: len(v["items"]) for c, v in res["cities"].items()}, "errors", len(errs))
 
 
