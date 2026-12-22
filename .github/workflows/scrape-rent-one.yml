@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - timeout-minutes: 320
         run: python -u scripts/scrape_rent.py ${{ inputs.mode }} --site ${{ inputs.site }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --per-cap ${{ inputs.per_cap }} --save-samples ${{ inputs.save_samples }}
