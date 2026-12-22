@@ -32,6 +32,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install pytest playwright && python -m playwright install --with-deps chromium
+      - run: pip install pytest playwright pillow && python -m playwright install --with-deps chromium
       - name: Load every city, open the Rents tab and city layers
         run: python -m pytest -q tests/test_smoke_browser.py
