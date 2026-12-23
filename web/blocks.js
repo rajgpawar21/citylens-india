@@ -4,17 +4,26 @@
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
   const NAMES = { legendDock: "Legend", warpDock: "Map shape", timeDock: "Year", card: "Details", panel: "Panel" };
-  const label = (el) => NAMES[el.id] || (el.querySelector("h3,.dock-h span,h2")?.textContent || "").trim().slice(0, 22) || "block";
+  const label = (el) => NAMES[el.id] || (el.querySelector("h3,.dock-h span,h2")?.textContent || "").replace(/[–＋]/g, "").trim().slice(0, 22) || "block";
   function wrap(el, id) {
-    if (!el || el.dataset.blk) return; el.dataset.blk = id;
+    if (!el || el.querySelector(":scope > .blkx")) return; el.dataset.blk = id; const h3 = null;
     const b = document.createElement("button"); b.type = "button"; b.className = "blkx";
     const paint = () => { const m = el.classList.contains("min"); b.textContent = m ? "＋ " + label(el) : "–"; b.title = m ? "Show this block" : "Hide this block"; b.setAttribute("aria-expanded", String(!m)); };
     b.onclick = (e) => { e.stopPropagation(); el.classList.toggle("min"); saved[id] = el.classList.contains("min"); save(); paint(); };
-    el.classList.toggle("min", !!saved[id]); el.prepend(b); paint();
+    el.classList.toggle("min", !!saved[id]); if (h3) { b.classList.add("inl"); h3.append(b); } else el.prepend(b); paint();
+  }
+  function group(h3, secId) {   // one heading + the controls under it, up to the next heading
+    if (h3.querySelector(".blkx")) return;
+    const anchor = h3.parentElement.classList.contains("lab") ? h3.parentElement : h3, name = h3.textContent.trim().slice(0, 40), id = secId + "/" + name;
+    const follow = () => { const out = []; for (let n = anchor.nextElementSibling; n && n.tagName !== "H3" && !n.querySelector(":scope > h3") && !n.querySelector(":scope > .blkx"); n = n.nextElementSibling) out.push(n); return out; };
+    const b = document.createElement("button"); b.type = "button"; b.className = "blkx inl";
+    const paint = () => { const hid = !!saved[id]; follow().forEach((n) => n.classList.toggle("blk-hid", hid)); b.textContent = hid ? "＋" : "–"; b.title = (hid ? "Show " : "Hide ") + name.toLowerCase(); b.setAttribute("aria-label", b.title); b.setAttribute("aria-expanded", String(!hid)); };
+    b.onclick = (e) => { e.stopPropagation(); saved[id] = !saved[id]; save(); paint(); };
+    h3.append(b); paint();
   }
   function scan() {
     document.querySelectorAll(".dock").forEach((d) => wrap(d, d.id));
-    document.querySelectorAll("#body section[id]").forEach((s) => wrap(s, s.id));
+    document.querySelectorAll("#body section[id]").forEach((s) => s.querySelectorAll(":scope > h3, :scope > .lab > h3").forEach((h) => group(h, s.id)));
   }
   const btn = document.createElement("button"); btn.id = "mapOnly"; btn.className = "tbtn txt"; btn.type = "button";
   btn.title = "Hide every block and show only the map (press H)";
