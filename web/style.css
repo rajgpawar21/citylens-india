@@ -365,3 +365,12 @@ html,body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .bi-grid.is-3d{align-items:end;transform:perspective(850px) rotateX(38deg) rotateZ(-4deg);transform-style:preserve-3d;gap:3px}
 .bi-grid.is-3d i{min-height:3px;box-shadow:0 2px 0 #0b111d,0 4px 0 #080d17}
 .bi-grid.show-grid{gap:3px}.bi-grid.show-grid i{outline:1px solid #ffffff18}
+/* Buildings view: contextual points sit above the analysis grid. */
+.bi-grid{position:relative}
+.bi-point{position:absolute;z-index:4;width:7px;height:7px;border:1px solid #08101e;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #ffffff55;pointer-events:auto;cursor:help}
+.bi-point.sez{background:#ff9f43;width:9px;height:9px}
+.bi-point.work{background:#5fa0ff}
+.bi-point.metro{background:#36d8c5;width:6px;height:6px}
+.bi-point.amenity{background:#e07bd0;width:5px;height:5px}
+.bi-epoch{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bi-epoch select{padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text)}
