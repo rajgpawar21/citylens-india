@@ -374,3 +374,7 @@ html,body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .bi-point.amenity{background:#e07bd0;width:5px;height:5px}
 .bi-epoch{display:flex;align-items:center;gap:8px;margin:6px 0}
 .bi-epoch select{padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text)}
+
+.bi-transit{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);z-index:2;pointer-events:none;overflow:visible}
+.bi-point.population{width:4px;height:4px;background:#f4d35e;opacity:.55}
+.bi-point.amenity{background:#d98bd0}
