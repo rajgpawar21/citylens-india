@@ -44,7 +44,7 @@ def test_rent_surface_survives_smooth_colours(server):
 
 
 def test_building_intelligence_workspace_four_cities(server):
-    """Buildings is a separate tab and its city layers / controls load without JS errors."""
+    """Buildings is a separate tab; all four city grids and both display modes render without JS errors."""
     with pw.sync_playwright() as p:
         try: b = p.chromium.launch()
         except Exception as e: pytest.skip(f"no browser: {e}")
@@ -56,19 +56,19 @@ def test_building_intelligence_workspace_four_cities(server):
         assert not pg.locator("#buildingView").evaluate("(e) => e.hidden")
         assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500
         assert "100 m" in pg.locator("#biResolution").inner_text()
-        pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(300)
-        assert "is-3d" in (pg.locator("#biMapCanvas .bi-grid").get_attribute("class") or "")
-        pg.locator('[data-bi-overlay="sez"]').uncheck(); pg.wait_for_timeout(200)
-        for city in ["delhi_ncr", "hyderabad", "bengaluru"]:
-            pg.locator("#biCity").select_option(city); pg.wait_for_timeout(1500)
-            assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500, city
         shots = ROOT / "artifacts" / "building-preview"
         shots.mkdir(parents=True, exist_ok=True)
-        pg.locator("#biMode").select_option("2d"); pg.wait_for_timeout(350)
-        pg.screenshot(path=str(shots / f"{city}-2d.png"), full_page=True)
-        if city == "pune":
-            pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(500)
-            pg.screenshot(path=str(shots / "pune-3d.png"), full_page=True)
-        assert not pg.locator("#buildingView").evaluate("(e) => e.hidden"), city
-    b.close()
-    assert not errs, errs
+        for city in ["pune", "delhi_ncr", "hyderabad", "bengaluru"]:
+            if city != "pune":
+                pg.locator("#biCity").select_option(city); pg.wait_for_timeout(1600)
+            assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500, city
+            pg.locator("#biMode").select_option("2d"); pg.wait_for_timeout(350)
+            pg.screenshot(path=str(shots / f"{city}-2d.png"), full_page=True)
+            if city == "pune":
+                pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(500)
+                assert "is-3d" in (pg.locator("#biMapCanvas .bi-grid").get_attribute("class") or "")
+                pg.screenshot(path=str(shots / "pune-3d.png"), full_page=True)
+                pg.locator("#biMode").select_option("2d")
+        pg.locator('[data-bi-overlay="sez"]').uncheck(); pg.wait_for_timeout(200)
+        assert not errs, errs
+        b.close()
