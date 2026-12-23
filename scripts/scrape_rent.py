@@ -142,6 +142,17 @@ def parse_trend(url, html):
     m = re.search(r"Price Range / Sqft\|₹\s*([\d,]+)\|\s*-\s*\|₹\s*([\d,]+)", t)
     if m: d["lo"], d["hi"] = int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
     m = re.search(r"See \|(\d+)\|Properties", t); d["nprops"] = int(m.group(1)) if m else None
+    m = re.search(r"Price per sq\.ft\.\|Year\|Jan\|Apr\|Jul\|Oct\|((?:20\d\d\|(?:[\d-]+\|){4})+)", t)   # older layout: quarterly history table (Jan/Apr/Jul/Oct), one row per year
+    if m:
+        ser = []
+        for row in re.findall(r"(20\d\d)\|([\d-]+)\|([\d-]+)\|([\d-]+)\|([\d-]+)\|", m.group(1)):
+            for mo, v in zip((1, 4, 7, 10), row[1:]):
+                if v.isdigit(): ser.append([int(row[0]), mo, int(v)])
+        if ser:
+            d["series"] = ser
+            if not d.get("psf"): d["psf"] = ser[-1][2]
+        m2 = re.search(r"Price (Rise|Fall) in last 1 year", t); g = re.search(r"\|(-?[\d.]+)\|Price (?:Rise|Fall) in last 1 year", t)
+        if g and d.get("yoy") is None: d["yoy"] = float(g.group(1)) * (-1 if m2 and m2.group(1) == "Fall" else 1)
     _, w = slug_info(url); d["place"] = w.replace("_", " ").title() if w else None
     m = re.search(r"Property Rates in ([^|]+?)(?:, [A-Z][a-z]+)? - (20\d\d)", t); d["title"] = m.group(1) if m else None
     c = urllib.parse.unquote(url).lower(); d["city"] = next((k for k, v in CITY_SLUG.items() if any(f"_{x}-p" in c or f"_{x}/" in c for x in v)), None)
@@ -191,6 +202,7 @@ def wayback_urls(site, city, y0, y1, limit, delay, per_cap=0):
             if (bhk not in (1, 2, 3) and not (bhk == 0 and SITES[site].get('kind') == 'trend')) or not loc: continue
             k = (loc, bhk); cnt[k] = cnt.get(k, 0) + 1
             if cnt[k] <= per_cap: keep.append((ts, u))
+        if rows and not keep: print("  sample URLs rejected by slug_info:", [u for _, u in rows[:3]], flush=True)
         print(f"{y}: {len(rows)} urls in the index, {len(keep)} kept ({len({k[0] for k in cnt})} localities)", flush=True); out += keep[:limit]
     return out
 
