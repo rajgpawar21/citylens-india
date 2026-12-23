@@ -54,7 +54,7 @@ function selectTab(k) {
   else { CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
   if (UI.mobile && $("panel").classList.contains("collapsed")) { /* keep the map visible on phones */ }
 }
-const activeTab = () => (BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
+const activeTab = () => (document.body.classList.contains("building-mode") ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
 
 /* ---------- popovers ---------- */
 const POPS = [["layersMenu", "layersBtn"], ["dataMenu", "dataBtn"], ["mapOpts", "optsBtn"]];
