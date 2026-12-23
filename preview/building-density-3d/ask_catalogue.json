@@ -1,0 +1,1173 @@
+{
+ "version": 1,
+ "_note": "Every view, table and question the Ask box can open. 'needs' lists data a city must have (see data/capabilities.json). 'terms' and 'examples' are what the matcher reads; add wording here, not in code.",
+ "intents": [
+  {
+   "id": "rent_actual",
+   "kind": "map",
+   "title": "Rent by area",
+   "blurb": "Monthly rent for each area, with a year selector, on the Rents tab.",
+   "needs": [
+    "rent"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "rentlevel",
+   "terms": [
+    "rent",
+    "rental",
+    "rents",
+    "monthly rent",
+    "tenant pay",
+    "cost of renting",
+    "how much is rent",
+    "rent levels",
+    "rent per month",
+    "rent map",
+    "flat rent",
+    "house rent",
+    "renting",
+    "going rate",
+    "rate for flats",
+    "average rent",
+    "typical rent",
+    "rent prices",
+    "prices of rent",
+    "rent price"
+   ],
+   "examples": [
+    "how much is rent in pune",
+    "show me rent in bengaluru",
+    "what do tenants pay for a 2 bhk in hyderabad",
+    "rent by area in delhi"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "actual"
+   }
+  },
+  {
+   "id": "rent_top",
+   "kind": "map",
+   "title": "Most expensive areas to rent",
+   "blurb": "Rents in absolute terms, with the priciest areas listed first.",
+   "needs": [
+    "rent"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "rentlevel",
+   "terms": [
+    "most expensive areas",
+    "highest rent",
+    "priciest",
+    "costliest",
+    "luxury areas",
+    "premium localities",
+    "top rent",
+    "where is rent highest",
+    "most costly",
+    "most expensive places",
+    "costly places to rent",
+    "most expensive localities"
+   ],
+   "examples": [
+    "which areas have the highest rent in bengaluru",
+    "most expensive localities in pune"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "actual"
+   }
+  },
+  {
+   "id": "rent_cheap",
+   "kind": "map",
+   "title": "Cheapest areas to rent",
+   "blurb": "Lowest rents in absolute terms, cheapest first.",
+   "needs": [
+    "rent"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "rentlevel",
+   "terms": [
+    "cheapest areas",
+    "lowest rent",
+    "affordable areas",
+    "budget localities",
+    "low rent",
+    "where is rent lowest",
+    "cheap rent",
+    "rent cheaply",
+    "cheap places to rent",
+    "low cost rent",
+    "pocket friendly",
+    "wallet friendly",
+    "pocket friendly areas"
+   ],
+   "examples": [
+    "cheapest areas to rent in pune",
+    "affordable localities in hyderabad under budget"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "actual",
+    "flip": true
+   }
+  },
+  {
+   "id": "rent_change",
+   "kind": "map",
+   "title": "How rents changed over the years",
+   "blurb": "Rent change since the earliest year, by area.",
+   "needs": [
+    "rent"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "trend",
+   "terms": [
+    "rent growth",
+    "rent change",
+    "rent increase",
+    "rents rising",
+    "appreciation",
+    "rent trend",
+    "over the years",
+    "since 2021",
+    "how fast rents rose",
+    "inflation in rent",
+    "fastest rising",
+    "growing areas",
+    "rent jumped",
+    "jumped the most",
+    "rent surge",
+    "how much rents rose",
+    "gone up the most"
+   ],
+   "examples": [
+    "how have rents changed in bengaluru",
+    "which areas saw the fastest rent growth in pune",
+    "rent trend since 2021"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "change"
+   }
+  },
+  {
+   "id": "rent_gap_over",
+   "kind": "map",
+   "title": "Pricier than the area's features justify",
+   "blurb": "Areas where rent is above what the fitted model expects from jobs, daily life, metro and other features.",
+   "needs": [
+    "rent",
+    "model"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "valuation",
+   "terms": [
+    "overpriced",
+    "overvalued",
+    "pricier than expected",
+    "premium over fundamentals",
+    "expensive for what you get",
+    "paying a premium",
+    "rent above model",
+    "bubble",
+    "hyped areas",
+    "overheated",
+    "overpaying",
+    "paying too much",
+    "expensive relative to the area",
+    "rent high compared to what the area offers",
+    "charging more than the location deserves",
+    "more than the area deserves",
+    "not justified by the area",
+    "pay more than the area warrants",
+    "unusually high for what is nearby",
+    "high for what is nearby",
+    "unusually high rent"
+   ],
+   "examples": [
+    "which areas are overpriced in bengaluru",
+    "where do renters pay a premium for what they get",
+    "overvalued localities in pune"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "gap"
+   }
+  },
+  {
+   "id": "rent_gap_under",
+   "kind": "map",
+   "title": "Cheaper than the area's features suggest",
+   "blurb": "Areas where rent is below what the fitted model expects: possible bargains or hidden problems.",
+   "needs": [
+    "rent",
+    "model"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "valuation",
+   "terms": [
+    "undervalued",
+    "underpriced",
+    "bargain",
+    "good value",
+    "hidden gems",
+    "cheap for what you get",
+    "rent below model",
+    "value for money",
+    "undervalued localities",
+    "best value",
+    "opportunity",
+    "undiscovered",
+    "low compared to what the area offers",
+    "cheap relative to the area",
+    "rent is low for the area",
+    "underrated areas",
+    "underrated neighbourhoods",
+    "overlooked areas",
+    "rent less than the area warrants"
+   ],
+   "examples": [
+    "which areas are undervalued in pune",
+    "where is rent cheap for what you get in hyderabad",
+    "best value localities in bengaluru"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "gap",
+    "flip": true
+   }
+  },
+  {
+   "id": "rent_listings",
+   "kind": "map",
+   "title": "Individual rent listings",
+   "blurb": "Dots for individual listings with year posted, BHK and rent.",
+   "needs": [
+    "listings"
+   ],
+   "uses": [
+    "city",
+    "bhk"
+   ],
+   "group": "listings",
+   "terms": [
+    "listings",
+    "individual listings",
+    "ads",
+    "posted",
+    "scraped listings",
+    "each flat",
+    "societies",
+    "apartments for rent",
+    "housing listings",
+    "nobroker",
+    "99acres",
+    "magicbricks",
+    "flats listed",
+    "listed for rent",
+    "advertisements",
+    "classifieds",
+    "available flats",
+    "rental ads"
+   ],
+   "examples": [
+    "show individual listings in pune",
+    "2 bhk listings in bengaluru with rent and year posted",
+    "societies with rent"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "actual",
+    "listings": true
+   }
+  },
+  {
+   "id": "wards_rent",
+   "kind": "map",
+   "title": "Rent by ward",
+   "blurb": "Municipal wards shaded by median rent, with the number of areas behind each.",
+   "needs": [
+    "rent",
+    "wards"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "wards",
+   "terms": [
+    "by ward",
+    "ward level",
+    "wards",
+    "municipal wards",
+    "ward wise",
+    "prabhag",
+    "corporation wards",
+    "shade wards",
+    "ward map"
+   ],
+   "examples": [
+    "rent by ward in bengaluru",
+    "show wards shaded by rent in pune",
+    "ward wise rent hyderabad"
+   ],
+   "action": {
+    "type": "rent",
+    "mode": "actual",
+    "geo": [
+     "wards"
+    ]
+   }
+  },
+  {
+   "id": "wards_outline",
+   "kind": "map",
+   "title": "Ward boundaries",
+   "blurb": "Municipal ward outlines for the city.",
+   "needs": [
+    "wards"
+   ],
+   "uses": [
+    "city"
+   ],
+   "group": "wards",
+   "terms": [
+    "ward boundaries",
+    "ward outlines",
+    "municipal boundary",
+    "administrative boundaries",
+    "ward map",
+    "civic wards",
+    "electoral wards"
+   ],
+   "examples": [
+    "show ward boundaries of prayagraj",
+    "municipal wards in jhansi"
+   ],
+   "action": {
+    "type": "geo",
+    "geo": [
+     "wards"
+    ]
+   }
+  },
+  {
+   "id": "slums",
+   "kind": "map",
+   "title": "Slum areas",
+   "blurb": "Notified and mapped slum polygons (Bengaluru, Hyderabad, Delhi).",
+   "needs": [
+    "slums"
+   ],
+   "uses": [
+    "city"
+   ],
+   "group": "geo",
+   "terms": [
+    "slum",
+    "slums",
+    "informal settlements",
+    "jhuggi",
+    "basti",
+    "low income settlements",
+    "notified slums"
+   ],
+   "examples": [
+    "where are the slums in hyderabad",
+    "slum areas in delhi"
+   ],
+   "action": {
+    "type": "geo",
+    "geo": [
+     "slums"
+    ]
+   }
+  },
+  {
+   "id": "points",
+   "kind": "map",
+   "title": "Places on the map",
+   "blurb": "Dots for a type of place: dining, malls, parks, hospitals, schools, offices, SEZs, banks, lakes and so on.",
+   "needs": [],
+   "uses": [
+    "city",
+    "poi"
+   ],
+   "group": "points",
+   "terms": [
+    "restaurants",
+    "cafes",
+    "malls",
+    "parks",
+    "hospitals",
+    "schools",
+    "colleges",
+    "offices",
+    "banks",
+    "lakes",
+    "airports",
+    "cinemas",
+    "nightlife",
+    "sez",
+    "show me the",
+    "where are the",
+    "locations of",
+    "places",
+    "points of interest"
+   ],
+   "examples": [
+    "where are the malls in pune",
+    "show hospitals in delhi",
+    "bank branches in bengaluru",
+    "lakes near me in hyderabad"
+   ],
+   "action": {
+    "type": "points"
+   }
+  },
+  {
+   "id": "jobs_access",
+   "kind": "map",
+   "title": "Jobs access",
+   "blurb": "How many jobs are within reach by travel time.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "lens",
+   "terms": [
+    "jobs",
+    "employment",
+    "workplaces",
+    "commute",
+    "close to work",
+    "job access",
+    "jobs nearby",
+    "offices within reach",
+    "work access",
+    "travel time to jobs"
+   ],
+   "examples": [
+    "where can i reach the most jobs quickly in pune",
+    "best commute to offices in bengaluru"
+   ],
+   "action": {
+    "type": "layer",
+    "layer": "work"
+   }
+  },
+  {
+   "id": "daily_life",
+   "kind": "map",
+   "title": "Daily life access",
+   "blurb": "Dining, nightlife, malls, cinemas and parks within reach.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "lens",
+   "terms": [
+    "lifestyle",
+    "daily life",
+    "amenities",
+    "things to do",
+    "quality of life",
+    "convenience",
+    "walkable",
+    "entertainment",
+    "livability"
+   ],
+   "examples": [
+    "which areas have the best daily life in hyderabad",
+    "most convenient neighbourhoods in pune"
+   ],
+   "action": {
+    "type": "layer",
+    "layer": "lifestyle"
+   }
+  },
+  {
+   "id": "metro_access",
+   "kind": "map",
+   "title": "Metro access",
+   "blurb": "How well each area is served by metro or rapid transit.",
+   "needs": [
+    "metro"
+   ],
+   "uses": [
+    "city"
+   ],
+   "group": "lens",
+   "terms": [
+    "metro",
+    "subway",
+    "rapid transit",
+    "station",
+    "public transport",
+    "near metro",
+    "transit",
+    "rail access"
+   ],
+   "examples": [
+    "areas close to metro in bengaluru",
+    "metro access in delhi"
+   ],
+   "action": {
+    "type": "layer",
+    "layer": "metro"
+   }
+  },
+  {
+   "id": "overall",
+   "kind": "map",
+   "title": "Overall score",
+   "blurb": "Combined jobs, daily life and metro score.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "lens",
+   "terms": [
+    "overall",
+    "best areas",
+    "best place to live",
+    "composite",
+    "all round",
+    "overall ranking",
+    "top neighbourhoods",
+    "where should i live"
+   ],
+   "examples": [
+    "best overall areas in pune",
+    "where should i live in bengaluru"
+   ],
+   "action": {
+    "type": "layer",
+    "layer": "composite"
+   }
+  },
+  {
+   "id": "density",
+   "kind": "map",
+   "title": "Population density and built-up area",
+   "blurb": "People per km2, building coverage and height.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "lens",
+   "terms": [
+    "population",
+    "density",
+    "crowded",
+    "congested",
+    "built up",
+    "buildings",
+    "building height",
+    "floors",
+    "skyline",
+    "dense areas"
+   ],
+   "examples": [
+    "how dense is hyderabad",
+    "tallest buildings in bengaluru",
+    "built up area of pune"
+   ],
+   "action": {
+    "type": "layer",
+    "layer": "pop"
+   }
+  },
+  {
+   "id": "corridors",
+   "kind": "map",
+   "title": "Growth corridors",
+   "blurb": "Corridors where jobs, transport and activity line up.",
+   "needs": [
+    "corridors"
+   ],
+   "uses": [
+    "city"
+   ],
+   "group": "lens",
+   "terms": [
+    "corridor",
+    "corridors",
+    "growth corridor",
+    "expansion",
+    "future growth",
+    "emerging areas",
+    "where is the city growing",
+    "new development",
+    "will develop next",
+    "develop next",
+    "upcoming areas",
+    "future hotspots",
+    "next growth areas",
+    "parts that will grow",
+    "likely to boom",
+    "likely to grow",
+    "about to boom"
+   ],
+   "examples": [
+    "growth corridors in pune",
+    "where is bengaluru expanding"
+   ],
+   "action": {
+    "type": "corridors"
+   }
+  },
+  {
+   "id": "travel_time",
+   "kind": "map",
+   "title": "Travel-time map",
+   "blurb": "The city redrawn by travel time instead of distance.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "lens",
+   "terms": [
+    "travel time map",
+    "distorted map",
+    "time map",
+    "cartogram",
+    "stretched map",
+    "reshaped by time",
+    "travel time"
+   ],
+   "examples": [
+    "show the travel time map of delhi",
+    "redraw the city by travel time"
+   ],
+   "action": {
+    "type": "layer",
+    "layer": "inflation"
+   }
+  },
+  {
+   "id": "table_areas",
+   "kind": "table",
+   "title": "Table of rent by area",
+   "blurb": "Area, rent, model expectation, gap and change, sortable, with CSV download.",
+   "needs": [
+    "rent"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "tables",
+   "terms": [
+    "table",
+    "list of areas",
+    "spreadsheet",
+    "csv",
+    "download",
+    "export",
+    "rank areas",
+    "ranking",
+    "data table",
+    "compile",
+    "all areas with rent"
+   ],
+   "examples": [
+    "give me a table of rents by area in pune",
+    "download rent data for bengaluru",
+    "rank areas by rent"
+   ],
+   "action": {
+    "type": "table",
+    "table": "areas"
+   }
+  },
+  {
+   "id": "table_wards",
+   "kind": "table",
+   "title": "Table of rent by ward",
+   "blurb": "Ward, municipal body, areas counted, median rent and model gap.",
+   "needs": [
+    "rent",
+    "wards"
+   ],
+   "uses": [
+    "city",
+    "year",
+    "bhk"
+   ],
+   "group": "tables",
+   "terms": [
+    "ward table",
+    "table of wards",
+    "wards ranked",
+    "ward ranking",
+    "ward data",
+    "wards list",
+    "spreadsheet of wards",
+    "wards and rent",
+    "wards with rent",
+    "wards and their rent"
+   ],
+   "examples": [
+    "table of rent by ward in bengaluru",
+    "rank wards by rent in pune"
+   ],
+   "action": {
+    "type": "table",
+    "table": "wards"
+   }
+  },
+  {
+   "id": "table_compare",
+   "kind": "table",
+   "title": "Compare cities",
+   "blurb": "Nightlight growth, built-up growth, nearest airport traffic, rent data coverage and model accuracy side by side.",
+   "needs": [],
+   "uses": [],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "compare cities",
+    "which city",
+    "across cities",
+    "all cities",
+    "city comparison",
+    "versus",
+    "vs",
+    "growing fastest",
+    "economic activity",
+    "nightlights",
+    "built up growth",
+    "airport traffic",
+    "city context"
+   ],
+   "examples": [
+    "compare all cities",
+    "which city is growing fastest",
+    "nightlights growth across cities",
+    "pune vs bengaluru"
+   ],
+   "action": {
+    "type": "table",
+    "table": "compare"
+   }
+  },
+  {
+   "id": "table_model",
+   "kind": "table",
+   "title": "What drives rent here",
+   "blurb": "The fitted model's factors and weights for one city, marking which weights are stable.",
+   "needs": [
+    "model"
+   ],
+   "uses": [
+    "city"
+   ],
+   "group": "model",
+   "terms": [
+    "what drives rent",
+    "factors",
+    "weights",
+    "features",
+    "drivers",
+    "determinants",
+    "what affects rent",
+    "which factors matter",
+    "model weights",
+    "importance",
+    "what predicts rent",
+    "what explains rent"
+   ],
+   "examples": [
+    "what factors drive rent in bengaluru",
+    "feature weights for pune",
+    "what affects rent in hyderabad"
+   ],
+   "action": {
+    "type": "table",
+    "table": "model"
+   }
+  },
+  {
+   "id": "table_scorecard",
+   "kind": "table",
+   "title": "How accurate is the price model",
+   "blurb": "Honest cross-validated accuracy per city, features used and the weak spots.",
+   "needs": [],
+   "uses": [],
+   "group": "model",
+   "cross_city": true,
+   "terms": [
+    "accuracy",
+    "how accurate",
+    "r2",
+    "r squared",
+    "reliable",
+    "trust",
+    "validation",
+    "cross validation",
+    "model quality",
+    "how good is the model",
+    "error"
+   ],
+   "examples": [
+    "how accurate is the price model",
+    "can i trust the model",
+    "model validation by city"
+   ],
+   "action": {
+    "type": "table",
+    "table": "scorecard"
+   }
+  },
+  {
+   "id": "table_growth",
+   "kind": "table",
+   "title": "Do high-growth areas look overvalued today?",
+   "blurb": "The test of the efficient-market idea: model error against later rent growth, with the measurement-noise benchmarks.",
+   "needs": [
+    "model"
+   ],
+   "uses": [],
+   "group": "model",
+   "cross_city": true,
+   "terms": [
+    "growth theory",
+    "efficient market",
+    "priced in",
+    "market already values",
+    "does growth show up",
+    "error vs growth",
+    "test the theory",
+    "hypothesis",
+    "high growth areas premium",
+    "future growth priced"
+   ],
+   "examples": [
+    "test the growth theory",
+    "is future growth already priced in",
+    "do fast growing areas look expensive"
+   ],
+   "action": {
+    "type": "table",
+    "table": "growth"
+   }
+  },
+  {
+   "id": "table_sources",
+   "kind": "table",
+   "title": "Data sources and licences",
+   "blurb": "Every source behind this city's rent, wards, slums and context numbers, with licence tier.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "sources",
+    "where does the data come from",
+    "licence",
+    "license",
+    "attribution",
+    "provenance",
+    "terms of use",
+    "data origin",
+    "citations",
+    "can i use this commercially"
+   ],
+   "examples": [
+    "where does the data come from",
+    "what licences apply to the rent data",
+    "data sources for pune"
+   ],
+   "action": {
+    "type": "table",
+    "table": "sources"
+   }
+  },
+  {
+   "id": "table_coverage",
+   "kind": "table",
+   "title": "What data exists for each city",
+   "blurb": "Which cities have rent years, listings, wards, slums, metro and model.",
+   "needs": [],
+   "uses": [],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "what data do you have",
+    "coverage",
+    "which cities",
+    "data availability",
+    "missing data",
+    "gaps",
+    "what years",
+    "limitations",
+    "what is covered"
+   ],
+   "examples": [
+    "what data do you have",
+    "which cities have rent data",
+    "where are the gaps"
+   ],
+   "action": {
+    "type": "table",
+    "table": "coverage"
+   }
+  },
+  {
+   "id": "table_finance",
+   "kind": "table",
+   "title": "Municipal income and expenditure",
+   "blurb": "What the city's municipal bodies earn and spend (FY 2021-22 and 2022-23), from CityFinance.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "municipal finance",
+    "municipal budget",
+    "corporation budget",
+    "civic body income",
+    "municipal income",
+    "how rich is the corporation",
+    "city revenue",
+    "civic spending",
+    "urban local body",
+    "ulb finances"
+   ],
+   "examples": [
+    "municipal finance for pune",
+    "how much does the corporation spend",
+    "civic body income and expenditure"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "finance"
+   }
+  },
+  {
+   "id": "table_pmay",
+   "kind": "table",
+   "title": "Housing under PMAY-U",
+   "blurb": "Affordable houses sanctioned, grounded and completed under PMAY-U in the urban areas of each city.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "pmay",
+    "pradhan mantri awas",
+    "affordable housing scheme",
+    "housing scheme",
+    "houses sanctioned",
+    "government housing",
+    "awas yojana",
+    "subsidised housing",
+    "low income housing"
+   ],
+   "examples": [
+    "pmay houses near hyderabad",
+    "government housing scheme numbers",
+    "how many affordable houses were built"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "pmay"
+   }
+  },
+  {
+   "id": "table_flood_events",
+   "kind": "table",
+   "title": "Reported flood events, 2014-2016",
+   "blurb": "IMD-reported flood events that touched the city's districts, with dates and causes.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "flood history",
+    "flood events",
+    "past floods",
+    "flood risk",
+    "flood prone",
+    "flood record",
+    "waterlogging history",
+    "has it flooded",
+    "flood table",
+    "flood events table"
+   ],
+   "examples": [
+    "flood history of pune",
+    "past flood events in bengaluru",
+    "table of floods"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "flood_events"
+   }
+  },
+  {
+   "id": "table_speeds",
+   "kind": "table",
+   "title": "Internet speeds by district",
+   "blurb": "Median download, upload and latency for fixed and mobile internet, Q3 2026 (local builds only, non-commercial data).",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "internet speed table",
+    "broadband speed",
+    "download speed",
+    "mobile data speed",
+    "connectivity table",
+    "wifi speed",
+    "latency",
+    "how fast is the internet",
+    "network speed by city"
+   ],
+   "examples": [
+    "internet speed table for pune",
+    "how fast is broadband in delhi",
+    "mobile data speed by city"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "speeds"
+   }
+  },
+  {
+   "id": "table_ac_nightlights",
+   "kind": "table",
+   "title": "Night-light brightness by assembly constituency",
+   "blurb": "Satellite night-light brightness, 2012-14 versus 2022-24, for the assembly constituencies inside the city (local builds only, non-commercial data).",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": true,
+   "terms": [
+    "nightlights",
+    "night lights",
+    "night light brightness",
+    "economic activity from space",
+    "constituency nightlights",
+    "luminosity",
+    "satellite lights",
+    "assembly constituency",
+    "vidhan sabha"
+   ],
+   "examples": [
+    "nightlights by constituency in pune",
+    "which parts are getting brighter at night",
+    "satellite night lights table"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "ac_nightlights"
+   }
+  },
+  {
+   "id": "table_slum_wards",
+   "kind": "table",
+   "title": "Pune slums by ward office",
+   "blurb": "Slum population, share of population, number of slums and slum area for each Pune Municipal Corporation ward office.",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": false,
+   "terms": [
+    "slum population",
+    "slum share",
+    "slums by ward",
+    "ward wise slums",
+    "pune slums",
+    "slum population by ward",
+    "how many slums",
+    "slum households",
+    "slum ward office"
+   ],
+   "examples": [
+    "slum population by ward in pune",
+    "which pune ward has the most slums",
+    "pune slum share by ward"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "slum_wards"
+   }
+  },
+  {
+   "id": "table_slum_prabhags",
+   "kind": "table",
+   "title": "Pune slum households by prabhag",
+   "blurb": "Slum households and slum area for each of Pune's 76 prabhags (older numbering).",
+   "needs": [],
+   "uses": [
+    "city"
+   ],
+   "group": "tables",
+   "cross_city": false,
+   "terms": [
+    "slum households by prabhag",
+    "prabhag slums",
+    "prabhag wise slum"
+   ],
+   "examples": [
+    "slum households by prabhag in pune"
+   ],
+   "action": {
+    "type": "table",
+    "table": "extra",
+    "what": "slum_prabhags"
+   }
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "cities": {
+  "bengaluru": {
+   "rent": "2026-12-21",
+   "listings": "2026-12-11",
+   "corridors": "2026-12-05",
+   "points": "2026-12-19",
+   "slums": "2026-12-18",
+   "wards": "2026-12-18",
+   "metro": "2026-12-02",
+   "corridors_curated": 10,
+   "corridors_osm": 0,
+   "slums_licence": "CC0-1.0"
+  },
+  "delhi_ncr": {
+   "rent": "2026-12-21",
+   "listings": "2026-12-11",
+   "corridors": "2026-12-19",
+   "points": "2026-12-19",
+   "slums": "2026-12-18",
+   "wards": "2026-12-18",
+   "metro": "2026-12-04",
+   "corridors_curated": 10,
+   "corridors_osm": 0,
+   "slums_licence": "CC0-1.0"
+  },
+  "hyderabad": {
+   "rent": "2026-12-21",
+   "listings": "2026-12-19",
+   "corridors": "2026-12-05",
+   "points": "2026-12-19",
+   "slums": "2026-12-18",
+   "wards": "2026-12-18",
+   "metro": "2026-12-03",
+   "corridors_curated": 9,
+   "corridors_osm": 0,
+   "slums_licence": "CC0-1.0"
+  },
+  "jhansi": {
+   "corridors": "2026-12-19",
+   "points": "2026-12-19",
+   "wards": "2026-12-18",
+   "metro": "2026-12-04",
+   "corridors_curated": 0,
+   "corridors_osm": 4
+  },
+  "prayagraj": {
+   "corridors": "2026-12-20",
+   "points": "2026-12-19",
+   "wards": "2026-12-18",
+   "metro": "2026-12-04",
+   "corridors_curated": 3,
+   "corridors_osm": 6
+  },
+  "pune": {
+   "rent": "2026-12-21",
+   "listings": "2026-12-11",
+   "corridors": "2026-12-05",
+   "points": "2026-12-19",
+   "slums": "2026-12-19",
+   "wards": "2026-12-18",
+   "metro": "2026-11-30",
+   "slum_counts": "2026-12-20",
+   "corridors_curated": 8,
+   "corridors_osm": 0,
+   "slums_licence": "ODbL-1.0"
+  }
+ }
+}
