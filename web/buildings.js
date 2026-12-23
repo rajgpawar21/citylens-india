@@ -63,15 +63,31 @@ function bdEnsureMap() {
   const light = document.documentElement.dataset.theme === "light";
   BD.map = new maplibregl.Map({
     container: "bmap", center: BD.meta.lonlat0, zoom: 10, pitch: 0, attributionControl: false, dragRotate: true, maxPitch: 75,
-    style: { version: 8, sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19 } },
-      layers: [{ id: "bg", type: "background", paint: { "background-color": light ? "#e9edf5" : "#0b1020" } },
-        { id: "osm", type: "raster", source: "osm", paint: light ? { "raster-saturation": -0.3 } : { "raster-brightness-max": 0.42, "raster-saturation": -0.7, "raster-contrast": 0.15 } }] },
+    style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": light ? "#f4f1ea" : "#0a0f1c" } }] },
   });
   BD.map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   BD.map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }), "bottom-left");
-  BD.map.on("load", () => { BD.ready = true; bdLayers(); bdFit(); });
+  BD.map.on("load", () => { BD.ready = true; bdBase(); bdLayers(); bdFit(); });
   BD.map.on("click", (e) => { const f = BD.map.queryRenderedFeatures(e.point, { layers: ["bd-fill", "bd-ext"] })[0]; if (f) { BD.sel = f.properties.i; bdSelLayer(); bdRender(); } });
   BD.map.on("mousemove", (e) => { BD.map.getCanvas().style.cursor = BD.map.queryRenderedFeatures(e.point, { layers: ["bd-fill", "bd-ext"] }).length ? "pointer" : ""; });
+}
+/* Base map drawn from the same vector.json as the main explorer (roads, rail, water, parks, place names): no tile server, works offline, matches the theme. */
+function bdBase() {
+  const M = BD.map, v = BD.ctx && BD.ctx.vec; if (!M || !BD.ready || !v) return;
+  const th = THEMES[document.documentElement.dataset.theme] || THEMES.dark, fc = (f) => ({ type: "FeatureCollection", features: f });
+  const lines = (arr) => fc((arr || []).filter((l) => l.length >= 4).map((l) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: l.reduce((a, _, i) => (i % 2 ? a : (a.push(bdLL(+l[i], +l[i + 1])), a)), []) } })));
+  const polys = (arr) => fc((arr || []).filter((l) => l.length >= 6).map((l) => { const r = l.reduce((a, _, i) => (i % 2 ? a : (a.push(bdLL(+l[i], +l[i + 1])), a)), []); r.push(r[0]); return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [r] } }; }));
+  M.setPaintProperty("bg", "background-color", th.bg);
+  const set = (id, data, layer) => { if (M.getSource(id)) { M.getSource(id).setData(data); } else { M.addSource(id, { type: "geojson", data }); M.addLayer(layer); } };
+  set("b-green", polys(v.green), { id: "b-green", type: "fill", source: "b-green", paint: { "fill-color": th.green, "fill-opacity": 0.9 } });
+  set("b-water", polys(v.water), { id: "b-water", type: "fill", source: "b-water", paint: { "fill-color": th.water } });
+  set("b-ww", lines(v.waterways), { id: "b-ww", type: "line", source: "b-ww", paint: { "line-color": th.waterway, "line-width": 1.2 } });
+  const r = v.roads || {};
+  [["minor", th.minor, 0.5, 12], ["tertiary", th.tertiary, 0.8, 11], ["secondary", th.secondary, 1.1, 9], ["major", th.major, 1.6, 0]].forEach(([k, c, w, z]) => set("b-" + k, lines(r[k]), { id: "b-" + k, type: "line", source: "b-" + k, minzoom: z, paint: { "line-color": c, "line-width": w, "line-opacity": 0.85 } }));
+  set("b-rail", lines(v.rail && v.rail.rail), { id: "b-rail", type: "line", source: "b-rail", paint: { "line-color": th.rail, "line-width": 1.1, "line-dasharray": [3, 2] } });
+  (BD.marks || []).forEach((m) => m.remove()); BD.marks = [];
+  (v.places || []).filter((q) => q.r <= 1).forEach((q) => { const el = document.createElement("div"); el.className = "bd-place"; el.textContent = q.n; el.style.color = th.text; el.style.textShadow = `0 0 3px ${th.halo},0 0 3px ${th.halo},0 0 6px ${th.halo}`; BD.marks.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(bdLL(+q.x, +q.y)).addTo(M)); });
+  ["b-green", "b-water", "b-ww", "b-minor", "b-tertiary", "b-secondary", "b-major", "b-rail"].forEach((id) => { if (M.getLayer("bd-fill")) M.moveLayer(id, "bd-fill"); });
 }
 function bdLayers() {
   const M = BD.map; if (!M || !BD.ready || !BD.gj) return;
@@ -107,7 +123,7 @@ function bdApply() { bdProps(); bdLayers(); bdRender(); }
 function bdSetMode(m) { BD.mode = m; bdLayers(); if (BD.map) BD.map.easeTo({ pitch: m === "3d" ? 58 : 0, bearing: m === "3d" ? -18 : 0, duration: 700 }); bdRender(); }
 function bdShow(on) {
   document.body.classList.toggle("bd-on", on);
-  if (on && BD.data && BD.meta) { bdEnsureMap(); if (BD.map) { BD.map.resize(); if (BD.ready) { bdProps(); bdLayers(); bdFit(); } } }
+  if (on && BD.data && BD.meta) { bdEnsureMap(); if (BD.map) { BD.map.resize(); if (BD.ready) { bdBase(); bdProps(); bdLayers(); bdFit(); } } }
 }
 
 function bdLegend() {
