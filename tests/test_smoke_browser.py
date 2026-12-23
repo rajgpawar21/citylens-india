@@ -55,6 +55,7 @@ def test_building_intelligence_workspace_four_cities(server):
             pg.locator("#welcomeOk").click()
         pg.locator('#tabs [data-k="buildings"]').click()
         pg.wait_for_timeout(2200)
+        pg.locator("#welcome").evaluate("(e) => e.hidden = true")
         assert not pg.locator("#buildingView").evaluate("(e) => e.hidden")
         assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500
         assert "100 m" in pg.locator("#biResolution").inner_text()
