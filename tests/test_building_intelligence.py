@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from traveltime.building_intelligence import aggregate_arrays, choose_supported_resolution, summary
+from traveltime.building_intelligence import aggregate_arrays, choose_supported_resolution, summary, write_export
 
 
 def test_area_weighted_height_and_metrics():
@@ -29,3 +29,13 @@ def test_summary_provenance_and_histogram():
     assert s["provenance"]["height"]=="GHSL GHS-BUILT-H"
     assert s["height_distribution_m"]["24+"]==1
     assert len(s["grid"]["height_m"])==1
+
+
+def test_export_is_strict_json_and_preserves_missing_cells(tmp_path):
+    from pathlib import Path
+    import json
+    g=aggregate_arrays([50,150],[50,50],[2500,1000],[9,np.nan],(0,0,200,100),100)
+    path=tmp_path/"building.json"
+    write_export(path,"Pune",g,{"height":"GHSL"})
+    obj=json.loads(path.read_text())
+    assert obj["grid"]["height_m"][0][1] is None
