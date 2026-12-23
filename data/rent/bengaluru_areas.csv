@@ -12,7 +12,6 @@ Akshayanagar,77.68313,13.09854,2
 Alfa Gardens,77.72053,13.00653,2
 Ambalipura,77.66716,12.91733,2
 Ambedkar Nagar,77.69519,12.97089,10
-Amrutahalli,77.60076,13.06623,2
 Anandapura,77.69236,13.02393,2
 Anepalya,77.61092,12.95102,8
 Annasandrapalya,77.67299,12.96366,1
@@ -20,9 +19,9 @@ Annasandrapalya Extension,77.67299,12.96366,1
 Arehalli,77.82895,12.93647,4
 Arekere,77.59605,12.88721,1
 Ashok Nagar,77.60923,12.96944,3
+Ashwath Nagar,77.63219,13.02544,18
 Attibele,77.79472,13.16944,4
 Avalahalli,77.54020,12.94375,11
-Azad Nagar,77.55128,12.95720,6
 B Narayanapura,77.68486,12.99806,8
 Baiyyappanahalli,77.65332,12.99634,1
 Balaji Nagar,77.62364,12.99896,7
@@ -38,9 +37,11 @@ Basavanapura,77.38312,12.85016,1
 Basaveshwara Nagar,77.53913,12.99376,2
 Begur,77.62579,12.87393,1
 Belathur,77.75712,13.00401,1
+Bendre Nagar,77.56392,12.91021,3
 Bennigana Halli,77.66260,12.99492,4
 Benson Town,77.60368,12.99734,2
 Bhattarahalli,77.71428,13.02580,3
+Bhuvaneshwari Nagar,77.54938,12.92325,3
 Bilekahalli,77.60857,12.89797,3
 Bismillahnagar,77.60338,12.92634,1
 Bommanahalli,77.62390,12.90895,4
@@ -52,6 +53,7 @@ Btm Layout,77.61028,12.91400,6
 Btm Layout 1St Stage,77.61129,12.91900,3
 Btm Layout 2Nd Stage,77.60795,12.91401,3
 Budigere Cross,77.75046,13.04650,4
+Byadarahalli,77.48180,12.98315,4
 Byatarayanapura,77.59197,13.06665,3
 Byrasandra,77.66578,12.98222,3
 C V Raman Nagar,77.66498,12.98565,6
@@ -73,6 +75,7 @@ Cox Town,77.62393,12.99548,4
 Cv Raman Nagar,77.66498,12.98565,2
 Dasarahalli,77.61153,13.05625,7
 Devasandra,77.70568,13.00393,5
+Doddabidarakallu,77.49400,13.03522,2
 Doddakannalli,77.69488,12.90824,1
 Doddanekkundi,77.70277,12.96745,1
 Doddanekundi,77.69648,12.97132,1
@@ -98,6 +101,7 @@ Gayatri Layout,77.55901,13.00004,4
 Giri Nagar,77.54450,12.94014,1
 Girinagar,77.54450,12.94014,1
 Gm Palya,77.66541,12.97478,4
+Goravigere,77.76994,13.04202,1
 Gottigere,77.58772,12.85653,3
 Gowdanapalya,77.55559,12.91159,3
 Gunjur,77.73610,12.92098,1
@@ -116,11 +120,13 @@ Hosahalli,77.54278,12.96907,6
 Hosakerehalli,77.54234,12.93459,3
 Hosapalya,77.48291,12.84197,2
 Hoskote,77.79214,13.07301,1
+Hosur,77.82295,12.71834,1
 Hsr Layout,77.64033,12.91431,9
 Hulimavu,77.60280,12.87735,3
 Immadihalli,77.76205,12.96640,3
 Indira Nagar,77.64047,12.97329,6
 Indiranagar,77.64047,12.97329,4
+Isro Layout,77.55738,12.89743,8
 Iti Layout,77.60467,12.96657,16
 Itpl,77.73692,12.98772,3
 Ittamadu,77.54446,12.92500,4
@@ -218,6 +224,7 @@ Nagavara,77.62360,13.03746,2
 Nagondanahalli,77.77034,12.97516,1
 Nandini Layout,77.53483,13.01197,6
 Narayanapura,77.60146,13.16279,2
+Nayanda Halli,77.52201,12.94451,6
 Neelasandra,77.61409,12.95218,1
 Nelamangala,77.39636,13.09530,2
 New Thippasandra,77.65369,12.97370,2
