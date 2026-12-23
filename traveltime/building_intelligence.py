@@ -74,6 +74,7 @@ def summary(city, grid, provenance, epoch=None):
       "height_distribution_m":{k:int(np.sum((h>=lo)&(h<hi))) for k,(lo,hi) in bands.items()},
       "grid":{k:json_grid(k) for k in ("coverage","height_m","floors_est","fsi_est","volume_m3")}}
     result["grid"].update({"nx":grid["nx"],"ny":grid["ny"],"bounds_m":grid.get("bounds_m")})
+    result["resolution_attempts"] = {str(k): float(v) for k, v in grid.get("resolution_attempts", {}).items()}
     return result
 
 
