@@ -1,4 +1,4 @@
-"use strict";\n// Buildings map: geographic cell polygons, metric choropleth and mean-height extrusion.
+"use strict";\n// Buildings map: geographic cell polygons, metric choropleth and mean-height extrusion.\n// Published only to the isolated branch preview.
 const BuildingView=(()=>{
  const $=id=>document.getElementById(id);
  const names={pune:"Pune",delhi_ncr:"Delhi NCR",hyderabad:"Hyderabad",bengaluru:"Bengaluru"};
