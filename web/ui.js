@@ -77,6 +77,7 @@ $("licLink").onclick = (e) => { e.preventDefault(); $("helpDlg").hidden = false;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2200); }
 $("shareBtn").onclick = async () => {
   syncURL();
+  if (document.body.classList.contains("building-mode")) { const u = new URL(location.href); u.searchParams.set("tab", "buildings"); u.searchParams.set("city", $("biCity").value); history.replaceState(null, "", u); }
   try { await navigator.clipboard.writeText(location.href); toast("Link copied: it opens this exact view"); } catch (e) { toast("Copy the address bar to share this view"); }
 };
 function welcome() {
