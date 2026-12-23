@@ -49,15 +49,19 @@ def summary(city, grid, provenance, epoch=None):
           "median":float(np.median(v)) if v.size else None,"p90":float(np.quantile(v,.9)) if v.size else None,
           "max":float(v.max()) if v.size else None}
     h=np.asarray(grid["height_m"],float); bands={"0-3":(0,3),"3-6":(3,6),"6-12":(6,12),"12-24":(12,24),"24+":(24,np.inf)}
+    def json_grid(key):
+        a=np.asarray(grid[key],float).astype(object)
+        a[~np.isfinite(np.asarray(grid[key],float))]=None
+        return a.tolist()
     result={"schema_version":1,"city":city,"epoch":epoch,"resolution_m":int(grid["resolution_m"]),
       "valid_cell_share":float(grid["valid_cell_share"]),"provenance":provenance,
       "metrics":{k:stats(k) for k in ("coverage","height_m","floors_est","fsi_est","volume_m3")},
       "height_distribution_m":{k:int(np.sum((h>=lo)&(h<hi))) for k,(lo,hi) in bands.items()},
-      "grid":{k:np.asarray(grid[k]).tolist() for k in ("coverage","height_m","floors_est","fsi_est","volume_m3")}}
+      "grid":{k:json_grid(k) for k in ("coverage","height_m","floors_est","fsi_est","volume_m3")}}
     result["grid"].update({"nx":grid["nx"],"ny":grid["ny"]})
     return result
 
 
 def write_export(path, city, grid, provenance, epoch=None):
     result=summary(city,grid,provenance,epoch); Path(path).parent.mkdir(parents=True,exist_ok=True)
-    Path(path).write_text(json.dumps(result,separators=(",",":"))); return result
+    Path(path).write_text(json.dumps(result,separators=(",",":"),allow_nan=False)); return result
