@@ -1,5 +1,5 @@
 name: Preview rent timeline
-# Publishes web/ of the branch to /preview/<name>/ (rent-timeline or geodata-wards-slums) on GitHub Pages. Does not touch /explorer/.
+# Publishes web/ of the branch to /preview/<name>/ on GitHub Pages. Buildings uses this isolated preview path and does not touch /explorer/.
 on:
   push:
     branches: [feature/rent-timeline, feature/geodata-wards-slums, feat/building-density-3d]
