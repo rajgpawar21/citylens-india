@@ -7,7 +7,7 @@ const LT = { tab: false, on: false, data: null, rest: null, geo: "district", ser
 const BY = { tab: false, on: false, data: null };   // Buy tab state (web/buy.js)
 const TABS = [
   ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"], ["lifestyle", "Daily life", "#e07bd0"],
-  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"],
+  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"],
 ];
 const COPY = {
   composite: ["Overall", "Where jobs, daily life and metro are all close: the best all-round places to live and work."],
@@ -42,6 +42,10 @@ function buildTabs() {
 }
 function selectTab(k) {
   closePops();
+  const bi = k === "buildings";
+  document.body.classList.toggle("building-mode", bi);
+  if (typeof BuildingView !== "undefined") BuildingView.setActive(bi);
+  if (bi) { BY.tab = BY.on = false; P.chg = false; CR.on = false; RT.tab = RT.on = false; LT.tab = LT.on = false; updateUI(); requestDraw(); return; }
   BY.tab = BY.on = (k === "buy");
   if (k === "buy") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
   else if (k === "lights") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = true; LT.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
