@@ -62,5 +62,12 @@ def test_building_intelligence_workspace_four_cities(server):
         for city in ["delhi_ncr", "hyderabad", "bengaluru"]:
             pg.locator("#biCity").select_option(city); pg.wait_for_timeout(1500)
             assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500, city
-        b.close()
+        shots = ROOT / "artifacts" / "building-preview"
+        shots.mkdir(parents=True, exist_ok=True)
+        pg.screenshot(path=str(shots / f"{city}-2d.png"), full_page=True)
+        if city == "pune":
+            pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(500)
+            pg.screenshot(path=str(shots / "pune-3d.png"), full_page=True)
+        assert not pg.locator("#buildingView").evaluate("(e) => e.hidden"), city
+    b.close()
     assert not errs, errs
