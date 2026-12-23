@@ -407,3 +407,5 @@ body.building-mode #buildingView{display:block}
 .bi-point.work{background:#5fa0ff!important}.bi-point.amenity{background:#d77bd0!important}.bi-point.metro{width:8px;height:8px;background:#2ec4b6!important}
 @media(max-width:850px){.bi-layout{grid-template-columns:1fr}.bi-map{min-height:420px}.bi-side{display:grid;grid-template-columns:1fr 1fr}.bi-top>div{width:100%}}
 @media(max-width:560px){#buildingView{padding:9px}.bi-side{grid-template-columns:1fr}.bi-top{gap:8px}.bi-top label{flex:1;min-width:135px;display:grid}.bi-top select{width:100%}.bi-map{min-height:360px}.bi-map-canvas{min-height:290px}.bi-map-head{gap:8px;flex-direction:column}}
+
+body.building-mode .citysel{display:none}
