@@ -86,9 +86,11 @@ function bdBase() {
   [["minor", th.minor, 0.5, 12], ["tertiary", th.tertiary, 0.8, 11], ["secondary", th.secondary, 1.1, 9], ["major", th.major, 1.6, 0]].forEach(([k, c, w, z]) => set("b-" + k, lines(r[k]), { id: "b-" + k, type: "line", source: "b-" + k, minzoom: z, paint: { "line-color": c, "line-width": w, "line-opacity": 0.85 } }));
   set("b-rail", lines(v.rail && v.rail.rail), { id: "b-rail", type: "line", source: "b-rail", paint: { "line-color": th.rail, "line-width": 1.1, "line-dasharray": [3, 2] } });
   (BD.marks || []).forEach((m) => m.remove()); BD.marks = [];
-  (v.places || []).filter((q) => q.r <= 1).forEach((q) => { const el = document.createElement("div"); el.className = "bd-place"; el.textContent = q.n; el.style.color = th.text; el.style.textShadow = `0 0 3px ${th.halo},0 0 3px ${th.halo},0 0 6px ${th.halo}`; BD.marks.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(bdLL(+q.x, +q.y)).addTo(M)); });
+  (v.places || []).filter((q) => q.r <= 2).forEach((q) => { const el = document.createElement("div"); el.className = "bd-place"; el.dataset.r = q.r; el.textContent = q.n; el.style.color = th.text; el.style.textShadow = `0 0 3px ${th.halo},0 0 3px ${th.halo},0 0 6px ${th.halo}`; BD.marks.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(bdLL(+q.x, +q.y)).addTo(M)); });
+  bdMarks(); if (!BD.zoomBound) { BD.zoomBound = true; M.on("zoom", bdMarks); }
   ["b-green", "b-water", "b-ww", "b-minor", "b-tertiary", "b-secondary", "b-major", "b-rail"].forEach((id) => { if (M.getLayer("bd-fill")) M.moveLayer(id, "bd-fill"); });
 }
+function bdMarks() { const z = BD.map.getZoom(); (BD.marks || []).forEach((m) => { const e = m.getElement(), r = +e.dataset.r; e.style.display = r === 0 || (r === 1 && z >= 11.2) || z >= 12.6 ? "" : "none"; }); }
 function bdLayers() {
   const M = BD.map; if (!M || !BD.ready || !BD.gj) return;
   const col = bdColourExpr(), d3 = BD.mode === "3d";
