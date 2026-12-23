@@ -52,3 +52,9 @@ The Python aggregation module includes tests for area-weighted height, coverage,
 ## Producing finer exports
 
 After preparing the city rasters listed in `config/cities.yaml` under `density.rasters`, install the optional geospatial dependencies with `pip install -r requirements-building.txt`, then run `python scripts/export_building_intelligence.py`. The script aligns the height raster to the built-surface raster, projects pixel centres to the city's local metric coordinate system, evaluates 100/250/500/1,000 m grids and writes `web/data/<city>/building_intelligence.json`. The viewer prefers this export when present; otherwise it uses the already-published `density.json` + `cells.json` package. The script skips cities whose source rasters are not available and never invents building heights from sparse OSM tags.
+
+
+## Interactive rebuild (December 2026)
+The previous perspective-grid mock-up has been replaced by a MapLibre geographic map. The light OSM basemap provides geographic context and standard pan/zoom/rotation controls. 2D choropleth and 3D fill-extrusion modes share the same georeferenced analysis-cell polygons and click-to-inspect details. The 3D mode extrudes cell averages in metres; it does not imply individual building geometry. Metric colour breaks are derived from the distribution of the selected metric in the loaded city package.
+
+The preview remains isolated at `/preview/building-density-3d/`; no Buildings application code is merged to `main`. External MapLibre GL JS/CSS is loaded from unpkg, and the OSM raster basemap requires an internet connection.
