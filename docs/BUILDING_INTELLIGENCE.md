@@ -36,3 +36,14 @@ The committed web exports were checked for all four requested geographies:
 The source rasters are 100 m, but the currently published browser analysis grid is approximately 1 km. The explorer reports both facts; it must not present 100 m source pixels as 100 m map precision. The new aggregation module defines a 100 / 250 / 500 / 1,000 m finest-supported fallback policy and has unit tests, but the currently published four-city view continues to use the verified CityLens analysis grid until a separate high-resolution geospatial export and alignment are generated. This avoids misplacing SEZ / office / metro overlays by pretending that the existing warped 1 km CityLens grid is a 100 m geographic grid.
 
 The Buildings tab reuses existing city-specific points data for SEZs, offices / workland / hubs and metro / rail context, and includes 2D, grid and extruded-cell 3D modes, a distribution chart, metric KPIs and click-to-inspect cell details. Historical built-up surface is available for 2010, 2015 and 2020. Historical height, FSI and volume are not represented as a time series unless source epochs are available; planned metro context is not treated as historical built-form data.
+
+
+## Current publication status
+
+The four existing CityLens web packages contain `density.json`, `cells.json`, `points.json` and `vector.json`. The Buildings tab currently builds its grid from those published density arrays, so the displayed analysis grid is approximately 1 km (the exact cell dimensions are read from `cells.json`). The underlying GHSL source rasters are typically 100 m, but this does **not** make the current web output 100 m. The adaptive aggregation helper supports 100/250/500/1,000 m candidates and selects the finest candidate meeting the configured 15% valid-cell-share threshold; if no candidate meets it, it falls back to 1,000 m. Finer-resolution exports are not yet published for these cities, so the current live view correctly falls back to the existing CityLens grid.
+
+The browser reads existing CityLens point/vector packages to overlay SEZs, IT parks/workland, offices, industrial areas, metro stations/lines and daily-life POIs. The overlays are contextual; they do not alter the underlying height or footprint measurements. Population is shown only as a contextual point overlay when enabled.
+
+## Validation status
+
+The Python aggregation module includes tests for area-weighted height, coverage, volume, FSI/floors, resolution fallback, invalid input shapes and provenance/histogram output. The static viewer fallback is exercised against the published city JSON structure at runtime. A GitHub Actions run was not returned for the connector-created commits, so automated CI/browser verification remains to be completed before merging or publishing this branch.
