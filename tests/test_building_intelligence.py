@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from traveltime.building_intelligence import aggregate_arrays, choose_supported_resolution, summary, write_export
+from traveltime.building_intelligence import aggregate_adaptive, aggregate_arrays, choose_supported_resolution, summary, write_export
 
 
 def test_area_weighted_height_and_metrics():
@@ -39,3 +39,16 @@ def test_export_is_strict_json_and_preserves_missing_cells(tmp_path):
     write_export(path,"Pune",g,{"height":"GHSL"})
     obj=json.loads(path.read_text())
     assert obj["grid"]["height_m"][0][1] is None
+
+
+def test_adaptive_aggregation_uses_finest_supported_grid():
+    g = aggregate_adaptive([50], [50], [2500], [12], (0, 0, 1000, 1000), minimum_valid_share=0.15)
+    assert g["resolution_m"] == 500
+    assert g["resolution_attempts"][100] == pytest.approx(0.01)
+    assert g["resolution_attempts"][250] == pytest.approx(1 / 16)
+    assert g["valid_cell_share"] == pytest.approx(0.25)
+
+
+def test_adaptive_aggregation_falls_back_to_one_km():
+    g = aggregate_adaptive([50], [50], [2500], [12], (0, 0, 1000, 1000), minimum_valid_share=1.1)
+    assert g["resolution_m"] == 1000
