@@ -34,3 +34,10 @@ Status key: [ ] open, [~] in progress, [x] done. Update this file after every st
 
 ## Open items on Raj's side
 remote set-url; private-repo flags before going public; check 21 Dec digest; Codespaces cleared (done by user 2026-12-23).
+
+
+## 2026-12-23 buy-scraper status
+- Housing price-trends parser works for both layouts (old 2018-19 captures carry quarterly history 2013-2018 per locality; newer give point psf/YoY/range/count). 99acres sale dropped (empty JS), Housing project pages (housing_sale) parse poorly -> not used.
+- Exhaustive housing_trends runs dispatched for 4 cities (2018-2026, limit 350/yr, per_cap 1). NEXT: collect from branch scraped-data listings/, write buy intake (series -> quarterly rows, source R34), geocode, export_buy, Buy tab, docs/BUY.md.
+- NoBroker rent exhaustive runs finished: intake pending (scripts/rent_intake.py --branch).
+- Tell user: GeoLibre verdict + phone steps for Earth Engine export.
