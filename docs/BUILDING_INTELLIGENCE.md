@@ -62,3 +62,15 @@ After preparing the city rasters listed in `config/cities.yaml` under `density.r
 - **Validation (tests/test_buildings_data.py):** built-up total within 5% of the independent 1 km density package (observed: Pune 147 vs 146 km2, Bengaluru 244 vs 242, Hyderabad 231 vs 233, Delhi NCR 621 vs 626), per-km correlation of coverage 0.96-0.99 and of height 0.975-0.997. The pixel-count normalisation has its own unit test. A browser test opens the tab for all four cities, toggles 3D and every metric, and returns to the main map.
 - **Limits:** satellite models, weakest for small and informal buildings; no historical height; not building outlines. A true building-by-building 3D view would need complete footprints with heights (Google Open Buildings 2.5D is the candidate; it reads about 0.6x GHSL in Bengaluru and Pune).
 - Prayagraj and Jhansi have no rasters, so the tab is disabled there.
+
+## Do these features improve the rent model? (2026-12-23, `scripts/building_lights_model_test.py`)
+Honest grouped-by-area CV R² of each city's own best model, with and without fine-grid building features (FSI, built share, new built-up since 2010, volume) and pixel-level night lights (2023 level, 2014-23 change), averaged over 1 km around each area:
+
+| City | Base | + buildings | + lights | + both |
+|---|---|---|---|---|
+| Pune | 0.342 | 0.330 | 0.325 | 0.328 |
+| Bengaluru | 0.307 | 0.311 | 0.315 | 0.318 |
+| Hyderabad | 0.510 | 0.512 | 0.508 | 0.506 |
+| Delhi NCR | 0.332 | 0.336 | 0.300 | 0.296 |
+
+No gain beyond noise (about plus or minus 0.02); the model already carries 1 km height, floors, density and built share. Not adopted. For ranking which areas' rents grew most, only lights are interesting in Hyderabad (Spearman 0.36 level, 0.44 change, p 0.006 and 0.001) and Pune (level 0.36, p 0.003); Delhi NCR points the other way (change -0.35) and Bengaluru shows nothing, so with 24 tests and contradictory signs this is not a reliable signal. The lights change window (2014-23) also overlaps the rent window, so it is not a forecast.

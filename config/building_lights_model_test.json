@@ -1,0 +1,190 @@
+[
+ {
+  "city": "pune",
+  "n_obs": 404,
+  "n_areas": 129,
+  "base_features": "enet:all",
+  "cv_r2_base": 0.342,
+  "cv_r2_plus buildings (fsi, cover, new, volume)": 0.33,
+  "cv_r2_plus buildings: fsi only": 0.335,
+  "cv_r2_plus lights (level, change)": 0.325,
+  "cv_r2_plus buildings + lights": 0.328,
+  "cv_r2_new_features_only": 0.277,
+  "growth_n_areas": 64,
+  "growth_spearman": {
+   "build_fsi": [
+    0.21,
+    0.099
+   ],
+   "build_cov": [
+    0.11,
+    0.379
+   ],
+   "build_new": [
+    0.09,
+    0.456
+   ],
+   "build_vol": [
+    0.17,
+    0.184
+   ],
+   "lights_lvl": [
+    0.36,
+    0.003
+   ],
+   "lights_chg": [
+    0.22,
+    0.087
+   ]
+  },
+  "level_spearman": {
+   "build_fsi": 0.39,
+   "build_cov": 0.26,
+   "build_new": -0.21,
+   "build_vol": 0.35,
+   "lights_lvl": 0.42,
+   "lights_chg": -0.23
+  }
+ },
+ {
+  "city": "bengaluru",
+  "n_obs": 951,
+  "n_areas": 293,
+  "base_features": "ridge:base+poi",
+  "cv_r2_base": 0.307,
+  "cv_r2_plus buildings (fsi, cover, new, volume)": 0.311,
+  "cv_r2_plus buildings: fsi only": 0.301,
+  "cv_r2_plus lights (level, change)": 0.315,
+  "cv_r2_plus buildings + lights": 0.318,
+  "cv_r2_new_features_only": 0.11,
+  "growth_n_areas": 134,
+  "growth_spearman": {
+   "build_fsi": [
+    0.15,
+    0.092
+   ],
+   "build_cov": [
+    -0.03,
+    0.764
+   ],
+   "build_new": [
+    0.08,
+    0.385
+   ],
+   "build_vol": [
+    0.13,
+    0.134
+   ],
+   "lights_lvl": [
+    -0.11,
+    0.198
+   ],
+   "lights_chg": [
+    -0.02,
+    0.79
+   ]
+  },
+  "level_spearman": {
+   "build_fsi": 0.11,
+   "build_cov": -0.06,
+   "build_new": -0.14,
+   "build_vol": 0.06,
+   "lights_lvl": -0.07,
+   "lights_chg": 0.14
+  }
+ },
+ {
+  "city": "hyderabad",
+  "n_obs": 485,
+  "n_areas": 196,
+  "base_features": "ridge:all",
+  "cv_r2_base": 0.51,
+  "cv_r2_plus buildings (fsi, cover, new, volume)": 0.512,
+  "cv_r2_plus buildings: fsi only": 0.508,
+  "cv_r2_plus lights (level, change)": 0.508,
+  "cv_r2_plus buildings + lights": 0.506,
+  "cv_r2_new_features_only": 0.435,
+  "growth_n_areas": 57,
+  "growth_spearman": {
+   "build_fsi": [
+    0.03,
+    0.814
+   ],
+   "build_cov": [
+    -0.12,
+    0.39
+   ],
+   "build_new": [
+    0.18,
+    0.187
+   ],
+   "build_vol": [
+    -0.04,
+    0.762
+   ],
+   "lights_lvl": [
+    0.36,
+    0.006
+   ],
+   "lights_chg": [
+    0.44,
+    0.001
+   ]
+  },
+  "level_spearman": {
+   "build_fsi": 0.25,
+   "build_cov": 0.07,
+   "build_new": -0.14,
+   "build_vol": 0.19,
+   "lights_lvl": 0.46,
+   "lights_chg": 0.19
+  }
+ },
+ {
+  "city": "delhi_ncr",
+  "n_obs": 408,
+  "n_areas": 159,
+  "base_features": "ridge:all",
+  "cv_r2_base": 0.332,
+  "cv_r2_plus buildings (fsi, cover, new, volume)": 0.336,
+  "cv_r2_plus buildings: fsi only": 0.327,
+  "cv_r2_plus lights (level, change)": 0.3,
+  "cv_r2_plus buildings + lights": 0.296,
+  "cv_r2_new_features_only": 0.173,
+  "growth_n_areas": 54,
+  "growth_spearman": {
+   "build_fsi": [
+    -0.34,
+    0.012
+   ],
+   "build_cov": [
+    -0.19,
+    0.17
+   ],
+   "build_new": [
+    0.17,
+    0.214
+   ],
+   "build_vol": [
+    -0.29,
+    0.031
+   ],
+   "lights_lvl": [
+    -0.24,
+    0.082
+   ],
+   "lights_chg": [
+    -0.35,
+    0.01
+   ]
+  },
+  "level_spearman": {
+   "build_fsi": -0.09,
+   "build_cov": -0.24,
+   "build_new": 0.22,
+   "build_vol": -0.09,
+   "lights_lvl": 0.11,
+   "lights_chg": -0.14
+  }
+ }
+]
