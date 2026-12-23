@@ -41,3 +41,26 @@ def test_rent_surface_survives_smooth_colours(server):
     assert not errs, errs
     assert off > 0.05, "surface not drawn at all"
     assert 0.6 < on / off < 1.6, (off, on)
+
+
+def test_building_intelligence_workspace_four_cities(server):
+    """Buildings is a separate tab and its city layers / controls load without JS errors."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1280, "height": 850}); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(1800)
+        pg.locator('#tabs [data-k="buildings"]').click()
+        pg.wait_for_timeout(2200)
+        assert not pg.locator("#buildingView").evaluate("(e) => e.hidden")
+        assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500
+        assert "100 m" in pg.locator("#biResolution").inner_text()
+        pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(300)
+        assert "is-3d" in (pg.locator("#biMapCanvas .bi-grid").get_attribute("class") or "")
+        pg.locator('[data-bi-overlay="sez"]').uncheck(); pg.wait_for_timeout(200)
+        for city in ["delhi_ncr", "hyderabad", "bengaluru"]:
+            pg.locator("#biCity").select_option(city); pg.wait_for_timeout(1500)
+            assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500, city
+        b.close()
+    assert not errs, errs
