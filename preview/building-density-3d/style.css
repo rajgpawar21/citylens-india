@@ -419,3 +419,9 @@ body.building-mode .citysel{display:none}
 .bi-point.metro{width:6px;height:6px}
 .bi-point.amenity{width:4px;height:4px;opacity:.85}
 .bi-point.sez{width:8px;height:8px}
+
+/* Final Buildings QA refinements */
+.bi-kpis b{color:var(--text)}
+.bi-bars{min-height:126px}
+.bi-bars .bar{font-size:9px;line-height:1.15;overflow-wrap:normal}
+.bi-grid.is-3d{transform:perspective(1100px) rotateX(43deg) rotateZ(-3deg)}
