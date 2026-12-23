@@ -1,4 +1,4 @@
-"use strict";
+"use strict";\n// Buildings map: geographic cell polygons, metric choropleth and mean-height extrusion.
 const BuildingView=(()=>{
  const $=id=>document.getElementById(id);
  const names={pune:"Pune",delhi_ncr:"Delhi NCR",hyderabad:"Hyderabad",bengaluru:"Bengaluru"};
