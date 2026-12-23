@@ -19,6 +19,7 @@ SITES = {"housing": {"host": "housing.com", "prefix": "https://housing.com/rent/
          # purchase (sale) pages. nobroker_sale = locality search pages (/property/sale/<city>/<Locality>/), housing_sale = project pages (...-for-resale-in-<locality>-<city>-<id>), 99acres_sale = listing pages
          "nobroker_sale": {"kind": "sale", "host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/sale/", "cdx": "nobroker.in/property/sale/", "must": "property/sale/", "sitemaps": []},
          "housing_sale": {"kind": "sale", "host": "housing.com", "prefix": "https://housing.com/in/buy/", "cdx": "housing.com/in/buy/", "must": "for-resale-in", "sitemaps": []},
+         "housing_trends": {"kind": "sale", "host": "housing.com", "prefix": "https://housing.com/price-trends/", "cdx": "housing.com/price-trends/", "must": "price-trends", "sitemaps": []},
          "99acres_sale": {"kind": "sale", "host": "www.99acres.com", "prefix": "https://www.99acres.com/", "cdx": "99acres.com/", "must": "for-sale", "sitemaps": []}}
 _last = {}; _blocked = set(); _robots = {}; _gate = threading.Lock()
 
