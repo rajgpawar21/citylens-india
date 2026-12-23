@@ -11,8 +11,10 @@
 <title>CityLens India · travel-time maps and micro-market signals</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
 </head>
 <body>
+<div id="bmap" aria-label="Map of building density"></div>
 <canvas id="map" aria-label="Travel-time map of the city"></canvas>
 
 <header id="top">
@@ -129,6 +131,7 @@
 
       <section id="lightSec" hidden></section>
       <section id="buySec" hidden></section>
+      <section id="buildSec" hidden></section>
 
       <section id="pListSec">
         <div class="lab"><h3 id="pListTitle">Top areas</h3>
@@ -231,6 +234,8 @@
 <script src="blocks.js"></script>
 <script src="lights.js"></script>
 <script src="lights_px.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="buildings.js"></script>
 <script src="buy.js"></script>
 <script src="news.js"></script>
 <script src="coverage.js"></script>
