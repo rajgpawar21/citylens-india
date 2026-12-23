@@ -1,0 +1,16 @@
+cities:
+  - pune
+  - delhi_ncr
+  - hyderabad
+  - bengaluru
+resolution:
+  candidates_m: [100, 250, 500, 1000]
+  minimum_valid_cell_share: 0.15
+  fallback: finest_candidate_meeting_coverage_else_1000m
+  selection_scope: per_city_epoch_source
+metrics: [footprint_coverage, mean_height_m, built_volume_m3, estimated_fsi, estimated_floors, height_distribution]
+sources:
+  footprint: JRC GHSL GHS-BUILT-S
+  height_primary: JRC GHSL GHS-BUILT-H
+  height_secondary: Google Open Buildings 2.5D Temporal
+  osm_role: mapped_footprints_and_explicit_height_tags_only
