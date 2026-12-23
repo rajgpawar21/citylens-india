@@ -31,7 +31,7 @@ def aggregate_arrays(x_m, y_m, built_m2, height_m, bounds, resolution_m):
       "coverage":coverage.reshape(ny,nx),"height_m":hm.reshape(ny,nx),
       "floors_est":floors.reshape(ny,nx),"fsi_est":fsi.reshape(ny,nx),
       "volume_m3":volume.reshape(ny,nx),"source_pixel_count":count.reshape(ny,nx),
-      "valid_cell_share":float(np.mean(count>0))}
+      "valid_cell_share":float(np.mean(count>0)),"bounds_m":[xmin,ymin,xmax,ymax]}
 
 
 def choose_supported_resolution(coverage_by_resolution, minimum_valid_share=0.15):
@@ -40,6 +40,21 @@ def choose_supported_resolution(coverage_by_resolution, minimum_valid_share=0.15
         if np.isfinite(share) and share>=minimum_valid_share:
             return resolution
     return RESOLUTION_CANDIDATES_M[-1]
+
+
+
+def aggregate_adaptive(x_m, y_m, built_m2, height_m, bounds, minimum_valid_share=0.15):
+    """Choose the finest grid with enough source coverage; use 1 km if none qualifies."""
+    attempts = {}
+    for resolution in RESOLUTION_CANDIDATES_M:
+        candidate = aggregate_arrays(x_m, y_m, built_m2, height_m, bounds, resolution)
+        attempts[resolution] = candidate["valid_cell_share"]
+        if candidate["valid_cell_share"] >= minimum_valid_share:
+            candidate["resolution_attempts"] = attempts
+            return candidate
+    fallback = aggregate_arrays(x_m, y_m, built_m2, height_m, bounds, RESOLUTION_CANDIDATES_M[-1])
+    fallback["resolution_attempts"] = attempts
+    return fallback
 
 
 def summary(city, grid, provenance, epoch=None):
@@ -58,7 +73,7 @@ def summary(city, grid, provenance, epoch=None):
       "metrics":{k:stats(k) for k in ("coverage","height_m","floors_est","fsi_est","volume_m3")},
       "height_distribution_m":{k:int(np.sum((h>=lo)&(h<hi))) for k,(lo,hi) in bands.items()},
       "grid":{k:json_grid(k) for k in ("coverage","height_m","floors_est","fsi_est","volume_m3")}}
-    result["grid"].update({"nx":grid["nx"],"ny":grid["ny"]})
+    result["grid"].update({"nx":grid["nx"],"ny":grid["ny"],"bounds_m":grid.get("bounds_m")})
     return result
 
 
