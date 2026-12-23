@@ -21,3 +21,18 @@ The view reuses each city's existing `points.json` layers. SEZs and mapped offic
 
 ## Historical coverage and caveats
 The existing time series currently provides built-up surface epochs (typically 2010, 2015, 2020), not a complete historical height/FSI series. Historical height should not be inferred from the coverage slider. Overlay availability depends on the completeness of CityLens point layers.
+
+## Current four-city data audit (branch snapshot)
+
+The committed web exports were checked for all four requested geographies:
+
+| Study area | Analysis cells | Published analysis spacing | Height observations present | Footprint source | Height source |
+|---|---:|---:|---:|---|---|
+| Pune | 1,122 | about 0.99 km | 1,082 | GHSL built-up surface | GHSL height |
+| Delhi NCR | 4,544 | about 1.00 km | 4,383 | GHSL built-up surface | GHSL height |
+| Hyderabad | 1,116 | about 1.00 km | 1,104 | GHSL built-up surface | GHSL height |
+| Bengaluru | 1,155 | about 0.99 km | 1,150 | GHSL built-up surface | GHSL height |
+
+The source rasters are 100 m, but the currently published browser analysis grid is approximately 1 km. The explorer reports both facts; it must not present 100 m source pixels as 100 m map precision. The new aggregation module defines a 100 / 250 / 500 / 1,000 m finest-supported fallback policy and has unit tests, but the currently published four-city view continues to use the verified CityLens analysis grid until a separate high-resolution geospatial export and alignment are generated. This avoids misplacing SEZ / office / metro overlays by pretending that the existing warped 1 km CityLens grid is a 100 m geographic grid.
+
+The Buildings tab reuses existing city-specific points data for SEZs, offices / workland / hubs and metro / rail context, and includes 2D, grid and extruded-cell 3D modes, a distribution chart, metric KPIs and click-to-inspect cell details. Historical built-up surface is available for 2010, 2015 and 2020. Historical height, FSI and volume are not represented as a time series unless source epochs are available; planned metro context is not treated as historical built-form data.
