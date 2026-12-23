@@ -47,3 +47,4 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - 2026-12-23 BUILDINGS TAB DONE (branch feat/buildings-tab, from feat/building-density-3d logic): vendored MapLibre, sparse 250/500 m export, aliasing fix, validation tests, two-row header on laptops. See docs/BUILDING_INTELLIGENCE.md.
 
 - 2026-12-24: buy data in (R34, 4 cities, see docs/BUY.md); buy_intake.py + export_buy priority + year labels done. Re-runs dispatched for Delhi 2023-26 and Bengaluru/Hyderabad 2026. TODO: intake those, AI-place unplaced_buy.csv names, NoBroker rent intake (master_add_scraped), dispatch Housing rent per city, PPT update, Studio tab (make-your-own-map, registry-driven, helper block), full UI audit.
+- 2026-12-24: Housing rent exhaustive runs dispatched (4 cities, 2016-2026, per_cap 6). After they finish: rent_intake --branch, rent_refresh, export_buy, tests, push.
