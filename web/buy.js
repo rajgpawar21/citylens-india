@@ -11,7 +11,8 @@ loadCity = async function (key) { BY.data = null; BY.sel = null; BY.cache = {}; 
 const BY_MODES = [["price", "Price", "Asking price per sq ft"], ["yield", "Buy:rent", "Gross rental yield: 12 x rent / price"], ["growth", "Growth", "Price growth per year"],
   ["rentv", "Value: rent", "Under/over-valued from the rent it earns (yield against the city)"], ["growv", "Value: growth", "Under/over-valued from price growth and price against location"], ["both", "Value: both", "Both views averaged"], ["alloc", "Allocation", "Indicative mix of today's value and future prospects"]];
 const byYears = () => (BY.data ? BY.data.years : []);
-const byYear = () => (BY.year && byYears().includes(BY.year) ? BY.year : byYears()[byYears().length - 1]);
+const byN = (y) => (BY.data ? BY.data.areas.filter((a) => a.p[y]).length : 0);
+const byYear = () => { if (BY.year && byYears().includes(BY.year)) return BY.year; const ys = byYears(), mx = Math.max(...ys.map(byN)); return [...ys].reverse().find((y) => byN(y) >= 0.4 * mx) || ys[ys.length - 1]; };   // default: the latest year with a reasonably full set of areas
 const byPrice = (a, y, bh) => { const e = a.p[y]; if (!e) return null; return bh === "a" ? (e["2"] || e.a || null) : (e[bh] || null); };
 const byPriceAll = (a, y) => { const e = a.p[y]; return e ? (e["2"] || e.a || null) : null; };
 const byMean = (v) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : null);
@@ -83,7 +84,7 @@ function byRender() {
   if (BY.mode !== "price" && n2 < 8) warns.push(`Only ${n2} areas have both a price and a nearby rent in ${y}.`); if (ys.length < 2) warns.push("Only one priced year so far: no growth figures yet."); warns.push("Asking prices from listings, not registered sale prices.");
   const rows = R.filter((r) => byVal(r) != null).sort((a, b) => (BY.mode === "alloc" ? (b.w || 0) - (a.w || 0) || b.alloc - a.alloc : byVal(b) - byVal(a))).slice(0, 40);
   p.innerHTML = `<h3>View</h3><div id="byMode" class="seg3" style="grid-template-columns:1fr 1fr">${BY_MODES.map((m) => `<button data-m="${m[0]}" class="${BY.mode === m[0] ? "on" : ""}" title="${byEsc(m[2])}">${m[1]}</button>`).join("")}</div>
-    <p class="note">${BY_HELP[BY.mode]}</p><div class="lab"><h3>Year</h3><select id="byYear">${ys.map((q) => `<option ${q === y ? "selected" : ""}>${q}</option>`).join("")}</select></div>
+    <p class="note">${BY_HELP[BY.mode]}</p><div class="lab"><h3>Year</h3><select id="byYear">${ys.map((q) => `<option value="${q}" ${q === y ? "selected" : ""}>${q} · ${BY.data.areas.filter((a) => a.p[q]).length} areas</option>`).join("")}</select></div>
     ${sizeOk ? `<h3>Size</h3><div id="bySize" class="seg3" style="grid-template-columns:repeat(4,1fr)">${[["a", "Typical"], ["1", "1 BHK"], ["2", "2 BHK"], ["3", "3 BHK"]].map((q) => `<button data-b="${q[0]}" class="${BY.bhk === q[0] ? "on" : ""}">${q[1]}</button>`).join("")}</div>` : ""}
     ${BY.mode === "alloc" ? `<div class="lab"><h3>Weight on the future</h3><output id="byWo">${Math.round(BY.wf * 100)}%</output></div><input id="byW" type="range" min="0" max="100" value="${Math.round(BY.wf * 100)}"><div class="lgkey" style="justify-content:space-between"><span>today's value</span><span>future prospects</span></div>` : ""}
     ${byLegend()}${warns.length ? `<div class="rt-warn">${warns.map((w) => `<div>${byEsc(w)}</div>`).join("")}</div>` : ""}

@@ -11,6 +11,7 @@ import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parents[1]; KL, KE = 110.574, 111.320; CITIES = ["pune", "bengaluru", "hyderabad", "delhi_ncr"]
 SQFT2 = 1000          # typical 2 BHK built-up area used to turn price per sq ft into a price (Anarock quotes use the same 1,000 sq ft)
 NEAR_KM = 2.0
+PRIORITY = {"R27": 0, "R34": 1, "R1": 2}   # KONU median asking (Hyderabad 2025-26), Housing.com price-trend average, Anarock quoted price
 M = re.compile(r"median_(\d)bhk_price_per_sqft")
 
 def rent_near(R, x, y, yr):
@@ -36,9 +37,10 @@ def build(city, df=None):
     m = m.dropna(subset=["lat", "lon", "year"]); m["bh"] = m.metric.map(lambda s: (M.match(s).group(1) if M.match(s) else "a")); m = m[m.bh.notna()]
     A = {}
     for (loc, yr, bh), g in m.groupby(["locality", "year", "bh"]):
+        g = g.assign(_p=g.source_id.map(PRIORITY).fillna(9)).sort_values("_p"); g = g[g._p == g._p.iloc[0]]   # one source per area-year, never an average across sources
         r0 = g.iloc[0]; a = A.setdefault(loc, {"name": loc, "x": round((r0.lon - lon0) * kx, 2), "y": round((r0.lat - lat0) * KL, 2), "p": {}, "srcs": set()})
         e = a["p"].setdefault(str(int(yr)), {}); v = float(g.value.mean())
-        n = int(re.match(r"(\d+)", str(g.notes.iloc[0])).group(1)) if re.match(r"(\d+)", str(g.notes.iloc[0])) else None
+        nt = str(g.notes.iloc[0]); mm = re.search(r"(\d+) properties", nt) or re.match(r"(\d+)", nt); n = int(mm.group(1)) if mm else None   # listings behind the figure (Housing: properties on the page; KONU: listings)
         e[bh] = round(v)
         if bh == "a":
             if g.value_low.notna().any(): e["lo"] = round(float(g.value_low.mean())); e["hi"] = round(float(g.value_high.mean()))
@@ -50,7 +52,9 @@ def build(city, df=None):
             ps = e.get("2") or e.get("a")
             if not ps: continue
             r, how, k = rent_near(R, a["x"], a["y"], yr)
-            if r: e["r2"] = round(r); e["rs"] = how; e["yl"] = round(12 * r / (ps * SQFT2) * 100, 2)
+            if r:
+                yl = 12 * r / (ps * SQFT2) * 100
+                if 0.3 <= yl <= 15: e["r2"] = round(r); e["rs"] = how; e["yl"] = round(yl, 2)   # outside 0.3-15% the price or the nearby rent is not credible: no yield rather than a wrong one
         a["srcs"] = sorted(a["srcs"]); out.append(a)
     yrs = sorted({int(y) for a in out for y in a["p"]})
     d = {"city": city, "years": yrs, "sqft2": SQFT2, "areas": sorted(out, key=lambda a: a["name"]),

@@ -12,7 +12,7 @@ def clean(s):   # URL slugs carry noise such as "banashankari bangalore for rs 8
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", s)).strip()
 norm = clean
 MINL = int(os.environ.get("MIN_LISTINGS", "3"))   # listings needed for one (site, locality, size, year) median
-L = [json.loads(l) for f in (ROOT / "data/raw/scraped").glob("*.jsonl") for l in open(f)]
+L = [json.loads(l) for f in (ROOT / "data/raw/scraped").glob("*.jsonl") if "_sale_" not in f.name and "_trends_" not in f.name for l in open(f)]   # sale and price-trend files belong to scripts/buy_intake.py
 if not L: raise SystemExit("no scraped files yet")
 old = list(csv.DictReader(open(P))); cols = list(old[0].keys()); keep = [r for r in old if r["source_id"] not in SID.values()]
 m = pd.DataFrame(keep); m = m[m.lat.astype(str).ne("") & m.lat.notna()].copy(); m["lat"] = pd.to_numeric(m.lat, errors="coerce"); m["lon"] = pd.to_numeric(m.lon, errors="coerce"); m = m.dropna(subset=["lat", "lon"]); m["k"] = m.locality.map(norm)
