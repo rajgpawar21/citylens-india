@@ -167,7 +167,7 @@ def seen_urls(f):
 def slug_info(url):
     """Locality and BHK from the URL slug alone (no page fetch), so coverage can be balanced before anything is downloaded."""
     u = urllib.parse.unquote(url).lower()
-    mt = re.search(r"/price-trends/([a-z0-9_]+?)-p[a-z0-9]+/?(?:\?|$)", u)
+    mt = re.search(r"/price-trends/(?:property-rates-for-buy-in-)?([a-z0-9_]+?)-p[a-z0-9]+/?$", u)   # no ?page=N duplicates
     if mt:   # housing.com/price-trends/<place words>_<city>-P<id>: no BHK in the page, the place is everything before the city
         words = re.sub(r"_(bengaluru|bangalore|pune|hyderabad|delhi|new_delhi|gurgaon|gurugram|noida|greater_noida|ghaziabad|faridabad)$", "", mt.group(1)); return 0, words
     m = re.search(r"(\d+)-?bhk", u); bhk = int(m.group(1)) if m else None
@@ -196,7 +196,10 @@ def wayback_urls(site, city, y0, y1, limit, delay, per_cap=0):
         out = _cdx(site, city, y0, y1, limit * 3, delay); random.Random(1).shuffle(out); return out[:limit]
     out = []
     for y in range(y0, y1 + 1):
-        rows = _cdx(site, city, y, y, limit * 4, delay); random.Random(y).shuffle(rows); cnt = {}; keep = []
+        rows = []   # one index query per quarter: big year-wide queries time out on the archive side
+        for a, b in (("01", "03"), ("04", "06"), ("07", "09"), ("10", "12")):
+            rows += _cdx(site, city, f"{y}{a}", f"{y}{b}", limit, delay)
+        rows = list({u: (ts, u) for ts, u in rows}.values()); random.Random(y).shuffle(rows); cnt = {}; keep = []
         for ts, u in rows:
             bhk, loc = slug_info(u)
             if (bhk not in (1, 2, 3) and not (bhk == 0 and SITES[site].get('kind') == 'trend')) or not loc: continue
