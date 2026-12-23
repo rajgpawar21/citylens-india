@@ -51,6 +51,8 @@ def test_building_intelligence_workspace_four_cities(server):
         pg = b.new_page(viewport={"width": 1280, "height": 850}); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(1800)
+        if not pg.locator("#welcome").evaluate("(e) => e.hidden"):
+            pg.locator("#welcomeOk").click()
         pg.locator('#tabs [data-k="buildings"]').click()
         pg.wait_for_timeout(2200)
         assert not pg.locator("#buildingView").evaluate("(e) => e.hidden")
