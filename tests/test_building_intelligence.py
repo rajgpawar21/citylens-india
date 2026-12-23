@@ -1,0 +1,31 @@
+import numpy as np
+import pytest
+from traveltime.building_intelligence import aggregate_arrays, choose_supported_resolution, summary
+
+
+def test_area_weighted_height_and_metrics():
+    g=aggregate_arrays([50,60,150],[50,60,50],[2500,2500,1000],[12,18,np.nan],(0,0,200,100),100)
+    assert g["coverage"][0,0]==pytest.approx(.5)
+    assert g["height_m"][0,0]==pytest.approx(15)
+    assert g["floors_est"][0,0]==pytest.approx(5)
+    assert g["fsi_est"][0,0]==pytest.approx(2.5)
+    assert g["volume_m3"][0,0]==pytest.approx(75000)
+    assert np.isnan(g["height_m"][0,1])
+
+
+def test_resolution_fallback():
+    assert choose_supported_resolution({100:.04,250:.22,500:.8})==250
+    assert choose_supported_resolution({100:.01,250:.02,500:.10})==1000
+
+
+def test_shape_validation():
+    with pytest.raises(ValueError):
+        aggregate_arrays([1],[1,2],[1],[2],(0,0,100,100),100)
+
+
+def test_summary_provenance_and_histogram():
+    g=aggregate_arrays([50,150],[50,50],[2500,2500],[9,30],(0,0,200,100),100)
+    s=summary("Pune",g,{"height":"GHSL GHS-BUILT-H"},2023)
+    assert s["provenance"]["height"]=="GHSL GHS-BUILT-H"
+    assert s["height_distribution_m"]["24+"]==1
+    assert len(s["grid"]["height_m"])==1
