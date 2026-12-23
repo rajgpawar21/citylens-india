@@ -70,6 +70,7 @@ def test_building_intelligence_workspace_four_cities(server):
             if city == "pune":
                 pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(500)
                 assert "is-3d" in (pg.locator("#biMapCanvas .bi-grid").get_attribute("class") or "")
+                assert pg.locator("#biMapCanvas .bi-grid > i").first.evaluate("(e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0")
                 pg.screenshot(path=str(shots / "pune-3d.png"), full_page=True)
                 pg.locator("#biMode").select_option("2d")
         pg.locator('[data-bi-overlay="sez"]').uncheck(); pg.wait_for_timeout(200)
