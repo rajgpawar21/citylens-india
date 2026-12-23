@@ -18,8 +18,8 @@ SITES = {"housing": {"host": "housing.com", "prefix": "https://housing.com/rent/
          "nobroker": {"host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/", "cdx": "nobroker.in/property/", "must": "for-rent-in", "sitemaps": ["https://www.nobroker.in/sitemap.xml"]},
          # purchase (sale) pages. nobroker_sale = locality search pages (/property/sale/<city>/<Locality>/), housing_sale = project pages (...-for-resale-in-<locality>-<city>-<id>), 99acres_sale = listing pages
          "nobroker_sale": {"kind": "sale", "host": "www.nobroker.in", "prefix": "https://www.nobroker.in/property/sale/", "cdx": "nobroker.in/property/sale/", "must": "property/sale/", "sitemaps": []},
-         "housing_sale": {"kind": "sale", "host": "housing.com", "prefix": "https://housing.com/in/buy/", "cdx": "housing.com/in/buy/", "must": "for-resale-in", "sitemaps": []},
-         "housing_trends": {"kind": "sale", "host": "housing.com", "prefix": "https://housing.com/price-trends/", "cdx": "housing.com/price-trends/", "must": "price-trends", "sitemaps": []},
+         "housing_sale": {"kind": "sale", "host": "housing.com", "prefix": "https://housing.com/in/buy/", "cdx": "housing.com/in/buy/", "must": "in/buy", "sitemaps": []},
+         "housing_trends": {"kind": "trend", "host": "housing.com", "prefix": "https://housing.com/price-trends/", "cdx": "housing.com/price-trends/", "must": "price-trends", "sitemaps": []},
          "99acres_sale": {"kind": "sale", "host": "www.99acres.com", "prefix": "https://www.99acres.com/", "cdx": "99acres.com/", "must": "for-sale", "sitemaps": []}}
 _last = {}; _blocked = set(); _robots = {}; _gate = threading.Lock()
 
@@ -134,12 +134,32 @@ def parse_sale(url, html):
 def valid_sale(d, city):
     return bool(d.get("price") and d.get("sqft") and d.get("psf") and 1500 <= d["psf"] <= 90000 and d.get("locality") and d.get("bhk") in (1, 2, 3) and d.get("city") == city)
 
+def parse_trend(url, html):
+    """housing.com/price-trends page: average asking price per sq ft of a place on the capture date, its year-on-year change, the price range and the number of listings."""
+    t = re.sub(r"<style.*?</style>|<script.*?</script>", "", html, flags=re.S); t = re.sub(r"<[^>]+>", "|", t); t = re.sub(r"(\|\s*)+", "|", t)
+    d = {"url": url}; m = re.search(r"Avg\. Price / Sqft\|₹\s*([\d,]+)(?:\|(-?[\d.]+)\|Y-o-Y)?", t)
+    if m: d["psf"] = int(m.group(1).replace(",", "")); d["yoy"] = float(m.group(2)) if m.group(2) else None
+    m = re.search(r"Price Range / Sqft\|₹\s*([\d,]+)\|\s*-\s*\|₹\s*([\d,]+)", t)
+    if m: d["lo"], d["hi"] = int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
+    m = re.search(r"See \|(\d+)\|Properties", t); d["nprops"] = int(m.group(1)) if m else None
+    _, w = slug_info(url); d["place"] = w.replace("_", " ").title() if w else None
+    m = re.search(r"Property Rates in ([^|]+?)(?:, [A-Z][a-z]+)? - (20\d\d)", t); d["title"] = m.group(1) if m else None
+    c = urllib.parse.unquote(url).lower(); d["city"] = next((k for k, v in CITY_SLUG.items() if any(f"_{x}-p" in c or f"_{x}/" in c for x in v)), None)
+    return d
+
+def valid_trend(d, city):
+    return bool(d.get("psf") and 1000 <= d["psf"] <= 150000 and d.get("place") and d.get("city") == city)
+
 def seen_urls(f):
     return {json.loads(l)["url"] for l in open(f)} if f.exists() else set()
 
 def slug_info(url):
     """Locality and BHK from the URL slug alone (no page fetch), so coverage can be balanced before anything is downloaded."""
-    u = urllib.parse.unquote(url).lower(); m = re.search(r"(\d+)-?bhk", u); bhk = int(m.group(1)) if m else None
+    u = urllib.parse.unquote(url).lower()
+    mt = re.search(r"/price-trends/([a-z0-9_]+?)-p[a-z0-9]+/?(?:\?|$)", u)
+    if mt:   # housing.com/price-trends/<place words>_<city>-P<id>: no BHK in the page, the place is everything before the city
+        words = re.sub(r"_(bengaluru|bangalore|pune|hyderabad|delhi|new_delhi|gurgaon|gurugram|noida|greater_noida|ghaziabad|faridabad)$", "", mt.group(1)); return 0, words
+    m = re.search(r"(\d+)-?bhk", u); bhk = int(m.group(1)) if m else None
     m = re.search(r"(?:on-rent-in|for-rent-in|for-sale-in|on-sale-in|-in)-(.+?)(?:_|-(?:bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida|ghaziabad|faridabad))?(?:/|$|\?)", u)
     loc = re.sub(r"-for-rs-\d+$", "", m.group(1).split("_")[0]) if m else None
     return bhk, (re.sub(r"-(bengaluru|bangalore|pune|hyderabad|delhi|gurgaon|gurugram|noida|greater-noida)$", "", loc) if loc else None)
@@ -168,7 +188,7 @@ def wayback_urls(site, city, y0, y1, limit, delay, per_cap=0):
         rows = _cdx(site, city, y, y, limit * 4, delay); random.Random(y).shuffle(rows); cnt = {}; keep = []
         for ts, u in rows:
             bhk, loc = slug_info(u)
-            if bhk not in (1, 2, 3) or not loc: continue
+            if (bhk not in (1, 2, 3) and not (bhk == 0 and SITES[site].get('kind') == 'trend')) or not loc: continue
             k = (loc, bhk); cnt[k] = cnt.get(k, 0) + 1
             if cnt[k] <= per_cap: keep.append((ts, u))
         print(f"{y}: {len(rows)} urls in the index, {len(keep)} kept ({len({k[0] for k in cnt})} localities)", flush=True); out += keep[:limit]
@@ -209,7 +229,11 @@ def main():
                     continue
                 n += 1; sale = SITES[a.site].get("kind") == "sale"; d = parse_sale(u, html) if sale else parse_listing(u, html)
                 if n <= a.save_samples: sm = OUT / "samples"; sm.mkdir(exist_ok=True); (sm / f"{a.site}_{a.city}_{ts}_{n}.html").write_text(f"<!-- {u} -->\n" + html[:150000])
-                if sale:
+                if SITES[a.site].get("kind") == "trend":
+                    d = parse_trend(u, html)
+                    if valid_trend(d, a.city): d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
+                    else: r = "no price" if not d.get("psf") else "psf implausible" if not 1000 <= d["psf"] <= 150000 else "no place" if not d.get("place") else "city mismatch"; why[r] = why.get(r, 0) + 1
+                elif sale:
                     if valid_sale(d, a.city): d.update(site=a.site, seen=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", mode=a.mode); fh.write(json.dumps(d) + "\n"); fh.flush(); ok += 1
                     else: r = "no price" if not d.get("price") else "no area" if not d.get("sqft") else "psf implausible" if not d.get("psf") or not 1500 <= d["psf"] <= 90000 else "no locality" if not d.get("locality") else "bhk not 1-3" if d.get("bhk") not in (1, 2, 3) else "city mismatch"; why[r] = why.get(r, 0) + 1
                 elif valid(d, a.city):

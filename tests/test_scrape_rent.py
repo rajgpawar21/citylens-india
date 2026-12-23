@@ -32,3 +32,12 @@ def test_old_nobroker_page_without_rupee_sign_is_parsed():
     html = "<html><head><title>1 BHK in Chinchwad near Near IDBI for Rs 12,000 available immediately | Mumbai | nobroker.in</title></head><body>x</body></html>"
     d = s.parse_listing(url, html); assert d["rent"] == 12000 and d["bhk"] == 1 and d["city"] == "pune" and d["locality"].lower().startswith("chinchwad") and s.valid(d, "pune")
     d2 = s.parse_listing(url, "<html><title>no price here</title></html>"); assert d2["rent"] == 12000   # slug alone is enough
+
+
+def test_housing_price_trend_page_is_parsed():
+    html = ("<div>Avg. Price / Sqft</div><div>₹4,947</div><div>-2.46</div><div>Y-o-Y</div><div>Price Range / Sqft</div><div>₹2,551</div> - <div>₹14,800</div>"
+            "<a>See <!-- -->185<!-- --> Properties</a><h1>Property Rates in DSK Vishwa, Dhayari, Pune - 2019</h1>")
+    u = "https://housing.com/price-trends/dsk_vishwa_dhayari_pune-P2uuikd3edqt05mfu"
+    d = s.parse_trend(u, html)
+    assert (d["psf"], d["yoy"], d["lo"], d["hi"], d["nprops"], d["city"]) == (4947, -2.46, 2551, 14800, 185, "pune") and s.valid_trend(d, "pune")
+    assert s.slug_info(u) == (0, "dsk_vishwa_dhayari")
