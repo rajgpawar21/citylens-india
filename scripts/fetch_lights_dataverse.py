@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]; DOI = "doi:10.7910/DVN/YGIVCD"; YEAR
 BOX = {"pune": (73.695, 18.376, 74.025, 18.684), "bengaluru": (77.475, 12.796, 77.805, 13.104), "hyderabad": (78.275, 17.275, 78.625, 17.565), "delhi_ncr": (76.845, 28.295, 77.585, 28.885)}
 def files():
     u = f"https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId={DOI}"
-    d = json.load(urllib.request.urlopen(u, timeout=60)); return [(f["dataFile"]["id"], f["dataFile"]["filename"], f["dataFile"].get("filesize")) for f in d["data"]["latestVersion"]["files"]]
+    d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "citylens-india/1.0 (research; github.com/rajgpawar21/citylens-india)", "Accept": "application/json"}), timeout=60)); return [(f["dataFile"]["id"], f["dataFile"]["filename"], f["dataFile"].get("filesize")) for f in d["data"]["latestVersion"]["files"]]
 def pick(fs):
     out = {}
     for fid, name, size in fs:
