@@ -409,3 +409,13 @@ body.building-mode #buildingView{display:block}
 @media(max-width:560px){#buildingView{padding:9px}.bi-side{grid-template-columns:1fr}.bi-top{gap:8px}.bi-top label{flex:1;min-width:135px;display:grid}.bi-top select{width:100%}.bi-map{min-height:360px}.bi-map-canvas{min-height:290px}.bi-map-head{gap:8px;flex-direction:column}}
 
 body.building-mode .citysel{display:none}
+
+/* Building workspace contrast, chart fit and marker hierarchy */
+#buildingView{color:var(--text)}
+.bi-bars{min-height:102px}
+.bi-bars .bar{min-width:0;line-height:1.25;overflow-wrap:anywhere}
+.bi-point{width:5px;height:5px;box-shadow:0 0 0 1px #ffffff33;opacity:.9}
+.bi-point.work{width:4px;height:4px}
+.bi-point.metro{width:6px;height:6px}
+.bi-point.amenity{width:4px;height:4px;opacity:.85}
+.bi-point.sez{width:8px;height:8px}
