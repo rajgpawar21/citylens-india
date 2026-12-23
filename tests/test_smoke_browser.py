@@ -41,3 +41,23 @@ def test_rent_surface_survives_smooth_colours(server):
     assert not errs, errs
     assert off > 0.05, "surface not drawn at all"
     assert 0.6 < on / off < 1.6, (off, on)
+
+
+@pytest.mark.parametrize("city", ["pune", "bengaluru", "hyderabad", "delhi_ncr"])
+def test_buildings_tab_opens_and_extrudes(server, city):
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(3000)
+        pg.evaluate("document.getElementById('welcome').hidden = true; selectTab('buildings')"); pg.wait_for_function("BD.ready", timeout=15000)
+        assert pg.evaluate("BD.data && BD.data.n > 3000 && BD.ready"), "Buildings data or map did not load"
+        assert pg.evaluate("document.body.classList.contains('bd-on') && !document.getElementById('buildSec').hidden")
+        assert pg.evaluate("document.querySelector('.tab.on').dataset.k") == "buildings"
+        pg.evaluate("bdSetMode('3d')"); pg.wait_for_timeout(800)
+        assert pg.evaluate("BD.map.getLayoutProperty('bd-ext','visibility')") == "visible" and pg.evaluate("BD.map.getLayoutProperty('bd-fill','visibility')") == "none"
+        for k in ("height", "fsi", "volume", "growth", "floors", "coverage"):
+            pg.evaluate(f"BD.metric='{k}'; bdApply()"); assert pg.evaluate("document.querySelectorAll('#bdMetric button').length") >= 5
+        pg.evaluate("selectTab('composite')"); pg.wait_for_timeout(500)
+        assert pg.evaluate("!document.body.classList.contains('bd-on')"), "map did not switch back to the main canvas"
+        b.close(); assert not errs, errs

@@ -43,3 +43,5 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - Tell user: GeoLibre verdict + phone steps for Earth Engine export.
 
 - 2026-12-23 LIGHTS DONE: 4 VIIRS GeoTIFFs (from branch nighttime-patch-1, 4 bands p2014/p2018/p2022/p2023, 500 m) built into web/data/<city>/lights_px.json; per-city percentile colour scale; map opens unwarped on Lights. Remaining: PPT update with lights + buy views.
+
+- 2026-12-23 BUILDINGS TAB DONE (branch feat/buildings-tab, from feat/building-density-3d logic): vendored MapLibre, sparse 250/500 m export, aliasing fix, validation tests, two-row header on laptops. See docs/BUILDING_INTELLIGENCE.md.
