@@ -64,6 +64,7 @@ def test_building_intelligence_workspace_four_cities(server):
             assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500, city
         shots = ROOT / "artifacts" / "building-preview"
         shots.mkdir(parents=True, exist_ok=True)
+        pg.locator("#biMode").select_option("2d"); pg.wait_for_timeout(350)
         pg.screenshot(path=str(shots / f"{city}-2d.png"), full_page=True)
         if city == "pune":
             pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(500)
