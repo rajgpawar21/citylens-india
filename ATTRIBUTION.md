@@ -150,5 +150,6 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 | R31 | Bengaluru NoBroker rent listings (anurodhmohapatra/Bengaluru-House-Rent-Prediction) | unlicensed_scraped |
 | R32 | Housing.com rent listings (own robots.txt-respecting collector; live and Internet Archive captures) | unlicensed_scraped |
 | R33 | NoBroker rent listings (own robots.txt-respecting collector; live and Internet Archive captures) | unlicensed_scraped |
+| R34 | Housing.com price-trend pages (own robots.txt-respecting collector; Internet Archive captures) | unlicensed_scraped |
 
 Tiers `copyright_research` and `unlicensed_scraped` are restricted; see `config/release_policy.json` and `docs/RENT_LAYER.md`.
