@@ -9,6 +9,8 @@ Redraw a city by how long it takes to get around, then see which neighbourhoods 
 
 ## What it does
 
+The **Buildings** tab is a separate urban-form workspace for Pune, Delhi NCR, Hyderabad and Bengaluru. It is designed for adaptive-resolution footprint, height, volume, estimated FSI / floors and height-distribution analysis, with a distinct map, grid and 3D-style view. See [the methodology and current data status](docs/BUILDING_INTELLIGENCE.md).
+
 | You want to know | Where to look |
 |---|---|
 | Which areas are good for what I care about? | **Overall** tab, with *Home buyer / Rental investor / Retail* presets and weight sliders |
