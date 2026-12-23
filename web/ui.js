@@ -16,7 +16,7 @@ const COPY = {
   metro: ["Metro access", "How close each area is to a metro station that is open in the selected year."],
   sol: ["Standard of living", "Amenities, space and crowding combined. Residential areas only."],
   corridors: ["Corridors", "Named belts such as Hinjewadi–Wakad or HITEC City–Gachibowli, ranked on what you choose to weigh."],
-  lights: ["Night lights", "How brightly each district or constituency shines at night, 1992 to 2026, next to what rents did there."],
+  lights: ["Night lights", "Satellite night-time lights at about 500 m, 2014 to 2023 (brightness, change over time), or district and constituency totals back to 1992, next to what rents did there."],
   buy: ["Buy", "Flat asking prices by area and year, the rent they could earn, and whether each area looks cheap or dear on rent, on growth, and on both."],
   rents: ["Rents", "What tenants pay each month, by area and year. Medians from the sources listed under About this data."],
   premium: ["Metro premium", "Extra jobs within reach because of the metro, compared with driving only."],

@@ -4,16 +4,20 @@
  * Growth (hue = change, brightness = how bright it is). Data: data/<city>/lights_px.json from scripts/build_lights_pixels.py. */
 LT.view = LT.view || "px"; LT.pm = LT.pm || "int";
 const lpOrigLoad = loadCity;
-loadCity = async function (key) { LT.px = null; try { LT.px = await getJSON("data/" + key + "/lights_px.json"); } catch (e) { LT.px = null; } await lpOrigLoad(key); if (typeof uiSync === "function") uiSync(); };
+loadCity = async function (key) { LT.px = null; try { LT.px = await getJSON("data/" + key + "/lights_px.json"); } catch (e) { LT.px = null; } await lpOrigLoad(key); if (LT.px) lpScale(); if (typeof uiSync === "function") uiSync(); };
+const lpOrigSelect = selectTab;
+selectTab = function (k) { lpOrigSelect(k); if (k === "lights" && LT.px && !LT.shaped) { LT.shaped = true; S.t = 0; $("stretch").value = 0; rebuildField(); updateUI(); requestDraw(); } };   // pixels are drawn on the true geography: the time-warp would stretch them into stripes
 const lpOn = () => LT.on && LT.px && LT.view !== "seats";
 const lpC = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const lpStops = [[0, [12, 18, 48]], [0.25, [40, 60, 160]], [0.5, [30, 190, 220]], [0.75, [250, 214, 80]], [1, [255, 255, 255]]];
 function lpRamp(t) { t = lpC(t, 0, 1); for (let i = 1; i < lpStops.length; i++) if (t <= lpStops[i][0]) { const a = lpStops[i - 1], b = lpStops[i], f = (t - a[0]) / (b[0] - a[0]); return mix(a[1], b[1], f); } return lpStops[4][1]; }
-const lpLog = (r) => Math.log1p(r / 0.4) / Math.log1p(60 / 0.4);          // radiance (nW/cm2/sr) -> 0..1, log so dim suburbs and bright cores both show
+let lpLo = 1, lpHi = 60;   // radiance at the 3rd and 99.5th percentile of the latest period, set per city in lpScale()
+const lpLog = (r) => lpC(Math.log(Math.max(r, 0.05) / lpLo) / Math.log(lpHi / lpLo), 0, 1);   // log so dim suburbs and bright cores both show, spread over the whole ramp
+function lpScale() { const v = LT.px.v[LT.px.v.length - 1].map((x) => x / 10).sort((a, b) => a - b); lpLo = Math.max(0.3, v[Math.floor(v.length * 0.03)]); lpHi = Math.max(lpLo * 3, v[Math.floor(v.length * 0.995)]); }
 const lpEp = () => { const n = LT.px.epochs.length; return { a: 0, m: Math.min(2, n - 1), z: n - 1 }; };
 function lpColour(i) {
   const v = LT.px.v, e = lpEp(), r0 = v[e.a][i] / 10, r1 = v[e.m][i] / 10, r2 = v[e.z][i] / 10;
-  if (LT.pm === "int") { const t = lpLog(r2); if (t < 0.03) return null; const c = lpRamp(t); return [c[0], c[1], c[2], lpC(0.25 + t * 1.1, 0, 1)]; }
+  if (LT.pm === "int") { const t = lpLog(r2); if (t < 0.02) return null; const c = lpRamp(t); return [c[0], c[1], c[2], lpC(0.45 + t * 0.8, 0, 1)]; }
   if (LT.pm === "rgb") { const f = (r) => Math.pow(lpC(r / 4, 0, 1), 0.6) * 255, R = f(r0), G = f(r1), B = f(r2); if (R + G + B < 18) return null; return [R, G, B, 0.95]; }
   const t = lpLog(Math.max(r0, r2)); if (t < 0.03) return null;
   const g = lpC(Math.log2((r2 + 0.4) / (r0 + 0.4)) / 3, -1, 1), s = Math.abs(g), steady = [225, 228, 236], up = [0, 214, 255], nw = [60, 120, 255], dn = [255, 118, 64];
