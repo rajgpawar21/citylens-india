@@ -425,3 +425,12 @@ body.building-mode .citysel{display:none}
 .bi-bars{min-height:126px}
 .bi-bars .bar{font-size:9px;line-height:1.15;overflow-wrap:normal}
 .bi-grid.is-3d{transform:perspective(1100px) rotateX(43deg) rotateZ(-3deg)}
+
+/* Stable, visible 3D massing and a fully legible height histogram */
+.bi-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;min-height:132px}
+.bi-bars .bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;text-align:center;font-size:9px;line-height:1.15;color:var(--mute)}
+.bi-bars .bar i{display:block;width:100%;flex:0 0 auto;margin:0}
+.bi-bars .bar span{display:block;min-height:22px;white-space:nowrap}
+.bi-bars .bar small{display:block;font-size:9px;color:var(--mute)}
+.bi-grid.is-3d{align-items:end;transform:perspective(1400px) rotateX(16deg) rotateZ(-2deg);transform-style:preserve-3d;gap:2px}
+.bi-grid.is-3d>i{box-shadow:0 2px 0 #0b111d,0 4px 0 #080d17}
