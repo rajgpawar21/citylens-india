@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -10,11 +11,11 @@
 <meta name="theme-color" content="#14171f">
 <title>CityLens India · travel-time maps and micro-market signals</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 </head>
 <body>
 <canvas id="map" aria-label="Travel-time map of the city"></canvas>
-
+<div id="buildingView" hidden><div class="bi-top"><div><b>Building intelligence</b><small>Urban form · vertical density · employment geography</small></div><label>Study area <select id="biCity"><option value="pune">Pune</option><option value="delhi_ncr">Delhi NCR</option><option value="hyderabad">Hyderabad</option><option value="bengaluru">Bengaluru</option></select></label><label>Metric <select id="biMetric"><option value="coverage">Footprint coverage</option><option value="height_m">Mean height</option><option value="volume">Built volume</option><option value="fsi">Estimated FSI</option><option value="floors">Estimated floors</option></select></label><label>View <select id="biMode"><option value="2d">2D choropleth</option><option value="3d">3D height extrusion</option><option value="grid">Grid analysis</option></select></label></div><div class="bi-layout"><main class="bi-map"><div class="bi-map-head"><span id="biMapTitle">Pune · building form</span><span id="biResolution">Loading city data…</span></div><div id="biMapCanvas" class="bi-map-canvas"></div><div class="bi-legend"><span id="biLegendLabel">Selected metric · low to high</span><i></i><span id="biHeightScale" hidden>Extrusion height: metres</span></div></main><aside class="bi-side"><section><h3>Urban form indicators</h3><div class="bi-kpis" id="biKpis"></div></section><section><h3>Height distribution (m)</h3><div id="biDistribution" class="bi-bars"></div></section><section><h3>Interpret with CityLens layers</h3><div class="bi-toggles"><label><input type="checkbox" data-bi-overlay="sez" checked> SEZs</label><label><input type="checkbox" data-bi-overlay="it_parks" checked> IT parks, offices & hubs</label><label><input type="checkbox" data-bi-overlay="metro" checked> Metro & rail stations</label><label><input type="checkbox" data-bi-overlay="amenities"> Amenities</label></div><p class="note">Overlays reuse CityLens point and station data. SEZ coordinates can be locality-level.</p></section><section><h3>Historical coverage</h3><div id="biYears" class="bi-years">Loading epochs…</div></section><section><h3>Data quality & provenance</h3><div id="biQuality" class="note">Loading raster provenance…</div></section></aside></div><div class="bi-footer">Estimated floors use a 3 m storey assumption. FSI is an area-level proxy, not statutory plot FSI. Built volume is a surface-area × height proxy, not surveyed 3D geometry.</div></div>
 <header id="top">
   <div class="brand"><b>CityLens <em>India</em></b><small>Where the city is close in <em>time</em></small></div>
   <label class="citysel"><span class="sr">City</span><select id="city" aria-label="City"></select></label>
@@ -228,6 +229,7 @@
 <script src="rent.js"></script>
 <script src="rent_ui.js"></script>
 <script src="ui.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>\n<script src="building.js"></script>
 <script src="blocks.js"></script>
 <script src="lights.js"></script>
 <script src="lights_px.js"></script>

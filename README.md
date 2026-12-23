@@ -9,12 +9,15 @@ Redraw a city by how long it takes to get around, then see which neighbourhoods 
 
 ## What it does
 
+The **Buildings** tab is a separate urban-form workspace for Pune, Delhi NCR, Hyderabad and Bengaluru. It is designed for adaptive-resolution footprint, height, volume, estimated FSI / floors and height-distribution analysis, with a distinct map, grid and 3D-style view. See [the methodology and current data status](docs/BUILDING_INTELLIGENCE.md).
+
 | You want to know | Where to look |
 |---|---|
 | Which areas are good for what I care about? | **Overall** tab, with *Home buyer / Rental investor / Retail* presets and weight sliders |
 | How close are jobs, restaurants and malls? | **Jobs** and **Daily life** tabs (OSM offices, IT parks, SEZs, curated hubs) |
 | What does the metro change? | **Metro** tab and the year slider (stations in service per year, planned lines marked as scenarios) |
 | Is it crowded or well-built? | **Living standard** tab (population, building cover, height, amenities) |
+| How tall and intensely built is each part of the city? | **Buildings** tab: dedicated 2D/grid/3D cell view, footprint coverage, mean height, volume proxy, FSI, floors and distribution; toggle SEZ, workland, offices and metro context |
 | How do named belts compare (Hinjewadi–Wakad, HITEC City–Gachibowli …)? | **Corridors** tab: our own corridors with nine weighted factors, including the strength of the surrounding areas |
 | Where exactly are the SEZs, offices, malls, stations? | **Data points** menu: switch each layer on or off, hover for names, search |
 | How has the city changed? | **Year** slider and *Change over years* (red = earliest, green = middle, blue = latest) |
@@ -82,6 +85,6 @@ Issues and pull requests are welcome, especially new cities ([guide](docs/ADDING
 
 ## Data and licences
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Population: WorldPop and JRC GHSL (GHS-POP, GHS-BUILT-S/H); Census of India 2011 grid via CIESIN; Open Buildings 2.5D temporal (Google); SEZ list from [india-sez-atlas](https://github.com/rajgpawar21/india-sez-atlas); metro dates from press coverage and operator notices; congestion calibration from TomTom Traffic Index. The viewer lists the sources actually loaded under *Data sources and licences*, and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) gives how to refetch each original.
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Population: WorldPop and JRC GHSL (GHS-POP, GHS-BUILT-S/H); Census of India 2011 grid via CIESIN; Open Buildings 2.5D temporal (Google); SEZ list from [india-sez-atlas](https://github.com/rajgpawar21/india-sez-atlas); metro dates from press coverage and operator notices; congestion calibration from TomTom Traffic Index. The viewer lists the sources actually loaded under *Data sources and licences*, and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) gives how to refetch each original. Building-intelligence assumptions, resolution and 3D interpretation are documented in [docs/BUILDING_INTELLIGENCE.md](docs/BUILDING_INTELLIGENCE.md).
 
 The repository has no code licence yet; add one (for example MIT) before others reuse it.

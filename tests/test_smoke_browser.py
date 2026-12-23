@@ -41,3 +41,38 @@ def test_rent_surface_survives_smooth_colours(server):
     assert not errs, errs
     assert off > 0.05, "surface not drawn at all"
     assert 0.6 < on / off < 1.6, (off, on)
+
+
+def test_building_intelligence_workspace_four_cities(server):
+    """Buildings is a separate tab; all four city grids and both display modes render without JS errors."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1280, "height": 850}); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(1800)
+        if not pg.locator("#welcome").evaluate("(e) => e.hidden"):
+            pg.locator("#welcomeOk").click()
+        pg.locator('#tabs [data-k="buildings"]').click()
+        pg.wait_for_timeout(2200)
+        pg.locator("#welcome").evaluate("(e) => e.hidden = true")
+        assert not pg.locator("#buildingView").evaluate("(e) => e.hidden")
+        assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500
+        assert "100 m" in pg.locator("#biResolution").inner_text()
+        shots = ROOT / "artifacts" / "building-preview"
+        shots.mkdir(parents=True, exist_ok=True)
+        for city in ["pune", "delhi_ncr", "hyderabad", "bengaluru"]:
+            if city != "pune":
+                pg.locator("#biCity").select_option(city); pg.wait_for_timeout(1600)
+            assert pg.locator("#biMapCanvas .bi-grid > i").count() > 500, city
+            pg.locator("#biMode").select_option("2d"); pg.wait_for_timeout(350)
+            pg.screenshot(path=str(shots / f"{city}-2d.png"), full_page=True)
+            if city == "pune":
+                pg.locator("#biMode").select_option("3d"); pg.wait_for_timeout(500)
+                assert "is-3d" in (pg.locator("#biMapCanvas .bi-grid").get_attribute("class") or "")
+                assert pg.locator("#biMapCanvas .bi-grid > i").first.evaluate("(e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0")
+                pg.screenshot(path=str(shots / "pune-3d.png"), full_page=True)
+                pg.locator("#biMode").select_option("2d")
+        pg.locator('[data-bi-overlay="sez"]').uncheck(); pg.wait_for_timeout(200)
+        assert not errs, errs
+        b.close()

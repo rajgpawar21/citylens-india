@@ -7,7 +7,7 @@ const LT = { tab: false, on: false, data: null, rest: null, geo: "district", ser
 const BY = { tab: false, on: false, data: null };   // Buy tab state (web/buy.js)
 const TABS = [
   ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"], ["lifestyle", "Daily life", "#e07bd0"],
-  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"],
+  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"],
 ];
 const COPY = {
   composite: ["Overall", "Where jobs, daily life and metro are all close: the best all-round places to live and work."],
@@ -42,6 +42,10 @@ function buildTabs() {
 }
 function selectTab(k) {
   closePops();
+  const bi = k === "buildings";
+  document.body.classList.toggle("building-mode", bi);
+  if (typeof BuildingView !== "undefined") BuildingView.setActive(bi);
+  if (bi) { BY.tab = BY.on = false; P.chg = false; CR.on = false; RT.tab = RT.on = false; LT.tab = LT.on = false; updateUI(); requestDraw(); return; }
   BY.tab = BY.on = (k === "buy");
   if (k === "buy") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
   else if (k === "lights") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = true; LT.on = true; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
@@ -50,7 +54,7 @@ function selectTab(k) {
   else { CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
   if (UI.mobile && $("panel").classList.contains("collapsed")) { /* keep the map visible on phones */ }
 }
-const activeTab = () => (BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
+const activeTab = () => (document.body.classList.contains("building-mode") ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
 
 /* ---------- popovers ---------- */
 const POPS = [["layersMenu", "layersBtn"], ["dataMenu", "dataBtn"], ["mapOpts", "optsBtn"]];
@@ -73,6 +77,7 @@ $("licLink").onclick = (e) => { e.preventDefault(); $("helpDlg").hidden = false;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2200); }
 $("shareBtn").onclick = async () => {
   syncURL();
+  if (document.body.classList.contains("building-mode")) { const u = new URL(location.href); u.searchParams.set("tab", "buildings"); u.searchParams.set("city", $("biCity").value); history.replaceState(null, "", u); }
   try { await navigator.clipboard.writeText(location.href); toast("Link copied: it opens this exact view"); } catch (e) { toast("Copy the address bar to share this view"); }
 };
 function welcome() {

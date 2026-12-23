@@ -35,3 +35,10 @@ jobs:
       - run: pip install pytest playwright pillow && python -m playwright install --with-deps chromium
       - name: Load every city, open the Rents tab and city layers
         run: python -m pytest -q tests/test_smoke_browser.py
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: building-intelligence-browser-screenshots
+          path: artifacts/building-preview/
+          if-no-files-found: warn

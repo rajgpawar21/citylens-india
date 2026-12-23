@@ -1,5 +1,5 @@
 name: Preview rent timeline
-# Publishes web/ of the branch to /preview/<name>/ (rent-timeline or geodata-wards-slums) on GitHub Pages. Does not touch /explorer/.
+# Publishes web/ of the branch to /preview/<name>/ on GitHub Pages. Buildings uses this isolated preview path and does not touch /explorer/.
 on:
   push:
     branches: [feature/rent-timeline, feature/geodata-wards-slums, feat/building-density-3d]
@@ -20,7 +20,7 @@ jobs:
       - name: Gate - compliance and tests must pass before anything is published
         env: { REPO_PRIVATE: "${{ github.event.repository.private }}" }
         run: |
-          pip install pytest pandas scikit-learn numpy scipy shapely pyyaml requests
+          pip install -r requirements.txt pandas scikit-learn
           python scripts/check_compliance.py
           python -m pytest -q --ignore=tests/test_smoke_browser.py
       - id: dest
