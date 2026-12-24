@@ -9,7 +9,7 @@ const BY = { tab: false, on: false, data: null };
 const BDT = { on: false };   // Buy tab state (web/buy.js)
 const TABS = [
   ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"],
-  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"], ["studio", "Studio", "#c58af9"],
+  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"], ["compare", "Compare", "#7bd88f"], ["studio", "Studio", "#c58af9"],
 ];
 const COPY = {
   composite: ["Overall", "Where jobs, daily life and metro are all close: the best all-round places to live and work."],
@@ -19,6 +19,7 @@ const COPY = {
   sol: ["Standard of living", "Amenities, space and crowding combined. Residential areas only."],
   corridors: ["Corridors", "Named belts such as Hinjewadi–Wakad or HITEC City–Gachibowli, ranked on what you choose to weigh."],
   lights: ["Night lights", "Satellite night-time lights at about 500 m, 2014 to 2023 (brightness, change over time), or district and constituency totals back to 1992, next to what rents did there."],
+  compare: ["Compare", "Two localities, in any city, on one absolute 0 to 100 ruler per measure."],
   studio: ["Studio", "Build your own map: choose what to colour, what to raise and which places to highlight, from everything this city has."],
   buildings: ["Buildings", "How much of the city is built, how tall, and how densely: from satellite built-up surface and building height. Flat or extruded in 3D."],
   buy: ["Buy", "Flat asking prices by area and year, the rent they could earn, and whether each area looks cheap or dear on rent, on growth, and on both."],
@@ -46,8 +47,10 @@ function buildTabs() {
 }
 function selectTab(k) {
   closePops();
+  if (typeof CP !== "undefined") { CP.tab = k === "compare"; if (!CP.tab && document.body.classList.contains("cp-on")) cpShow(false); }
   if (typeof ST !== "undefined") { ST.tab = k === "studio"; if (!ST.tab && document.body.classList.contains("st-on")) stShow(false); }
   BDT.on = k === "buildings"; if (typeof BD !== "undefined") { BD.tab = BDT.on; bdShow(BDT.on); }
+  if (typeof CP !== "undefined" && CP.tab) { BDT.on = false; if (typeof BD !== "undefined") { BD.tab = false; bdShow(false); } BY.tab = BY.on = false; P.chg = false; CR.on = false; RT.tab = RT.on = false; LT.tab = LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } cpOpen(); return; }
   if (typeof ST !== "undefined" && ST.tab) { BY.tab = BY.on = false; P.chg = false; CR.on = false; RT.tab = RT.on = false; LT.tab = LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } stOpen(); return; }
   if (BDT.on) { BY.tab = BY.on = false; P.chg = false; CR.on = false; RT.tab = RT.on = false; LT.tab = LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } return; }
   BY.tab = BY.on = (k === "buy");
@@ -58,7 +61,7 @@ function selectTab(k) {
   else { CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
   if (UI.mobile && $("panel").classList.contains("collapsed")) { /* keep the map visible on phones */ }
 }
-const activeTab = () => (typeof ST !== "undefined" && ST.tab ? "studio" : BDT.on && BD.data ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
+const activeTab = () => (typeof CP !== "undefined" && CP.tab ? "compare" : typeof ST !== "undefined" && ST.tab ? "studio" : BDT.on && BD.data ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
 
 /* ---------- popovers ---------- */
 const POPS = [["layersMenu", "layersBtn"], ["dataMenu", "dataBtn"], ["mapOpts", "optsBtn"]];

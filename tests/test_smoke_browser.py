@@ -85,3 +85,20 @@ def test_studio_tab_renders_every_family_and_covers_every_tab(server, city):
         pg.evaluate("selectTab('composite')"); pg.wait_for_timeout(500)
         assert pg.evaluate("!document.body.classList.contains('st-on')")
         b.close(); assert not errs, errs
+
+
+def test_compare_tab_two_cities_on_one_ruler(server):
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1200, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(2500)
+        pg.evaluate("document.getElementById('welcome').hidden = true; selectTab('compare')"); pg.wait_for_function("CP.data && CP.a", timeout=15000); pg.wait_for_timeout(500)
+        assert CP_CITIES(pg) >= 4, "compare data should cover four cities"
+        assert pg.evaluate("document.querySelectorAll('.cp-row').length") >= 10
+        pg.evaluate("CP.b = {city: 'delhi_ncr', name: CP.data.cities.delhi_ncr.localities[0].name}; cpRender()")
+        assert pg.evaluate("CP.a.city !== CP.b.city") and "clearly higher" in pg.inner_text(".cp-sum")
+        b.close(); assert not errs, errs
+
+
+def CP_CITIES(pg): return pg.evaluate("Object.keys(CP.data.cities).length")
