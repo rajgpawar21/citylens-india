@@ -72,11 +72,11 @@ function bdEnsureMap() {
   BD.map.on("mousemove", (e) => { BD.map.getCanvas().style.cursor = BD.map.queryRenderedFeatures(e.point, { layers: ["bd-fill", "bd-ext"] }).length ? "pointer" : ""; });
 }
 /* Base map drawn from the same vector.json as the main explorer (roads, rail, water, parks, place names): no tile server, works offline, matches the theme. */
-function bdBase() {
-  const M = BD.map, v = BD.ctx && BD.ctx.vec; if (!M || !BD.ready || !v) return;
+function mlBase(M, v, st, LL, before) {   // st: { marks, zoomBound }; shared by the Buildings and Studio maps
+  if (!M || !v) return;
   const th = THEMES[document.documentElement.dataset.theme] || THEMES.dark, fc = (f) => ({ type: "FeatureCollection", features: f });
-  const lines = (arr) => fc((arr || []).filter((l) => l.length >= 4).map((l) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: l.reduce((a, _, i) => (i % 2 ? a : (a.push(bdLL(+l[i], +l[i + 1])), a)), []) } })));
-  const polys = (arr) => fc((arr || []).filter((l) => l.length >= 6).map((l) => { const r = l.reduce((a, _, i) => (i % 2 ? a : (a.push(bdLL(+l[i], +l[i + 1])), a)), []); r.push(r[0]); return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [r] } }; }));
+  const lines = (arr) => fc((arr || []).filter((l) => l.length >= 4).map((l) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: l.reduce((a, _, i) => (i % 2 ? a : (a.push(LL(+l[i], +l[i + 1])), a)), []) } })));
+  const polys = (arr) => fc((arr || []).filter((l) => l.length >= 6).map((l) => { const r = l.reduce((a, _, i) => (i % 2 ? a : (a.push(LL(+l[i], +l[i + 1])), a)), []); r.push(r[0]); return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [r] } }; }));
   M.setPaintProperty("bg", "background-color", th.bg);
   const set = (id, data, layer) => { if (M.getSource(id)) { M.getSource(id).setData(data); } else { M.addSource(id, { type: "geojson", data }); M.addLayer(layer); } };
   set("b-green", polys(v.green), { id: "b-green", type: "fill", source: "b-green", paint: { "fill-color": th.green, "fill-opacity": 0.9 } });
@@ -85,12 +85,13 @@ function bdBase() {
   const r = v.roads || {};
   [["minor", th.minor, 0.5, 12], ["tertiary", th.tertiary, 0.8, 11], ["secondary", th.secondary, 1.1, 9], ["major", th.major, 1.6, 0]].forEach(([k, c, w, z]) => set("b-" + k, lines(r[k]), { id: "b-" + k, type: "line", source: "b-" + k, minzoom: z, paint: { "line-color": c, "line-width": w, "line-opacity": 0.85 } }));
   set("b-rail", lines(v.rail && v.rail.rail), { id: "b-rail", type: "line", source: "b-rail", paint: { "line-color": th.rail, "line-width": 1.1, "line-dasharray": [3, 2] } });
-  (BD.marks || []).forEach((m) => m.remove()); BD.marks = [];
-  (v.places || []).filter((q) => q.r <= 2).forEach((q) => { const el = document.createElement("div"); el.className = "bd-place"; el.dataset.r = q.r; el.textContent = q.n; el.style.color = th.text; el.style.textShadow = `0 0 3px ${th.halo},0 0 3px ${th.halo},0 0 6px ${th.halo}`; BD.marks.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(bdLL(+q.x, +q.y)).addTo(M)); });
-  bdMarks(); if (!BD.zoomBound) { BD.zoomBound = true; M.on("zoom", bdMarks); }
-  ["b-green", "b-water", "b-ww", "b-minor", "b-tertiary", "b-secondary", "b-major", "b-rail"].forEach((id) => { if (M.getLayer("bd-fill")) M.moveLayer(id, "bd-fill"); });
+  (st.marks || []).forEach((m) => m.remove()); st.marks = [];
+  (v.places || []).filter((q) => q.r <= 2).forEach((q) => { const el = document.createElement("div"); el.className = "bd-place"; el.dataset.r = q.r; el.textContent = q.n; el.style.color = th.text; el.style.textShadow = `0 0 3px ${th.halo},0 0 3px ${th.halo},0 0 6px ${th.halo}`; st.marks.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(LL(+q.x, +q.y)).addTo(M)); });
+  mlMarks(M, st); if (!st.zoomBound) { st.zoomBound = true; M.on("zoom", () => mlMarks(M, st)); }
+  ["b-green", "b-water", "b-ww", "b-minor", "b-tertiary", "b-secondary", "b-major", "b-rail"].forEach((id) => { if (M.getLayer(before)) M.moveLayer(id, before); });
 }
-function bdMarks() { const z = BD.map.getZoom(); (BD.marks || []).forEach((m) => { const e = m.getElement(), r = +e.dataset.r; e.style.display = r === 0 || (r === 1 && z >= 11.2) || z >= 12.6 ? "" : "none"; }); }
+function mlMarks(M, st) { const z = M.getZoom(); (st.marks || []).forEach((m) => { const e = m.getElement(), r = +e.dataset.r; e.style.display = r === 0 || (r === 1 && z >= 11.2) || z >= 12.6 ? "" : "none"; }); }
+function bdBase() { if (BD.map && BD.ready) mlBase(BD.map, BD.ctx && BD.ctx.vec, BD, bdLL, "bd-fill"); }
 function bdLayers() {
   const M = BD.map; if (!M || !BD.ready || !BD.gj) return;
   const col = bdColourExpr(), d3 = BD.mode === "3d";

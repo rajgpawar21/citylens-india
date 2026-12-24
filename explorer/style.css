@@ -388,3 +388,21 @@ body.bd-on .dock,body.bd-on #sheetDocks .dock,body.bd-on #card,body.bd-on #zoom{
 .bd-row:first-of-type{border-top:0}.bd-row small{grid-column:1/3;color:var(--mute);font-size:11px}
 .bd-ov{display:grid;gap:4px;margin:4px 0 8px}
 .bd-place{font:600 11px Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none;letter-spacing:.2px}
+
+/* Studio tab */
+#smap{position:fixed;inset:0;z-index:1;display:none;background:var(--bg)}
+body.st-on #smap{display:block}
+body.st-on #map,body.st-on #bmap{visibility:hidden;pointer-events:none}
+body.st-on .dock,body.st-on #sheetDocks .dock,body.st-on #card,body.st-on #zoom{display:none!important}
+#smap .maplibregl-ctrl-group{background:var(--panel);border:1px solid var(--line);box-shadow:none}
+#smap .maplibregl-ctrl-group button{background-color:transparent;border:0;border-radius:0}
+[data-theme=dark] #smap .maplibregl-ctrl-icon{filter:invert(1) brightness(1.2)}
+#smap .maplibregl-ctrl-scale{background:var(--panel);color:var(--text);border-color:var(--mute)}
+#smap .maplibregl-popup-content{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;font-size:12px;padding:8px 10px}
+#smap .maplibregl-popup-tip{display:none}
+#studioSec select{width:100%}
+#studioSec .bd-ov{max-height:260px;overflow:auto}
+#studioSec .dtog small{margin-left:auto;color:var(--mute)}
+#studioSec .dgrp{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 2px}
+#studioSec .lgends{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.st-name{pointer-events:none}
