@@ -1,5 +1,5 @@
 {
- "_note": "Locality coordinates estimated by Claude and independently re-estimated blind by a second Claude instance; kept only where both agree within 2.5 km and the verifier was not 'low' confidence. Approximate locality centres, not surveyed. Names that disagreed or were ambiguous are left unplaced.",
+ "_note": "Locality coordinates estimated by Claude and independently re-estimated blind by a second Claude instance; kept only where both agree within 2.5 km and the verifier was not 'low' confidence. Approximate locality centres, not surveyed. Names that disagreed or were ambiguous are left unplaced. Dec 2026 batch: 'estimator A' (knowledge only) and 'verifier B' (blind, public sources: OSM Nominatim, Wikipedia), kept only where both are non-low and agree within 2.5 km; raw answers in data/raw/ai_placement/.",
  "places": {
   "bengaluru": {
    "1st block koramangala": {
@@ -66,6 +66,384 @@
     "lat": 12.892,
     "lon": 77.5645,
     "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "agara": {
+    "lat": 12.9232,
+    "lon": 77.649,
+    "agree_km": 0.06,
+    "verifier_confidence": "high"
+   },
+   "ambedkar veedhi sampangi rama nagar": {
+    "lat": 12.9748,
+    "lon": 77.5925,
+    "agree_km": 1.18,
+    "verifier_confidence": "medium"
+   },
+   "annapurneshwari nagar": {
+    "lat": 12.967,
+    "lon": 77.5085,
+    "agree_km": 1.96,
+    "verifier_confidence": "medium"
+   },
+   "arunachalam layout annapurneshwari nagar": {
+    "lat": 12.967,
+    "lon": 77.5085,
+    "agree_km": 1.96,
+    "verifier_confidence": "medium"
+   },
+   "ashwath nagar sampangi rama nagar": {
+    "lat": 12.969,
+    "lon": 77.595,
+    "agree_km": 0.22,
+    "verifier_confidence": "medium"
+   },
+   "basavanapura": {
+    "lat": 13.0085,
+    "lon": 77.7015,
+    "agree_km": 0.46,
+    "verifier_confidence": "medium"
+   },
+   "byregowda layout annapurneshwari nagar": {
+    "lat": 12.967,
+    "lon": 77.5085,
+    "agree_km": 1.96,
+    "verifier_confidence": "medium"
+   },
+   "c k gardens thomas town": {
+    "lat": 13.01,
+    "lon": 77.625,
+    "agree_km": 1.08,
+    "verifier_confidence": "medium"
+   },
+   "chandra nagara j p nagar 8th phase": {
+    "lat": 12.8625,
+    "lon": 77.5775,
+    "agree_km": 1.72,
+    "verifier_confidence": "medium"
+   },
+   "chikbanavara": {
+    "lat": 13.079,
+    "lon": 77.4905,
+    "agree_km": 2.07,
+    "verifier_confidence": "medium"
+   },
+   "chokkasandra": {
+    "lat": 13.049,
+    "lon": 77.495,
+    "agree_km": 1.11,
+    "verifier_confidence": "medium"
+   },
+   "cholur palya": {
+    "lat": 12.9675,
+    "lon": 77.5095,
+    "agree_km": 2.13,
+    "verifier_confidence": "medium"
+   },
+   "cottonpet": {
+    "lat": 12.9663,
+    "lon": 77.5769,
+    "agree_km": 0.78,
+    "verifier_confidence": "high"
+   },
+   "cubbon road": {
+    "lat": 12.9765,
+    "lon": 77.6,
+    "agree_km": 0.33,
+    "verifier_confidence": "high"
+   },
+   "devanahalli": {
+    "lat": 13.2483,
+    "lon": 77.7127,
+    "agree_km": 0.17,
+    "verifier_confidence": "high"
+   },
+   "devannahalli": {
+    "lat": 13.2483,
+    "lon": 77.7127,
+    "agree_km": 0.17,
+    "verifier_confidence": "high"
+   },
+   "doddanakundi": {
+    "lat": 12.9644,
+    "lon": 77.7085,
+    "agree_km": 0.8,
+    "verifier_confidence": "high"
+   },
+   "dollars colony armane nagar": {
+    "lat": 13.025,
+    "lon": 77.5775,
+    "agree_km": 1.23,
+    "verifier_confidence": "medium"
+   },
+   "garebhavipalya gb palya": {
+    "lat": 12.889,
+    "lon": 77.6325,
+    "agree_km": 1.48,
+    "verifier_confidence": "medium"
+   },
+   "gb palya": {
+    "lat": 12.889,
+    "lon": 77.6325,
+    "agree_km": 1.48,
+    "verifier_confidence": "medium"
+   },
+   "hal airport area hal": {
+    "lat": 12.955,
+    "lon": 77.66,
+    "agree_km": 1.11,
+    "verifier_confidence": "medium"
+   },
+   "hosa nagar bennigana halli": {
+    "lat": 12.991,
+    "lon": 77.67,
+    "agree_km": 0.22,
+    "verifier_confidence": "medium"
+   },
+   "infantry road": {
+    "lat": 12.9815,
+    "lon": 77.6025,
+    "agree_km": 0.64,
+    "verifier_confidence": "high"
+   },
+   "jagajeevanram nagar": {
+    "lat": 12.954,
+    "lon": 77.5465,
+    "agree_km": 1.17,
+    "verifier_confidence": "medium"
+   },
+   "jaya chamarajendra nagar": {
+    "lat": 12.999,
+    "lon": 77.599,
+    "agree_km": 0.31,
+    "verifier_confidence": "medium"
+   },
+   "jeevanbheemanagar": {
+    "lat": 12.964,
+    "lon": 77.649,
+    "agree_km": 0.91,
+    "verifier_confidence": "high"
+   },
+   "jyotipuram": {
+    "lat": 13.013,
+    "lon": 77.69,
+    "agree_km": 2.27,
+    "verifier_confidence": "medium"
+   },
+   "kalappa layout vibhutipura": {
+    "lat": 12.9614,
+    "lon": 77.6735,
+    "agree_km": 1.85,
+    "verifier_confidence": "medium"
+   },
+   "kalasipalayam": {
+    "lat": 12.9635,
+    "lon": 77.5752,
+    "agree_km": 0.2,
+    "verifier_confidence": "high"
+   },
+   "kanakapura": {
+    "lat": 12.548,
+    "lon": 77.419,
+    "agree_km": 0.49,
+    "verifier_confidence": "high"
+   },
+   "kempe gowda nagar": {
+    "lat": 12.942,
+    "lon": 77.57,
+    "agree_km": 0.44,
+    "verifier_confidence": "medium"
+   },
+   "kodathi": {
+    "lat": 12.9065,
+    "lon": 77.745,
+    "agree_km": 1.8,
+    "verifier_confidence": "medium"
+   },
+   "kolar": {
+    "lat": 13.136,
+    "lon": 78.1295,
+    "agree_km": 0.11,
+    "verifier_confidence": "high"
+   },
+   "krishnaiyyanapalya bennigana halli": {
+    "lat": 12.991,
+    "lon": 77.67,
+    "agree_km": 0.22,
+    "verifier_confidence": "medium"
+   },
+   "kumbalgodu": {
+    "lat": 12.8515,
+    "lon": 77.4295,
+    "agree_km": 0.35,
+    "verifier_confidence": "medium"
+   },
+   "kurubarahalli": {
+    "lat": 12.9895,
+    "lon": 77.548,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "lal bagh road": {
+    "lat": 12.9495,
+    "lon": 77.585,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "nagawara": {
+    "lat": 13.045,
+    "lon": 77.62,
+    "agree_km": 0.0,
+    "verifier_confidence": "high"
+   },
+   "nandi hills": {
+    "lat": 13.37,
+    "lon": 77.6815,
+    "agree_km": 0.32,
+    "verifier_confidence": "high"
+   },
+   "nelamangala": {
+    "lat": 13.0995,
+    "lon": 77.392,
+    "agree_km": 0.45,
+    "verifier_confidence": "high"
+   },
+   "new bel road": {
+    "lat": 13.03,
+    "lon": 77.57,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "paradise colony j p nagar 7th phase": {
+    "lat": 12.89,
+    "lon": 77.584,
+    "agree_km": 0.87,
+    "verifier_confidence": "medium"
+   },
+   "pr layout sampangiram nagar": {
+    "lat": 12.969,
+    "lon": 77.595,
+    "agree_km": 0.22,
+    "verifier_confidence": "medium"
+   },
+   "pulikeshi nagar": {
+    "lat": 12.9915,
+    "lon": 77.6125,
+    "agree_km": 0.64,
+    "verifier_confidence": "high"
+   },
+   "r t nagar kaval bairasandra": {
+    "lat": 13.02,
+    "lon": 77.595,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "raj mahal vilas extension armane nagar": {
+    "lat": 13.0225,
+    "lon": 77.5775,
+    "agree_km": 1.75,
+    "verifier_confidence": "medium"
+   },
+   "rajanukunte": {
+    "lat": 13.138,
+    "lon": 77.5675,
+    "agree_km": 0.7,
+    "verifier_confidence": "medium"
+   },
+   "ramohalli": {
+    "lat": 12.893,
+    "lon": 77.43,
+    "agree_km": 0.66,
+    "verifier_confidence": "medium"
+   },
+   "ranganatha colony jagajeevanram nagar": {
+    "lat": 12.954,
+    "lon": 77.5465,
+    "agree_km": 1.17,
+    "verifier_confidence": "medium"
+   },
+   "rayapuram jagajeevanram nagar": {
+    "lat": 12.954,
+    "lon": 77.5465,
+    "agree_km": 1.17,
+    "verifier_confidence": "medium"
+   },
+   "residency road": {
+    "lat": 12.9705,
+    "lon": 77.6015,
+    "agree_km": 0.34,
+    "verifier_confidence": "high"
+   },
+   "rmv extension stage 2": {
+    "lat": 13.0175,
+    "lon": 77.58,
+    "agree_km": 0.55,
+    "verifier_confidence": "medium"
+   },
+   "sahakara nagar": {
+    "lat": 13.061,
+    "lon": 77.589,
+    "agree_km": 0.31,
+    "verifier_confidence": "high"
+   },
+   "sampangiram nagar": {
+    "lat": 12.969,
+    "lon": 77.595,
+    "agree_km": 0.22,
+    "verifier_confidence": "high"
+   },
+   "sanjeevini nagar": {
+    "lat": 13.0665,
+    "lon": 77.5975,
+    "agree_km": 0.95,
+    "verifier_confidence": "medium"
+   },
+   "sarjapur": {
+    "lat": 12.86,
+    "lon": 77.7855,
+    "agree_km": 0.11,
+    "verifier_confidence": "high"
+   },
+   "shri krishna nagar j p nagar 8th phase": {
+    "lat": 12.8625,
+    "lon": 77.5775,
+    "agree_km": 1.72,
+    "verifier_confidence": "medium"
+   },
+   "srirampuram": {
+    "lat": 12.9945,
+    "lon": 77.567,
+    "agree_km": 1.19,
+    "verifier_confidence": "high"
+   },
+   "sultanpet": {
+    "lat": 12.96,
+    "lon": 77.5725,
+    "agree_km": 0.54,
+    "verifier_confidence": "medium"
+   },
+   "upparpete": {
+    "lat": 12.9673,
+    "lon": 77.5757,
+    "agree_km": 0.41,
+    "verifier_confidence": "high"
+   },
+   "vibhutipura": {
+    "lat": 12.9614,
+    "lon": 77.6735,
+    "agree_km": 1.85,
+    "verifier_confidence": "medium"
+   },
+   "vidyaranya nagar cholur palya": {
+    "lat": 12.9675,
+    "lon": 77.5095,
+    "agree_km": 2.13,
+    "verifier_confidence": "medium"
+   },
+   "wheeler road": {
+    "lat": 12.991,
+    "lon": 77.61,
+    "agree_km": 0.62,
     "verifier_confidence": "medium"
    }
   },
@@ -165,6 +543,552 @@
     "lon": 77.066,
     "agree_km": 0.39,
     "verifier_confidence": "medium"
+   },
+   "agcr enclave (new delhi)": {
+    "lat": 28.6487,
+    "lon": 77.295,
+    "agree_km": 1.02,
+    "verifier_confidence": "medium"
+   },
+   "ahinsa khand (ghaziabad)": {
+    "lat": 28.6403,
+    "lon": 77.3676,
+    "agree_km": 1.01,
+    "verifier_confidence": "medium"
+   },
+   "ahinsa khand i ahinsa khand (ghaziabad)": {
+    "lat": 28.6403,
+    "lon": 77.3676,
+    "agree_km": 1.01,
+    "verifier_confidence": "medium"
+   },
+   "ahinsa khand ii ahinsa khand (ghaziabad)": {
+    "lat": 28.6403,
+    "lon": 77.3676,
+    "agree_km": 1.01,
+    "verifier_confidence": "medium"
+   },
+   "ajmeri gate (new delhi)": {
+    "lat": 28.643,
+    "lon": 77.23,
+    "agree_km": 0.0,
+    "verifier_confidence": "high"
+   },
+   "alpha i (greater noida)": {
+    "lat": 28.475,
+    "lon": 77.52,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "alpha ii (greater noida)": {
+    "lat": 28.474,
+    "lon": 77.524,
+    "agree_km": 1.97,
+    "verifier_confidence": "medium"
+   },
+   "amrita shergill marg (new delhi)": {
+    "lat": 28.5995,
+    "lon": 77.2225,
+    "agree_km": 0.5,
+    "verifier_confidence": "medium"
+   },
+   "ansal villas sat bari (new delhi)": {
+    "lat": 28.49,
+    "lon": 77.1725,
+    "agree_km": 1.84,
+    "verifier_confidence": "medium"
+   },
+   "ansals chiranjiv vihar (ghaziabad)": {
+    "lat": 28.668,
+    "lon": 77.4275,
+    "agree_km": 1.53,
+    "verifier_confidence": "medium"
+   },
+   "asian games village complex siri fort (new delhi)": {
+    "lat": 28.5535,
+    "lon": 77.221,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "bahapur (new delhi)": {
+    "lat": 28.5495,
+    "lon": 77.2535,
+    "agree_km": 0.56,
+    "verifier_confidence": "medium"
+   },
+   "beta ii (greater noida)": {
+    "lat": 28.4815,
+    "lon": 77.504,
+    "agree_km": 2.22,
+    "verifier_confidence": "medium"
+   },
+   "beta ii greater noida (greater noida)": {
+    "lat": 28.4815,
+    "lon": 77.504,
+    "agree_km": 2.22,
+    "verifier_confidence": "medium"
+   },
+   "bhai parmanand colony mukherjee nagar (new delhi)": {
+    "lat": 28.705,
+    "lon": 77.2105,
+    "agree_km": 0.1,
+    "verifier_confidence": "medium"
+   },
+   "block c2 bk dutt colony (new delhi)": {
+    "lat": 28.5895,
+    "lon": 77.2265,
+    "agree_km": 2.46,
+    "verifier_confidence": "medium"
+   },
+   "block s 2 shakarpur khas (new delhi)": {
+    "lat": 28.631,
+    "lon": 77.278,
+    "agree_km": 0.97,
+    "verifier_confidence": "medium"
+   },
+   "block wa shakarpur khas (new delhi)": {
+    "lat": 28.631,
+    "lon": 77.278,
+    "agree_km": 0.97,
+    "verifier_confidence": "medium"
+   },
+   "chanakya place (new delhi)": {
+    "lat": 28.622,
+    "lon": 77.0835,
+    "agree_km": 0.53,
+    "verifier_confidence": "medium"
+   },
+   "civil colony bk dutt colony (new delhi)": {
+    "lat": 28.5895,
+    "lon": 77.2265,
+    "agree_km": 2.46,
+    "verifier_confidence": "medium"
+   },
+   "delta 3 greater noida (greater noida)": {
+    "lat": 28.45,
+    "lon": 77.505,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "delta i (greater noida)": {
+    "lat": 28.4555,
+    "lon": 77.5015,
+    "agree_km": 0.31,
+    "verifier_confidence": "medium"
+   },
+   "devli extention (new delhi)": {
+    "lat": 28.5015,
+    "lon": 77.23,
+    "agree_km": 0.33,
+    "verifier_confidence": "medium"
+   },
+   "dhaka village mukherjee nagar (new delhi)": {
+    "lat": 28.7085,
+    "lon": 77.21,
+    "agree_km": 0.77,
+    "verifier_confidence": "medium"
+   },
+   "dlf city (gurgaon)": {
+    "lat": 28.4775,
+    "lon": 77.0925,
+    "agree_km": 0.74,
+    "verifier_confidence": "medium"
+   },
+   "dlf phase 3 (gurgaon)": {
+    "lat": 28.491,
+    "lon": 77.095,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "dlf phase 4 (gurgaon)": {
+    "lat": 28.467,
+    "lon": 77.089,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "dlf phase 5 (gurgaon)": {
+    "lat": 28.441,
+    "lon": 77.101,
+    "agree_km": 0.3,
+    "verifier_confidence": "medium"
+   },
+   "film city sector 16a (noida)": {
+    "lat": 28.5755,
+    "lon": 77.321,
+    "agree_km": 1.18,
+    "verifier_confidence": "medium"
+   },
+   "garden estate dlf phase 3 (gurgaon)": {
+    "lat": 28.491,
+    "lon": 77.095,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "gokalpur (new delhi)": {
+    "lat": 28.7,
+    "lon": 77.287,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "greater noida west (greater noida)": {
+    "lat": 28.6,
+    "lon": 77.4275,
+    "agree_km": 0.49,
+    "verifier_confidence": "medium"
+   },
+   "gujranwala town (new delhi)": {
+    "lat": 28.701,
+    "lon": 77.19,
+    "agree_km": 0.22,
+    "verifier_confidence": "medium"
+   },
+   "gurpreet nagar matiala (new delhi)": {
+    "lat": 28.625,
+    "lon": 77.06,
+    "agree_km": 2.25,
+    "verifier_confidence": "medium"
+   },
+   "gyan khand (ghaziabad)": {
+    "lat": 28.649,
+    "lon": 77.372,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "gyan khand ii gyan khand (ghaziabad)": {
+    "lat": 28.649,
+    "lon": 77.372,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "housing board colony sector 21d (faridabad)": {
+    "lat": 28.4065,
+    "lon": 77.306,
+    "agree_km": 0.68,
+    "verifier_confidence": "medium"
+   },
+   "indirapuram (ghaziabad)": {
+    "lat": 28.644,
+    "lon": 77.368,
+    "agree_km": 0.44,
+    "verifier_confidence": "high"
+   },
+   "jain colony matiala (new delhi)": {
+    "lat": 28.625,
+    "lon": 77.06,
+    "agree_km": 2.25,
+    "verifier_confidence": "medium"
+   },
+   "jaypee greens (greater noida)": {
+    "lat": 28.4325,
+    "lon": 77.5025,
+    "agree_km": 1.57,
+    "verifier_confidence": "medium"
+   },
+   "johripur (new delhi)": {
+    "lat": 28.722,
+    "lon": 77.2795,
+    "agree_km": 1.16,
+    "verifier_confidence": "medium"
+   },
+   "johripur extension johripur (new delhi)": {
+    "lat": 28.722,
+    "lon": 77.2795,
+    "agree_km": 1.16,
+    "verifier_confidence": "medium"
+   },
+   "karkardooma (new delhi)": {
+    "lat": 28.6505,
+    "lon": 77.3045,
+    "agree_km": 0.15,
+    "verifier_confidence": "high"
+   },
+   "kasna village (greater noida)": {
+    "lat": 28.4425,
+    "lon": 77.4875,
+    "agree_km": 1.73,
+    "verifier_confidence": "medium"
+   },
+   "kavi nagar (ghaziabad)": {
+    "lat": 28.6695,
+    "lon": 77.434,
+    "agree_km": 0.79,
+    "verifier_confidence": "medium"
+   },
+   "khidki village khirki extension (new delhi)": {
+    "lat": 28.531,
+    "lon": 77.22,
+    "agree_km": 0.22,
+    "verifier_confidence": "medium"
+   },
+   "knowledge park 1 (greater noida)": {
+    "lat": 28.4685,
+    "lon": 77.4925,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "knowledge park 2 (greater noida)": {
+    "lat": 28.47,
+    "lon": 77.492,
+    "agree_km": 1.25,
+    "verifier_confidence": "medium"
+   },
+   "knowledge park 3 (greater noida)": {
+    "lat": 28.475,
+    "lon": 77.4895,
+    "agree_km": 1.11,
+    "verifier_confidence": "medium"
+   },
+   "lohia nagar (ghaziabad)": {
+    "lat": 28.667,
+    "lon": 77.441,
+    "agree_km": 0.69,
+    "verifier_confidence": "medium"
+   },
+   "mangol pur kalan (new delhi)": {
+    "lat": 28.69,
+    "lon": 77.0725,
+    "agree_km": 1.46,
+    "verifier_confidence": "medium"
+   },
+   "mansarover garden (new delhi)": {
+    "lat": 28.64,
+    "lon": 77.1315,
+    "agree_km": 0.29,
+    "verifier_confidence": "high"
+   },
+   "matiala (new delhi)": {
+    "lat": 28.625,
+    "lon": 77.06,
+    "agree_km": 2.25,
+    "verifier_confidence": "medium"
+   },
+   "molarband (new delhi)": {
+    "lat": 28.4915,
+    "lon": 77.3025,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "mukherjee nagar (new delhi)": {
+    "lat": 28.7085,
+    "lon": 77.21,
+    "agree_km": 0.77,
+    "verifier_confidence": "high"
+   },
+   "niti khand (ghaziabad)": {
+    "lat": 28.6335,
+    "lon": 77.3725,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "niti khand i niti khand (ghaziabad)": {
+    "lat": 28.6335,
+    "lon": 77.3725,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "noida extension (greater noida)": {
+    "lat": 28.6,
+    "lon": 77.4275,
+    "agree_km": 0.49,
+    "verifier_confidence": "medium"
+   },
+   "noida extension (noida)": {
+    "lat": 28.6,
+    "lon": 77.4275,
+    "agree_km": 0.49,
+    "verifier_confidence": "medium"
+   },
+   "nyay khand i nyay khand (ghaziabad)": {
+    "lat": 28.639,
+    "lon": 77.362,
+    "agree_km": 0.97,
+    "verifier_confidence": "medium"
+   },
+   "patwari noida extension (greater noida)": {
+    "lat": 28.605,
+    "lon": 77.429,
+    "agree_km": 1.12,
+    "verifier_confidence": "medium"
+   },
+   "pocket 1 alpha ii greater noida (greater noida)": {
+    "lat": 28.474,
+    "lon": 77.524,
+    "agree_km": 1.97,
+    "verifier_confidence": "medium"
+   },
+   "pul prahlad pur (new delhi)": {
+    "lat": 28.4985,
+    "lon": 77.2975,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "qila rai pithora (new delhi)": {
+    "lat": 28.5175,
+    "lon": 77.194,
+    "agree_km": 1.3,
+    "verifier_confidence": "medium"
+   },
+   "sainik farm (new delhi)": {
+    "lat": 28.5025,
+    "lon": 77.2225,
+    "agree_km": 1.57,
+    "verifier_confidence": "medium"
+   },
+   "samay pur (new delhi)": {
+    "lat": 28.739,
+    "lon": 77.145,
+    "agree_km": 1.0,
+    "verifier_confidence": "medium"
+   },
+   "sector 15 (noida)": {
+    "lat": 28.5845,
+    "lon": 77.3115,
+    "agree_km": 0.63,
+    "verifier_confidence": "medium"
+   },
+   "sector 15 part 1 sector 15 (gurgaon)": {
+    "lat": 28.4645,
+    "lon": 77.03,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "sector 15a (faridabad)": {
+    "lat": 28.399,
+    "lon": 77.3195,
+    "agree_km": 0.91,
+    "verifier_confidence": "medium"
+   },
+   "sector 15a (noida)": {
+    "lat": 28.5875,
+    "lon": 77.314,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "sector 16a (faridabad)": {
+    "lat": 28.3955,
+    "lon": 77.3235,
+    "agree_km": 0.69,
+    "verifier_confidence": "medium"
+   },
+   "sector 16b (noida)": {
+    "lat": 28.5765,
+    "lon": 77.327,
+    "agree_km": 1.41,
+    "verifier_confidence": "medium"
+   },
+   "sector 21a (faridabad)": {
+    "lat": 28.4075,
+    "lon": 77.311,
+    "agree_km": 1.57,
+    "verifier_confidence": "medium"
+   },
+   "sector 21b (faridabad)": {
+    "lat": 28.406,
+    "lon": 77.308,
+    "agree_km": 0.9,
+    "verifier_confidence": "medium"
+   },
+   "sector 62a (noida)": {
+    "lat": 28.6225,
+    "lon": 77.3685,
+    "agree_km": 0.88,
+    "verifier_confidence": "medium"
+   },
+   "sector 67a (gurgaon)": {
+    "lat": 28.394,
+    "lon": 77.06,
+    "agree_km": 0.88,
+    "verifier_confidence": "medium"
+   },
+   "sector 84 (gurgaon)": {
+    "lat": 28.387,
+    "lon": 76.975,
+    "agree_km": 0.44,
+    "verifier_confidence": "medium"
+   },
+   "shakti khand (ghaziabad)": {
+    "lat": 28.6365,
+    "lon": 77.3655,
+    "agree_km": 0.94,
+    "verifier_confidence": "medium"
+   },
+   "shakti khand iii shakti khand (ghaziabad)": {
+    "lat": 28.6365,
+    "lon": 77.3655,
+    "agree_km": 0.94,
+    "verifier_confidence": "medium"
+   },
+   "shakti nagar (new delhi)": {
+    "lat": 28.679,
+    "lon": 77.194,
+    "agree_km": 0.81,
+    "verifier_confidence": "medium"
+   },
+   "shalimar garden (ghaziabad)": {
+    "lat": 28.67,
+    "lon": 77.3455,
+    "agree_km": 2.05,
+    "verifier_confidence": "medium"
+   },
+   "shiv park sector 62a (noida)": {
+    "lat": 28.6225,
+    "lon": 77.3685,
+    "agree_km": 0.88,
+    "verifier_confidence": "medium"
+   },
+   "siri fort (new delhi)": {
+    "lat": 28.55,
+    "lon": 77.218,
+    "agree_km": 0.39,
+    "verifier_confidence": "high"
+   },
+   "sukh ram park matiala (new delhi)": {
+    "lat": 28.625,
+    "lon": 77.06,
+    "agree_km": 2.25,
+    "verifier_confidence": "medium"
+   },
+   "sushant lok (gurgaon)": {
+    "lat": 28.46,
+    "lon": 77.07,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "tech zone (greater noida)": {
+    "lat": 28.5985,
+    "lon": 77.4275,
+    "agree_km": 0.59,
+    "verifier_confidence": "medium"
+   },
+   "techzone iv greater noida west noida extension (greater noida)": {
+    "lat": 28.602,
+    "lon": 77.425,
+    "agree_km": 1.48,
+    "verifier_confidence": "medium"
+   },
+   "tri nagar (new delhi)": {
+    "lat": 28.682,
+    "lon": 77.145,
+    "agree_km": 1.07,
+    "verifier_confidence": "high"
+   },
+   "vaidpura noida extension (greater noida)": {
+    "lat": 28.5975,
+    "lon": 77.425,
+    "agree_km": 1.12,
+    "verifier_confidence": "medium"
+   },
+   "vinod nagar north (new delhi)": {
+    "lat": 28.6265,
+    "lon": 77.298,
+    "agree_km": 1.49,
+    "verifier_confidence": "medium"
+   },
+   "vinod nagar west (new delhi)": {
+    "lat": 28.6255,
+    "lon": 77.297,
+    "agree_km": 1.35,
+    "verifier_confidence": "medium"
    }
   },
   "hyderabad": {
@@ -172,6 +1096,330 @@
     "lat": 17.6295,
     "lon": 78.481,
     "agree_km": 0.11,
+    "verifier_confidence": "high"
+   },
+   "aminpur": {
+    "lat": 17.5245,
+    "lon": 78.2925,
+    "agree_km": 1.88,
+    "verifier_confidence": "medium"
+   },
+   "ananth nagar dr a s rao nagar colony": {
+    "lat": 17.4725,
+    "lon": 78.566,
+    "agree_km": 0.24,
+    "verifier_confidence": "medium"
+   },
+   "asif nagar": {
+    "lat": 17.387,
+    "lon": 78.44,
+    "agree_km": 0.22,
+    "verifier_confidence": "high"
+   },
+   "asif nagar north": {
+    "lat": 17.394,
+    "lon": 78.44,
+    "agree_km": 0.88,
+    "verifier_confidence": "medium"
+   },
+   "azamabad": {
+    "lat": 17.409,
+    "lon": 78.5,
+    "agree_km": 0.22,
+    "verifier_confidence": "high"
+   },
+   "bibinagar yadadri bhuvanagiri": {
+    "lat": 17.471,
+    "lon": 78.8105,
+    "agree_km": 2.03,
+    "verifier_confidence": "high"
+   },
+   "boudhanagar colony": {
+    "lat": 17.432,
+    "lon": 78.515,
+    "agree_km": 1.15,
+    "verifier_confidence": "medium"
+   },
+   "cherlapalli": {
+    "lat": 17.464,
+    "lon": 78.595,
+    "agree_km": 1.7,
+    "verifier_confidence": "medium"
+   },
+   "cherlapalli industrial area cherlapalli": {
+    "lat": 17.466,
+    "lon": 78.595,
+    "agree_km": 1.38,
+    "verifier_confidence": "medium"
+   },
+   "chevella": {
+    "lat": 17.3025,
+    "lon": 78.1385,
+    "agree_km": 0.64,
+    "verifier_confidence": "high"
+   },
+   "chota bazar golconda fort": {
+    "lat": 17.383,
+    "lon": 78.401,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "chowdhariguda": {
+    "lat": 17.4445,
+    "lon": 78.66,
+    "agree_km": 2.45,
+    "verifier_confidence": "medium"
+   },
+   "clock tower second bazaar area": {
+    "lat": 17.4402,
+    "lon": 78.4983,
+    "agree_km": 0.08,
+    "verifier_confidence": "medium"
+   },
+   "dr a s rao nagar colony": {
+    "lat": 17.4725,
+    "lon": 78.566,
+    "agree_km": 0.24,
+    "verifier_confidence": "medium"
+   },
+   "dullapally": {
+    "lat": 17.545,
+    "lon": 78.45,
+    "agree_km": 1.11,
+    "verifier_confidence": "medium"
+   },
+   "golden palms colony aminpur": {
+    "lat": 17.5245,
+    "lon": 78.2925,
+    "agree_km": 1.88,
+    "verifier_confidence": "medium"
+   },
+   "gowlidody": {
+    "lat": 17.4305,
+    "lon": 78.34,
+    "agree_km": 2.13,
+    "verifier_confidence": "medium"
+   },
+   "gundlapochampalli": {
+    "lat": 17.57,
+    "lon": 78.46,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "industrial area aminpur": {
+    "lat": 17.5245,
+    "lon": 78.2925,
+    "agree_km": 1.88,
+    "verifier_confidence": "medium"
+   },
+   "j k nagar dr a s rao nagar colony": {
+    "lat": 17.4725,
+    "lon": 78.566,
+    "agree_km": 0.24,
+    "verifier_confidence": "medium"
+   },
+   "kakatiya hills": {
+    "lat": 17.447,
+    "lon": 78.38,
+    "agree_km": 1.55,
+    "verifier_confidence": "medium"
+   },
+   "karwan": {
+    "lat": 17.38,
+    "lon": 78.435,
+    "agree_km": 1.06,
+    "verifier_confidence": "medium"
+   },
+   "khajiguda": {
+    "lat": 17.407,
+    "lon": 78.395,
+    "agree_km": 1.25,
+    "verifier_confidence": "medium"
+   },
+   "kranthi nagar sayeedabad": {
+    "lat": 17.364,
+    "lon": 78.5135,
+    "agree_km": 1.16,
+    "verifier_confidence": "medium"
+   },
+   "maruthi enclave santosh nagar": {
+    "lat": 17.343,
+    "lon": 78.511,
+    "agree_km": 0.7,
+    "verifier_confidence": "medium"
+   },
+   "mothi darwaja golconda fort": {
+    "lat": 17.383,
+    "lon": 78.401,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "moulali": {
+    "lat": 17.4025,
+    "lon": 78.534,
+    "agree_km": 1.01,
+    "verifier_confidence": "medium"
+   },
+   "narapally": {
+    "lat": 17.4425,
+    "lon": 78.62,
+    "agree_km": 1.66,
+    "verifier_confidence": "medium"
+   },
+   "netaji nagar katedan industrial area": {
+    "lat": 17.3125,
+    "lon": 78.423,
+    "agree_km": 1.59,
+    "verifier_confidence": "medium"
+   },
+   "pathar gatti": {
+    "lat": 17.361,
+    "lon": 78.4745,
+    "agree_km": 0.25,
+    "verifier_confidence": "medium"
+   },
+   "punjagutta": {
+    "lat": 17.4252,
+    "lon": 78.4514,
+    "agree_km": 0.11,
+    "verifier_confidence": "high"
+   },
+   "punjagutta officers colony punjagutta": {
+    "lat": 17.4252,
+    "lon": 78.4514,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "puranapool": {
+    "lat": 17.363,
+    "lon": 78.4695,
+    "agree_km": 0.67,
+    "verifier_confidence": "high"
+   },
+   "r c puram": {
+    "lat": 17.5045,
+    "lon": 78.289,
+    "agree_km": 1.02,
+    "verifier_confidence": "medium"
+   },
+   "rudraram": {
+    "lat": 17.5405,
+    "lon": 78.235,
+    "agree_km": 1.07,
+    "verifier_confidence": "medium"
+   },
+   "sadasivpet": {
+    "lat": 17.62,
+    "lon": 77.95,
+    "agree_km": 0.0,
+    "verifier_confidence": "high"
+   },
+   "sainathapuram dr a s rao nagar colony": {
+    "lat": 17.4725,
+    "lon": 78.566,
+    "agree_km": 0.24,
+    "verifier_confidence": "medium"
+   },
+   "samshabad colony": {
+    "lat": 17.26,
+    "lon": 78.4,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "sangareddy": {
+    "lat": 17.6195,
+    "lon": 78.088,
+    "agree_km": 0.44,
+    "verifier_confidence": "high"
+   },
+   "sangareddy town sangareddy": {
+    "lat": 17.6195,
+    "lon": 78.088,
+    "agree_km": 0.44,
+    "verifier_confidence": "high"
+   },
+   "santosh nagar": {
+    "lat": 17.343,
+    "lon": 78.511,
+    "agree_km": 0.7,
+    "verifier_confidence": "medium"
+   },
+   "sayeedabad colony sayeedabad": {
+    "lat": 17.3625,
+    "lon": 78.51,
+    "agree_km": 0.55,
+    "verifier_confidence": "medium"
+   },
+   "shankarpally": {
+    "lat": 17.451,
+    "lon": 78.1335,
+    "agree_km": 0.78,
+    "verifier_confidence": "medium"
+   },
+   "shivam road": {
+    "lat": 17.4,
+    "lon": 78.5,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "shivarampally": {
+    "lat": 17.33,
+    "lon": 78.4295,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "sri ramanapuram gaddi annaram": {
+    "lat": 17.3625,
+    "lon": 78.535,
+    "agree_km": 1.2,
+    "verifier_confidence": "medium"
+   },
+   "srinagar colony": {
+    "lat": 17.4315,
+    "lon": 78.4375,
+    "agree_km": 0.63,
+    "verifier_confidence": "high"
+   },
+   "srinagar colony road": {
+    "lat": 17.4315,
+    "lon": 78.4375,
+    "agree_km": 0.63,
+    "verifier_confidence": "medium"
+   },
+   "trimalgherry": {
+    "lat": 17.48,
+    "lon": 78.505,
+    "agree_km": 1.06,
+    "verifier_confidence": "high"
+   },
+   "tukkuguda": {
+    "lat": 17.235,
+    "lon": 78.475,
+    "agree_km": 1.53,
+    "verifier_confidence": "medium"
+   },
+   "venkateshwara nagar jagadgiri gutta": {
+    "lat": 17.5115,
+    "lon": 78.42,
+    "agree_km": 0.33,
+    "verifier_confidence": "medium"
+   },
+   "vikarabad": {
+    "lat": 17.339,
+    "lon": 77.902,
+    "agree_km": 0.48,
+    "verifier_confidence": "high"
+   },
+   "vst colony punjagutta": {
+    "lat": 17.4252,
+    "lon": 78.4514,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "ziaguda": {
+    "lat": 17.381,
+    "lon": 78.423,
+    "agree_km": 0.67,
     "verifier_confidence": "high"
    }
   },
@@ -241,6 +1489,540 @@
     "lon": 73.8055,
     "agree_km": 1.17,
     "verifier_confidence": "medium"
+   },
+   "adhyapak colony parvati darshan": {
+    "lat": 18.4958,
+    "lon": 73.848,
+    "agree_km": 0.61,
+    "verifier_confidence": "medium"
+   },
+   "agarkar nagar": {
+    "lat": 18.5282,
+    "lon": 73.8785,
+    "agree_km": 0.62,
+    "verifier_confidence": "medium"
+   },
+   "bakori": {
+    "lat": 18.605,
+    "lon": 73.99,
+    "agree_km": 0.0,
+    "verifier_confidence": "medium"
+   },
+   "bhawani peth": {
+    "lat": 18.513,
+    "lon": 73.8655,
+    "agree_km": 0.25,
+    "verifier_confidence": "high"
+   },
+   "bhilarewadi": {
+    "lat": 18.446,
+    "lon": 73.837,
+    "agree_km": 0.79,
+    "verifier_confidence": "medium"
+   },
+   "bhor": {
+    "lat": 18.15,
+    "lon": 73.8435,
+    "agree_km": 0.32,
+    "verifier_confidence": "high"
+   },
+   "bibvewadi": {
+    "lat": 18.474,
+    "lon": 73.864,
+    "agree_km": 0.77,
+    "verifier_confidence": "high"
+   },
+   "bica colony dighi": {
+    "lat": 18.612,
+    "lon": 73.87,
+    "agree_km": 1.77,
+    "verifier_confidence": "medium"
+   },
+   "boat club road": {
+    "lat": 18.535,
+    "lon": 73.879,
+    "agree_km": 0.77,
+    "verifier_confidence": "medium"
+   },
+   "bopkhel": {
+    "lat": 18.5975,
+    "lon": 73.8445,
+    "agree_km": 1.1,
+    "verifier_confidence": "medium"
+   },
+   "camp": {
+    "lat": 18.5128,
+    "lon": 73.8795,
+    "agree_km": 0.12,
+    "verifier_confidence": "high"
+   },
+   "chandan nagar": {
+    "lat": 18.555,
+    "lon": 73.938,
+    "agree_km": 1.18,
+    "verifier_confidence": "high"
+   },
+   "dattawadi": {
+    "lat": 18.4967,
+    "lon": 73.8385,
+    "agree_km": 0.4,
+    "verifier_confidence": "medium"
+   },
+   "dhole patil road": {
+    "lat": 18.531,
+    "lon": 73.88,
+    "agree_km": 0.48,
+    "verifier_confidence": "medium"
+   },
+   "dighi": {
+    "lat": 18.612,
+    "lon": 73.8705,
+    "agree_km": 1.77,
+    "verifier_confidence": "medium"
+   },
+   "dighi gaonthan dighi": {
+    "lat": 18.616,
+    "lon": 73.8705,
+    "agree_km": 0.89,
+    "verifier_confidence": "medium"
+   },
+   "dudulgaon": {
+    "lat": 18.67,
+    "lon": 73.8515,
+    "agree_km": 0.32,
+    "verifier_confidence": "medium"
+   },
+   "fc road": {
+    "lat": 18.523,
+    "lon": 73.8405,
+    "agree_km": 0.11,
+    "verifier_confidence": "high"
+   },
+   "gagan ganga parisar ganga dham": {
+    "lat": 18.4707,
+    "lon": 73.884,
+    "agree_km": 1.18,
+    "verifier_confidence": "medium"
+   },
+   "gaganvihar ganga dham": {
+    "lat": 18.4707,
+    "lon": 73.884,
+    "agree_km": 1.18,
+    "verifier_confidence": "medium"
+   },
+   "gaikwadwasti wadaki": {
+    "lat": 18.465,
+    "lon": 73.9825,
+    "agree_km": 1.23,
+    "verifier_confidence": "medium"
+   },
+   "ganeshkhind": {
+    "lat": 18.5405,
+    "lon": 73.83,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "ganga dham": {
+    "lat": 18.4707,
+    "lon": 73.884,
+    "agree_km": 1.18,
+    "verifier_confidence": "medium"
+   },
+   "gangadham phase ii ganga dham": {
+    "lat": 18.4707,
+    "lon": 73.884,
+    "agree_km": 1.18,
+    "verifier_confidence": "medium"
+   },
+   "ganj peth": {
+    "lat": 18.5002,
+    "lon": 73.868,
+    "agree_km": 0.42,
+    "verifier_confidence": "high"
+   },
+   "gokul colony dighi": {
+    "lat": 18.6115,
+    "lon": 73.87,
+    "agree_km": 1.88,
+    "verifier_confidence": "medium"
+   },
+   "gujar nimbalkarwadi": {
+    "lat": 18.453,
+    "lon": 73.846,
+    "agree_km": 1.07,
+    "verifier_confidence": "medium"
+   },
+   "indryani nagar": {
+    "lat": 18.637,
+    "lon": 73.8485,
+    "agree_km": 0.74,
+    "verifier_confidence": "medium"
+   },
+   "jai bhawani nagar parvati darshan": {
+    "lat": 18.496,
+    "lon": 73.8485,
+    "agree_km": 0.67,
+    "verifier_confidence": "medium"
+   },
+   "jambhulwadi": {
+    "lat": 18.434,
+    "lon": 73.852,
+    "agree_km": 0.98,
+    "verifier_confidence": "medium"
+   },
+   "jaydeo nagar dattavadi": {
+    "lat": 18.4955,
+    "lon": 73.84,
+    "agree_km": 0.11,
+    "verifier_confidence": "medium"
+   },
+   "jm road": {
+    "lat": 18.5183,
+    "lon": 73.843,
+    "agree_km": 0.43,
+    "verifier_confidence": "high"
+   },
+   "kad wasti magarpatta city": {
+    "lat": 18.5149,
+    "lon": 73.9281,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "kalewadi": {
+    "lat": 18.6035,
+    "lon": 73.7885,
+    "agree_km": 1.95,
+    "verifier_confidence": "medium"
+   },
+   "kamshet": {
+    "lat": 18.761,
+    "lon": 73.562,
+    "agree_km": 1.7,
+    "verifier_confidence": "high"
+   },
+   "kasba": {
+    "lat": 18.5168,
+    "lon": 73.8568,
+    "agree_km": 0.61,
+    "verifier_confidence": "high"
+   },
+   "kausar baugh nibm": {
+    "lat": 18.4688,
+    "lon": 73.894,
+    "agree_km": 0.5,
+    "verifier_confidence": "medium"
+   },
+   "kedari nagar wanwadi": {
+    "lat": 18.4945,
+    "lon": 73.8985,
+    "agree_km": 1.26,
+    "verifier_confidence": "medium"
+   },
+   "khandve nagar": {
+    "lat": 18.594,
+    "lon": 73.9225,
+    "agree_km": 1.03,
+    "verifier_confidence": "medium"
+   },
+   "kiwale": {
+    "lat": 18.644,
+    "lon": 73.74,
+    "agree_km": 0.88,
+    "verifier_confidence": "medium"
+   },
+   "kohinoor colony parvati darshan": {
+    "lat": 18.496,
+    "lon": 73.8485,
+    "agree_km": 0.67,
+    "verifier_confidence": "medium"
+   },
+   "kondhawe dhawade": {
+    "lat": 18.4575,
+    "lon": 73.7645,
+    "agree_km": 1.91,
+    "verifier_confidence": "medium"
+   },
+   "lavasa": {
+    "lat": 18.408,
+    "lon": 73.502,
+    "agree_km": 0.61,
+    "verifier_confidence": "high"
+   },
+   "laxmi nagar parvati darshan": {
+    "lat": 18.496,
+    "lon": 73.8485,
+    "agree_km": 0.67,
+    "verifier_confidence": "medium"
+   },
+   "laxmi road": {
+    "lat": 18.5147,
+    "lon": 73.855,
+    "agree_km": 0.28,
+    "verifier_confidence": "high"
+   },
+   "lulla nagar": {
+    "lat": 18.4828,
+    "lon": 73.8931,
+    "agree_km": 0.68,
+    "verifier_confidence": "high"
+   },
+   "magarpatta city": {
+    "lat": 18.5149,
+    "lon": 73.9281,
+    "agree_km": 0.45,
+    "verifier_confidence": "high"
+   },
+   "maharshi nagar": {
+    "lat": 18.494,
+    "lon": 73.8675,
+    "agree_km": 0.25,
+    "verifier_confidence": "high"
+   },
+   "mahatma phule peth": {
+    "lat": 18.5075,
+    "lon": 73.8705,
+    "agree_km": 0.56,
+    "verifier_confidence": "medium"
+   },
+   "manchar": {
+    "lat": 19.0005,
+    "lon": 73.941,
+    "agree_km": 0.24,
+    "verifier_confidence": "high"
+   },
+   "maule nagar dighi": {
+    "lat": 18.6125,
+    "lon": 73.87,
+    "agree_km": 1.66,
+    "verifier_confidence": "medium"
+   },
+   "mukai nagar kiwale": {
+    "lat": 18.6465,
+    "lon": 73.742,
+    "agree_km": 0.88,
+    "verifier_confidence": "medium"
+   },
+   "nibm annexe": {
+    "lat": 18.4675,
+    "lon": 73.9015,
+    "agree_km": 0.92,
+    "verifier_confidence": "medium"
+   },
+   "nibm road": {
+    "lat": 18.4715,
+    "lon": 73.8975,
+    "agree_km": 0.62,
+    "verifier_confidence": "medium"
+   },
+   "panshet": {
+    "lat": 18.3715,
+    "lon": 73.6075,
+    "agree_km": 2.46,
+    "verifier_confidence": "medium"
+   },
+   "parande nagar dighi": {
+    "lat": 18.6165,
+    "lon": 73.87,
+    "agree_km": 0.77,
+    "verifier_confidence": "medium"
+   },
+   "parvati darshan": {
+    "lat": 18.496,
+    "lon": 73.8485,
+    "agree_km": 0.67,
+    "verifier_confidence": "medium"
+   },
+   "parvati paytha": {
+    "lat": 18.494,
+    "lon": 73.8435,
+    "agree_km": 0.39,
+    "verifier_confidence": "medium"
+   },
+   "phase 1 ganga dham": {
+    "lat": 18.4707,
+    "lon": 73.884,
+    "agree_km": 1.18,
+    "verifier_confidence": "medium"
+   },
+   "pisoli": {
+    "lat": 18.434,
+    "lon": 73.9125,
+    "agree_km": 1.03,
+    "verifier_confidence": "medium"
+   },
+   "porwal road": {
+    "lat": 18.5815,
+    "lon": 73.9135,
+    "agree_km": 1.62,
+    "verifier_confidence": "medium"
+   },
+   "prabhat road": {
+    "lat": 18.5142,
+    "lon": 73.8345,
+    "agree_km": 0.4,
+    "verifier_confidence": "high"
+   },
+   "pradhikaran": {
+    "lat": 18.6495,
+    "lon": 73.77,
+    "agree_km": 0.11,
+    "verifier_confidence": "high"
+   },
+   "pura bhandari colony dighi": {
+    "lat": 18.612,
+    "lon": 73.87,
+    "agree_km": 1.77,
+    "verifier_confidence": "medium"
+   },
+   "raje wadi raviwar peth": {
+    "lat": 18.5117,
+    "lon": 73.8638,
+    "agree_km": 1.33,
+    "verifier_confidence": "medium"
+   },
+   "rajgurunagar": {
+    "lat": 18.8595,
+    "lon": 73.8865,
+    "agree_km": 0.75,
+    "verifier_confidence": "high"
+   },
+   "rajyavahatuk society parvati darshan": {
+    "lat": 18.496,
+    "lon": 73.8485,
+    "agree_km": 0.67,
+    "verifier_confidence": "medium"
+   },
+   "ram nagar bopkhel": {
+    "lat": 18.5975,
+    "lon": 73.8495,
+    "agree_km": 0.56,
+    "verifier_confidence": "medium"
+   },
+   "ram nagar warje malwadi": {
+    "lat": 18.486,
+    "lon": 73.8005,
+    "agree_km": 0.45,
+    "verifier_confidence": "medium"
+   },
+   "range hill estate": {
+    "lat": 18.5385,
+    "lon": 73.825,
+    "agree_km": 1.11,
+    "verifier_confidence": "medium"
+   },
+   "rasta peth": {
+    "lat": 18.5155,
+    "lon": 73.874,
+    "agree_km": 0.24,
+    "verifier_confidence": "high"
+   },
+   "raviwar peth": {
+    "lat": 18.5132,
+    "lon": 73.8597,
+    "agree_km": 0.5,
+    "verifier_confidence": "high"
+   },
+   "rupee nagar sahyog nagar": {
+    "lat": 18.682,
+    "lon": 73.79,
+    "agree_km": 2.15,
+    "verifier_confidence": "medium"
+   },
+   "sadar bazaar": {
+    "lat": 18.5105,
+    "lon": 73.882,
+    "agree_km": 1.48,
+    "verifier_confidence": "medium"
+   },
+   "sahaney sujan park lulla nagar": {
+    "lat": 18.481,
+    "lon": 73.8932,
+    "agree_km": 0.96,
+    "verifier_confidence": "medium"
+   },
+   "sanjay park": {
+    "lat": 18.574,
+    "lon": 73.9085,
+    "agree_km": 1.36,
+    "verifier_confidence": "medium"
+   },
+   "senapati bapat road": {
+    "lat": 18.5315,
+    "lon": 73.83,
+    "agree_km": 0.33,
+    "verifier_confidence": "high"
+   },
+   "shivratna colony kalewadi": {
+    "lat": 18.6085,
+    "lon": 73.7935,
+    "agree_km": 0.81,
+    "verifier_confidence": "medium"
+   },
+   "sukhsagar nagar": {
+    "lat": 18.452,
+    "lon": 73.863,
+    "agree_km": 0.77,
+    "verifier_confidence": "medium"
+   },
+   "swanand society parvati darshan": {
+    "lat": 18.496,
+    "lon": 73.8485,
+    "agree_km": 0.67,
+    "verifier_confidence": "medium"
+   },
+   "uruli kanchan": {
+    "lat": 18.4795,
+    "lon": 74.137,
+    "agree_km": 2.19,
+    "verifier_confidence": "medium"
+   },
+   "uttam nagar": {
+    "lat": 18.479,
+    "lon": 73.792,
+    "agree_km": 0.48,
+    "verifier_confidence": "medium"
+   },
+   "vijay nagar dighi": {
+    "lat": 18.6125,
+    "lon": 73.8695,
+    "agree_km": 1.66,
+    "verifier_confidence": "medium"
+   },
+   "wadachi wadi": {
+    "lat": 18.453,
+    "lon": 73.9225,
+    "agree_km": 1.72,
+    "verifier_confidence": "medium"
+   },
+   "wadaki": {
+    "lat": 18.4625,
+    "lon": 73.9815,
+    "agree_km": 0.64,
+    "verifier_confidence": "medium"
+   },
+   "wadakinala wadaki": {
+    "lat": 18.4625,
+    "lon": 73.9815,
+    "agree_km": 0.64,
+    "verifier_confidence": "medium"
+   },
+   "wadarvadi": {
+    "lat": 18.5295,
+    "lon": 73.8435,
+    "agree_km": 0.75,
+    "verifier_confidence": "medium"
+   },
+   "wadgaon budruk narhe": {
+    "lat": 18.465,
+    "lon": 73.824,
+    "agree_km": 1.68,
+    "verifier_confidence": "medium"
+   },
+   "wanwadi": {
+    "lat": 18.4967,
+    "lon": 73.897,
+    "agree_km": 0.44,
+    "verifier_confidence": "high"
    }
   }
  }
