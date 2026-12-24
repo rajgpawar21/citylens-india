@@ -197,6 +197,8 @@ button.ghost{background:transparent}
   #panel.collapsed #sheetDocks{display:none}
   #lensHead{padding:14px 52px 6px 16px}#lensTitle{font-size:17px}
   .handle{top:10px}
+  #slotHead .blkx,#sheetDocks .blkx,.dock>.blkx{right:52px}
+  #lensHead{padding-right:92px}
   #slotHead .dock,#sheetDocks .dock{position:static;width:auto;max-width:none;box-shadow:none;border:0;padding:6px 2px;background:transparent;display:block}
   #sheetDocks{padding:0 18px 12px;overflow:auto}
   #timeDock{display:block}#timeDock section{margin:8px 0}

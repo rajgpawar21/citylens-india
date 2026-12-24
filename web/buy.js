@@ -84,13 +84,14 @@ function byRender() {
   if (BY.mode !== "price" && n2 < 8) warns.push(`Only ${n2} areas have both a price and a nearby rent in ${y}.`); if (ys.length < 2) warns.push("Only one priced year so far: no growth figures yet."); warns.push("Asking prices from listings, not registered sale prices.");
   const rows = R.filter((r) => byVal(r) != null).sort((a, b) => (BY.mode === "alloc" ? (b.w || 0) - (a.w || 0) || b.alloc - a.alloc : byVal(b) - byVal(a))).slice(0, 40);
   p.innerHTML = `<h3>View</h3><div id="byMode" class="seg3" style="grid-template-columns:1fr 1fr">${BY_MODES.map((m) => `<button data-m="${m[0]}" class="${BY.mode === m[0] ? "on" : ""}" title="${byEsc(m[2])}">${m[1]}</button>`).join("")}</div>
-    <p class="note">${BY_HELP[BY.mode]}</p><div class="lab"><h3>Year</h3><select id="byYear">${ys.map((q) => `<option value="${q}" ${q === y ? "selected" : ""}>${q} · ${BY.data.areas.filter((a) => a.p[q]).length} areas</option>`).join("")}</select></div>
+    <p class="note">${BY_HELP[BY.mode]}</p>${arToggleHtml()}<div class="lab"><h3>Year</h3><select id="byYear">${ys.map((q) => `<option value="${q}" ${q === y ? "selected" : ""}>${q} · ${BY.data.areas.filter((a) => a.p[q]).length} areas</option>`).join("")}</select></div>
     ${sizeOk ? `<h3>Size</h3><div id="bySize" class="seg3" style="grid-template-columns:repeat(4,1fr)">${[["a", "Typical"], ["1", "1 BHK"], ["2", "2 BHK"], ["3", "3 BHK"]].map((q) => `<button data-b="${q[0]}" class="${BY.bhk === q[0] ? "on" : ""}">${q[1]}</button>`).join("")}</div>` : ""}
     ${BY.mode === "alloc" ? `<div class="lab"><h3>Weight on the future</h3><output id="byWo">${Math.round(BY.wf * 100)}%</output></div><input id="byW" type="range" min="0" max="100" value="${Math.round(BY.wf * 100)}"><div class="lgkey" style="justify-content:space-between"><span>today's value</span><span>future prospects</span></div>` : ""}
     ${byLegend()}${warns.length ? `<div class="rt-warn">${warns.map((w) => `<div>${byEsc(w)}</div>`).join("")}</div>` : ""}
     ${sel ? byDetail(sel) : ""}
     <div class="lab"><h3>${BY.mode === "alloc" ? "Indicative mix" : "Areas"}</h3></div><ol id="byList" class="byl">${rows.map((r, i) => `<li data-n="${byEsc(r.a.name)}" class="${BY.sel === r.a.name ? "sel" : ""}"><b><em>${i + 1}</em> ${byEsc(r.a.name)}</b><span>${byEsc(byFmt(r))}</span><small>${r.pa ? "₹" + r.pa.toLocaleString("en-IN") + "/sq ft" : ""}${r.yl != null ? " · " + r.yl.toFixed(1) + "% yield" : ""}${r.cagr != null ? " · " + Math.round(r.cagr * 100) + "%/yr" : ""}</small></li>`).join("")}</ol>
     <details class="rt-about"><summary>About this data</summary><div><p>${byEsc(BY.data.notes)}</p><p>Sources: ${BY.data.sources.join(", ")}. Valuation views are statistical comparisons inside this city, not a prediction or advice. Allocation weights are illustrative.</p></div></details>`;
+  arToggleBind(p);
   p.querySelectorAll("#byMode button").forEach((b) => b.onclick = () => { BY.mode = b.dataset.m; byRender(); requestDraw(); });
   p.querySelectorAll("#bySize button").forEach((b) => b.onclick = () => { BY.bhk = b.dataset.b; byRender(); requestDraw(); });
   if ($("byYear")) $("byYear").onchange = (e) => { BY.year = +e.target.value; byRender(); requestDraw(); };
@@ -107,15 +108,18 @@ function byDetail(r) {
 }
 const byOrigLabels = drawLabels;
 drawLabels = function () { byOrigLabels(); if (BY.on && BY.data) byDraw(); };
-function byDraw() {
-  const { R } = byCompute(), rng = byRange(), zoom = Math.min(1.6, Math.max(0.7, S.view.k / 40)); ctx.font = `600 ${Math.round(10 * zoom)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+function byPaint() {   // coloured ground, one colour per locality (areas.js); no bubbles
+  if (!BY.on || !BY.data || !S.cells) return; const { R } = byCompute(), rng = byRange(), pts = R.map((r) => ({ x: r.a.x, y: r.a.y, name: r.a.name }));
+  arPaint(pts, (j) => { const r = R[j]; if (byVal(r) == null) return null; const c = byColour(r, rng); return [c[0], c[1], c[2], BY.mode === "alloc" ? (r.w ? 0.88 : 0.22) : (r.n && r.n < 5 ? 0.55 : 0.82)]; }, "buy|" + [BY.mode, BY.year, BY.bhk, BY.wf, R.length].join("|"), BY.sel);
+}
+AR.painters.push(byPaint);
+function byDraw() {   // hit targets, the selection ring and a few labels only
+  const { R } = byCompute(), zoom = Math.min(1.6, Math.max(0.7, S.view.k / 40)); ctx.font = `600 ${Math.round(10 * zoom)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const r of R) {
     warp(r.a.x, r.a.y); const sx = toSX(WX), sy = toSY(WY); if (sx < -30 || sx > S.W + 30 || sy < -30 || sy > S.H + 30) continue;
-    const c = byColour(r, rng), thin = r.n && r.n < 5, rad = (BY.mode === "alloc" && r.w ? 7 + 24 * Math.sqrt(r.w) : 7 + 2 * Math.log2(1 + (r.n || 4))) * zoom * (r.a.name === BY.sel ? 1.25 : 1);
-    ctx.globalAlpha = BY.mode === "alloc" && !r.w ? 0.35 : 0.85; ctx.fillStyle = rgb(c, 1); ctx.strokeStyle = r.a.name === BY.sel ? COL.text : "rgba(20,24,34,.85)"; ctx.lineWidth = r.a.name === BY.sel ? 2.4 : 1.2; if (thin) ctx.setLineDash([3, 2]);
-    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    if (S.view.k > 55 || r.a.name === BY.sel || (BY.mode === "alloc" && r.w)) { ctx.fillStyle = COL.text; ctx.fillText(r.a.name.slice(0, 18), sx, sy + rad + 8 * zoom); }
-    DP.hits.push([sx, sy, Math.max(rad, 9), "buy", 0, r.a.name, "Buy", r]);
+    const isSel = r.a.name === BY.sel; if (isSel) { ctx.strokeStyle = COL.text; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(sx, sy, 9 * zoom, 0, 6.283); ctx.stroke(); }
+    if (AR.mode !== "cut" && (isSel || (BY.mode === "alloc" && r.w) || S.view.k > 70)) { ctx.lineWidth = 3; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text; ctx.strokeText(r.a.name.slice(0, 18), sx, sy); ctx.fillText(r.a.name.slice(0, 18), sx, sy); }
+    DP.hits.push([sx, sy, 12, "buy", 0, r.a.name, "Buy", r]);
   }
 }
 const byOrigDescribe = dpDescribe;

@@ -146,8 +146,8 @@ function bdDetail() {
 }
 function bdRender() {
   const p = $("buildSec"); if (!p || p.hidden || !BD.data) return; try { document.querySelector(".tab.on")?.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {} const D = BD.data, st = bdStats(), mt = BD_METRICS, seg = (id, arr, cur, cols) => `<div id="${id}" class="seg3" style="grid-template-columns:${cols || "repeat(" + arr.length + ",1fr)"}">${arr.map(([v, t, tip]) => `<button data-v="${v}" class="${cur === v ? "on" : ""}" title="${bdEsc(tip || "")}">${t}</button>`).join("")}</div>`;
-  const keys = ["coverage", "height", "floors", "fsi", "volume"].concat(D.hasGrowth ? ["growth"] : []), eps = Object.keys(D.coverage_epochs || {}).concat(["2020"]).sort(), max = Math.max(1e-9, ...st.bands);
-  p.innerHTML = `<h3>Show</h3>${seg("bdMetric", keys.map((k) => [k, mt[k].label, mt[k].tip]), BD.metric, "1fr 1fr 1fr")}
+  const keys = ["coverage", "height", "fsi"].concat(D.hasGrowth ? ["growth"] : []), eps = Object.keys(D.coverage_epochs || {}).concat(["2020"]).sort(), max = Math.max(1e-9, ...st.bands);
+  p.innerHTML = `<h3>Show</h3>${seg("bdMetric", keys.map((k) => [k, mt[k].label, mt[k].tip]), BD.metric, keys.length > 3 ? "1fr 1fr" : "1fr 1fr 1fr")}
     <p class="note">${mt[BD.metric].tip}</p>
     ${BD.metric === "coverage" && eps.length > 1 ? `<div class="lab"><h3>Year</h3><select id="bdEpoch">${eps.map((y) => `<option ${y === BD.epoch ? "selected" : ""}>${y}</option>`).join("")}</select></div>` : ""}
     <h3>Map</h3>${seg("bdMode", [["2d", "Flat"], ["3d", "3D heights"]], BD.mode, "1fr 1fr")}

@@ -8,7 +8,7 @@ const BY = { tab: false, on: false, data: null };
 // Buildings tab state lives in web/buildings.js (BD); this flag only tells the tab bar it is open
 const BDT = { on: false };   // Buy tab state (web/buy.js)
 const TABS = [
-  ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"], ["lifestyle", "Daily life", "#e07bd0"],
+  ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"],
   ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"], ["studio", "Studio", "#c58af9"],
 ];
 const COPY = {
@@ -163,7 +163,7 @@ function syncURL() {
   const q = new URLSearchParams(), D = P.data;
   q.set("city", $("city").value);
   if (RT.tab && RT.data) q.set("rent", RT.mode); else if (CR.on && P.layer === "composite") q.set("corridors", "1"); else if (P.layer !== "composite") q.set("layer", P.layer);
-  if (RT.tab && RT.data) { q.set("ry", RT.year); q.set("rb", RT.bhk); if (RT.flip) q.set("rf", "1"); if (RT.view && RT.view !== "both") q.set("rv", RT.view); }
+  if (RT.tab && RT.data) { q.set("ry", RT.year); q.set("rb", RT.bhk); if (RT.flip) q.set("rf", "1"); if (RT.view && RT.view !== "areas") q.set("rv", RT.view); }
   if (typeof RL !== "undefined" && RL.on) { q.set("rl", "1"); if (RL.bhk) q.set("rlb", RL.bhk); }
   { const g = [GE.wOn && "wards", GE.sOn && "slums", !GE.shade && "noshade"].filter(Boolean); if (g.length) q.set("geo", g.join(",")); }
   if ($("persona").value !== "buyer") q.set("persona", $("persona").value);
