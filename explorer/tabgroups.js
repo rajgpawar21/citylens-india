@@ -1,0 +1,34 @@
+"use strict";
+/* Five top-level tabs over the eleven views. The views themselves (TABS in ui.js) are unchanged and still reachable by link (?lens=, #studio=, ...): this file only
+ * hides their individual buttons, shows five group buttons, and puts a small switch for the views inside the active group at the top of the side panel.
+ * To move a view into another group, edit TOPS below; a view listed in no group is shown as its own top-level tab, so nothing can disappear. */
+const TOPS = [
+  { id: "explore", label: "Explore", color: "#ffd166", subs: ["composite", "work", "metro", "sol", "corridors"], tip: "Where is best to live and work: jobs, metro, living standard, corridors" },
+  { id: "prices", label: "Prices", color: "#e08a3c", subs: ["rents", "buy"], tip: "Rents and purchase prices, by locality and year" },
+  { id: "land", label: "Land", color: "#9bd0c8", subs: ["buildings", "lights"], tip: "Buildings, built-up area and night lights" },
+  { id: "compare", label: "Compare", color: "#7bd88f", subs: ["compare"], tip: "Two localities in any city on one absolute ruler" },
+  { id: "studio", label: "Studio", color: "#c58af9", subs: ["studio"], tip: "Build your own map from everything" },
+];
+const TG = { last: {}, built: false };
+const tgSubLabel = (k) => { const t = TABS.find((x) => x[0] === k); return k === "lights" ? "Night lights" : t ? t[1] : k; };
+function tgBuild() {
+  if (TG.built || !$("tabs")) return; const placed = new Set(TOPS.flatMap((g) => g.subs)), strip = $("tabs");
+  TABS.forEach(([k, l, c]) => { if (!placed.has(k)) TOPS.push({ id: k, label: l, color: c, subs: [k], tip: "" }); });   // an ungrouped view still gets its own tab
+  strip.querySelectorAll(".tab").forEach((b) => b.classList.add("inner"));
+  TOPS.forEach((g) => { const b = document.createElement("button"); b.className = "tab grp"; b.dataset.g = g.id; b.style.setProperty("--c", g.color); b.setAttribute("role", "tab"); b.title = g.tip; b.innerHTML = `<i></i>${g.label}`; b.onclick = () => tgGo(g); strip.appendChild(b); });
+  const sub = document.createElement("div"); sub.id = "subtabs"; const panel = $("panel"); panel.insertBefore(sub, panel.firstChild);
+  TG.built = true;
+}
+const tgInner = (k) => $("tabs").querySelector(`.tab.inner[data-k="${k}"]`);
+function tgGo(g) { const want = TG.last[g.id] && !tgInner(TG.last[g.id]).disabled ? TG.last[g.id] : g.subs.find((k) => tgInner(k) && !tgInner(k).disabled) || g.subs[0]; selectTab(want); }
+const tgGroupOf = (k) => TOPS.find((g) => g.subs.includes(k));
+function tgSync() {
+  tgBuild(); const tab = activeTab(), g = tgGroupOf(tab); if (tab && g) TG.last[g.id] = tab;
+  $("tabs").querySelectorAll(".tab.grp").forEach((b) => { const gg = TOPS.find((x) => x.id === b.dataset.g), on = !!g && g.id === gg.id, dis = gg.subs.every((k) => !tgInner(k) || tgInner(k).disabled); b.classList.toggle("on", on); b.disabled = dis; b.setAttribute("aria-selected", String(on)); if (dis) b.title = "Nothing here for this city yet"; });
+  const sub = $("subtabs"); if (!sub) return; const show = g && g.subs.length > 1; sub.hidden = !show; document.body.classList.toggle("has-sub", !!show);
+  if (show) sub.innerHTML = g.subs.map((k) => { const ib = tgInner(k); return `<button data-k="${k}" class="${k === tab ? "on" : ""}" ${ib && ib.disabled ? "disabled" : ""} title="${ib ? (ib.title || "").replace(/"/g, "&quot;") : ""}">${tgSubLabel(k)}</button>`; }).join("");
+  if (show) sub.querySelectorAll("button").forEach((b) => b.onclick = () => selectTab(b.dataset.k));
+}
+const tgOrigSync = uiSync;
+uiSync = function () { tgOrigSync(); tgSync(); };
+document.addEventListener("DOMContentLoaded", () => { if (P && P.data) uiSync(); });
