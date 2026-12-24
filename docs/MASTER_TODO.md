@@ -54,3 +54,9 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - DONE: Studio tab (web/studio.js, docs/STUDIO.md, browser test for 4 cities); shared `mlBase` map base in buildings.js.
 - DONE: housing_trends re-runs and 4 Housing rent runs ingested (rent_refresh needs `data/external_cache/Susewind_Assembly_Constituencies_2014.parquet`, absent after a sandbox reset: nightlights_model_test step skipped by running the later steps by hand).
 - OPEN: AI-place unplaced names (data/raw/scraped/unplaced.csv, unplaced_buy.csv 782); update PPT with buy:rent + lights/buildings views; UI/UX audit of remaining tabs on phone; user-side items unchanged.
+
+## 2026-12-24 (later) status after the usage limit
+- DONE and pushed: area colouring + Colour fill / Locality cut-outs toggle (Rents, Buy); Daily life tab retired; Buildings metrics 6 to 4; phone overlap fix; Compare tab (docs/COMPARE.md); Studio; deck.
+- IN PROGRESS, item 6 (AI placement of unplaced buy names, data/raw/scraped/unplaced_buy.csv, 782 names): estimator A done (data/raw/ai_placement/A_<city>.json; 406 of 782 got coordinates, rest null = skipped). Verifier B (blind, public sources via Nominatim/Wikipedia, input B_in_<city>.json) NOT finished: hit the 5-hour limit. Next: run B, keep a name only where A and B agree within 2.5 km and neither is low; add to config/locality_geo_ai.json; rerun scripts/buy_intake.py, export_buy.py, build_compare.py; tests.
+- NOT STARTED, item 8: merge 12 tabs into 5 (Explore, Prices = Rents+Buy with Rent/Buy/Yield switch, Land = Buildings+Lights, Compare, Studio). User approved the 5-tab plan.
+- Item 4: Data points menu is already per-city (Delhi flood/localities exist only in Delhi data); add a test that each city menu lists only layers in its own points.json.
