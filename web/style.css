@@ -424,3 +424,13 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 .cp-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.cp-bar i{display:block;height:100%;border-radius:4px}.cp-bar.r i{margin-left:auto}
 .cp-d{text-align:center;color:var(--mute);font-size:12px}.cp-d.a{color:#5fa0ff}.cp-d.b{color:#f0a35e}
 @media (max-width:720px){.cp-head,.cp-row{grid-template-columns:1fr 20px 1fr;gap:6px}#cmpView{top:var(--top)}}
+
+/* Five top-level tabs: the eleven view buttons stay in the DOM (state, disabled flags) but only the group buttons show */
+#tabs .tab.inner{display:none}
+#subtabs{display:flex;gap:4px;padding:8px 10px 2px;flex:none;flex-wrap:wrap}
+#subtabs[hidden]{display:none}
+#subtabs button{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:600;font-size:12.5px}
+#subtabs button.on{background:var(--sel);color:var(--text);border-color:var(--accent)}
+#subtabs button:disabled{opacity:.35;cursor:not-allowed}
+@media (max-width:720px){#subtabs{padding:4px 10px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#subtabs button{flex:none;height:34px}}
+@media (max-width:720px){#tabs .tab.grp{padding:0 8px;gap:4px;font-size:13.5px}#tabs{gap:2px}}

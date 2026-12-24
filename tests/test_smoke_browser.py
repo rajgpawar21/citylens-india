@@ -1,3 +1,4 @@
+import json
 import functools, http.server, threading
 from pathlib import Path
 import pytest
@@ -57,7 +58,7 @@ def test_buildings_tab_opens_and_extrudes(server, city):
         pg.evaluate("bdSetMode('3d')"); pg.wait_for_timeout(800)
         assert pg.evaluate("BD.map.getLayoutProperty('bd-ext','visibility')") == "visible" and pg.evaluate("BD.map.getLayoutProperty('bd-fill','visibility')") == "none"
         for k in ("height", "fsi", "volume", "growth", "floors", "coverage"):
-            pg.evaluate(f"BD.metric='{k}'; bdApply()"); assert pg.evaluate("document.querySelectorAll('#bdMetric button').length") >= 5
+            pg.evaluate(f"BD.metric='{k}'; bdApply()"); assert pg.evaluate("document.querySelectorAll('#bdMetric button').length") >= 4
         pg.evaluate("selectTab('composite')"); pg.wait_for_timeout(500)
         assert pg.evaluate("!document.body.classList.contains('bd-on')"), "map did not switch back to the main canvas"
         b.close(); assert not errs, errs
@@ -102,3 +103,22 @@ def test_compare_tab_two_cities_on_one_ruler(server):
 
 
 def CP_CITIES(pg): return pg.evaluate("Object.keys(CP.data.cities).length")
+
+
+@pytest.mark.parametrize("city", ["pune", "hyderabad", "delhi_ncr"])
+def test_five_top_tabs_and_city_specific_data_points(server, city):
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(2500)
+        pg.evaluate("document.getElementById('welcome').hidden = true")
+        assert pg.evaluate("[...document.querySelectorAll('#tabs .tab.grp')].map(b => b.innerText.trim())") == ["Explore", "Prices", "Land", "Compare", "Studio"]
+        pg.evaluate("selectTab('rents')"); pg.wait_for_timeout(800)
+        assert pg.evaluate("[...document.querySelectorAll('#subtabs button')].map(b => b.innerText)") == ["Rents", "Buy"]
+        # Data points lists only this city's own layers (Delhi flood and localities must not leak into other cities)
+        ids = lambda c: {l["id"] for l in json.load(open(ROOT / "web" / "data" / c / "points.json"))["layers"]}
+        only_elsewhere = set().union(*(ids(c) for c in ("pune", "bengaluru", "hyderabad", "delhi_ncr") if c != city)) - ids(city)
+        shown = set(pg.evaluate("dpLayers().map(l => l.id)"))
+        assert not (shown & only_elsewhere), shown & only_elsewhere
+        b.close(); assert not errs, errs

@@ -60,3 +60,7 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - IN PROGRESS, item 6 (AI placement of unplaced buy names, data/raw/scraped/unplaced_buy.csv, 782 names): estimator A done (data/raw/ai_placement/A_<city>.json; 406 of 782 got coordinates, rest null = skipped). Verifier B (blind, public sources via Nominatim/Wikipedia, input B_in_<city>.json) NOT finished: hit the 5-hour limit. Next: run B, keep a name only where A and B agree within 2.5 km and neither is low; add to config/locality_geo_ai.json; rerun scripts/buy_intake.py, export_buy.py, build_compare.py; tests.
 - NOT STARTED, item 8: merge 12 tabs into 5 (Explore, Prices = Rents+Buy with Rent/Buy/Yield switch, Land = Buildings+Lights, Compare, Studio). User approved the 5-tab plan.
 - Item 4: Data points menu is already per-city (Delhi flood/localities exist only in Delhi data); add a test that each city menu lists only layers in its own points.json.
+
+## 2026-12-25
+- DONE: 5 top-level tabs (web/tabgroups.js: Explore, Prices, Land, Compare, Studio; edit TOPS to regroup); AI placement batch merged (297 localities, two blind estimates agree within 2.5 km); data-points per-city test.
+- OPEN: phone check on a real iOS device (user), update PPT again only if asked; consider merging Rents "Areas/Wards" row and Buy/Rents duplicated controls; Compare: optional weighted headline score.
