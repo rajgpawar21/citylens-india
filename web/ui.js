@@ -9,7 +9,7 @@ const BY = { tab: false, on: false, data: null };
 const BDT = { on: false };   // Buy tab state (web/buy.js)
 const TABS = [
   ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"], ["lifestyle", "Daily life", "#e07bd0"],
-  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"],
+  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"], ["studio", "Studio", "#c58af9"],
 ];
 const COPY = {
   composite: ["Overall", "Where jobs, daily life and metro are all close: the best all-round places to live and work."],
@@ -19,6 +19,7 @@ const COPY = {
   sol: ["Standard of living", "Amenities, space and crowding combined. Residential areas only."],
   corridors: ["Corridors", "Named belts such as Hinjewadi–Wakad or HITEC City–Gachibowli, ranked on what you choose to weigh."],
   lights: ["Night lights", "Satellite night-time lights at about 500 m, 2014 to 2023 (brightness, change over time), or district and constituency totals back to 1992, next to what rents did there."],
+  studio: ["Studio", "Build your own map: choose what to colour, what to raise and which places to highlight, from everything this city has."],
   buildings: ["Buildings", "How much of the city is built, how tall, and how densely: from satellite built-up surface and building height. Flat or extruded in 3D."],
   buy: ["Buy", "Flat asking prices by area and year, the rent they could earn, and whether each area looks cheap or dear on rent, on growth, and on both."],
   rents: ["Rents", "What tenants pay each month, by area and year. Medians from the sources listed under About this data."],
@@ -45,7 +46,9 @@ function buildTabs() {
 }
 function selectTab(k) {
   closePops();
+  if (typeof ST !== "undefined") { ST.tab = k === "studio"; if (!ST.tab && document.body.classList.contains("st-on")) stShow(false); }
   BDT.on = k === "buildings"; if (typeof BD !== "undefined") { BD.tab = BDT.on; bdShow(BDT.on); }
+  if (typeof ST !== "undefined" && ST.tab) { BY.tab = BY.on = false; P.chg = false; CR.on = false; RT.tab = RT.on = false; LT.tab = LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } stOpen(); return; }
   if (BDT.on) { BY.tab = BY.on = false; P.chg = false; CR.on = false; RT.tab = RT.on = false; LT.tab = LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } return; }
   BY.tab = BY.on = (k === "buy");
   if (k === "buy") { P.chg = false; CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== "composite") setLayer("composite"); else { updateUI(); requestDraw(); } }
@@ -55,7 +58,7 @@ function selectTab(k) {
   else { CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
   if (UI.mobile && $("panel").classList.contains("collapsed")) { /* keep the map visible on phones */ }
 }
-const activeTab = () => (BDT.on && BD.data ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
+const activeTab = () => (typeof ST !== "undefined" && ST.tab ? "studio" : BDT.on && BD.data ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
 
 /* ---------- popovers ---------- */
 const POPS = [["layersMenu", "layersBtn"], ["dataMenu", "dataBtn"], ["mapOpts", "optsBtn"]];
@@ -127,7 +130,7 @@ function uiSync() {
   const tab = activeTab(), hasMetro = !!(P.data.lines && P.data.lines.length);
   $("tabs").querySelectorAll(".tab").forEach((b) => {
     const k = b.dataset.k; b.classList.toggle("on", k === tab); b.setAttribute("aria-selected", String(k === tab));
-    b.disabled = (k === "metro" && !hasMetro) || (k === "sol" && $("dl_sol").hidden) || (k === "corridors" && !CR.data) || (k === "rents" && !RT.data) || (k === "lights" && !LT.data) || (k === "buy" && !BY.data) || (k === "buildings" && !(typeof BD !== "undefined" && BD.data));
+    b.disabled = (k === "metro" && !hasMetro) || (k === "sol" && $("dl_sol").hidden) || (k === "corridors" && !CR.data) || (k === "rents" && !RT.data) || (k === "lights" && !LT.data) || (k === "buy" && !BY.data) || (k === "buildings" && !(typeof BD !== "undefined" && BD.data)) || (k === "studio" && !window.maplibregl);
     b.title = b.disabled ? (k === "rents" ? "No rent data for this city yet" : k === "buy" ? "No purchase prices for this city yet" : k === "metro" ? "No metro in this city" : k === "corridors" ? "No corridors are defined for this city yet" : "Needs population data") : "";
   });
   const premium = document.querySelector('#pmodes input[value="premium"]'); if (premium) premium.closest("label").hidden = !hasMetro;
@@ -138,8 +141,9 @@ function uiSync() {
   const lights = tab === "lights"; $("lightSec").hidden = !lights; if (lights) lgRender();
   const buy = tab === "buy"; $("buySec").hidden = !buy; if (buy) byRender();
   const bld = tab === "buildings"; $("buildSec").hidden = !bld; if (bld) bdRender(); if (!bld && BDT.on === false && document.body.classList.contains("bd-on")) bdShow(false);
-  const rents = tab === "rents"; $("rentSec").hidden = !rents; $("rtLegend").hidden = !rents; $("pLegend").hidden = rents || lights || buy || bld;
-  if (rents || lights || buy || bld) { $("pListSec").hidden = true; $("viewSec").hidden = true; $("scaleSec").hidden = true; $("chgSec").hidden = true; RT.hid = true; rtRender(); }
+  const stu = tab === "studio"; $("studioSec").hidden = !stu; if (stu) stRender();
+  const rents = tab === "rents"; $("rentSec").hidden = !rents; $("rtLegend").hidden = !rents; $("pLegend").hidden = rents || lights || buy || bld || stu;
+  if (rents || lights || buy || bld || stu) { $("pListSec").hidden = true; $("viewSec").hidden = true; $("scaleSec").hidden = true; $("chgSec").hidden = true; RT.hid = true; rtRender(); }
   else if (RT.hid) { RT.hid = false; $("viewSec").hidden = false; $("pListSec").hidden = false; }
   if (!rents && corr) { $("pListSec").hidden = true; $("viewSec").hidden = false; $("scaleSec").hidden = true; $("chgSec").hidden = true; }
   $("chips").querySelectorAll("button").forEach((b) => { const on = $("persona").value === b.dataset.k; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });

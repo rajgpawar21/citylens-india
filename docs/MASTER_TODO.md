@@ -48,3 +48,9 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 
 - 2026-12-24: buy data in (R34, 4 cities, see docs/BUY.md); buy_intake.py + export_buy priority + year labels done. Re-runs dispatched for Delhi 2023-26 and Bengaluru/Hyderabad 2026. TODO: intake those, AI-place unplaced_buy.csv names, NoBroker rent intake (master_add_scraped), dispatch Housing rent per city, PPT update, Studio tab (make-your-own-map, registry-driven, helper block), full UI audit.
 - 2026-12-24: Housing rent exhaustive runs dispatched (4 cities, 2016-2026, per_cap 6). After they finish: rent_intake --branch, rent_refresh, export_buy, tests, push.
+
+
+## 2026-12-24 update
+- DONE: Studio tab (web/studio.js, docs/STUDIO.md, browser test for 4 cities); shared `mlBase` map base in buildings.js.
+- DONE: housing_trends re-runs and 4 Housing rent runs ingested (rent_refresh needs `data/external_cache/Susewind_Assembly_Constituencies_2014.parquet`, absent after a sandbox reset: nightlights_model_test step skipped by running the later steps by hand).
+- OPEN: AI-place unplaced names (data/raw/scraped/unplaced.csv, unplaced_buy.csv 782); update PPT with buy:rent + lights/buildings views; UI/UX audit of remaining tabs on phone; user-side items unchanged.

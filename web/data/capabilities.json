@@ -55,7 +55,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.283,
+   "model_r2": 0.302,
    "name": "Delhi NCR",
    "point_layers": {
     "airports": "Airports",

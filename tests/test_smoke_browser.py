@@ -61,3 +61,27 @@ def test_buildings_tab_opens_and_extrudes(server, city):
         pg.evaluate("selectTab('composite')"); pg.wait_for_timeout(500)
         assert pg.evaluate("!document.body.classList.contains('bd-on')"), "map did not switch back to the main canvas"
         b.close(); assert not errs, errs
+
+
+@pytest.mark.parametrize("city", ["pune", "bengaluru", "hyderabad", "delhi_ncr"])
+def test_studio_tab_renders_every_family_and_covers_every_tab(server, city):
+    """The Studio discovers its measures and highlight layers from the loaded data; every explorer tab must be covered (or explicitly exempt)."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(3000)
+        pg.evaluate("document.getElementById('welcome').hidden = true; selectTab('studio')"); pg.wait_for_function("ST.ready && ST.reg", timeout=20000); pg.wait_for_timeout(1500)
+        assert pg.evaluate("stUnc()") == [], "tabs with nothing in the Studio: add a family in web/studio.js or list the tab in ST_NO_MAP"
+        assert pg.evaluate("document.body.classList.contains('st-on') && !document.getElementById('studioSec').hidden")
+        assert "How to use the Studio" in pg.inner_text("#studioSec")
+        for fam in pg.evaluate("ST.reg.fams.map(f => f.id)"):
+            pg.evaluate(f"(() => {{ const f = stFam('{fam}'), pk = stPick(f), m = pk.m; ST.rec = {{...stDefault(), f: {{fam: f.id, key: m.key, yi: pk.yi}}, ov: ST.reg.ovs.slice(0, 3).map(o => o.id), emph: true, names: true}}; stRefresh(true) }})()")
+            pg.wait_for_timeout(800)
+            assert pg.evaluate("ST.map.getSource('st-d')._data.features.length") > 5, fam
+        assert len(pg.evaluate("ST.reg.ovs")) >= 5
+        h = pg.evaluate("stHash()"); pg.evaluate("ST.rec = stDefault()"); pg.evaluate(f"location.hash = {h!r}; stFromHash()")
+        assert pg.evaluate("ST.rec.emph") is True, "share link did not restore the recipe"
+        pg.evaluate("selectTab('composite')"); pg.wait_for_timeout(500)
+        assert pg.evaluate("!document.body.classList.contains('st-on')")
+        b.close(); assert not errs, errs
