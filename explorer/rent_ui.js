@@ -5,7 +5,7 @@
  *  - fewer, calmer dots: no label collisions, societies only when zoomed in, hollow ring where an area rests on a single report;
  *  - a legend with the distribution (histogram plus median and quartiles), a searchable full ranking that flies to the area, and a Surface / Dots / Both switch.
  * Interpolation is for reading the map only: a cell far from any data point is left blank, and the surface is never used in scores. */
-RT.view = (new URLSearchParams(location.search).get("rv") || "both");
+RT.view = (new URLSearchParams(location.search).get("rv") === "wards" ? "wards" : "areas");   // older links used both / surface / dots: all now mean coloured areas
 const RU = { key: "", grid: null, q: "", off: null };
 const rtVec = (t) => (RT.mode === "gap" ? t.gap : RT.mode === "change" ? t.chg : t.rent);
 function ruPctRank(vals) {   // value -> percentile (0..1) among the given values
@@ -24,66 +24,32 @@ function ruState() {
   const A = RT.all ? RT.all.areas : []; const vals = A.map(rtVec).filter((v) => v != null && isFinite(v)); const rank = ruPctRank(RT.mode === "actual" ? A.map((t) => t.rent) : vals);
   return { A, vals, rank };
 }
-function ruSurface() {
-  const key = [S.city || "", RT.year, RT.bhk, RT.mode, RT.xvar, RT.all ? RT.all.areas.length : 0].join("|"); if (RU.key === key && RU.grid) return RU.grid;
-  const C = S.cells, n = C.x.length, { A, rank } = ruState(), pts = A.filter((t) => rtVec(t) != null && isFinite(rtVec(t))), val = new Float32Array(n).fill(NaN), alpha = new Float32Array(n);
-  if (pts.length < 3) { RU.key = key; return (RU.grid = { val, alpha, n: 0 }); }
-  const px = pts.map((t) => t.p.x), py = pts.map((t) => t.p.y), pv = pts.map((t) => (RT.mode === "actual" ? Math.log(t.rent) : rtVec(t)));
-  for (let i = 0; i < n; i++) {
-    if (!C.valid[i]) continue; let sw = 0, sv = 0, near = 1e9; const cand = [];
-    for (let j = 0; j < pts.length; j++) { const d = Math.hypot(C.x[i] - px[j], C.y[i] - py[j]); if (d < near) near = d; if (d < 6) cand.push([d, j]); }
-    if (near > 3.2 || !cand.length) continue; cand.sort((a, b) => a[0] - b[0]);
-    for (const [d, j] of cand.slice(0, 7)) { const w = 1 / (d * d + 0.36); sw += w; sv += w * pv[j]; }
-    val[i] = sv / sw; alpha[i] = 0.62 * Math.max(0, Math.min(1, (3.2 - near) / 2.0 + 0.05));
-  }
-  const sorted = pts.map((t, j) => pv[j]).sort((a, b) => a - b); RU.key = key; return (RU.grid = { val, alpha, n: pts.length, sorted });
+function ruSurface() { return null; }   // retired: the smooth blend of dots is replaced by nearest-area colouring (areas.js)
+function ruPaintAreas() {
+  if (!RT.on || !RT.tab || !S.cells || RT.view !== "areas" || !RT.all || !RT.all.areas.length) return;
+  const { rank } = ruState(), pts = RT.all.areas.filter((t) => t.p && t.p.x != null); if (!pts.length) return;
+  arPaint(pts.map((t) => t.p), (j) => { const t = pts[j]; if (RT.mode === "actual" ? !(t.rent > 0) : rtVec(t) == null || !isFinite(rtVec(t))) return null; const c = ruColourRGB(t, rank); return c ? [c[0], c[1], c[2], 0.82] : null; }, "rent|" + [RT.year, RT.bhk, RT.mode, RT.xvar, pts.length].join("|"), (RT.sel || "").replace(/a$/, ""));
 }
-const ruOrigCells = drawCells;
-drawCells = function () {
-  ruOrigCells();
-  if (!S.deferTags) ruPaintSurface();   // when smoothing renders cells off-screen, the surface is painted afterwards on the real canvas (see drawCellsLayer below)
-};
-function ruPaintSurface() {
-  if (!RT.on || !RT.tab || !S.cells || RT.view === "dots" || RT.view === "wards" || !RT.all || !RT.all.areas.length) return;
-  const g = ruSurface(); if (!g.n) return; const C = S.cells, n = C.x.length, W = S.W, H = S.H, f = 4;
-  const off = RU.off || (RU.off = document.createElement("canvas")); const ow = Math.ceil(W / f), oh = Math.ceil(H / f); if (off.width !== ow || off.height !== oh) { off.width = ow; off.height = oh; }
-  const oc = off.getContext("2d"); oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, ow, oh);
-  const cw = Math.max(3, S.view.k * C.w / f + 1), ch = Math.max(3, S.view.k * C.h / f + 1), sorted = g.sorted, rk = (v) => { let lo = 0, hi = sorted.length; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; } return sorted.length > 1 ? lo / (sorted.length - 1) : 0.5; };
-  for (let i = 0; i < n; i++) {
-    const v = g.val[i]; if (!(v === v)) continue; const sx = S.centres[2 * i] / f, sy = S.centres[2 * i + 1] / f; if (sx < -cw || sx > ow + cw || sy < -ch || sy > oh + ch) continue;
-    let c; if (RT.mode === "actual") c = ruRamp(rk(v)); else c = rtDiv(v, RT.mode === "gap" ? 0.3 : 0.8).match(/\d+/g).map(Number);
-    oc.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${g.alpha[i].toFixed(3)})`; oc.fillRect(sx - cw / 2, sy - ch / 2, cw, ch);
-  }
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.filter = "blur(7px)"; ctx.drawImage(off, 0, 0, ow, oh, 0, 0, ow * f * S.dpr, oh * f * S.dpr); ctx.restore(); ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-}
-const ruOrigLayer = drawCellsLayer;
-drawCellsLayer = function () { ruOrigLayer(); if (S.smooth && S.cells) ruPaintSurface(); };
+AR.painters.push(ruPaintAreas);
 rtColour = function (t) {
   if (RT.mode !== "actual") return rtVec(t) == null ? "#8892a6" : rtDiv(rtVec(t), RT.mode === "gap" ? 0.3 : 0.8);
   const { rank } = ruState(), c = ruRamp(rank(t.rent)); return `rgb(${c[0]},${c[1]},${c[2]})`;
 };
-rtDraw = function () {
-  if (!RT.on || !RT.pts.length) return;
-  const zoom = Math.min(1.6, Math.max(0.7, S.view.k / 40)), showSoc = S.view.k > 70, dotsOnly = RT.view !== "surface", placed = [], top = new Set(RT.rank.slice(0, 6).map((t) => t.p.name + t.kind).concat(RT.rank.slice(-3).map((t) => t.p.name + t.kind)));
-  if (!dotsOnly) { for (const t of RT.pts) if (t.kind === "a") { warp(t.p.x, t.p.y); DP.hits.push([toSX(WX), toSY(WY), 9, "rent", 0, t.p.name, "Area rent", t]); } return; }
-  const order = RT.pts.filter((t) => t.kind === "a" || showSoc).sort((a, b) => (a.kind === "a") - (b.kind === "a") || (a.p.pins || 0) - (b.p.pins || 0));
-  const labelQ = [];
-  for (const t of order) {
-    warp(t.p.x, t.p.y); const sx = toSX(WX), sy = toSY(WY); if (sx < -40 || sx > S.W + 40 || sy < -40 || sy > S.H + 40) continue;
-    const isA = t.kind === "a", sel = RT.sel === t.p.name + t.kind, noData = (RT.mode === "change" && t.chg == null) || (RT.mode === "gap" && t.gap == null), thin = isA && (t.p.pins || 1) < 2;
-    const r = (isA ? 5 + Math.min(3.5, Math.sqrt(t.p.pins || 4) * 0.3) : 3) * zoom * (sel ? 1.4 : 1);
-    ctx.globalAlpha = noData ? 0.35 : t.der ? 0.7 : 0.95; ctx.fillStyle = noData ? "#8892a6" : rtColour(t); ctx.strokeStyle = sel ? COL.text : "rgba(255,255,255,.85)"; ctx.lineWidth = sel ? 2.6 : isA ? 1.4 : 0.9;
-    if (t.der) { ctx.setLineDash([2.5, 2]); ctx.strokeStyle = sel ? COL.text : COL.text; ctx.lineWidth = sel ? 2.4 : 1.3; }   // dashed ring: size not reported here, estimated from the area's other sizes
-    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    if (thin && !sel) { ctx.strokeStyle = COL.bg; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy, r * 0.45, 0, 6.283); ctx.stroke(); }
-    if (isA && !noData && (sel || top.has(t.p.name + t.kind) || S.view.k > 90)) labelQ.push({ t, sx, sy, r, pri: sel ? 3 : top.has(t.p.name + t.kind) ? 2 : 1 });
-    DP.hits.push([sx, sy, Math.max(r, 7), "rent", 0, t.p.name, t.kind === "a" ? "Area rent" : "Society rent", t]);
+rtDraw = function () {   // no bubbles: the areas are painted as ground colour (ruPaintAreas); here only hit targets, the selection ring and a few labels
+  if (!RT.on || !RT.pts.length || RT.view === "wards") { if (RT.on && RT.view === "wards") for (const t of RT.pts) if (t.kind === "a") { warp(t.p.x, t.p.y); DP.hits.push([toSX(WX), toSY(WY), 9, "rent", 0, t.p.name, "Area rent", t]); } return; }
+  const zoom = Math.min(1.6, Math.max(0.7, S.view.k / 40)), placed = [], top = new Set(RT.rank.slice(0, 6).map((t) => t.p.name + t.kind).concat(RT.rank.slice(-3).map((t) => t.p.name + t.kind))), labelQ = [];
+  for (const t of RT.pts) {
+    if (t.kind !== "a") continue; warp(t.p.x, t.p.y); const sx = toSX(WX), sy = toSY(WY); if (sx < -40 || sx > S.W + 40 || sy < -40 || sy > S.H + 40) continue;
+    const sel = RT.sel === t.p.name + t.kind, noData = (RT.mode === "change" && t.chg == null) || (RT.mode === "gap" && t.gap == null);
+    if (sel) { ctx.strokeStyle = COL.text; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(sx, sy, 9 * zoom, 0, 6.283); ctx.stroke(); }
+    if (!noData && (sel || top.has(t.p.name + t.kind) || S.view.k > 90)) labelQ.push({ t, sx, sy, r: 4, pri: sel ? 3 : top.has(t.p.name + t.kind) ? 2 : 1 });
+    DP.hits.push([sx, sy, 12, "rent", 0, t.p.name, "Area rent", t]);
   }
   ctx.font = `600 ${Math.round(11 * zoom)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (const q of labelQ.sort((a, b) => b.pri - a.pri)) {   // highest priority first; skip any label that would overlap one already placed
-    const lab = q.t.p.name.split(" (")[0].slice(0, 22) + "  " + rtLabel(q.t), w = ctx.measureText(lab).width + 6, h = 15 * zoom, x = q.sx - w / 2, y = q.sy - q.r - 10 * zoom - h / 2;
+  for (const q of labelQ.sort((a, b) => b.pri - a.pri)) {
+    const lab = q.t.p.name.split(" (")[0].slice(0, 22) + "  " + rtLabel(q.t), w = ctx.measureText(lab).width + 6, h = 15 * zoom, x = q.sx - w / 2, y = q.sy - h / 2;
     if (q.pri < 3 && placed.some((p) => x < p[0] + p[2] && x + w > p[0] && y < p[1] + p[3] && y + h > p[1])) continue; placed.push([x, y, w, h]);
-    ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text; ctx.strokeText(lab, q.sx, q.sy - q.r - 10 * zoom); ctx.fillText(lab, q.sx, q.sy - q.r - 10 * zoom);
+    ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text; ctx.strokeText(lab, q.sx, q.sy); ctx.fillText(lab, q.sx, q.sy);
   }
 };
 rtLegendDraw = function () {
@@ -103,9 +69,10 @@ rtLegendDraw = function () {
     old();
     const sec = $("rentSec"); if (!sec || sec.hidden) return;
     if (!$("rtView")) {
-      const d = document.createElement("div"); d.id = "rtView"; d.className = "seg3 rt-view"; d.innerHTML = `<button data-v="both" title="Smooth rent surface with dots">Both</button><button data-v="surface" title="Surface only">Surface</button><button data-v="dots" title="Dots only">Dots</button><button data-v="wards" title="Colour each ward by its median rent">Wards</button>`;
+      const d = document.createElement("div"); d.id = "rtView"; d.className = "seg3 rt-view"; d.innerHTML = `<button data-v="areas" title="Colour the ground by the nearest area">Areas</button><button data-v="wards" title="Colour each ward by its median rent">Wards</button>`;
       $("rtMode").after(d); d.querySelectorAll("button").forEach((b) => b.onclick = () => { RT.view = b.dataset.v; RU.key = ""; rtRender(); requestDraw(); try { syncURL && syncURL(); } catch (e) { /* optional */ } });
     }
+    if (!$("arMode")) { $("rtView").insertAdjacentHTML("afterend", arToggleHtml()); arToggleBind(sec); }
     $("rtView").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === RT.view));
     if (!$("rtFind")) { const s = document.createElement("input"); s.id = "rtFind"; s.type = "search"; s.placeholder = "Find an area"; s.className = "rt-find"; $("rtListTitle").parentElement.after(s); s.oninput = () => { RU.q = s.value.trim().toLowerCase(); rtRender(); }; }
     const rows = (RT.rankShown || []).filter((t) => !RU.q || t.p.name.toLowerCase().includes(RU.q)), val = (t) => rtVec(t), mx = rows.length ? Math.max(...rows.map((t) => Math.abs(val(t)))) || 1 : 1, lim = RU.q ? 60 : RU.more ? 60 : 12;

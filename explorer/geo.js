@@ -29,7 +29,7 @@ function geoWardColour(st) {
   const [lo, hi] = geoRange(); return rtRamp(hi > lo ? Math.max(0, Math.min(1, (st[1] - lo) / (hi - lo))) : 0.5);
 }
 function geoDraw() {
-  const shade = GE.shade && RT && RT.on && RT.tab && RT.data && RT.data.ward_stats && (RT.view === "wards" || RT.view === "dots");   // with the rent surface on, ward shading would double-paint the map
+  const shade = GE.shade && RT && RT.on && RT.tab && RT.data && RT.data.ward_stats && RT.view === "wards";   // with the rent surface on, ward shading would double-paint the map
   if (GE.wards && (GE.wOn || shade)) {
     ctx.save(); ctx.lineJoin = "round";
     GE.wards.forEach((w, i) => {
