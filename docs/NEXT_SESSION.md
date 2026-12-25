@@ -1,6 +1,27 @@
 # Handoff for the next session
 
-Read this first, then `README.md`. State as of 2026-12-10. Repo: `rajgpawar21/citylens-india` (renamed from `pune-traveltime-maps`). Live explorer: `https://rajgpawar21.github.io/citylens-india/explorer/`.
+Read this first, then `README.md`. State as of 2026-12-25 (sections 0 to 5 below are the older brief for the master price table, still valid for method and rules; section A is current). Repo: `rajgpawar21/citylens-india` (renamed from `pune-traveltime-maps`). Live explorer: `https://rajgpawar21.github.io/citylens-india/explorer/`.
+
+## A. Current state (2026-12-25)
+
+Everything below is on `main` and live. Nothing is half-merged.
+
+**The explorer has five tabs** (web/tabgroups.js; each has a switch for its views at the top of the side panel):
+- **Explore**: Overall, Jobs, Metro, Living standard, Corridors. (Daily life was retired as a tab; its score still feeds Overall and is available in Studio.)
+- **Prices**: Rents and Buy, painted as coloured ground (web/areas.js) with a Colour fill / Locality cut-outs switch. Buy has price, yield, growth and allocation views.
+- **Land**: Buildings (built-up share, height, FSI, new built-up; 2D or exaggerated 3D) and Night lights (500 m pixels).
+- **Compare**: two localities, any cities, on one absolute 0-100 ruler, a headline flat-buyer score with editable weights and the full breakdown (docs/COMPARE.md).
+- **Studio**: make-your-own map; every measure and highlight layer is discovered from the loaded data (docs/STUDIO.md).
+
+**Data pipelines** (all documented in docs/): rent (RENT_SCRAPING, RENT_LAYER, PRICE_MODEL), buy (BUY), buildings (BUILDING_INTELLIGENCE), lights (LIGHTS), compare (COMPARE), master table (MASTER_TABLE). Rebuild order after new scrape data: `scripts/rent_intake.py --branch`, `scripts/buy_intake.py`, `scripts/rent_refresh.py`, `scripts/export_buy.py`, `scripts/build_compare.py`, then `pytest`, `scripts/check_compliance.py`, `scripts/build_attribution.py`.
+
+**AI placement of unplaced localities**: `config/locality_geo_ai.json` holds names placed by two blind estimates (knowledge, then public sources) that agree within 2.5 km; raw answers in `data/raw/ai_placement/`. Anything doubtful stays unplaced on purpose (`data/raw/scraped/unplaced_buy.csv`, about 480 names).
+
+**Tests**: `pytest -q --ignore=tests/test_smoke_browser.py` (fast) and the full browser suite `pytest -q tests/test_smoke_browser.py` (about 5 minutes). Browser tests need `playwright install chromium`.
+
+**Known limits**: rent_refresh's night-lights model step needs `data/external_cache/Susewind_Assembly_Constituencies_2014.parquet` (re-download if the cache is lost); Prayagraj and Jhansi have no rent, buy or building data; listing prices are asking prices and thin before 2019; Whitefield 2026 and some Thanisandra years are inconsistent in the source and dropped.
+
+**Waiting on Raj**: set `origin` to the new repo name; make the repo private (then set the restricted-layer flags per release_policy.json); choose a code licence; decide on Git LFS (history rewrite); export the RBI HPI city series (DBIE) if wanted; delete stale branches (`feat/building-density-3d`, `feat/buildings-tab`, `nighttime-patch-1` after its TIFFs are copied, `feature/uniformity`, `feature/mobile`, the merged `feature/*` ones, `fix/news-relevance`); merge or close the dependabot branches; verify the biweekly digest e-mail secrets.
 
 ## 0. How to work so usage is not burnt (the 5-hour limit was hit repeatedly)
 
@@ -58,7 +79,7 @@ Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, la
 
 ## 5. Rules that must hold
 
-- No scraping of listing portals (NoBroker, Housing, 99acres, MagicBricks) and no bypassing blocks or logins; their terms forbid it and the sandbox cannot reach them. `bengaluru.rent` map pins are protected "against scraping": ask hi@bengaluru.rent for an export instead.
+- Listing portals are read only through the polite scraper (scripts/scrape_rent.py: Wayback or live, robots.txt respected, delay with jitter, no login, no captcha or block bypass; a 403/429/block page stops that host). Never bypass blocks or logins. `bengaluru.rent` map pins are protected "against scraping": ask hi@bengaluru.rent for an export instead.
 - The sandbox shell can reach only the package registries and GitHub; use `WebFetch`/`WebSearch` for everything else. Housing.com pages are refused.
 - Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and the `Claude-Session:` line from the session reminder. `data/` and `outputs/` are git-ignored, so use `git add -f`.
 - After any pipeline or viewer change: `python -m pytest -q`, `python3 -I scripts/make_manifest.py`, then the viewer sweep on the changed city.

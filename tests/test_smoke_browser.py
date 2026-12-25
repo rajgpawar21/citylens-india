@@ -122,3 +122,14 @@ def test_five_top_tabs_and_city_specific_data_points(server, city):
         shown = set(pg.evaluate("dpLayers().map(l => l.id)"))
         assert not (shown & only_elsewhere), shown & only_elsewhere
         b.close(); assert not errs, errs
+
+
+def test_compare_headline_score(server):
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(2500); pg.evaluate("selectTab('compare')"); pg.wait_for_timeout(2000)
+        assert pg.locator(".cp-hl").count() == 2
+        assert pg.locator(".cp-hl").first.inner_text().strip()[:1].isdigit()
+        b.close(); assert not errs, errs

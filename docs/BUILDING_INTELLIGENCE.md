@@ -74,3 +74,6 @@ Honest grouped-by-area CV R² of each city's own best model, with and without fi
 | Delhi NCR | 0.332 | 0.336 | 0.300 | 0.296 |
 
 No gain beyond noise (about plus or minus 0.02); the model already carries 1 km height, floors, density and built share. Not adopted. For ranking which areas' rents grew most, only lights are interesting in Hyderabad (Spearman 0.36 level, 0.44 change, p 0.006 and 0.001) and Pune (level 0.36, p 0.003); Delhi NCR points the other way (change -0.35) and Bengaluru shows nothing, so with 24 tests and contradictory signs this is not a reliable signal. The lights change window (2014-23) also overlaps the rent window, so it is not a forecast.
+
+## Dec 2026 interface changes
+The Buildings view now offers four metrics (built-up share, height, density as FSI, new built-up since 2010); floors and volume stay in the data and are selectable in the Studio tab. The tab sits under **Land** (with Night lights) in the five-tab layout. The exaggeration slider (default 10, up to 40) makes low-rise areas readable in 3D.

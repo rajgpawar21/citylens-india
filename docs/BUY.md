@@ -12,3 +12,6 @@
 
 **Coverage (2026-12-24 run):** Pune 143 areas, Bengaluru 309, Hyderabad 426, Delhi NCR 308. Dense years are 2020-21 and 2025; 2013-2019 is thin (6-40 areas per year) because only some pages were captured in the older layout, and the Archive has few 2023 captures. The year selector shows the number of areas per year, the default is the latest reasonably full year, and growth uses each area's own first and last priced year.
 **Cautions:** asking prices from listings, not sale prices; a price of an area is the average of whatever the page listed, so mixes of flat sizes and project types differ between areas; Delhi NCR 2013-16 rests on 5-11 localities and should not be read as the city.
+
+## Map style (Dec 2026)
+Purchase areas are no longer drawn as bubbles. Each ~1 km cell takes the colour of its nearest locality (web/areas.js), fading out beyond about 2.8 km where no locality is near. An *Area style* switch toggles **Colour fill** and **Locality cut-outs** (crisp regions, outlines where localities meet, names inside). Rents use the same painter. Display only; the values are unchanged.

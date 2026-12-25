@@ -5,19 +5,22 @@ Redraw a city by how long it takes to get around, then see which neighbourhoods 
 
 **[Open the live explorer](https://rajgpawar21.github.io/citylens-india/explorer/)** · Pune (with PCMC) · Bengaluru · Hyderabad · Delhi NCR · Prayagraj · Jhansi
 
-![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![tests](https://img.shields.io/badge/tests-53%20passing-brightgreen) ![data](https://img.shields.io/badge/map%20data-OpenStreetMap%20(ODbL)-informational)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![tests](https://img.shields.io/badge/tests-190%2B%20passing-brightgreen) ![data](https://img.shields.io/badge/map%20data-OpenStreetMap%20(ODbL)-informational)
 
 ## What it does
 
 | You want to know | Where to look |
 |---|---|
-| Which areas are good for what I care about? | **Overall** tab, with *Home buyer / Rental investor / Retail* presets and weight sliders |
-| How close are jobs, restaurants and malls? | **Jobs** and **Daily life** tabs (OSM offices, IT parks, SEZs, curated hubs) |
-| What does the metro change? | **Metro** tab and the year slider (stations in service per year, planned lines marked as scenarios) |
-| Is it crowded or well-built? | **Living standard** tab (population, building cover, height, amenities) |
-| How do named belts compare (Hinjewadi–Wakad, HITEC City–Gachibowli …)? | **Corridors** tab: our own corridors with nine weighted factors, including the strength of the surrounding areas |
-| Where exactly are the SEZs, offices, malls, stations? | **Data points** menu: switch each layer on or off, hover for names, search |
-| How has the city changed? | **Year** slider and *Change over years* (red = earliest, green = middle, blue = latest) |
+| Which areas are good for what I care about? | **Explore** tab, *Overall* view, with *Home buyer / Rental investor / Retail* presets and weight sliders |
+| How close are jobs and the metro? | **Explore**: *Jobs*, *Metro* (OSM offices, IT parks, SEZs, curated hubs; stations in service per year, planned lines as scenarios) |
+| Is it crowded or well-built? | **Explore**: *Living standard* (population, building cover, height, amenities) |
+| How do named belts compare (Hinjewadi–Wakad, HITEC City–Gachibowli …)? | **Explore**: *Corridors*, nine weighted factors |
+| What do flats rent or sell for, and is buying worth it? | **Prices** tab: *Rents* (1/2/3 BHK by year, model gap) and *Buy* (price per sq ft, gross yield, growth, allocation), painted as coloured ground, with a *Colour fill / Locality cut-outs* switch |
+| How tall and how built-up is it, and where is it lit at night? | **Land** tab: *Buildings* (built-up share, height, FSI, new built-up; 2D or 3D) and *Night lights* (500 m pixels, 2014–2024) |
+| How does one locality compare with another, even in another city? | **Compare** tab: absolute 0–100 ruler, headline flat-buyer score with editable weights, full breakdown |
+| I want my own map | **Studio** tab: pick what to colour, what to raise and which places to highlight; shareable link |
+| Where exactly are the SEZs, offices, malls, stations? | **Data points** menu (only layers that exist for the city) |
+| How has the city changed? | **Year** slider and *Change over years* |
 | What would the map look like by time, not distance? | **Map shape** slider: 0 % = geography, 100 % = travel time |
 
 Every view is shareable by URL (`?city=hyderabad&layer=jobs&y=2025&pts=sez,malls&corridors=1`). Light and dark themes are in the ⚙ menu.

@@ -64,3 +64,5 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 ## 2026-12-25
 - DONE: 5 top-level tabs (web/tabgroups.js: Explore, Prices, Land, Compare, Studio; edit TOPS to regroup); AI placement batch merged (297 localities, two blind estimates agree within 2.5 km); data-points per-city test.
 - OPEN: phone check on a real iOS device (user), update PPT again only if asked; consider merging Rents "Areas/Wards" row and Buy/Rents duplicated controls; Compare: optional weighted headline score.
+
+- 2026-12-25: Compare headline flat-buyer score shipped (editable weights, test added); flat_buyers_map_book deck (33 slides) delivered; repo declared feature-complete. Remaining items are owner-side, see docs/NEXT_SESSION.md section A.
