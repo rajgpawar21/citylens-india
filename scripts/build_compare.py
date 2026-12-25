@@ -28,6 +28,10 @@ def clean_series(a):
         v = e.get("a")
         if v is None or ("lo" in e and "hi" in e and not (e["lo"] <= v <= e["hi"])): continue
         out[int(y)] = e
+    # a capture that repeats the previous year's average AND range exactly is a stale copy of the same page, not a new reading: keep the first
+    for y in sorted(out):
+        prev = out.get(y - 1)
+        if prev and all(prev.get(k) == out[y].get(k) for k in ("a", "lo", "hi")) and out[y].get("lo") is not None: del out[y]
     return out
 out = {"measures": [dict(key=k, label=l, unit=u, group=g, note=n) for k, l, u, g, n in MEAS], "cities": {}}
 for c in CITIES:
@@ -51,6 +55,9 @@ for c in CITIES:
         m["jobs30"] = g(prox["jobs30"][-1]) if prox else None
         ts = g(prox["t_station"][-1]) if prox else None; m["metro"] = ts
         m["pop"], m["cover"], m["height"], m["fsi"], m["sol"] = (g(dens.get(k)) if dens else None for k in ("pop_km2", "cover", "height_m", "fsi", "sol_absolute"))
+        if dens and dens.get("sol_absolute"):   # the score exists only for cells with >= 1,000 people/km2; an IT-park or edge locality can fall in an unscored cell, so use the scored cells within 1.5 km
+            near = [dens["sol_absolute"][i] for i in range(n) if cells["valid"][i] and dens["sol_absolute"][i] is not None and math.hypot(cells["x"][i] - a["x"], cells["y"][i] - a["y"]) <= 1.5]
+            m["sol"] = sum(near) / len(near) if near else None
         if m["cover"] is not None: m["cover"] *= 100
         if bld:
             idx = [i for i in range(bld["n"]) if math.hypot(bld["x_m"][i] / 1000 - a["x"], bld["y_m"][i] / 1000 - a["y"]) <= 1.5]

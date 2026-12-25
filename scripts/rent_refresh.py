@@ -18,6 +18,7 @@ if "--no-models" not in sys.argv:
     for s in ("scripts/price_model.py", "scripts/price_model_final.py", "scripts/price_model_checks.py", "scripts/price_model_sizes.py"): run(s)
     run("scripts/export_rent.py", "--full")   # second pass: expected and derived rents from the refitted models
 run("scripts/nightlights_model_test.py")
+run("scripts/dedupe_localities.py"); run("scripts/build_compare.py")   # one place, one name; then the Compare tab data
 for s in ("build_manifest", "build_coverage", "build_attribution", "build_layer_dates", "coverage_baseline"): run(f"scripts/{s}.py")
 m = pd.read_csv(ROOT / "data/master/master_prices_full.csv", low_memory=False); u = m[m.source_id.isin(["R32", "R33"]) & m.lat.isna()].groupby(["city", "locality"]).size().reset_index(name="rows")
 u.to_csv(ROOT / "data/raw/scraped/unplaced.csv", index=False); print(f"\n{len(u)} scraped localities still unplaced -> data/raw/scraped/unplaced.csv")

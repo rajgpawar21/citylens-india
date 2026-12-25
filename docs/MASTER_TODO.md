@@ -66,3 +66,4 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - OPEN: phone check on a real iOS device (user), update PPT again only if asked; consider merging Rents "Areas/Wards" row and Buy/Rents duplicated controls; Compare: optional weighted headline score.
 
 - 2026-12-25: Compare headline flat-buyer score shipped (editable weights, test added); flat_buyers_map_book deck (33 slides) delivered; repo declared feature-complete. Remaining items are owner-side, see docs/NEXT_SESSION.md section A.
+- 2026-12-25: one-place-one-name merge (98 groups over 4 cities) with test and pipeline step; Hinjawadi living standard fixed (averaged scored squares within 1.5 km); Pink Line status corrected in deck; price-source notes added.

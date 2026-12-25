@@ -15,3 +15,5 @@
 | Ask (natural-language) | ASK.md |
 | Adding a city | ADDING_A_CITY.md |
 | Guardrails (what the project will not do) | GUARDRAILS.md |
+
+- [LOCALITY_MERGES.md](LOCALITY_MERGES.md): which spellings were merged into one place, and the rules (`traveltime/localities.py`).

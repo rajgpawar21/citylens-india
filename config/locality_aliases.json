@@ -1,0 +1,9 @@
+{
+  "_doc": "Preferred spelling when several spellings of one place are merged (see traveltime/localities.py). Left side: any spelling; right side: the name to keep. Names not listed keep the spelling with the most data.",
+  "preferred": {
+    "Hinjewadi": "Hinjawadi",
+    "Hinjawadi Village": "Hinjawadi",
+    "Yerwada": "Yerawada",
+    "Lohgaon": "Lohegaon"
+  }
+}

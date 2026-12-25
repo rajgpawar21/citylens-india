@@ -100,3 +100,7 @@ Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, la
 - Re-run the scrape for 2016-2020 (parser fixed, see docs/RENT_SCRAPING.md), then intake and refresh. Check areas per year and that the missing-year note in the Rents tab disappears for years that now have data.
 - News: `web/data/news_archive/<city>.json` is the append-only archive (seeded 2026-12-21 with 344 items); the News panel has Latest and Archive views. Digest e-mail runs every 14 days from 2026-12-21 (next: 2027-01-04).
 - Societies are out of the map and export (docs/RENT_LAYER.md).
+
+
+## Rule: one place, one name (added 2026-12-25)
+Listing sites spell places differently (Hinjawadi / Hinjewadi / Hinjawadi Village). After ANY export of rent or buy data run `python scripts/dedupe_localities.py` (rent_refresh.py does) and `python scripts/build_compare.py`. `tests/test_locality_names.py` fails if two spellings of one place remain. Rules: `traveltime/localities.py`; preferred spellings: `config/locality_aliases.json`; what was merged: `docs/LOCALITY_MERGES.md`. If a merge is wrong, tighten the rule in `traveltime/localities.py` and add a case to `tests/test_locality_names.py`.
