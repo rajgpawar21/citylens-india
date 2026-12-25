@@ -98,12 +98,12 @@ Observed values sit inside the persistence-null range in all three cities. So th
 
 | City | Final model | Features | Honest R² | In-sample R² |
 |---|---|---|---|---|
-| Pune | ridge, all features | 42 | 0.34 | 0.57 |
-| Bengaluru | ridge, base+poi | 25 | 0.28 | 0.40 |
-| Hyderabad | ridge, base+connectivity | 20 | 0.41 | 0.68 |
-| Delhi NCR | ridge, base+connectivity | 20 | 0.32 | 0.60 |
+| Pune | PCA-ridge, all features | 46 | 0.39 | 0.46 |
+| Bengaluru | elastic-net | 19 | 0.28 | 0.39 |
+| Hyderabad | elastic-net | 20 | 0.52 | 0.63 |
+| Delhi NCR | ridge, all features | 48 | 0.31 | 0.62 |
 
-Elastic-net and PCA did not beat plain ridge on a feature group in any city once selection was nested.
+Refitted 2026-12-25 on the merged Overture places (docs/PLACES.md; `poi_it_firms` added). Accuracy is unchanged within noise (before: 0.37, 0.31, 0.49, 0.30 by the same measure).
 
 
 ## Slum features (added with the ward and slum layers)

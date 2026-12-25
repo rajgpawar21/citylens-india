@@ -415,7 +415,7 @@
    "show police stations in pune",
    {
     "poi": [
-     "police"
+     "govt"
     ]
    }
   ],
@@ -423,7 +423,7 @@
    "hotels in delhi",
    {
     "poi": [
-     "ov_hotels"
+     "hotels"
     ]
    }
   ],

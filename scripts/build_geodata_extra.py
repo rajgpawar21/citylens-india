@@ -72,18 +72,9 @@ def build_points(cities, prov):
                     s = s[s["tests"] >= 3]
                     for r in s.itertuples(): q = r.geometry.centroid; x, y = xy(q.x, q.y); items.append([x, y, f"{r.avg_d_kbps / 1000:.1f} Mbps down, {r.avg_u_kbps / 1000:.1f} up, {int(r.avg_lat_ms)} ms", round(r.avg_d_kbps / 1000, 1)])
                     extra = "Tiles of about 600 m with at least 3 tests, Q3 2026, so crowded places are better measured than quiet ones; value is download Mbps."
-                elif name.startswith("Overture"):
-                    s = s[(s["confidence"].fillna(0) >= 0.5) & ~s["operating_status"].fillna("").str.contains("clos", case=False)]
-                    for r in s.itertuples(): x, y = xy(r.geometry.x, r.geometry.y); items.append([x, y, txt(r.name)[:44] or txt(r.category).replace("_", " "), txt(r.category).replace("_", " ")[:24]])
-                    extra = "Confidence at least 0.5; Overture records can be stale, duplicated or mislocated."
-                elif name == "Police_Stations_BPRD":
-                    for r in s.itertuples(): x, y = xy(r.geometry.x, r.geometry.y); items.append([x, y, txt(r.ps).title(), txt(r.district).title()[:24]])
-                    extra = "2019 list; only a handful of stations carry coordinates precise to a block."
                 elif name == "GatiShakti_Industrial_Parks":
                     for r in s.itertuples(): x, y = xy(r.geometry.x, r.geometry.y); items.append([x, y, txt(r.park_name).title()[:44] or "Industrial park", txt(r.park_type)[:24]])
                     extra = "Parks and estates from the GatiShakti inventory; type shown. Completeness and operating status not verified."
-                elif name == "HOT_Education_Facilities":
-                    for r in s.itertuples(): x, y = xy(r.geometry.x if r.geometry.geom_type == "Point" else r.geometry.centroid.x, r.geometry.y if r.geometry.geom_type == "Point" else r.geometry.centroid.y); items.append([x, y, txt(r.name)[:44] or txt(r.amenity), txt(r.amenity)[:20]])
                 elif name == "GSDL_Localities":
                     for r in s.itertuples(): q = r.geometry.representative_point(); x, y = xy(q.x, q.y); items.append([x, y, txt(r.local_nm).title()[:40], ""])
                     extra = "Locality centroids, Delhi only."

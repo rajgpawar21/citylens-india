@@ -6,6 +6,8 @@ Read this first, then `README.md`. State as of 2026-12-25 (sections 0 to 5 below
 
 Everything below is on `main` and live. Nothing is half-merged.
 
+**Places (2026-12-25):** all places in the Data points tab and Studio come from ONE dataset (Overture Places, classified by Overture categories; `config/places_taxonomy.json`, `scripts/build_places.py`, docs/PLACES.md). Old OSM/`ov_*`/RBI/HOT/BPRD layers are retired. Price models were refitted on it. OPEN: the proximity lifestyle/jobs pillars (`proximity.json`) still use the OSM scan; re-point them to these places when the routing engine is available.
+
 **The explorer has five tabs** (web/tabgroups.js; each has a switch for its views at the top of the side panel):
 - **Explore**: Overall, Jobs, Metro, Living standard, Corridors. (Daily life was retired as a tab; its score still feeds Overall and is available in Studio.)
 - **Prices**: Rents and Buy, painted as coloured ground (web/areas.js) with a Colour fill / Locality cut-outs switch. Buy has price, yield, growth and allocation views.

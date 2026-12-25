@@ -39,11 +39,6 @@
   "sha256": "f331e967962383127eae891c01ed3f3762f2b029feb892641f2466787b3bed55",
   "rows": 290
  },
- "RBI_Bank_Branches": {
-  "file": "bank-branches.parquet",
-  "sha256": "9c2b139abd485338ed9c4d3a7613df8370da081b985f58920698401beb55e2d0",
-  "rows": 162114
- },
  "WRIS_Lakes": {
   "file": "WRIS_Lakes.parquet",
   "sha256": "6d6cfafe7d6b499c5f0fc47fb17445ba99e2bcab1adef86f165343ba05478023",
@@ -64,46 +59,6 @@
   "sha256": "7b6ac5b75f45dbff613f3e55b67bfbba84239bdd91930d1a336a8b56d6b01ac9",
   "rows": 145
  },
- "Overture_Restaurants": {
-  "file": "ov_restaurant.zip",
-  "sha256": "664900e6d246e5f0325428e34c0d9864005723b9e7a92f26a159f0728d975a66",
-  "rows": 181997
- },
- "Overture_Hotels": {
-  "file": "ov_hotel.zip",
-  "sha256": "73839f39a7179b291579076014b30d3dde53c223bdc80bd3864f0a3a13d8870a",
-  "rows": 134059
- },
- "Overture_Pharmacies": {
-  "file": "ov_pharmacy.zip",
-  "sha256": "0783897906be76640398afcfc163b02ea656b9f3404b8b56819d1d17ed997eff",
-  "rows": 47235
- },
- "Overture_ATMs": {
-  "file": "ov_atm.zip",
-  "sha256": "24a1985641e805f7c476574c227a1306d6efcbb024f5bdbc40a2ebd96e5eb305",
-  "rows": 44838
- },
- "Overture_Fuel": {
-  "file": "ov_gas.zip",
-  "sha256": "31de6c3e98b1cbe829b37d030b52f89c3e944819ffa6481e8e2f755dc5b7e9b8",
-  "rows": 52563
- },
- "Overture_Hospitals": {
-  "file": "ov_hospital.zip",
-  "sha256": "6137d8920d0c3a4f86a47b0859053879c27bfcb4cbf0c23cdb10360c9a78cc66",
-  "rows": 95601
- },
- "Overture_Government": {
-  "file": "ov_govt.zip",
-  "sha256": "31a0d6bdea316e9453fa8ae44b8520ee4c6ffa79d9697ef495b07206998afd3b",
-  "rows": 43991
- },
- "HOT_Education_Facilities": {
-  "file": "edu.geojson",
-  "sha256": "6849421db7ba5f1552397dab92834f96eeebf94647e6176a5bc08a0e2f858aa2",
-  "rows": 19502
- },
  "GSDL_Localities": {
   "file": "gsdl_localities.parquet",
   "sha256": "c7d0bfce92861be6cb3376a37efb9d129b886b636cdfd053a26b446c87d5fb23",
@@ -112,11 +67,6 @@
  "Flood_Delhi_2023": {
   "file": "flood_delhi_2023.tif",
   "sha256": "a5cb37bae9d5b3a7b853fb39904e295efb2d58ae883991ce05eba8714d6d2e72"
- },
- "Police_Stations_BPRD": {
-  "file": "police.geojson",
-  "sha256": "b6766355be02c5e0bf8caaace077dc3c39f1df0056db2f7b1170fbf943f60d28",
-  "rows": 16459
  },
  "Delhi_Bus_Stops": {
   "file": "delhi_bus_stops.geojson",
@@ -179,5 +129,11 @@
  "Nightlights_Harmonized_AC_PC": {
   "file": "nightlights_ac_harmonized.parquet",
   "sha256": "0c5a17a01ee0682b6f7b30c8b19c7ebc522a520e3b974261932b7de7741661da"
+ },
+ "Overture_Places": {
+  "file": "places-XX.zip (6 states)",
+  "sha256": "5266b74ebac532fed3660794f1a142865b32c47cee941739d963dd5bf40d1c68",
+  "sha256_note": "SHA-256 of the six per-state zip hashes (sorted by state code); the per-state hashes are in config/places_build.json",
+  "rows": 230537
  }
 }

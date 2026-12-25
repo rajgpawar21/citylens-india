@@ -3,6 +3,10 @@
 Owner: Raj. Standing rules: do everything yourself, ask little; trigger workflows yourself (gh workflow run, monitor with gh run list/view, pull results from branch `scraped-data`); commit to `main`; every commit ends with the Co-Authored-By and Claude-Session lines; never bypass portal blocks; update md files with every change.
 Status key: [ ] open, [~] in progress, [x] done. Update this file after every step and push it.
 
+## 0. Places merge (2026-12-25)
+- [x] One merged places dataset (Overture taxonomy) in Data points/Studio; old layers retired; price models refitted; tests added (tests/test_places.py)
+- [ ] Re-point proximity lifestyle/jobs pillars and the neighbourhood-winner score to the merged places (needs routing engine); then rebuild compare.json
+
 ## A. Buy data scraper (4 cities, all localities, all years, 1/2/3 BHK)
 - [x] Sale sites added to scripts/scrape_rent.py (nobroker_sale, housing_sale, 99acres_sale), parse_sale, per-year stratified wayback sampling (--per-cap), --save-samples
 - [x] Small sale test run 2026-12-23: Wayback holds almost no individual sale-listing pages (NoBroker sale search pages ~13 URLs/city; Housing project pages; 99acres whole-domain CDX regex times out). Conclusion: need price-trend/locality pages instead (probe of housing.com/price-trends, 99acres property-rates-and-price-trends, magicbricks property-rates running)

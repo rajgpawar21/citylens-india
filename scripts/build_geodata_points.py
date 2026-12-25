@@ -20,13 +20,8 @@ if __name__ == "__main__":
         for city in spec["cities"]:
             if city not in CITIES: continue
             box = city_box(city, 1.0); xy = to_xy(city); s = g.cx[box[0]:box[2], box[1]:box[3]]; items = []
-            if name == "RBI_Bank_Branches":
-                s = s[s["type"].fillna("").str.lower().str.contains("branch")]
-                for r in s.itertuples():
-                    q = r.geometry.centroid; x, y = xy(q.x, q.y); items.append([x, y, txt(r.bank)[:40], txt(r.bankgroup)[:24]])
-            else:
-                for r in s.itertuples():
-                    q = r.geometry.representative_point(); x, y = xy(q.x, q.y); items.append([x, y, txt(r.wbname)[:40] or "Lake", round(float(r.area_ha), 1)])
+            for r in s.itertuples():
+                q = r.geometry.representative_point(); x, y = xy(q.x, q.y); items.append([x, y, txt(r.wbname)[:40] or "Lake", round(float(r.area_ha), 1)])
             pj = ROOT / f"web/data/{city}/points.json"; d = json.load(open(pj)); d["layers"] = [l for l in d["layers"] if l["id"] != spec["layer_id"]]
             d["layers"].append({"id": spec["layer_id"], "label": spec["label"], "group": spec["group"], "color": spec["color"], "ext": name, "licence": spec["licence"], "source": spec["attribution"],
                                 "note": spec["attribution"] + ". Locations as published; completeness not verified.", "items": items})

@@ -19,7 +19,7 @@ Redraw a city by how long it takes to get around, then see which neighbourhoods 
 | How tall and how built-up is it, and where is it lit at night? | **Land** tab: *Buildings* (built-up share, height, FSI, new built-up; 2D or 3D) and *Night lights* (500 m pixels, 2014–2024) |
 | How does one locality compare with another, even in another city? | **Compare** tab: absolute 0–100 ruler, headline flat-buyer score with editable weights, full breakdown |
 | I want my own map | **Studio** tab: pick what to colour, what to raise and which places to highlight; shareable link |
-| Where exactly are the SEZs, offices, malls, stations? | **Data points** menu (only layers that exist for the city) |
+| Where exactly are the SEZs, offices, malls, stations? | **Data points** menu (only layers that exist for the city; all places come from one merged dataset, see docs/PLACES.md) |
 | How has the city changed? | **Year** slider and *Change over years* |
 | What would the map look like by time, not distance? | **Map shape** slider: 0 % = geography, 100 % = travel time |
 

@@ -5,7 +5,7 @@ A blank map you set up yourself, for one city at a time. Code: `web/studio.js`. 
 ## What you choose
 1. **Colour by**: a data family, a measure, a year, a palette (reverse, full range or 2nd to 98th percentile).
 2. **Raise by** (grid families only): a second measure becomes 3D block height (relative, not metres).
-3. **Highlight places**: every layer in the Data points menu (SEZs, IT parks, hospitals, malls, metro, rail, corridors, ...) plus wards and informal settlements. Emphasise = bigger with a white ring; names = labels for sets of up to 90.
+3. **Highlight places**: every layer in the Data points menu (SEZs, IT parks, and the merged places layers from docs/PLACES.md: hospitals, malls, metro, rail, corridors, ...) plus wards and informal settlements. Emphasise = bigger with a white ring; names = labels for sets of up to 90.
 4. **Map**: opacity, tilt, base map drawn from the city's own `vector.json` (no tile server).
 Recipes give ready-made starting points (only shown when the data exists). **Copy link** stores the whole recipe in the URL hash (`#studio=...`).
 

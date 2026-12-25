@@ -2,8 +2,9 @@
 
 One pass over data/<city>-latest.osm.pbf plus the curated CSVs, written to web/data/<city>/points.json.
 Each layer: {id, label, group, color, note, items: [[x_km, y_km, name, value], ...]} in the same km frame as cells.json.
-Only things the scores are built from, or that explain them: SEZs and curated hubs, OSM offices and work land,
-dining / nightlife / malls / cinemas / parks, hospitals, schools and colleges, airports. Metro and rail stations are
+Only the REFERENCE layers that are not places: SEZs, curated hubs, IT-park / work-land polygons and airports. Every place
+(restaurants, bars, offices, hospitals, schools, malls, hotels, banks ...) comes from the one merged Overture places dataset,
+classified by Overture's own taxonomy: run scripts/build_places.py after this script. Metro and rail stations are
 already in vector.json and quoted prices in prices.json, so they are not repeated here."""
 import csv, json, sys
 from pathlib import Path
@@ -11,21 +12,13 @@ import numpy as np, osmium, yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from traveltime.osm_scan import area_m2, lifestyle_of, office_weight, workland_kind
+from traveltime.osm_scan import area_m2, workland_kind
 KL, KE = 110.574, 111.320
 
 LAYERS = [  # id, label, group, colour, note
     ("sez", "SEZs", "Work", "#ff9f43", "India SEZ atlas. Positions are locality-level, not exact."),
     ("hubs", "Curated job hubs", "Work", "#ff5e5b", "Headcounts added by hand where OSM under-maps a big campus."),
-    ("offices", "Offices (OSM)", "Work", "#5fa0ff", "OSM offices and office buildings; size = headcount proxy from floor area."),
     ("workland", "IT parks and work land", "Work", "#a0c4ff", "Named IT/business parks and commercial or industrial land (area centre)."),
-    ("dining", "Restaurants and cafes", "Daily life", "#f78fb3", ""),
-    ("nightlife", "Bars and pubs", "Daily life", "#c56cf0", ""),
-    ("malls", "Malls", "Daily life", "#ffd166", ""),
-    ("cinemas", "Cinemas and theatres", "Daily life", "#ff6b6b", ""),
-    ("parks", "Parks and gardens", "Daily life", "#6bd48a", ""),
-    ("hospitals", "Hospitals", "Services", "#ff7675", "amenity=hospital in OSM."),
-    ("education", "Schools and colleges", "Services", "#74b9ff", "amenity=school, college or university in OSM."),
     ("airports", "Airports", "Transport", "#e8eaf6", "OSM aerodromes inside the map area."),
 ]
 META = {l[0]: l for l in LAYERS}
@@ -69,17 +62,6 @@ def build(city):
 
     def add(tags, lon, lat, way, area, kind):
         name = nm(tags)
-        ow = office_weight(tags, area, way)
-        if ow:
-            items["offices"].append([*xy(lon, lat), name, round(ow)])
-        ls = lifestyle_of(tags, area)
-        if ls:
-            items[ls[0]].append([*xy(lon, lat), name, round(ls[1], 1)])
-        am = tags.get("amenity")
-        if am == "hospital":
-            items["hospitals"].append([*xy(lon, lat), name, ""])
-        elif am in ("school", "college", "university"):
-            items["education"].append([*xy(lon, lat), name, am])
         if tags.get("aeroway") == "aerodrome" and name:
             items["airports"].append([*xy(lon, lat), name, tags.get("iata") or ""])
 
@@ -91,7 +73,7 @@ def build(city):
             if o.location.valid() and inside(o.location.lon, o.location.lat):
                 add(t, o.location.lon, o.location.lat, False, 0.0, "n")
         elif o.is_way():
-            if not (t.get("office") or t.get("amenity") or t.get("shop") or t.get("leisure") or t.get("building") or t.get("aeroway")):
+            if not t.get("aeroway"):
                 continue
             try:
                 c = np.array([(q.lon, q.lat) for q in o.nodes], float)

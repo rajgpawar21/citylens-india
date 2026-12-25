@@ -22,7 +22,6 @@ Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata)
 | GHSL_Built_Up_District | European Commission JRC (GHS-BUILT-S R2023A) aggregated by India Geodata | EC reuse (CC BY 4.0 equivalent) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | GSDL_Localities | Geo-Spatial Delhi Limited (Government of NCT of Delhi) | CC0-1.0 (compilation); original agency terms apply | no | delhi_ncr | no |
 | GatiShakti_Industrial_Parks | PM GatiShakti via Indian Open Maps | Source terms (Indian Open Maps, original provider terms) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| HOT_Education_Facilities | Humanitarian OpenStreetMap Team, OpenStreetMap contributors | ODbL-1.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | IMD_Flood_Inventory | HydroSense Lab, IIT Delhi (Saharia et al.) | CC-BY-4.0 | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Nightlights_District_Panel | Earth Observation Group (VIIRS) aggregated by India Geodata; DataMeet Census 2011 districts | MIT (aggregation); CC-BY-4.0 (EOG VIIRS); CC-BY-2.5-IN (DataMeet districts) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Nightlights_Harmonized_AC_PC | Raphael Susewind (assembly and parliamentary constituency boundaries) via India Geodata harmonized nightlights | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr | no |
@@ -31,16 +30,8 @@ Obtained through [India Geodata](https://github.com/yashveeeeeeer/india-geodata)
 | Ookla_District_Speeds | Ookla via India Geodata (district medians) | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Ookla_Fixed_Tiles | Ookla Speedtest Global Performance Maps (via AWS), cleaned by India Geodata | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | Ookla_Mobile_Tiles | Ookla Speedtest Global Performance Maps (via AWS), cleaned by India Geodata | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Overture_ATMs | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Overture_Fuel | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Overture_Government | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Overture_Hospitals | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Overture_Hotels | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Overture_Pharmacies | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Overture_Restaurants | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
+| Overture_Places | Overture Maps Foundation and contributors | CDLA Permissive 2.0 / CC0 / Apache 2.0 (per record) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | PMAY_U_Cities | Ministry of Housing and Urban Affairs (PMAY-U) | Source terms (Government of India, PMAY-U reports) | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| Police_Stations_BPRD | Bureau of Police Research and Development (via datta07/INDIAN-SHAPEFILES) | Unspecified | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
-| RBI_Bank_Branches | RBI via Indian Open Maps | CC0-1.0 (compilation); original agency terms apply | no | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | SBM_Wards | Swachh Bharat Mission (MoHUA) | CC0-1.0 | no | hyderabad, prayagraj, jhansi | no |
 | Susewind_AC_Nightlights | Raphael Susewind (assembly-constituency nightlights) | CC-BY-NC-SA-4.0 | yes | pune, bengaluru, hyderabad, delhi_ncr, prayagraj, jhansi | no |
 | TRACGIS_GHMC_Slums | TRACGIS / GHMC | CC0-1.0 | no | hyderabad | no |
@@ -65,7 +56,6 @@ Required credit text for each layer (shown in the viewer next to the layer). Lay
 - **GHSL_Built_Up_District** (open): Built-up surface: European Union, JRC GHS-BUILT-S R2023A (Pesaresi and Politis 2023), district sums by India Geodata
 - **GSDL_Localities** (open): Delhi localities: GSDL via India Geodata
 - **GatiShakti_Industrial_Parks** (open): Industrial parks: PM GatiShakti via Indian Open Maps and India Geodata; original provider terms apply
-- **HOT_Education_Facilities** (share_alike): Education facilities: © OpenStreetMap contributors (ODbL) via HOT and India Geodata
 - **IMD_Flood_Inventory** (open): Flood events 2014-2016 by district: India Flood Inventory, HydroSense Lab IIT Delhi, CC BY 4.0
 - **Nightlights_District_Panel** (open): Nightlights: Earth Observation Group, Payne Institute, Colorado School of Mines (CC BY 4.0), district panel by India Geodata, DataMeet districts (CC BY 2.5 India)
 - **Nightlights_Harmonized_AC_PC** (noncommercial): Assembly and parliamentary constituency nightlights: Susewind (CC BY-NC-SA 4.0) via India Geodata; EOG VIIRS, Li and Chen harmonization (CC BY 4.0)
@@ -74,16 +64,8 @@ Required credit text for each layer (shown in the viewer next to the layer). Lay
 - **Ookla_District_Speeds** (noncommercial): Speedtest® by Ookla®, Q3 2026, CC BY-NC-SA 4.0; district medians by India Geodata
 - **Ookla_Fixed_Tiles** (noncommercial): Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata
 - **Ookla_Mobile_Tiles** (noncommercial): Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, Q3 2026, CC BY-NC-SA 4.0; selected and cleaned by India Geodata
-- **Overture_ATMs** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
-- **Overture_Fuel** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
-- **Overture_Government** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
-- **Overture_Hospitals** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
-- **Overture_Hotels** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
-- **Overture_Pharmacies** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
-- **Overture_Restaurants** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
+- **Overture_Places** (open): Places: Overture Maps Foundation (release 2026-11-18) via India Geodata; Foursquare notice applies, see https://opensource.foursquare.com/places-notice-txt/
 - **PMAY_U_Cities** (open): PMAY-U houses by urban area: MoHUA via India Geodata; each source retains its terms
-- **Police_Stations_BPRD** (unverified): Police stations: BPR&D 2019 via INDIAN-SHAPEFILES and India Geodata; licence unspecified
-- **RBI_Bank_Branches** (open): Bank branches: RBI Banking Outlet Locator via Indian Open Maps and India Geodata
 - **SBM_Wards** (open): Ward boundaries: Swachh Bharat Mission (MoHUA), via India Geodata
 - **Susewind_AC_Nightlights** (noncommercial): Assembly-constituency nightlights: Susewind, CC BY-NC-SA 4.0, via India Geodata
 - **TRACGIS_GHMC_Slums** (open): Slum boundaries: TRACGIS / GHMC, via India Geodata
