@@ -11,7 +11,7 @@ const DP = {
   ],
 };
 const DP_SHAPE = { sez: "diamond", hubs: "ring", airports: "plane", hospitals: "plus", education: "square", malls: "circle" };
-const DP_SIZE = { sez: 6.5, hubs: 8, airports: 9, malls: 4.2, cinemas: 3.6, hospitals: 3.6, education: 3, workland: 4, offices: 2.6, dining: 1.9, nightlife: 2.6, parks: 3 };
+const DP_SIZE = { sez: 6.5, hubs: 8, airports: 9, malls: 4.2, cinemas: 3.6, hospitals: 3.6, education: 2.6, workland: 4, offices: 2.8, it_firms: 2.8, dining: 1.9, nightlife: 2.6, parks: 3, grocery: 2.2, gyms: 2.2, clinics: 2, pharmacies: 2, hotels: 2.6, banks: 2.2, atms: 1.8, fuel: 2.6, govt: 2.6 };
 
 function dpLayers() {   // layers present in this city, built-ins first
   const out = []; const hasMetro = !!(P.data && P.data.lines && P.data.lines.length);
@@ -99,8 +99,7 @@ function dpDraw() {
       const p = items[k]; warp(p[0], p[1]); const sx = toSX(WX), sy = toSY(WY);
       if (sx < view.x0 || sx > view.x1 || sy < view.y0 || sy > view.y1) continue;
       let r = base;
-      if (l.id === "offices") r = base * Math.min(2.6, 0.8 + Math.sqrt(p[3] / 150));
-      else if (l.id === "workland") r = base * Math.min(3, 0.8 + Math.sqrt(p[3]) / 5);
+      if (l.id === "workland") r = base * Math.min(3, 0.8 + Math.sqrt(p[3]) / 5);
       else if (l.id === "hubs") r = base * Math.min(1.8, 0.9 + p[3] / 90000);
       if (l.id === "airports") { ctx.globalAlpha = 1; ctx.font = `${Math.round(18 * zoom)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3; ctx.strokeStyle = "#0a0f1c"; ctx.strokeText("✈", sx, sy); ctx.fillText("✈", sx, sy); ctx.globalAlpha = dense ? 0.72 : 0.92; }
       else if (shape === "ring") { dpShape("circle", sx, sy, r); ctx.fill(); ctx.stroke(); ctx.save(); ctx.strokeStyle = l.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, r + 4, 0, 6.283); ctx.stroke(); ctx.restore(); }
@@ -123,11 +122,10 @@ drawLabels = function () { dpOrigLabels(); if (S.lens === "prox" && P.data) dpDr
 function dpDescribe(h) {
   const [, , , id, k, name, label, val] = h;
   let extra = "";
-  if (id === "offices") extra = `about ${Number(val).toLocaleString()} people (floor-area proxy)`;
-  else if (id === "hubs") extra = `${Number(val).toLocaleString()} people (curated)`;
+  if (id === "hubs") extra = `${Number(val).toLocaleString()} people (curated)`;
   else if (id === "workland") extra = `${val} ha of work land`;
   else if (id === "sez") extra = val;
-  else if (id === "education") extra = val;
+  else if (val && typeof val === "string") extra = val;   // merged places: Overture category
   else if (id === "airports" && val) extra = val;
   return `<b>${name || "(unnamed)"}</b><br><small>${label}${extra ? " · " + extra : ""}</small>`;
 }
