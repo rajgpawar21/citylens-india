@@ -434,3 +434,5 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 #subtabs button:disabled{opacity:.35;cursor:not-allowed}
 @media (max-width:720px){#subtabs{padding:4px 10px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#subtabs button{flex:none;height:34px}}
 @media (max-width:720px){#tabs .tab.grp{padding:0 8px;gap:4px;font-size:13.5px}#tabs{gap:2px}}
+.cp-hl{font:700 38px/1 Cambria,Georgia,serif;margin:6px 0}.cp-hl small{display:block;font:400 11px system-ui;color:var(--mute);margin-top:3px}
+.cp-w{margin:8px 0;font-size:12.5px}.cp-w summary{cursor:pointer;font-weight:600}.cp-wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 12px;margin-top:6px}.cp-wg label{display:flex;justify-content:space-between;gap:8px;align-items:center}.cp-wg input{width:58px}
