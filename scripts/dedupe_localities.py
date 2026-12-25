@@ -50,10 +50,22 @@ def merge_rent(g):
     out["s"] = dict(sorted(out["s"].items())); out["pins"] = max(a.get("pins", 0) for a in g); return out
 
 
+def drop_contradictions(d):
+    """Same rule as export_buy.py: an average price outside its own listing range is a bad record; drop that area-year. Returns how many were dropped."""
+    n = 0
+    for a in d["areas"]:
+        bad = [y for y, e in a["p"].items() if "lo" in e and "hi" in e and e.get("a") and not (e["lo"] <= e["a"] <= e["hi"])]
+        for y in bad: del a["p"][y]; n += 1
+    d["areas"] = [a for a in d["areas"] if a["p"]]; return n
+
+
 def run(check=False):
     report, remaining = [], 0
     for c in CITIES:
         buy, pb = load(c, "buy"); full, pf = load(c, "rent.full"); lite, pl = load(c, "rent"); pr, pp = load(c, "prices"); lst, pls = load(c, "rent_listings")
+        if buy and not check:
+            k = drop_contradictions(buy)
+            if k: pb.write_text(json.dumps(buy, separators=(",", ":"))); print(f"{c}: dropped {k} self-contradicting price records")
         ent = []   # (file, index, name, x, y, weight)
         for fn, d, key, kind in (("buy", buy, "areas", "buy"), ("rent.full", full, "areas", "rent"), ("rent", lite, "areas", "rent")):
             for i, a in enumerate((d or {}).get(key, [])): ent.append((fn, i, a["name"], a["x"], a["y"], score(kind, a)))

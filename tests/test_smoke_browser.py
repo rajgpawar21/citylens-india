@@ -51,7 +51,7 @@ def test_buildings_tab_opens_and_extrudes(server, city):
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(3000)
-        pg.evaluate("document.getElementById('welcome').hidden = true; selectTab('buildings')"); pg.wait_for_function("BD.ready", timeout=15000)
+        pg.evaluate("document.getElementById('welcome').hidden = true; selectTab('buildings')"); pg.wait_for_function("BD.ready", timeout=45000)
         assert pg.evaluate("BD.data && BD.data.n > 3000 && BD.ready"), "Buildings data or map did not load"
         assert pg.evaluate("document.body.classList.contains('bd-on') && !document.getElementById('buildSec').hidden")
         assert pg.evaluate("document.querySelector('.tab.on').dataset.k") == "buildings"

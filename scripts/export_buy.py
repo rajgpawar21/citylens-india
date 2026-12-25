@@ -46,6 +46,9 @@ def build(city, df=None):
             if g.value_low.notna().any(): e["lo"] = round(float(g.value_low.mean())); e["hi"] = round(float(g.value_high.mean()))
             if n: e["n"] = n
         a["srcs"].add(r0.source_id)
+    for a in A.values():   # an average cannot lie outside its own listing range: such a record contradicts itself (a bad parse or mixed pages), so drop that area-year
+        a["p"] = {y: e for y, e in a["p"].items() if not ("lo" in e and "hi" in e and e.get("a") and not (e["lo"] <= e["a"] <= e["hi"]))}
+    A = {k: a for k, a in A.items() if a["p"]}
     out = []
     for a in A.values():
         for yr, e in a["p"].items():
