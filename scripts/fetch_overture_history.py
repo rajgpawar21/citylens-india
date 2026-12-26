@@ -53,8 +53,11 @@ def layer(cat):
 def main(r, out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); t = time.time()
     src, cols, xk, yk, cond = parts(r, 'places', 'place')
-    cat = "categories.primary" if 'primary' in cols['categories'] else "categories.main"
-    if 'taxonomy' in cols and 'primary' in cols['taxonomy']: cat = f"coalesce(taxonomy.primary, {cat})"
+    opts = []
+    if 'taxonomy' in cols and 'primary' in cols['taxonomy']: opts.append("taxonomy.primary")
+    if 'categories' in cols: opts.append("categories.primary" if 'primary' in cols['categories'] else "categories.main")
+    if 'basic_category' in cols: opts.append("basic_category")
+    cat = "coalesce(" + ", ".join(opts) + ")"
     df = con.execute(f"SELECT hash(id)::UBIGINT h, bbox.{xk}::FLOAT lon, bbox.{yk}::FLOAT lat, {cat} cat, confidence::FLOAT conf, sources[1].dataset ds FROM {src} WHERE {cond}").df()
     df['layer'] = df.cat.map(layer); rows = []
     for city, b in BOXES.items():

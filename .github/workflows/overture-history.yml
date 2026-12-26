@@ -3,9 +3,8 @@ name: overture-history
 # Source Cooperative mirror (Feb 2024 - Nov 2026). Results go to the data branch `data/overture-history`, not main.
 on:
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/overture-history.yml', 'scripts/fetch_overture_history.py']
-    branches: [main]
+    inputs:
+      releases: {description: 'JSON list of releases (blank = all 26)', required: false, default: ''}
 permissions:
   contents: write
 jobs:
@@ -16,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        release: ['2024-02-15-alpha-0','2024-03-12-alpha-0','2024-08-20-0','2024-09-18-0','2024-10-23-0','2024-11-13-0','2024-12-18-0','2025-01-22-0','2025-03-19-1','2025-04-23-0','2025-05-21-0','2025-06-25-0','2025-09-24-0','2025-10-22-0','2025-11-19-0','2025-12-17-0','2026-01-21-0','2026-02-18-0','2026-03-18-0','2026-04-15-0','2026-05-20-0','2026-06-17-0','2026-07-22-0','2026-09-23-1','2026-10-21-0','2026-11-18-0']
+        release: ${{ fromJSON(github.event.inputs.releases || '["2024-02-15-alpha-0","2024-03-12-alpha-0","2024-08-20-0","2024-09-18-0","2024-10-23-0","2024-11-13-0","2024-12-18-0","2025-01-22-0","2025-03-19-1","2025-04-23-0","2025-05-21-0","2025-06-25-0","2025-09-24-0","2025-10-22-0","2025-11-19-0","2025-12-17-0","2026-01-21-0","2026-02-18-0","2026-03-18-0","2026-04-15-0","2026-05-20-0","2026-06-17-0","2026-07-22-0","2026-09-23-1","2026-10-21-0","2026-11-18-0"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,11 +34,13 @@ jobs:
         with: {pattern: 'ovh-*', path: gathered, merge-multiple: true}
       - name: Commit to data branch
         run: |
-          mkdir -p dist && cp gathered/* dist/
+          mkdir -p dist
+          if git fetch -q origin data/overture-history; then git archive FETCH_HEAD | tar -x -C dist; fi
+          cp gathered/* dist/
           python3 - <<'PY'
           import glob, pandas as pd
           for k in ('panel', 'extras'):
-              fs = sorted(glob.glob(f'dist/{k}_*.csv'))
+              fs = sorted(glob.glob(f'dist/{k}_*.csv'))  # per-release files, old and new
               if fs: pd.concat([pd.read_csv(f) for f in fs]).to_csv(f'dist/{k}.csv', index=False)
           PY
           ls -la dist | head -80
