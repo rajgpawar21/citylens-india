@@ -32,7 +32,9 @@ jobs:
         with: {pattern: 'ovb-*', path: gathered, merge-multiple: true}
       - name: Commit to data branch
         run: |
-          mkdir -p dist; cp gathered/* dist/
+          mkdir -p dist
+          if git fetch -q origin data/overture-buildings; then git archive FETCH_HEAD | tar -x -C dist; fi
+          cp gathered/* dist/
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git checkout --orphan data/overture-buildings; git rm -rf -q . ; cp -r dist/* . ; rm -rf dist gathered
           git add -A; git commit -q -m "Overture buildings composition"; git push -f origin data/overture-buildings

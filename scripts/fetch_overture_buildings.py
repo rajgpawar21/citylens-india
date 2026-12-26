@@ -14,7 +14,7 @@ def main(r, out):
     src, cols, xk, yk, cond = parts(r, 'buildings', 'building')
     case = ' '.join(f"WHEN bbox.{xk} BETWEEN {b[0]} AND {b[2]} AND bbox.{yk} BETWEEN {b[1]} AND {b[3]} THEN '{c}'" for c, b in BOXES.items())
     hh = "(height IS NOT NULL OR num_floors IS NOT NULL)" if 'num_floors' in cols else ("(height IS NOT NULL)" if 'height' in cols else "false")
-    upd = "coalesce(substr(sources[1].update_time::VARCHAR, 1, 4), 'none')"
+    upd = "coalesce(substr(sources[1].update_time::VARCHAR, 1, 4), 'none')" if 'update_time' in cols['sources'] else "'none'"
     q = f"SELECT CASE {case} END city, coalesce(sources[1].dataset,'?') dataset, {upd} upd_year, {hh} has_height, count(*) n FROM {src} WHERE {cond} GROUP BY ALL"
     d = con.execute(q).df(); d.insert(0, 'release', r); d.to_csv(out / f'bcomp_{r}.csv', index=False); print(d.groupby(['city', 'dataset']).n.sum().to_string(), flush=True)
     q2 = (f"SELECT CASE {case} END city, floor((bbox.{xk}+0)/0.01)::INT cx, floor((bbox.{yk}+0)/0.01)::INT cy, coalesce(sources[1].dataset,'?') dataset, count(*) n "
