@@ -39,6 +39,8 @@ SEZ atlas, curated hubs, IT-park/work-land polygons, airports, lakes, GatiShakti
 - Ask engine words (pubs, hotels, pharmacies, petrol, IT companies, gyms...) map to the new ids.
 
 ## Known limits / open
-- The travel-time **lifestyle and jobs pillars** (`proximity.json`: dining, nightlife, malls... and `jobs`, `office_mass`) are still computed from the OSM scan, because rebuilding them needs the routing engine, which is not in the build sandbox. Re-pointing them to these places is the next step (`traveltime/proximity.py`, `traveltime/osm_scan.py`).
-- Overture bars/pubs are denser than OSM but still thin in some areas; coverage differs by city.
+- **The travel-time lifestyle and jobs pillars (`proximity.json`: dining, nightlife, malls..., `jobs`, `office_mass`) still read the OSM scan.** They need places *by year* (the timeline runs 2019 to 2025) and Overture has no history. The router is the built-in Python one, so routing is not the blocker; history is.
+- **Decision (2026-12-26): no back-casting.** A trial that scaled today's Overture places by OSM growth per category was built and dropped (cost 0.05 to 0.07 honest R2 in Hyderabad and Delhi NCR, and it invents history). Real dating is wanted instead.
+- **Real history = Foursquare OS Places `date_created` / `date_closed`.** Overture's places are largely Foursquare records (`sources[].dataset = foursquare`, `record_id` = `fsq_place_id`), so one dated Foursquare release joins to Overture and dates those places. Public Overture releases are kept only for 60 days; Foursquare's older releases sit on `s3://fsq-os-places-us-east-1/release/dt=.../` (public bucket, releases up to Sept 2025), mirrored on source.coop and Hugging Face (gated). The build sandbox's network allowlist refuses those hosts (403), so this is blocked until the host is allowed or an India extract is supplied (see NEXT_SESSION.md).
+- Overture bars/pubs are denser than OSM but thin in some areas; coverage differs by city.
 - Licence: per-record CDLA-Permissive-2.0 / CC0 / Apache-2.0; Foursquare notice applies; credit Overture Maps Foundation and DataMeet (ATTRIBUTION.md).

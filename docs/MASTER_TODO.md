@@ -5,7 +5,7 @@ Status key: [ ] open, [~] in progress, [x] done. Update this file after every st
 
 ## 0. Places merge (2026-12-25)
 - [x] One merged places dataset (Overture taxonomy) in Data points/Studio; old layers retired; price models refitted; tests added (tests/test_places.py)
-- [ ] Re-point proximity lifestyle/jobs pillars and the neighbourhood-winner score to the merged places (needs routing engine); then rebuild compare.json
+- [ ] BLOCKED ON DATA: date places with Foursquare OS Places date_created/date_closed (host not reachable; see NEXT_SESSION.md), then re-point proximity lifestyle/jobs pillars and the neighbourhood-winner score to the merged places and rebuild all cities + compare.json (no back-casting)
 
 ## A. Buy data scraper (4 cities, all localities, all years, 1/2/3 BHK)
 - [x] Sale sites added to scripts/scrape_rent.py (nobroker_sale, housing_sale, 99acres_sale), parse_sale, per-year stratified wayback sampling (--per-cap), --save-samples
