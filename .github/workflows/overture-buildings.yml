@@ -1,0 +1,38 @@
+name: overture-buildings
+# Buildings composition (source, source update year, height) and ~1.1 km cell counts for a few releases; result on branch data/overture-buildings.
+on:
+  workflow_dispatch:
+    inputs:
+      releases: {description: 'JSON list of releases', required: false, default: '["2024-02-15-alpha-0","2025-06-25-0","2025-12-17-0","2026-11-18-0"]'}
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(github.event.inputs.releases) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install duckdb boto3 pandas pyarrow
+      - run: python scripts/fetch_overture_buildings.py "${{ matrix.release }}" out
+      - uses: actions/upload-artifact@v4
+        with: {name: "ovb-${{ matrix.release }}", path: out, retention-days: 14}
+  publish:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'ovb-*', path: gathered, merge-multiple: true}
+      - name: Commit to data branch
+        run: |
+          mkdir -p dist; cp gathered/* dist/
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan data/overture-buildings; git rm -rf -q . ; cp -r dist/* . ; rm -rf dist gathered
+          git add -A; git commit -q -m "Overture buildings composition"; git push -f origin data/overture-buildings
