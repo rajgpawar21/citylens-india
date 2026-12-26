@@ -48,3 +48,9 @@ SEZ atlas, curated hubs, IT-park/work-land polygons, airports, lakes, GatiShakti
 - **Open decision for the owner:** how the 2019-2025 timeline gets its places (OSM snapshots per year + Overture today / Overture today in every year / a back-cast). Nothing is rebuilt until that is chosen; the shipped pillars remain OSM-based.
 - Overture bars/pubs are denser than OSM but thin in some areas; coverage differs by city.
 - Licence: per-record CDLA-Permissive-2.0 / CC0 / Apache-2.0; Foursquare notice applies; credit Overture Maps Foundation and DataMeet (ATTRIBUTION.md).
+
+## Overture history (26 real monthly releases, Feb 2024 - Nov 2026)
+
+Pulled by GitHub Actions (`.github/workflows/overture-history.yml`, `scripts/fetch_overture_history.py`) from the Source Cooperative mirror into branch `data/overture-history` (per-release places for the six boxes, `panel.csv`, `extras.csv`). Unpacked locally to `data/external_cache/ovh/` (git-ignored).
+
+Findings: raw monthly counts are dominated by Overture pipeline changes (Sep 2024, Mar 2025, Jul 2026 and one-month spikes), not by places opening or closing; the confidence filter makes it worse (Meta confidence was recalibrated). `scripts/overture_id_panel.py` builds an ID-based new/closed panel (per city x ~1.1 km cell x layer). Holdout on the last 6 months (releases from 2026-06-17): a trend model fitted on earlier clean transitions does NOT beat "no change" (median abs error of next-release counts per city x layer: 2.3-3.8% clean months for naive vs 2.5-4.0% trend; 9-10% in the two re-conflation months), and last month's new places in a cell predict next month's only weakly (Spearman 0.07-0.65, and cell size alone predicts as well or better in Oct-Nov 2026). So these 26 months give a real place snapshot per month but no usable growth signal for places; buildings are flat (~10 M, 9.99-10.76 M) and the address theme returned nothing.
