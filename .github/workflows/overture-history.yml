@@ -1,0 +1,48 @@
+name: overture-history
+# One-off data pull: real Overture Places (and buildings/address counts) for the six CityLens boxes, every monthly release on the
+# Source Cooperative mirror (Feb 2024 - Nov 2026). Results go to the data branch `data/overture-history`, not main.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/overture-history.yml', 'scripts/fetch_overture_history.py']
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        release: ['2024-02-15-alpha-0','2024-03-12-alpha-0','2024-08-20-0','2024-09-18-0','2024-10-23-0','2024-11-13-0','2024-12-18-0','2025-01-22-0','2025-03-19-1','2025-04-23-0','2025-05-21-0','2025-06-25-0','2025-09-24-0','2025-10-22-0','2025-11-19-0','2025-12-17-0','2026-01-21-0','2026-02-18-0','2026-03-18-0','2026-04-15-0','2026-05-20-0','2026-06-17-0','2026-07-22-0','2026-09-23-1','2026-10-21-0','2026-11-18-0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install duckdb boto3 pandas pyarrow
+      - run: python scripts/fetch_overture_history.py "${{ matrix.release }}" out
+      - uses: actions/upload-artifact@v4
+        with: {name: "ovh-${{ matrix.release }}", path: out, retention-days: 14}
+  publish:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'ovh-*', path: gathered, merge-multiple: true}
+      - name: Commit to data branch
+        run: |
+          mkdir -p dist && cp gathered/* dist/
+          python3 - <<'PY'
+          import glob, pandas as pd
+          for k in ('panel', 'extras'):
+              fs = sorted(glob.glob(f'dist/{k}_*.csv'))
+              if fs: pd.concat([pd.read_csv(f) for f in fs]).to_csv(f'dist/{k}.csv', index=False)
+          PY
+          ls -la dist | head -80
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan data/overture-history; git rm -rf -q . ; cp -r dist/* . ; rm -rf dist gathered
+          git add -A; git commit -q -m "Overture history extract (26 monthly releases)"; git push -f origin data/overture-history
