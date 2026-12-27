@@ -53,7 +53,7 @@ def main(year, out):
                         for r0 in range(0, ds.height, BLK * 5):
                             h = min(BLK * 5, ds.height - r0)
                             a = ds.read([bi["presence"], bi["height"], bi["count"]], window=rasterio.windows.Window(0, r0, ds.width, h)).astype("float32")
-                            a = np.nan_to_num(a); nbr, nbc = h // BLK, ds.width // BLK
+                            a = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0); a[(a < 0) | (a > 1e5)] = 0.0; a[0] = np.clip(a[0], 0, 1); nbr, nbc = h // BLK, ds.width // BLK
                             if nbr == 0: continue
                             a = a[:, :nbr * BLK, :nbc * BLK].reshape(3, nbr, BLK, nbc, BLK)
                             pres = a[0].mean(axis=(1, 3)); cnt = a[2].sum(axis=(1, 3)); hh = np.where(a[0] >= 0.5, a[1], 0).sum(axis=(1, 3)); hn = (a[0] >= 0.5).sum(axis=(1, 3))
