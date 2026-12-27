@@ -23,14 +23,14 @@ def main(city, out):
     con.execute("INSTALL spatial; LOAD spatial;")
     # buildings: footprint area in m2 (degrees^2 x metres per degree, with cos(lat))
     src, cols, xk, yk, _ = parts(REL, 'buildings', 'building')
-    b = con.execute(f"""SELECT floor(bbox.{xk}/0.01)::INT cx, floor(bbox.{yk}/0.01)::INT cy, sum(ST_Area(ST_GeomFromWKB(geometry)) * 111320*111320*cos(radians(bbox.{yk}))) bld_m2, count(*) bld_n
+    b = con.execute(f"""SELECT floor(bbox.{xk}/0.01)::INT cx, floor(bbox.{yk}/0.01)::INT cy, sum(ST_Area(geometry) * 111320*111320*cos(radians(bbox.{yk}))) bld_m2, count(*) bld_n
                         FROM {src} WHERE bbox.{xk} BETWEEN {w} AND {e} AND bbox.{yk} BETWEEN {s} AND {n} GROUP BY ALL""").df()
     print(city, 'building cells', len(b), 'total m2', int(b.bld_m2.sum()), flush=True)
     # streets
     src, cols, xk, yk, _ = parts(REL, 'transportation', 'segment')
     cond = f"bbox.{xk} BETWEEN {w} AND {e} AND bbox.{yk} BETWEEN {s} AND {n}"
     sg = con.execute(f"""SELECT floor(bbox.{xk}/0.01)::INT cx, floor(bbox.{yk}/0.01)::INT cy, coalesce(class,'unknown') cls,
-                         sum(ST_Length(ST_GeomFromWKB(geometry)) * 111320 * cos(radians(bbox.{yk}))) len_m
+                         sum(ST_Length(geometry) * 111320 * cos(radians(bbox.{yk}))) len_m
                          FROM {src} WHERE subtype='road' AND {cond} GROUP BY ALL""").df()
     sg['area'] = sg.len_m * sg.cls.map(WIDTH).fillna(5)
     sg['grp'] = np.where(sg.cls.isin(PATHS), 'path_m2', 'road_m2')
