@@ -436,3 +436,7 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 @media (max-width:720px){#tabs .tab.grp{padding:0 8px;gap:4px;font-size:13.5px}#tabs{gap:2px}}
 .cp-hl{font:700 38px/1 Cambria,Georgia,serif;margin:6px 0}.cp-hl small{display:block;font:400 11px system-ui;color:var(--mute);margin-top:3px}
 .cp-w{margin:8px 0;font-size:12.5px}.cp-w summary{cursor:pointer;font-weight:600}.cp-wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 12px;margin-top:6px}.cp-wg label{display:flex;justify-content:space-between;gap:8px;align-items:center}.cp-wg input{width:58px}
+
+.fbstack{display:flex;border-radius:4px;overflow:hidden;background:var(--panel2);margin:4px 0}.fbstack i{display:block;height:100%}
+.fbleg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;margin:8px 0}.fbleg span{display:flex;align-items:center;gap:6px}.fbleg i,.fbdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}.fbleg b{margin-left:auto}
+.fblist{display:flex;flex-direction:column;gap:2px}.fbloc{display:grid;grid-template-columns:1fr 46px;grid-template-areas:"n v" "s s";gap:2px 8px;text-align:left;padding:6px 8px;background:transparent;border:1px solid var(--line);border-radius:8px;font-size:12px}.fbloc span{grid-area:n;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fbloc b{grid-area:v;text-align:right}.fbloc .fbstack{grid-area:s;margin:0}
