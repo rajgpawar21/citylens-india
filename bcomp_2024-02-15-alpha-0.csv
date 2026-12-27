@@ -1,0 +1,24 @@
+release,city,dataset,upd_year,has_height,n
+2024-02-15-alpha-0,prayagraj,OpenStreetMap,none,False,272504
+2024-02-15-alpha-0,delhi_ncr,Microsoft ML Buildings,none,False,999631
+2024-02-15-alpha-0,delhi_ncr,Google Open Buildings,none,False,2257803
+2024-02-15-alpha-0,hyderabad,Google Open Buildings,none,False,1064637
+2024-02-15-alpha-0,hyderabad,Microsoft ML Buildings,none,False,101660
+2024-02-15-alpha-0,pune,Google Open Buildings,none,False,653219
+2024-02-15-alpha-0,prayagraj,OpenStreetMap,none,True,2
+2024-02-15-alpha-0,pune,Microsoft ML Buildings,none,False,36210
+2024-02-15-alpha-0,pune,OpenStreetMap,none,True,289
+2024-02-15-alpha-0,bengaluru,OpenStreetMap,none,True,266
+2024-02-15-alpha-0,prayagraj,Google Open Buildings,none,False,1501102
+2024-02-15-alpha-0,prayagraj,Microsoft ML Buildings,none,False,2990
+2024-02-15-alpha-0,jhansi,Google Open Buildings,none,False,428378
+2024-02-15-alpha-0,delhi_ncr,OpenStreetMap,none,True,1075
+2024-02-15-alpha-0,hyderabad,OpenStreetMap,none,True,127
+2024-02-15-alpha-0,pune,OpenStreetMap,none,False,249194
+2024-02-15-alpha-0,bengaluru,Microsoft ML Buildings,none,False,215753
+2024-02-15-alpha-0,bengaluru,Google Open Buildings,none,False,1080629
+2024-02-15-alpha-0,bengaluru,OpenStreetMap,none,False,618758
+2024-02-15-alpha-0,jhansi,OpenStreetMap,none,False,1373
+2024-02-15-alpha-0,delhi_ncr,OpenStreetMap,none,False,537803
+2024-02-15-alpha-0,hyderabad,OpenStreetMap,none,False,717257
+2024-02-15-alpha-0,jhansi,Microsoft ML Buildings,none,False,16343

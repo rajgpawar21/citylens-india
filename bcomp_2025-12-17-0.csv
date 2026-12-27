@@ -1,0 +1,168 @@
+release,city,dataset,upd_year,has_height,n
+2025-12-17-0,pune,Google Open Buildings,2023,False,551690
+2025-12-17-0,pune,Microsoft ML Buildings,2019,False,40990
+2025-12-17-0,pune,OpenStreetMap,2024,True,466
+2025-12-17-0,pune,OpenStreetMap,2021,False,1349
+2025-12-17-0,pune,OpenStreetMap,2022,True,369
+2025-12-17-0,pune,OpenStreetMap,2016,False,271
+2025-12-17-0,pune,OpenStreetMap,2023,True,810
+2025-12-17-0,pune,OpenStreetMap,2019,True,42
+2025-12-17-0,pune,OpenStreetMap,2020,True,60
+2025-12-17-0,pune,OpenStreetMap,2013,False,908
+2025-12-17-0,pune,OpenStreetMap,2014,True,17
+2025-12-17-0,jhansi,Microsoft ML Buildings,2022,False,113189
+2025-12-17-0,delhi_ncr,OpenStreetMap,2020,False,3048
+2025-12-17-0,delhi_ncr,OpenStreetMap,2019,False,2147
+2025-12-17-0,delhi_ncr,OpenStreetMap,2016,False,95148
+2025-12-17-0,delhi_ncr,OpenStreetMap,2022,False,27337
+2025-12-17-0,delhi_ncr,OpenStreetMap,2010,False,41
+2025-12-17-0,delhi_ncr,OpenStreetMap,2013,False,87
+2025-12-17-0,delhi_ncr,Microsoft ML Buildings,2024,False,1194
+2025-12-17-0,delhi_ncr,OpenStreetMap,2009,False,22
+2025-12-17-0,delhi_ncr,OpenStreetMap,2015,True,23
+2025-12-17-0,delhi_ncr,Microsoft ML Buildings,2021,False,127560
+2025-12-17-0,delhi_ncr,OpenStreetMap,2014,True,19
+2025-12-17-0,hyderabad,OpenStreetMap,2015,False,505389
+2025-12-17-0,hyderabad,OpenStreetMap,2021,False,1831
+2025-12-17-0,hyderabad,OpenStreetMap,2017,False,1543
+2025-12-17-0,hyderabad,OpenStreetMap,2025,True,284
+2025-12-17-0,hyderabad,OpenStreetMap,2014,False,123
+2025-12-17-0,hyderabad,OpenStreetMap,2013,True,6
+2025-12-17-0,hyderabad,Microsoft ML Buildings,2017,False,459
+2025-12-17-0,hyderabad,OpenStreetMap,2008,False,1
+2025-12-17-0,bengaluru,OpenStreetMap,2022,False,22068
+2025-12-17-0,bengaluru,OpenStreetMap,2020,True,189
+2025-12-17-0,bengaluru,OpenStreetMap,2025,True,4834
+2025-12-17-0,bengaluru,OpenStreetMap,2018,True,100
+2025-12-17-0,bengaluru,Microsoft ML Buildings,2018,False,40690
+2025-12-17-0,prayagraj,OpenStreetMap,2025,True,49
+2025-12-17-0,prayagraj,OpenStreetMap,2023,True,57
+2025-12-17-0,prayagraj,OpenStreetMap,2020,True,1
+2025-12-17-0,jhansi,OpenStreetMap,2020,False,704
+2025-12-17-0,pune,OpenStreetMap,2015,False,200031
+2025-12-17-0,pune,OpenStreetMap,2025,False,7917
+2025-12-17-0,pune,OpenStreetMap,2017,False,584
+2025-12-17-0,pune,OpenStreetMap,2018,False,1400
+2025-12-17-0,pune,OpenStreetMap,2010,False,14
+2025-12-17-0,pune,OpenStreetMap,2011,False,305
+2025-12-17-0,pune,OpenStreetMap,2012,False,41
+2025-12-17-0,jhansi,Google Open Buildings,2023,False,218110
+2025-12-17-0,delhi_ncr,Microsoft ML Buildings,2022,False,1048891
+2025-12-17-0,delhi_ncr,Google Open Buildings,2023,False,1976292
+2025-12-17-0,delhi_ncr,OpenStreetMap,2021,False,6783
+2025-12-17-0,delhi_ncr,OpenStreetMap,2023,False,13180
+2025-12-17-0,delhi_ncr,OpenStreetMap,2024,True,2639
+2025-12-17-0,delhi_ncr,OpenStreetMap,2025,True,2831
+2025-12-17-0,delhi_ncr,OpenStreetMap,2017,False,2919
+2025-12-17-0,delhi_ncr,OpenStreetMap,2018,True,61
+2025-12-17-0,hyderabad,Microsoft ML Buildings,2018,False,111167
+2025-12-17-0,hyderabad,OpenStreetMap,2024,False,75598
+2025-12-17-0,hyderabad,OpenStreetMap,2022,False,15656
+2025-12-17-0,hyderabad,OpenStreetMap,2019,True,200
+2025-12-17-0,hyderabad,OpenStreetMap,2016,False,68166
+2025-12-17-0,hyderabad,OpenStreetMap,2020,True,277
+2025-12-17-0,hyderabad,OpenStreetMap,2023,True,178
+2025-12-17-0,hyderabad,OpenStreetMap,2018,True,96
+2025-12-17-0,prayagraj,OpenStreetMap,2021,False,176334
+2025-12-17-0,prayagraj,Microsoft ML Buildings,2022,False,355742
+2025-12-17-0,prayagraj,OpenStreetMap,2022,False,5515
+2025-12-17-0,prayagraj,OpenStreetMap,2024,True,66
+2025-12-17-0,bengaluru,Google Open Buildings,2023,False,864446
+2025-12-17-0,bengaluru,OpenStreetMap,2023,False,29150
+2025-12-17-0,bengaluru,OpenStreetMap,2024,False,133092
+2025-12-17-0,bengaluru,OpenStreetMap,2011,False,64
+2025-12-17-0,bengaluru,OpenStreetMap,2015,False,406054
+2025-12-17-0,bengaluru,OpenStreetMap,2021,False,1489
+2025-12-17-0,bengaluru,OpenStreetMap,2016,True,156
+2025-12-17-0,bengaluru,OpenStreetMap,2019,True,84
+2025-12-17-0,bengaluru,OpenStreetMap,2017,True,117
+2025-12-17-0,bengaluru,OpenStreetMap,2013,False,105
+2025-12-17-0,hyderabad,OpenStreetMap,2012,False,28
+2025-12-17-0,hyderabad,OpenStreetMap,2011,False,23
+2025-12-17-0,prayagraj,OpenStreetMap,2012,False,2
+2025-12-17-0,prayagraj,OpenStreetMap,2013,False,3
+2025-12-17-0,bengaluru,OpenStreetMap,2014,True,3
+2025-12-17-0,bengaluru,OpenStreetMap,2009,False,3
+2025-12-17-0,jhansi,OpenStreetMap,2023,False,264
+2025-12-17-0,jhansi,Microsoft ML Buildings,2017,False,1
+2025-12-17-0,jhansi,OpenStreetMap,2019,False,26
+2025-12-17-0,jhansi,OpenStreetMap,2017,False,200
+2025-12-17-0,jhansi,OpenStreetMap,2024,False,131
+2025-12-17-0,pune,OpenStreetMap,2025,True,629
+2025-12-17-0,pune,OpenStreetMap,2017,True,37
+2025-12-17-0,pune,OpenStreetMap,2018,True,44
+2025-12-17-0,pune,OpenStreetMap,2015,True,26
+2025-12-17-0,delhi_ncr,OpenStreetMap,2024,False,17635
+2025-12-17-0,delhi_ncr,OpenStreetMap,2018,False,4498
+2025-12-17-0,delhi_ncr,OpenStreetMap,2025,False,35192
+2025-12-17-0,delhi_ncr,OpenStreetMap,2017,True,96
+2025-12-17-0,delhi_ncr,OpenStreetMap,2023,True,1206
+2025-12-17-0,delhi_ncr,OpenStreetMap,2021,True,948
+2025-12-17-0,delhi_ncr,OpenStreetMap,2011,False,291
+2025-12-17-0,hyderabad,Google Open Buildings,2023,False,867565
+2025-12-17-0,hyderabad,OpenStreetMap,2023,False,17039
+2025-12-17-0,hyderabad,OpenStreetMap,2020,False,13421
+2025-12-17-0,hyderabad,OpenStreetMap,2019,False,8916
+2025-12-17-0,hyderabad,OpenStreetMap,2016,True,46
+2025-12-17-0,hyderabad,OpenStreetMap,2018,False,57142
+2025-12-17-0,hyderabad,OpenStreetMap,2024,True,237
+2025-12-17-0,hyderabad,OpenStreetMap,2022,True,147
+2025-12-17-0,prayagraj,Google Open Buildings,2023,False,843481
+2025-12-17-0,prayagraj,OpenStreetMap,2024,False,493
+2025-12-17-0,prayagraj,OpenStreetMap,2017,False,73
+2025-12-17-0,prayagraj,OpenStreetMap,2022,True,26
+2025-12-17-0,prayagraj,OpenStreetMap,2018,False,137
+2025-12-17-0,bengaluru,Microsoft ML Buildings,2019,False,176779
+2025-12-17-0,bengaluru,OpenStreetMap,2014,False,261
+2025-12-17-0,bengaluru,OpenStreetMap,2019,False,2644
+2025-12-17-0,bengaluru,OpenStreetMap,2016,False,2258
+2025-12-17-0,bengaluru,OpenStreetMap,2017,False,3319
+2025-12-17-0,bengaluru,OpenStreetMap,2024,True,5235
+2025-12-17-0,bengaluru,OpenStreetMap,2023,True,978
+2025-12-17-0,bengaluru,OpenStreetMap,2021,True,555
+2025-12-17-0,bengaluru,OpenStreetMap,2015,True,298
+2025-12-17-0,prayagraj,OpenStreetMap,2021,True,7
+2025-12-17-0,prayagraj,OpenStreetMap,2015,False,8
+2025-12-17-0,bengaluru,OpenStreetMap,2013,True,1
+2025-12-17-0,jhansi,OpenStreetMap,2018,False,65
+2025-12-17-0,jhansi,OpenStreetMap,2022,False,7
+2025-12-17-0,jhansi,OpenStreetMap,2024,True,4
+2025-12-17-0,pune,OpenStreetMap,2020,False,13262
+2025-12-17-0,pune,OpenStreetMap,2022,False,9442
+2025-12-17-0,pune,OpenStreetMap,2023,False,9906
+2025-12-17-0,pune,OpenStreetMap,2021,True,78
+2025-12-17-0,pune,OpenStreetMap,2024,False,12838
+2025-12-17-0,pune,OpenStreetMap,2014,False,471
+2025-12-17-0,pune,OpenStreetMap,2019,False,1790
+2025-12-17-0,pune,OpenStreetMap,2016,True,32
+2025-12-17-0,delhi_ncr,OpenStreetMap,2012,False,802
+2025-12-17-0,delhi_ncr,OpenStreetMap,2020,True,144
+2025-12-17-0,delhi_ncr,OpenStreetMap,2015,False,334132
+2025-12-17-0,delhi_ncr,OpenStreetMap,2014,False,426
+2025-12-17-0,delhi_ncr,OpenStreetMap,2022,True,118
+2025-12-17-0,delhi_ncr,OpenStreetMap,2016,True,52
+2025-12-17-0,delhi_ncr,OpenStreetMap,2019,True,44
+2025-12-17-0,delhi_ncr,OpenStreetMap,2013,True,4
+2025-12-17-0,hyderabad,OpenStreetMap,2025,False,23805
+2025-12-17-0,hyderabad,OpenStreetMap,2021,True,160
+2025-12-17-0,hyderabad,OpenStreetMap,2017,True,58
+2025-12-17-0,hyderabad,OpenStreetMap,2013,False,118
+2025-12-17-0,hyderabad,OpenStreetMap,2015,True,43
+2025-12-17-0,prayagraj,OpenStreetMap,2020,False,87712
+2025-12-17-0,prayagraj,OpenStreetMap,2025,False,659
+2025-12-17-0,prayagraj,OpenStreetMap,2019,False,37
+2025-12-17-0,prayagraj,OpenStreetMap,2023,False,1541
+2025-12-17-0,bengaluru,OpenStreetMap,2020,False,5093
+2025-12-17-0,bengaluru,OpenStreetMap,2025,False,155683
+2025-12-17-0,bengaluru,OpenStreetMap,2018,False,1574
+2025-12-17-0,bengaluru,OpenStreetMap,2008,False,2
+2025-12-17-0,bengaluru,OpenStreetMap,2012,False,147
+2025-12-17-0,bengaluru,OpenStreetMap,2022,True,427
+2025-12-17-0,bengaluru,OpenStreetMap,2010,False,24
+2025-12-17-0,bengaluru,Microsoft ML Buildings,2022,False,563
+2025-12-17-0,hyderabad,OpenStreetMap,2014,True,7
+2025-12-17-0,pune,OpenStreetMap,2013,True,4
+2025-12-17-0,bengaluru,Microsoft ML Buildings,2024,False,24
+2025-12-17-0,hyderabad,OpenStreetMap,2010,False,7
+2025-12-17-0,jhansi,OpenStreetMap,2021,False,70
+2025-12-17-0,jhansi,OpenStreetMap,2025,False,32
