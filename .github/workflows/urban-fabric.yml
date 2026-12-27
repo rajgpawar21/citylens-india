@@ -1,0 +1,36 @@
+name: urban-fabric
+# Buildings / streets / green / water share per ~1.1 km cell for the six cities (Overture + ESA WorldCover). Result on branch data/urban-fabric.
+on: {workflow_dispatch: {inputs: {cities: {description: 'JSON list', required: false, default: '["pune","bengaluru","hyderabad","delhi_ncr","prayagraj","jhansi"]'}}}}
+permissions: {contents: write}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        city: ${{ fromJSON(github.event.inputs.cities) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install duckdb boto3 pandas pyarrow rasterio numpy
+      - run: python -u scripts/fetch_urban_fabric.py "${{ matrix.city }}" out
+      - uses: actions/upload-artifact@v4
+        with: {name: "uf-${{ matrix.city }}", path: "out/fabric_*.csv", retention-days: 14}
+  publish:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'uf-*', path: gathered, merge-multiple: true}
+      - name: Commit to data branch
+        run: |
+          mkdir -p dist
+          if git fetch -q origin data/urban-fabric; then git archive FETCH_HEAD | tar -x -C dist; fi
+          cp gathered/* dist/
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan data/urban-fabric; git rm -rf -q . ; cp -r dist/* . ; rm -rf dist gathered
+          git add -A; git commit -q -m "Urban fabric per cell"; git push -f origin data/urban-fabric
