@@ -22,7 +22,11 @@ G_NBR = ["n2_work", "n2_life", "n2_metro", "n2_jobs", "n2_dens", "n5_work", "n5_
 POI = ["sez", "offices", "it_firms", "workland", "dining", "nightlife", "malls", "cinemas", "parks", "hospitals", "education", "banks"]
 G_POI = [f"poi_{k}" for k in POI] + ["d_airport", "d_sez", "d_hospital", "d_lake", "lake_ha"]
 G_SLUM = ["slum_share", "d_slum"]   # only for cities with a slum layer (Bengaluru, Hyderabad, Delhi NCR)
-GROUPS = {"base": G_BASE, "base+connectivity": G_BASE + G_CONN, "base+neighbours": G_BASE + G_NBR, "base+poi": G_BASE + G_POI + G_SLUM, "all": G_BASE + G_CONN + G_NBR + G_POI + G_SLUM}
+G_FAB = ["fab_bui", "fab_str", "fab_oth", "fab_wat", "fab_gre", "fab_far"]   # urban-fabric shares (Overture footprints + road widths + WorldCover), 0.01 deg cells; "open" is the remainder and left out
+G_OBT = ["ob_growth", "ob_level", "ob_height"]   # Google Open Buildings temporal: per-cell log growth 2016-2023 relative to the city, 2023 level, mean height
+GROUPS = {"base": G_BASE, "base+connectivity": G_BASE + G_CONN, "base+neighbours": G_BASE + G_NBR, "base+poi": G_BASE + G_POI + G_SLUM, "all": G_BASE + G_CONN + G_NBR + G_POI + G_SLUM,
+          # tested 2026-12-28, kept as candidates only: they lowered "all" in 3 of 4 cities, see docs/GROWTH_SIGNALS.md
+          "base+fabric": G_BASE + G_FAB, "base+fabric+growth": G_BASE + G_FAB + G_OBT, "all+fabric+growth": G_BASE + G_CONN + G_NBR + G_POI + G_SLUM + G_FAB + G_OBT}
 NO_METRO = {"metro", "t_station", "stn15", "gain", "rel_gain", "n2_metro", "n5_metro"}
 
 
@@ -61,6 +65,25 @@ def load(city):
         S_ = np.array(S_); st = cKDTree(S_[:, :2]); share = np.zeros(n)
         for i, l in enumerate(st.query_ball_point(xy, 1.5)): share[i] = S_[l, 2].sum() / 1e6 / (np.pi * 1.5**2) if l else 0.0
         static["slum_share"] = np.sqrt(share); static["d_slum"] = np.log1p(st.query(xy)[0])
+    meta = json.load(open(ROOT / f"web/data/{city}/meta.json")); lon0, lat0 = meta["lonlat0"]; kx0 = 111.320 * np.cos(np.radians(lat0))
+    ck = list(zip(np.floor((lon0 + xy[:, 0] / kx0) * 100 + 1e-9).astype(int), np.floor((lat0 + xy[:, 1] / 110.574) * 100 + 1e-9).astype(int)))
+    fp = ROOT / f"web/data/{city}/fabric.json"
+    if fp.exists():
+        FB = {(c["cx"], c["cy"]): c for c in json.load(open(fp))["cells"]}
+        for k_, key in (("fab_bui", "bui"), ("fab_str", "str"), ("fab_oth", "oth"), ("fab_wat", "wat"), ("fab_gre", "gre"), ("fab_far", "far")):
+            v = np.array([FB[c][key] / 1000 if c in FB else np.nan for c in ck], float); static[k_] = np.where(np.isnan(v), np.nanmean(v) if np.isfinite(v).any() else 0, v)
+    op = ROOT / "data/external_cache/obt_all"
+    if (op / "obt_2016.csv").exists() and (op / "obt_2023.csv").exists():
+        import pandas as pd
+        a = pd.read_csv(op / "obt_2016.csv"); b = pd.read_csv(op / "obt_2023.csv"); a = a[a.city == city].set_index(["cx", "cy"]); b = b[b.city == city].set_index(["cx", "cy"])
+        g = {}; lv = {}; hh = {}
+        for c in set(ck):
+            if c in b.index:
+                n1 = float(b.loc[c, "n_buildings"]); n0 = float(a.loc[c, "n_buildings"]) if c in a.index else 0.0
+                g[c] = np.log((n1 + 5) / (n0 + 5)); lv[c] = np.log1p(n1); hh[c] = float(b.loc[c, "height"])
+        if g:
+            gm = np.median(list(g.values()))
+            static["ob_growth"] = np.array([g.get(c, gm) for c in ck]) - gm; static["ob_level"] = np.array([lv.get(c, 0.0) for c in ck]); static["ob_height"] = np.array([hh.get(c, 0.0) for c in ck])
     lk = [l for l in PT["layers"] if l["id"] == "lakes"]   # nearest lake (log km) and lake area (ha) within 2 km
     if lk and lk[0]["items"]:
         L_ = np.array([[q[0], q[1], q[3]] for q in lk[0]["items"]], float); lt = cKDTree(L_[:, :2]); static["d_lake"] = np.log1p(lt.query(xy)[0])
@@ -78,7 +101,7 @@ def load(city):
     ref = max(i for i, s_ in enumerate(sc) if not s_); keys = list(F[ref].keys())
     mu = {k: F[ref][k][valid].mean() for k in keys}; sd = {k: (F[ref][k][valid].std() or 1.0) for k in keys}
     drop = set() if has_metro else NO_METRO
-    allf = [k for k in GROUPS["all"] if k in F[ref] and k not in drop and F[ref][k][valid].std() > 1e-9]
+    allf = [k for k in GROUPS["all+fabric+growth"] if k in F[ref] and k not in drop and F[ref][k][valid].std() > 1e-9]
     return dict(P=P, C=C, yrs=yrs, sc=sc, F=F, mu=mu, sd=sd, feats=allf, valid=valid, xy=xy, ref=ref, has_metro=has_metro)
 
 

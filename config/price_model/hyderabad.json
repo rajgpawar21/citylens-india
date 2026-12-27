@@ -21,6 +21,18 @@
   "all": {
    "cv_r2": 0.545,
    "n_features": 48
+  },
+  "base+fabric": {
+   "cv_r2": 0.563,
+   "n_features": 16
+  },
+  "base+fabric+growth": {
+   "cv_r2": 0.565,
+   "n_features": 19
+  },
+  "all+fabric+growth": {
+   "cv_r2": 0.53,
+   "n_features": 57
   }
  },
  "n_obs": 515,
@@ -44,7 +56,7 @@
   "built"
  ],
  "r2_equal_weight_composite": 0.157,
- "cv_r2_fundamentals": 0.578,
+ "cv_r2_fundamentals": 0.58,
  "cv_r2_with_future_term": 0.586,
  "weights": {
   "work": 0.0031,
@@ -104,13 +116,16 @@
   "ridge:base+neighbours": 0.581,
   "ridge:base+poi": 0.529,
   "ridge:all": 0.538,
-  "pca:all": 0.392,
-  "enet:all": 0.561
+  "ridge:base+fabric": 0.563,
+  "ridge:base+fabric+growth": 0.564,
+  "ridge:all+fabric+growth": 0.532,
+  "pca:all": 0.436,
+  "enet:all": 0.554
  },
  "estimator_picks_in_nested_folds": {
   "ridge:base+neighbours": 4,
-  "ridge:base": 3,
-  "enet:all": 3
+  "ridge:base": 4,
+  "enet:all": 2
  },
  "validation": {
   "nested_cv_r2": {

@@ -21,6 +21,18 @@
   "all": {
    "cv_r2": 0.361,
    "n_features": 48
+  },
+  "base+fabric": {
+   "cv_r2": 0.16,
+   "n_features": 16
+  },
+  "base+fabric+growth": {
+   "cv_r2": 0.183,
+   "n_features": 19
+  },
+  "all+fabric+growth": {
+   "cv_r2": 0.346,
+   "n_features": 57
   }
  },
  "n_obs": 451,
@@ -82,7 +94,7 @@
   "d_slum"
  ],
  "r2_equal_weight_composite": 0.066,
- "cv_r2_fundamentals": 0.263,
+ "cv_r2_fundamentals": 0.277,
  "cv_r2_with_future_term": 0.325,
  "weights": {
   "work": -0.1935,
@@ -213,28 +225,32 @@
   "ridge:base+neighbours": 0.279,
   "ridge:base+poi": 0.26,
   "ridge:all": 0.322,
-  "pca:all": 0.281,
-  "enet:all": 0.269
+  "ridge:base+fabric": 0.13,
+  "ridge:base+fabric+growth": 0.141,
+  "ridge:all+fabric+growth": 0.255,
+  "pca:all": 0.324,
+  "enet:all": 0.242
  },
  "estimator_picks_in_nested_folds": {
   "ridge:all": 1,
-  "enet:all": 1,
-  "ridge:base+neighbours": 3,
-  "ridge:base+poi": 3,
-  "pca:all": 2
+  "ridge:base+neighbours": 2,
+  "pca:all": 5,
+  "ridge:base+poi": 1,
+  "enet:all": 1
  },
  "validation": {
   "nested_cv_r2": {
-   "selected_inside": 0.257,
+   "selected_inside": 0.253,
    "base": 0.025,
    "all_ridge": 0.348,
    "all_pca": 0.298,
-   "selected_pca": 0.225
+   "selected_pca": 0.227
   },
   "feature_set_picks_in_folds": {
    "base+poi": 5,
    "base+neighbours": 5,
-   "all": 5
+   "all": 4,
+   "all+fabric+growth": 1
   },
   "weight_stability_ridge": {
    "work": {

@@ -10,3 +10,8 @@
 | VIIRS night lights (4 periods FY2014-15 .. FY2023-24) | 2014-2024 | Usable; Prayagraj and Jhansi not exported yet. |
 
 Rule: growth features must come from the last two rows; places and OSM POIs are levels only.
+
+## Fabric and Open Buildings growth in the rent model (2026-12-28)
+Features added as candidate groups in `scripts/price_model.py`: `fab_*` (six fabric shares per 0.01° cell), `ob_growth` (log growth 2016→2023 relative to the city), `ob_level`, `ob_height`.
+Grouped-CV R² of the feature sets: fabric alone does not beat the base set (Pune 0.30 vs 0.32, Bengaluru 0.28 vs 0.26, Hyderabad 0.56 vs 0.58, Delhi NCR 0.16 vs 0.08). Added to `all` they lowered it in Pune (0.392→0.365), Hyderabad (0.545→0.530) and Delhi NCR (0.361→0.346) and raised it in Bengaluru (0.279→0.315).
+So they are not in `all`; they are separate candidates the selection may pick. Nested R² after selection (before→after): Pune 0.368→0.356, Bengaluru 0.259→0.279, Hyderabad 0.578→0.580, Delhi NCR 0.263→0.277. Differences are within noise (about ±0.02). Verdict: fabric shares and building growth describe places well (Fabric tab) but add little to rent prediction beyond the existing features.

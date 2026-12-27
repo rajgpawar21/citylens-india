@@ -1,6 +1,6 @@
 {
  "city": "bengaluru",
- "feature_set": "ridge:base+poi",
+ "feature_set": "ridge:all+fabric+growth",
  "cv_by_feature_set": {
   "base": {
    "cv_r2": 0.261,
@@ -21,6 +21,18 @@
   "all": {
    "cv_r2": 0.279,
    "n_features": 48
+  },
+  "base+fabric": {
+   "cv_r2": 0.279,
+   "n_features": 16
+  },
+  "base+fabric+growth": {
+   "cv_r2": 0.293,
+   "n_features": 19
+  },
+  "all+fabric+growth": {
+   "cv_r2": 0.315,
+   "n_features": 57
   }
  },
  "n_obs": 1116,
@@ -46,6 +58,25 @@
   "jobs",
   "dens",
   "built",
+  "t_station",
+  "stn15",
+  "gain",
+  "rel_gain",
+  "jobs_drive",
+  "classic",
+  "office_mass",
+  "height",
+  "floors",
+  "fric",
+  "n2_work",
+  "n2_life",
+  "n2_metro",
+  "n2_jobs",
+  "n2_dens",
+  "n5_work",
+  "n5_life",
+  "n5_metro",
+  "n5_jobs",
   "poi_sez",
   "poi_offices",
   "poi_it_firms",
@@ -64,389 +95,679 @@
   "d_lake",
   "lake_ha",
   "slum_share",
-  "d_slum"
+  "d_slum",
+  "fab_bui",
+  "fab_str",
+  "fab_oth",
+  "fab_wat",
+  "fab_gre",
+  "fab_far",
+  "ob_growth",
+  "ob_level",
+  "ob_height"
  ],
  "r2_equal_weight_composite": 0.037,
- "cv_r2_fundamentals": 0.259,
- "cv_r2_with_future_term": 0.292,
+ "cv_r2_fundamentals": 0.279,
+ "cv_r2_with_future_term": 0.318,
  "weights": {
-  "work": -0.0767,
-  "dining": 0.4244,
-  "nightlife": 0.0827,
-  "malls": -0.2852,
-  "cinemas": 0.0675,
-  "parks": -0.2359,
-  "metro": 0.0356,
-  "jobs": 0.0208,
-  "dens": -0.1185,
-  "built": -0.0882,
-  "poi_sez": -0.0143,
-  "poi_offices": 0.0782,
-  "poi_it_firms": 0.0056,
-  "poi_workland": -0.044,
-  "poi_dining": 0.1196,
-  "poi_nightlife": 0.0615,
-  "poi_malls": -0.0008,
-  "poi_cinemas": 0.0555,
-  "poi_parks": 0.0142,
-  "poi_hospitals": 0.0044,
-  "poi_education": -0.0144,
-  "poi_banks": -0.1228,
-  "d_airport": -0.06,
-  "d_sez": -0.0336,
-  "d_hospital": -0.0071,
-  "d_lake": -0.0281,
-  "lake_ha": 0.0098,
-  "slum_share": 0.0078,
-  "d_slum": -0.0134
+  "work": -0.0171,
+  "dining": 0.0514,
+  "nightlife": 0.0417,
+  "malls": -0.0118,
+  "cinemas": 0.0091,
+  "parks": -0.0224,
+  "metro": 0.037,
+  "jobs": 0.0099,
+  "dens": -0.052,
+  "built": -0.0575,
+  "t_station": 0.0027,
+  "stn15": -0.0212,
+  "gain": -0.0121,
+  "rel_gain": 0.003,
+  "jobs_drive": 0.0095,
+  "classic": -0.0145,
+  "office_mass": -0.037,
+  "height": 0.023,
+  "floors": 0.0086,
+  "fric": 0.0169,
+  "n2_work": 0.0061,
+  "n2_life": 0.0302,
+  "n2_metro": 0.0164,
+  "n2_jobs": 0.0037,
+  "n2_dens": -0.1184,
+  "n5_work": 0.0336,
+  "n5_life": 0.0399,
+  "n5_metro": -0.0032,
+  "n5_jobs": -0.0147,
+  "poi_sez": -0.011,
+  "poi_offices": 0.0458,
+  "poi_it_firms": 0.0172,
+  "poi_workland": -0.0508,
+  "poi_dining": 0.0387,
+  "poi_nightlife": 0.0601,
+  "poi_malls": 0.002,
+  "poi_cinemas": 0.0395,
+  "poi_parks": -0.0254,
+  "poi_hospitals": 0.0304,
+  "poi_education": 0.0123,
+  "poi_banks": -0.0408,
+  "d_airport": -0.0372,
+  "d_sez": -0.0348,
+  "d_hospital": -0.012,
+  "d_lake": -0.0065,
+  "lake_ha": 0.0063,
+  "slum_share": 0.0086,
+  "d_slum": 0.0001,
+  "fab_bui": 0.031,
+  "fab_str": -0.0254,
+  "fab_oth": -0.0586,
+  "fab_wat": 0.0025,
+  "fab_gre": -0.0124,
+  "fab_far": 0.058,
+  "ob_growth": 0.0366,
+  "ob_level": 0.0045,
+  "ob_height": 0.0609
  },
- "in_sample_r2": 0.401,
+ "in_sample_r2": 0.443,
  "weights_with_future": {
-  "work": -0.0702,
-  "dining": 0.2595,
-  "nightlife": 0.1489,
-  "malls": -0.1909,
-  "cinemas": 0.0322,
-  "parks": -0.1819,
-  "metro": 0.0287,
-  "jobs": 0.0186,
-  "dens": -0.1249,
-  "built": -0.0896,
-  "poi_sez": -0.0154,
-  "poi_offices": 0.0778,
-  "poi_it_firms": 0.012,
-  "poi_workland": -0.0466,
-  "poi_dining": 0.1241,
-  "poi_nightlife": 0.0611,
-  "poi_malls": -0.0046,
-  "poi_cinemas": 0.06,
-  "poi_parks": 0.0041,
-  "poi_hospitals": 0.0026,
-  "poi_education": -0.0217,
-  "poi_banks": -0.1112,
-  "d_airport": -0.051,
-  "d_sez": -0.0389,
-  "d_hospital": -0.0053,
-  "d_lake": -0.0253,
-  "lake_ha": 0.011,
-  "slum_share": 0.006,
-  "d_slum": -0.0119,
-  "future_change": -0.0278
+  "work": -0.0171,
+  "dining": 0.0514,
+  "nightlife": 0.0416,
+  "malls": -0.0118,
+  "cinemas": 0.0091,
+  "parks": -0.0224,
+  "metro": 0.037,
+  "jobs": 0.0099,
+  "dens": -0.052,
+  "built": -0.0575,
+  "t_station": 0.0027,
+  "stn15": -0.0212,
+  "gain": -0.0121,
+  "rel_gain": 0.0031,
+  "jobs_drive": 0.0095,
+  "classic": -0.0145,
+  "office_mass": -0.037,
+  "height": 0.023,
+  "floors": 0.0086,
+  "fric": 0.0169,
+  "n2_work": 0.0061,
+  "n2_life": 0.0302,
+  "n2_metro": 0.0164,
+  "n2_jobs": 0.0037,
+  "n2_dens": -0.1184,
+  "n5_work": 0.0336,
+  "n5_life": 0.0399,
+  "n5_metro": -0.0031,
+  "n5_jobs": -0.0147,
+  "poi_sez": -0.011,
+  "poi_offices": 0.0458,
+  "poi_it_firms": 0.0172,
+  "poi_workland": -0.0508,
+  "poi_dining": 0.0388,
+  "poi_nightlife": 0.0601,
+  "poi_malls": 0.002,
+  "poi_cinemas": 0.0395,
+  "poi_parks": -0.0255,
+  "poi_hospitals": 0.0304,
+  "poi_education": 0.0123,
+  "poi_banks": -0.0408,
+  "d_airport": -0.0373,
+  "d_sez": -0.0348,
+  "d_hospital": -0.012,
+  "d_lake": -0.0065,
+  "lake_ha": 0.0063,
+  "slum_share": 0.0086,
+  "d_slum": 0.0001,
+  "fab_bui": 0.031,
+  "fab_str": -0.0254,
+  "fab_oth": -0.0586,
+  "fab_wat": 0.0025,
+  "fab_gre": -0.0124,
+  "fab_far": 0.0581,
+  "ob_growth": 0.0366,
+  "ob_level": 0.0045,
+  "ob_height": 0.0609,
+  "future_change": 0.0008
  },
  "fe": {
-  "2016": 9.4741,
-  "2019": 9.5586,
-  "2020": 9.4867,
-  "2021": 9.6465,
-  "2022": 9.6027,
-  "2023": 9.6159,
-  "2024": 9.8432,
-  "2025": 9.8389,
-  "2026": 9.9907
+  "2016": 9.507,
+  "2019": 9.5981,
+  "2020": 9.5169,
+  "2021": 9.6725,
+  "2022": 9.6372,
+  "2023": 9.6419,
+  "2024": 9.8626,
+  "2025": 9.8514,
+  "2026": 9.9827
  },
  "growth_test": {
   "n_areas": 148,
   "span": "2016-2026",
-  "spearman_residual_vs_later_growth": -0.32,
-  "p": 0.0001,
+  "spearman_residual_vs_later_growth": -0.363,
+  "p": 0.0,
   "zone_level": {
    "n_zones": 17,
-   "spearman": -0.608,
-   "p": 0.0096
+   "spearman": -0.757,
+   "p": 0.0004
   },
   "spearman_future_score_change_vs_growth": 0.042,
   "p_future": 0.6148
  },
- "estimator": "ridge:base+poi",
+ "estimator": "ridge:all+fabric+growth",
  "cv_all_candidates": {
   "ridge:base": 0.26,
   "ridge:base+connectivity": 0.255,
   "ridge:base+neighbours": 0.278,
   "ridge:base+poi": 0.289,
   "ridge:all": 0.283,
-  "pca:all": 0.207,
-  "enet:all": 0.296
+  "ridge:base+fabric": 0.273,
+  "ridge:base+fabric+growth": 0.288,
+  "ridge:all+fabric+growth": 0.312,
+  "pca:all": 0.249,
+  "enet:all": 0.317
  },
  "estimator_picks_in_nested_folds": {
-  "ridge:base+poi": 2,
-  "ridge:base+neighbours": 1,
-  "ridge:base": 2,
+  "ridge:all+fabric+growth": 4,
+  "ridge:base+poi": 1,
   "enet:all": 3,
-  "ridge:all": 2
+  "ridge:base+fabric": 1,
+  "ridge:base+fabric+growth": 1
  },
  "validation": {
   "nested_cv_r2": {
-   "selected_inside": 0.219,
+   "selected_inside": 0.273,
    "base": 0.254,
    "all_ridge": 0.239,
    "all_pca": 0.202,
-   "selected_pca": 0.179
+   "selected_pca": 0.239
   },
   "feature_set_picks_in_folds": {
-   "all": 2,
-   "base+poi": 6,
-   "base+neighbours": 5,
-   "base+connectivity": 1,
-   "base": 1
+   "all+fabric+growth": 12,
+   "base+fabric+growth": 2,
+   "base+neighbours": 1
   },
   "weight_stability_ridge": {
    "work": {
-    "median": -0.067,
-    "sign_agree": 0.89
+    "median": -0.054,
+    "sign_agree": 0.82
    },
    "dining": {
-    "median": 0.473,
-    "sign_agree": 1.0
-   },
-   "nightlife": {
-    "median": 0.034,
-    "sign_agree": 0.59
-   },
-   "malls": {
-    "median": -0.285,
+    "median": 0.133,
     "sign_agree": 0.99
    },
+   "nightlife": {
+    "median": -0.005,
+    "sign_agree": 0.52
+   },
+   "malls": {
+    "median": -0.128,
+    "sign_agree": 0.91
+   },
    "cinemas": {
-    "median": 0.073,
-    "sign_agree": 0.71
+    "median": 0.061,
+    "sign_agree": 0.81
    },
    "parks": {
-    "median": -0.245,
-    "sign_agree": 0.98
+    "median": -0.042,
+    "sign_agree": 0.78
    },
    "metro": {
-    "median": 0.035,
-    "sign_agree": 0.98
+    "median": 0.077,
+    "sign_agree": 0.91
    },
    "jobs": {
-    "median": 0.014,
-    "sign_agree": 0.57
+    "median": 0.013,
+    "sign_agree": 0.75
    },
    "dens": {
-    "median": -0.116,
-    "sign_agree": 0.96
+    "median": -0.041,
+    "sign_agree": 0.76
    },
    "built": {
-    "median": -0.089,
-    "sign_agree": 1.0
+    "median": -0.056,
+    "sign_agree": 0.93
+   },
+   "t_station": {
+    "median": 0.007,
+    "sign_agree": 0.57
+   },
+   "stn15": {
+    "median": -0.036,
+    "sign_agree": 0.96
+   },
+   "gain": {
+    "median": -0.013,
+    "sign_agree": 0.7
+   },
+   "rel_gain": {
+    "median": -0.008,
+    "sign_agree": 0.61
+   },
+   "jobs_drive": {
+    "median": 0.014,
+    "sign_agree": 0.72
+   },
+   "classic": {
+    "median": -0.033,
+    "sign_agree": 0.71
+   },
+   "office_mass": {
+    "median": -0.036,
+    "sign_agree": 0.83
+   },
+   "height": {
+    "median": 0.079,
+    "sign_agree": 0.99
+   },
+   "floors": {
+    "median": -0.04,
+    "sign_agree": 0.74
+   },
+   "fric": {
+    "median": -0.005,
+    "sign_agree": 0.53
+   },
+   "n2_work": {
+    "median": -0.025,
+    "sign_agree": 0.66
+   },
+   "n2_life": {
+    "median": 0.061,
+    "sign_agree": 0.88
+   },
+   "n2_metro": {
+    "median": 0.016,
+    "sign_agree": 0.61
+   },
+   "n2_jobs": {
+    "median": 0.018,
+    "sign_agree": 0.65
+   },
+   "n2_dens": {
+    "median": -0.167,
+    "sign_agree": 0.99
+   },
+   "n5_work": {
+    "median": 0.146,
+    "sign_agree": 0.98
+   },
+   "n5_life": {
+    "median": 0.036,
+    "sign_agree": 0.67
+   },
+   "n5_metro": {
+    "median": -0.011,
+    "sign_agree": 0.61
+   },
+   "n5_jobs": {
+    "median": -0.069,
+    "sign_agree": 0.83
    },
    "poi_sez": {
-    "median": -0.013,
-    "sign_agree": 0.77
+    "median": -0.01,
+    "sign_agree": 0.69
    },
    "poi_offices": {
-    "median": 0.077,
-    "sign_agree": 0.96
+    "median": 0.057,
+    "sign_agree": 0.89
    },
    "poi_it_firms": {
     "median": 0.001,
     "sign_agree": 0.51
    },
    "poi_workland": {
-    "median": -0.036,
-    "sign_agree": 0.94
+    "median": -0.033,
+    "sign_agree": 0.91
    },
    "poi_dining": {
-    "median": 0.116,
-    "sign_agree": 0.89
+    "median": 0.074,
+    "sign_agree": 0.9
    },
    "poi_nightlife": {
-    "median": 0.062,
-    "sign_agree": 0.94
+    "median": 0.047,
+    "sign_agree": 0.87
    },
    "poi_malls": {
-    "median": -0.0,
-    "sign_agree": 0.51
+    "median": 0.001,
+    "sign_agree": 0.52
    },
    "poi_cinemas": {
-    "median": 0.049,
-    "sign_agree": 0.85
+    "median": 0.027,
+    "sign_agree": 0.72
    },
    "poi_parks": {
-    "median": 0.015,
-    "sign_agree": 0.67
+    "median": -0.016,
+    "sign_agree": 0.66
    },
    "poi_hospitals": {
-    "median": -0.003,
-    "sign_agree": 0.51
+    "median": 0.038,
+    "sign_agree": 0.79
    },
    "poi_education": {
-    "median": -0.021,
-    "sign_agree": 0.58
+    "median": 0.026,
+    "sign_agree": 0.72
    },
    "poi_banks": {
-    "median": -0.111,
-    "sign_agree": 0.94
+    "median": -0.094,
+    "sign_agree": 0.95
    },
    "d_airport": {
-    "median": -0.063,
-    "sign_agree": 1.0
+    "median": -0.054,
+    "sign_agree": 0.98
    },
    "d_sez": {
-    "median": -0.036,
+    "median": -0.032,
     "sign_agree": 0.84
    },
    "d_hospital": {
-    "median": -0.007,
-    "sign_agree": 0.58
+    "median": -0.012,
+    "sign_agree": 0.62
    },
    "d_lake": {
-    "median": -0.021,
-    "sign_agree": 0.81
+    "median": 0.002,
+    "sign_agree": 0.54
    },
    "lake_ha": {
-    "median": 0.018,
-    "sign_agree": 0.61
+    "median": 0.009,
+    "sign_agree": 0.6
    },
    "slum_share": {
-    "median": 0.007,
-    "sign_agree": 0.67
+    "median": 0.01,
+    "sign_agree": 0.66
    },
    "d_slum": {
-    "median": -0.008,
-    "sign_agree": 0.59
+    "median": 0.01,
+    "sign_agree": 0.61
+   },
+   "fab_bui": {
+    "median": 0.043,
+    "sign_agree": 0.83
+   },
+   "fab_str": {
+    "median": -0.012,
+    "sign_agree": 0.65
+   },
+   "fab_oth": {
+    "median": -0.041,
+    "sign_agree": 0.69
+   },
+   "fab_wat": {
+    "median": 0.005,
+    "sign_agree": 0.58
+   },
+   "fab_gre": {
+    "median": 0.009,
+    "sign_agree": 0.56
+   },
+   "fab_far": {
+    "median": 0.1,
+    "sign_agree": 0.97
+   },
+   "ob_growth": {
+    "median": 0.042,
+    "sign_agree": 0.92
+   },
+   "ob_level": {
+    "median": 0.042,
+    "sign_agree": 0.74
+   },
+   "ob_height": {
+    "median": 0.061,
+    "sign_agree": 0.99
    }
   },
   "weight_stability_pca": {
    "work": {
-    "median": 0.011,
-    "sign_agree": 0.91
+    "median": 0.007,
+    "sign_agree": 0.89
    },
    "dining": {
-    "median": 0.004,
-    "sign_agree": 0.69
+    "median": 0.006,
+    "sign_agree": 0.97
    },
    "nightlife": {
     "median": 0.008,
-    "sign_agree": 0.88
+    "sign_agree": 0.98
    },
    "malls": {
-    "median": 0.001,
-    "sign_agree": 0.58
+    "median": 0.003,
+    "sign_agree": 0.83
    },
    "cinemas": {
-    "median": -0.01,
-    "sign_agree": 0.97
+    "median": -0.001,
+    "sign_agree": 0.6
    },
    "parks": {
-    "median": -0.011,
-    "sign_agree": 0.99
+    "median": -0.003,
+    "sign_agree": 0.76
    },
    "metro": {
-    "median": 0.0,
-    "sign_agree": 0.5
+    "median": 0.002,
+    "sign_agree": 0.66
    },
    "jobs": {
-    "median": 0.008,
-    "sign_agree": 0.88
+    "median": 0.006,
+    "sign_agree": 0.81
    },
    "dens": {
-    "median": -0.025,
+    "median": -0.012,
     "sign_agree": 1.0
    },
    "built": {
-    "median": -0.039,
+    "median": -0.02,
     "sign_agree": 1.0
+   },
+   "t_station": {
+    "median": 0.002,
+    "sign_agree": 0.64
+   },
+   "stn15": {
+    "median": 0.006,
+    "sign_agree": 0.66
+   },
+   "gain": {
+    "median": -0.01,
+    "sign_agree": 0.94
+   },
+   "rel_gain": {
+    "median": 0.004,
+    "sign_agree": 0.6
+   },
+   "jobs_drive": {
+    "median": 0.006,
+    "sign_agree": 0.81
+   },
+   "classic": {
+    "median": -0.001,
+    "sign_agree": 0.7
+   },
+   "office_mass": {
+    "median": 0.014,
+    "sign_agree": 0.95
+   },
+   "height": {
+    "median": 0.007,
+    "sign_agree": 0.76
+   },
+   "floors": {
+    "median": 0.007,
+    "sign_agree": 0.75
+   },
+   "fric": {
+    "median": 0.007,
+    "sign_agree": 0.73
+   },
+   "n2_work": {
+    "median": 0.007,
+    "sign_agree": 0.94
+   },
+   "n2_life": {
+    "median": 0.003,
+    "sign_agree": 0.72
+   },
+   "n2_metro": {
+    "median": -0.004,
+    "sign_agree": 0.81
+   },
+   "n2_jobs": {
+    "median": 0.004,
+    "sign_agree": 0.78
+   },
+   "n2_dens": {
+    "median": -0.013,
+    "sign_agree": 1.0
+   },
+   "n5_work": {
+    "median": 0.004,
+    "sign_agree": 0.82
+   },
+   "n5_life": {
+    "median": -0.0,
+    "sign_agree": 0.52
+   },
+   "n5_metro": {
+    "median": -0.012,
+    "sign_agree": 0.94
+   },
+   "n5_jobs": {
+    "median": 0.001,
+    "sign_agree": 0.59
    },
    "poi_sez": {
     "median": -0.006,
-    "sign_agree": 0.69
+    "sign_agree": 0.76
    },
    "poi_offices": {
-    "median": 0.013,
-    "sign_agree": 0.97
+    "median": 0.015,
+    "sign_agree": 0.99
    },
    "poi_it_firms": {
-    "median": 0.026,
+    "median": 0.022,
     "sign_agree": 1.0
    },
    "poi_workland": {
-    "median": 0.048,
-    "sign_agree": 0.97
+    "median": 0.021,
+    "sign_agree": 0.91
    },
    "poi_dining": {
     "median": 0.015,
     "sign_agree": 1.0
    },
    "poi_nightlife": {
-    "median": 0.051,
+    "median": 0.034,
     "sign_agree": 1.0
    },
    "poi_malls": {
-    "median": 0.037,
-    "sign_agree": 0.99
+    "median": 0.029,
+    "sign_agree": 1.0
    },
    "poi_cinemas": {
-    "median": -0.003,
-    "sign_agree": 0.63
+    "median": 0.01,
+    "sign_agree": 0.9
    },
    "poi_parks": {
-    "median": -0.014,
-    "sign_agree": 0.93
+    "median": 0.003,
+    "sign_agree": 0.61
    },
    "poi_hospitals": {
-    "median": 0.002,
-    "sign_agree": 0.68
+    "median": 0.005,
+    "sign_agree": 0.81
    },
    "poi_education": {
-    "median": -0.005,
-    "sign_agree": 0.86
-   },
-   "poi_banks": {
-    "median": -0.0,
-    "sign_agree": 0.53
-   },
-   "d_airport": {
-    "median": -0.043,
-    "sign_agree": 0.96
-   },
-   "d_sez": {
-    "median": -0.026,
-    "sign_agree": 0.99
-   },
-   "d_hospital": {
-    "median": 0.008,
+    "median": 0.003,
     "sign_agree": 0.72
    },
+   "poi_banks": {
+    "median": 0.006,
+    "sign_agree": 0.91
+   },
+   "d_airport": {
+    "median": -0.02,
+    "sign_agree": 0.9
+   },
+   "d_sez": {
+    "median": -0.014,
+    "sign_agree": 0.91
+   },
+   "d_hospital": {
+    "median": 0.001,
+    "sign_agree": 0.53
+   },
    "d_lake": {
-    "median": -0.015,
-    "sign_agree": 0.85
+    "median": -0.013,
+    "sign_agree": 0.91
    },
    "lake_ha": {
-    "median": -0.015,
-    "sign_agree": 0.8
+    "median": 0.003,
+    "sign_agree": 0.62
    },
    "slum_share": {
-    "median": -0.015,
-    "sign_agree": 0.8
+    "median": 0.001,
+    "sign_agree": 0.55
    },
    "d_slum": {
-    "median": 0.012,
-    "sign_agree": 0.77
+    "median": -0.002,
+    "sign_agree": 0.55
+   },
+   "fab_bui": {
+    "median": -0.015,
+    "sign_agree": 0.96
+   },
+   "fab_str": {
+    "median": -0.019,
+    "sign_agree": 0.99
+   },
+   "fab_oth": {
+    "median": -0.031,
+    "sign_agree": 1.0
+   },
+   "fab_wat": {
+    "median": 0.011,
+    "sign_agree": 0.76
+   },
+   "fab_gre": {
+    "median": 0.024,
+    "sign_agree": 0.98
+   },
+   "fab_far": {
+    "median": 0.009,
+    "sign_agree": 0.94
+   },
+   "ob_growth": {
+    "median": 0.016,
+    "sign_agree": 1.0
+   },
+   "ob_level": {
+    "median": -0.018,
+    "sign_agree": 1.0
+   },
+   "ob_height": {
+    "median": 0.038,
+    "sign_agree": 0.99
    }
   },
   "growth_vs_noise_null": {
    "with_persistence": {
-    "persistence_phi": 0.45,
-    "null_rho_mean": -0.353,
+    "persistence_phi": 0.44,
+    "null_rho_mean": -0.355,
     "null_rho_5_95": [
-     -0.471,
-     -0.234
+     -0.472,
+     -0.236
     ],
-    "excess_rho": 0.033,
-    "p_more_positive": 0.311
+    "excess_rho": -0.009,
+    "p_more_positive": 0.552
    },
    "n_areas": 148,
-   "observed_rho": -0.32,
-   "noise_only_rho_mean": -0.593,
+   "observed_rho": -0.363,
+   "noise_only_rho_mean": -0.592,
    "noise_only_rho_5_95": [
-    -0.68,
-    -0.498
+    -0.679,
+    -0.497
    ],
    "p_more_positive_than_noise": 0.0,
    "p_more_negative_than_noise": 1.0,
-   "excess_rho_over_noise": 0.273,
-   "later_resid_vs_growth_rho": 0.514
+   "excess_rho_over_noise": 0.228,
+   "later_resid_vs_growth_rho": 0.475
   }
  },
  "sizes": {
@@ -491,26 +812,26 @@
    "2": 0.081,
    "3": 0.214
   },
-  "tau": 0.22,
+  "tau": 0.21,
   "weights_note": "rows weighted by 1/noise of their size; societies excluded from training (see price_model.INCLUDE_SOC)",
   "cv_r2_unweighted_out_of_area": {
-   "all_sizes": 0.29,
-   "1bhk": 0.393,
-   "2bhk": 0.252,
-   "3bhk": 0.171,
+   "all_sizes": 0.332,
+   "1bhk": 0.421,
+   "2bhk": 0.313,
+   "3bhk": 0.209,
    "n_rows_by_size": {
     "1": 404,
     "2": 486,
     "3": 226
    },
-   "2bhk_only_model_on_2bhk": 0.24
+   "2bhk_only_model_on_2bhk": 0.286
   },
   "leave_one_size_out": {
    "n_held_out": 700,
-   "r2_location_only": 0.314,
-   "r2_location_plus_other_sizes": 0.563,
-   "median_abs_error_location_only_pct": 15.5,
-   "median_abs_error_with_other_sizes_pct": 11.2
+   "r2_location_only": 0.357,
+   "r2_location_plus_other_sizes": 0.565,
+   "median_abs_error_location_only_pct": 14.3,
+   "median_abs_error_with_other_sizes_pct": 11.0
   }
  }
 }
