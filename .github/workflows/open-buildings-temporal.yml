@@ -1,0 +1,36 @@
+name: open-buildings-temporal
+# Google Open Buildings 2.5D Temporal, annual 2016-2023, aggregated to ~1.1 km cells for the six boxes. Result on branch data/open-buildings.
+on: {workflow_dispatch: {inputs: {years: {description: 'JSON list of years', required: false, default: '[2016,2017,2018,2019,2020,2021,2022,2023]'}}}}
+permissions: {contents: write}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        year: ${{ fromJSON(github.event.inputs.years) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install rasterio pyproj numpy pandas
+      - run: python -u scripts/fetch_open_buildings_temporal.py "${{ matrix.year }}" out
+      - uses: actions/upload-artifact@v4
+        with: {name: "obt-${{ matrix.year }}", path: "out/obt_*.csv", retention-days: 14}
+  publish:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'obt-*', path: gathered, merge-multiple: true}
+      - name: Commit to data branch
+        run: |
+          mkdir -p dist
+          if git fetch -q origin data/open-buildings; then git archive FETCH_HEAD | tar -x -C dist; fi
+          cp gathered/* dist/
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan data/open-buildings; git rm -rf -q . ; cp -r dist/* . ; rm -rf dist gathered
+          git add -A; git commit -q -m "Open Buildings temporal aggregates"; git push -f origin data/open-buildings
