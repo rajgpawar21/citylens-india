@@ -91,6 +91,11 @@ Share-alike layers (CC BY-SA 2.5 India): derived ward files in `web/data/*/wards
 - **SHRUG**: Not present as a file in the aggregator; only referenced in the census README, and its terms are CC BY-NC-SA. Nothing to build from.
 - **Slum polygons for Prayagraj and Jhansi**: No open slum polygons or tables found.
 
+## Urban fabric and building growth
+
+- **Surface mix** (`web/data/<city>/fabric.json`): Overture Maps buildings and roads (ODbL / CDLA, see the Overture notice above) and ESA WorldCover 2021 v200, © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
+- **Building growth 2016-2023** (used only in model experiments, not shown): Google Open Buildings 2.5D Temporal, CC BY 4.0 and ODbL.
+
 ## Other open sources
 
 - **Pune slum counts** (`web/data/pune/slum_wards.json`, inputs in `config/external/pune_slums/`): Pune Municipal Corporation ward-wise, zone (D-25) and prabhag slum tables, via OpenCity.in, licence shown there as Other (Public Domain). Undated; counts only, no coordinates.

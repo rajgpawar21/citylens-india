@@ -38,3 +38,16 @@ def test_missing_height_is_null_not_zero(c):
     B, _, _ = _load(c)
     assert all(h is None or h > 0 for h in B["height_m"]) and all(f is None or f > 0 for f in B["fsi"])
     assert B["coverage_epochs"].keys() >= {"2010", "2015"}
+
+
+def test_fabric_shares_add_up():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    for c in ["pune", "bengaluru", "hyderabad", "delhi_ncr", "prayagraj", "jhansi"]:
+        d = json.load(open(root / f"web/data/{c}/fabric.json"))
+        assert d["cells"], c
+        for cell in d["cells"][:: max(1, len(d["cells"]) // 200)]:
+            assert abs(sum(cell[k] for k in ("bui", "str", "oth", "wat", "gre", "far", "ope")) - 1000) <= 4, (c, cell)
+        for l in d.get("localities", []):
+            assert abs(sum(l[k] for k in ("buildings", "streets", "other_built", "water", "green", "farmland", "open")) - 100) <= 1.0, (c, l["locality"])

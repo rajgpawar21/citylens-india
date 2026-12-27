@@ -133,3 +133,20 @@ def test_compare_headline_score(server):
         assert pg.locator(".cp-hl").count() == 2
         assert pg.locator(".cp-hl").first.inner_text().strip()[:1].isdigit()
         b.close(); assert not errs, errs
+
+
+@pytest.mark.parametrize("city", ["pune", "hyderabad"])
+def test_surface_mix_view(server, city):
+    """Buildings tab > Surface mix: the map switches to the fabric cells, every metric draws, a locality tap selects a cell, and switching back restores the satellite grid."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1200, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(2500); pg.evaluate("document.getElementById('welcome').hidden = true"); pg.evaluate("selectTab('buildings')"); pg.wait_for_timeout(2000)
+        n_sat = pg.evaluate("BD.data.n"); pg.click("#fbView button[data-v=fab]"); pg.wait_for_timeout(1500)
+        assert pg.evaluate("BD.gj.features.length") == pg.evaluate("FB.data.cells.length")
+        for k in ["bui", "str", "oth", "wat", "gre", "far", "ope", "mix"]:
+            pg.click(f"#fbMetric button[data-v={k}]"); pg.wait_for_timeout(600)
+        pg.click(".fbloc >> nth=0"); pg.wait_for_timeout(800); assert pg.evaluate("BD.sel") is not None
+        pg.click("#fbView button[data-v=sat]"); pg.wait_for_timeout(1000); assert pg.evaluate("BD.gj.features.length") == n_sat
+        b.close(); assert not errs, errs

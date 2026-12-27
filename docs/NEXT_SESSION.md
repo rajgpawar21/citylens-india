@@ -11,7 +11,7 @@ Everything below is on `main` and live. Nothing is half-merged.
 **The explorer has five tabs** (web/tabgroups.js; each has a switch for its views at the top of the side panel):
 - **Explore**: Overall, Jobs, Metro, Living standard, Corridors. (Daily life was retired as a tab; its score still feeds Overall and is available in Studio.)
 - **Prices**: Rents and Buy, painted as coloured ground (web/areas.js) with a Colour fill / Locality cut-outs switch. Buy has price, yield, growth and allocation views.
-- **Land**: Buildings (built-up share, height, FSI, new built-up; 2D or exaggerated 3D) and Night lights (500 m pixels).
+- **Land**: Buildings (built-up share, height, FSI, new built-up; 2D or exaggerated 3D; plus a **Surface mix** view: buildings, streets, other built, water, green, farmland per 1 km cell and per locality, `web/fabric.js`) and Night lights (500 m pixels).
 - **Compare**: two localities, any cities, on one absolute 0-100 ruler, a headline flat-buyer score with editable weights and the full breakdown (docs/COMPARE.md).
 - **Studio**: make-your-own map; every measure and highlight layer is discovered from the loaded data (docs/STUDIO.md).
 
@@ -111,3 +111,8 @@ Listing sites spell places differently (Hinjawadi / Hinjewadi / Hinjawadi Villag
 ## Open items (2026-12-28)
 - Done: lifestyle and jobs pillars read the merged Overture places in every year (docs/PLACES.md); OSM completeness (docs/OSM_COMPLETENESS.md); growth signals audit (docs/GROWTH_SIGNALS.md); urban fabric shares per cell and locality (`scripts/build_fabric.py`, `web/data/<city>/fabric.json`, `outputs/<city>_fabric_localities.csv`).
 - Next: (1) Fabric tab (map of buildings/streets/other built/water/green/farmland per cell, locality bars) and Studio family; (2) add fabric shares and Open Buildings per-cell growth (`data/open-buildings` branch, relative to city) as price-model features and test; (3) export night lights for Prayagraj and Jhansi; (4) CI browser tests fail on GitHub (Buildings tab and Studio in pune/bengaluru/delhi_ncr...) though they pass locally: find out why; (5) data branches: data/overture-history, data/overture-buildings, data/open-buildings, data/urban-fabric (GitHub Actions workflows overture-history, overture-buildings, open-buildings-temporal, urban-fabric).
+
+
+## Status 2026-12-28 (project wrap-up)
+Done and on main: lifestyle/jobs pillars from merged Overture places (no history), Overture history study (no growth signal), OSM completeness maps, Open Buildings temporal (annual 2016-2023, validated against night lights), urban fabric data for six cities, Surface mix view in the Buildings tab and in the Studio, price-model feature test (fabric and building growth add little; kept as candidates only). Ongoing data rules: docs/GROWTH_SIGNALS.md.
+Still open, none blocking: Surface mix is unreachable for Prayagraj and Jhansi (no satellite building grid, so the Buildings tab is off); night-light exports for Prayagraj and Jhansi; GitHub CI browser-test timeouts on the Buildings tab (pass locally); NDAP electricity lead; owner decision on today's places used in every year.

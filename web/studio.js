@@ -48,6 +48,13 @@ async function stFamilies() {
       fam.measures.push({ key: "bld:" + k, group: "Buildings", label: lab[0], years: ep ? ep.concat(["latest"]) : null, unit: lab[1], values: ep ? (yi) => (ep[yi] ? D.coverage_epochs[ep[yi]] : D.coverage).map((t) => (stNum(t) ? +t : null)) : () => v.map((t) => (stNum(t) ? +t : null)), note: k === "coverage" ? "Share of each cell covered by buildings (GHSL), 0 to 1." : undefined }); }
     F.push(fam);
   }
+  // 2b. surface mix (buildings / streets / green / water / farmland shares on the 0.01 degree grid)
+  if (typeof FB !== "undefined" && FB.data && FB.data.cells.length) {
+    const FD = FB.data, d = FD.cell_deg, fam = { id: "fab", label: "Surface mix (about 1 km)", geo: "poly", n: FD.cells.length, tabs: ["buildings"], cell_m: 1100, measures: [],
+      poly: (i) => { const c = FD.cells[i], x = c.cx * d, y = c.cy * d; return [[x, y], [x + d, y], [x + d, y + d], [x, y + d]]; } };
+    FB_SEG.forEach(([k, t]) => fam.measures.push({ key: "fab:" + k, group: "Surface mix", label: t + " share", years: null, unit: "%", values: () => FD.cells.map((c) => c[k] / 10), note: "Share of the ground in the cell, from Overture footprints and roads plus ESA WorldCover; the seven shares add to 100%." }));
+    F.push(fam);
+  }
   // 3. night-light pixels (~500 m)
   try {
     const L = await getJSON("data/" + city + "/lights_px.json"), n = L.x.length, r = L.px_km / 2, ep = L.epochs || L.v.map((_, i) => "Period " + (i + 1)), rad = L.v.map((a) => a.map((t) => t / 10));
