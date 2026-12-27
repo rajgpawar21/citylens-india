@@ -5,7 +5,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.259,
+   "model_r2": 0.279,
    "name": "Bengaluru",
    "point_layers": {
     "airports": "Airports",
@@ -56,7 +56,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.263,
+   "model_r2": 0.277,
    "name": "Delhi NCR",
    "point_layers": {
     "airports": "Airports",
@@ -106,7 +106,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.578,
+   "model_r2": 0.58,
    "name": "Hyderabad",
    "point_layers": {
     "airports": "Airports",
@@ -229,7 +229,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.368,
+   "model_r2": 0.356,
    "name": "Pune",
    "point_layers": {
     "airports": "Airports",
