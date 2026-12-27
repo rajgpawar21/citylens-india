@@ -13,6 +13,7 @@ import yaml
 from . import embed, metrics, proximity, router
 from .geo import make_grid, projection_for
 from .osm_scan import cached_scan
+from .places import apply_places
 
 ROOT = Path(__file__).resolve().parent.parent
 ROAD_GROUPS = {
@@ -107,6 +108,7 @@ def build_city(key, cfg, defaults, router_kind, out_web: Path, out_csv: Path):
             raise SystemExit(f"[{key}] missing {s['pbf']}. See scripts/prepare_city.sh for how to create it.")
         if s.get("pbf"):
             scan = cached_scan(ROOT / s["pbf"], ROOT / ".cache" / key, cfg.get("scan_margin"), bool(cfg.get("scan_metro_stops")))
+            apply_places(scan, key, cfg.get("scan_margin") or cfg["bbox"])   # offices, lifestyle and POIs from the merged places dataset
         if s.get("matrix"):
             minutes, snap_km = np.load(ROOT / s["matrix"]), np.zeros(n)
         elif router_kind == "osrm":

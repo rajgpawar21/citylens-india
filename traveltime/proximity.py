@@ -21,6 +21,7 @@ from scipy.spatial import cKDTree
 
 from . import embed, metrics, metro as metro_mod, router
 from .osm_scan import LIFESTYLE_CATEGORIES, cached_scan
+from .places import apply_places
 
 PERSONAS = {  # default pillar weights; the viewer lets the user move them
     "buyer": {"label": "Buyer who lives there", "work": 0.4, "lifestyle": 0.3, "metro": 0.3},
@@ -157,17 +158,18 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
     n = len(grid_xy)
     vi = np.flatnonzero(valid)
 
-    # ---- opportunities per cell (current OSM; a year with `pbf` uses that older snapshot, roads stay current)
+    # ---- opportunities per cell (merged places, same in every year; a year with `pbf` only supplies that year's OSM buildings and land)
     def opp(sc):
         return opportunities(sc, proj, grid_xy, cell, root / pc["sez_csv"] if pc.get("sez_csv") else None,
                              float(pc.get("sez_mass", 3000)), root / pc["hubs_csv"] if pc.get("hubs_csv") else None)
     work_w, cat_w, used = opp(scan)
-    print(f"[{key}] offices: {len(scan.offices)} OSM + {len(used)} SEZs; total work mass {work_w.sum():.0f}")
+    print(f"[{key}] offices and IT firms: {len(scan.offices)} places + {len(used)} SEZs; total work mass {work_w.sum():.0f}")
     print(f"[{key}] lifestyle: " + ", ".join(f"{c} {int(round(v.sum()))}" for c, v in cat_w.items()))
     year_opp, year_scan = {}, {}
     for y in pc["years"]:
         if y.get("pbf"):
             ys = cached_scan(root / y["pbf"], root / ".cache" / key / ("snap-" + str(y["id"])), cfg.get("scan_margin"), bool(cfg.get("scan_metro_stops")))
+            apply_places(ys, key, cfg.get("scan_margin") or cfg["bbox"])   # same (today's) places in every year; the year only supplies its OSM buildings and land
             year_opp[y["id"]] = opp(ys)[:2]; year_scan[y["id"]] = ys
             print(f"[{key}] {y['id']}: activity from {y['pbf']}: work mass {year_opp[y['id']][0].sum():.0f}, "
                   f"lifestyle {sum(v.sum() for v in year_opp[y['id']][1].values()):.0f}")

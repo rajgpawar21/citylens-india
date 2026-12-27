@@ -1,3 +1,2 @@
 cluster,areas,cells,area_km2,lat,lon,micro_market_score,delta_score,delta_accessibility,delta_activity,mean_inflation_J
-1,Mandalay Lines; Model Colony; Sindh Colony,252,251.6,18.54898,73.83296,0.855,,,,0.46
-2,(unnamed),9,9.0,18.49768,73.93582,0.785,,,,0.48
+1,Mandalay Lines; Shivajinagar; Model Colony,275,274.6,18.54197,73.8454,0.855,,,,0.46

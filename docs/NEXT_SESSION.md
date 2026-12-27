@@ -106,3 +106,8 @@ Not found as open data: Maharashtra/Telangana/Delhi/UP ready-reckoner tables, la
 
 ## Rule: one place, one name (added 2026-12-25)
 Listing sites spell places differently (Hinjawadi / Hinjewadi / Hinjawadi Village). After ANY export of rent or buy data run `python scripts/dedupe_localities.py` (rent_refresh.py does) and `python scripts/build_compare.py`. `tests/test_locality_names.py` fails if two spellings of one place remain. Rules: `traveltime/localities.py`; preferred spellings: `config/locality_aliases.json`; what was merged: `docs/LOCALITY_MERGES.md`. If a merge is wrong, tighten the rule in `traveltime/localities.py` and add a case to `tests/test_locality_names.py`.
+
+
+## Open items (2026-12-28)
+- Done: lifestyle and jobs pillars read the merged Overture places in every year (docs/PLACES.md); OSM completeness (docs/OSM_COMPLETENESS.md); growth signals audit (docs/GROWTH_SIGNALS.md); urban fabric shares per cell and locality (`scripts/build_fabric.py`, `web/data/<city>/fabric.json`, `outputs/<city>_fabric_localities.csv`).
+- Next: (1) Fabric tab (map of buildings/streets/other built/water/green/farmland per cell, locality bars) and Studio family; (2) add fabric shares and Open Buildings per-cell growth (`data/open-buildings` branch, relative to city) as price-model features and test; (3) export night lights for Prayagraj and Jhansi; (4) CI browser tests fail on GitHub (Buildings tab and Studio in pune/bengaluru/delhi_ncr...) though they pass locally: find out why; (5) data branches: data/overture-history, data/overture-buildings, data/open-buildings, data/urban-fabric (GitHub Actions workflows overture-history, overture-buildings, open-buildings-temporal, urban-fabric).
