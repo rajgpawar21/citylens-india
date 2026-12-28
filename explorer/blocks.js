@@ -1,6 +1,6 @@
 /* Hide controls: one "Map only" switch for every block, and a hide toggle on each block. */
 (() => {
-  const KEY = "citylens.hidden.v1";
+  const KEY = "citylens.hidden.v2";
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
   const NAMES = { legendDock: "Legend", warpDock: "Map shape", timeDock: "Year", card: "Details", panel: "Panel" };
