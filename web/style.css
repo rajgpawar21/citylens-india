@@ -444,8 +444,15 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 /* Ask now lives under Tools (Compare / Studio / Ask); the header button stays in the DOM for the code that drives the panel */
 #askBtn{display:none!important}
 
-/* Map shape: a tool, not a score pillar. Dashed outline, folded by default (blocks.js), shows the current % when folded. */
-#warpDock{border-style:dashed;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:none}
-#warpDock .dock-h span::before{content:"⤧ "}
-#warpDock.min{border-radius:999px}
-#warpDock .blkx{background:transparent;border-style:dashed}
+/* Map controls: year, level/change and map shape in ONE block that is separate from the score blocks (jobs, metro...). Dashed, folded by default (blocks.js). */
+#mapCtl{left:calc(var(--pw) + 28px);right:78px;bottom:14px;max-width:900px;border-style:dashed;background:color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:none;padding:8px 14px 10px}
+#mapCtl .mc-h span::before{content:"⤧ "}
+#mapCtl .mc-h small{color:var(--mute);font-size:11px;text-transform:none;letter-spacing:0;margin-left:6px}
+#mapCtl .mc-row{display:flex;gap:26px;align-items:flex-end;margin-top:6px}
+#mapCtl .cdock{flex:1;min-width:0}
+#mapCtl #warpDock{order:2;flex:0 0 236px}#mapCtl #timeDock{order:1;display:flex;gap:22px;align-items:flex-end}
+#mapCtl #warpDock .ghost{width:100%;margin-top:4px}#mapCtl #warpDock details{margin-top:6px}#mapCtl #warpDock select{width:100%;margin-top:4px}
+#mapCtl #timeDock section{flex:1;min-width:0}#mapCtl #timeDock #chgSec{flex:0 0 250px}
+#mapCtl.min{border-radius:999px;padding:4px 6px;right:auto;max-width:none}
+#mapCtl.min>*:not(.blkx){display:none!important}
+#mapCtl .blkx{background:transparent;border-style:dashed}

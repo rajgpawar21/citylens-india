@@ -110,7 +110,19 @@ html{-webkit-text-size-adjust:100%}
 }
 @media (min-width:721px){#moreBtn,#moreMenu,#moreShade,#sheetGrip,#mobHint,.pop-x,#dataFilter{display:none!important}}
 
-/* Map shape on a phone: dashed, compact, folded by default */
-body.mob #sheetDocks #warpDock,body.mob #slotHead #warpDock{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin:6px 0;background:transparent}
-body.mob #warpDock.min{display:inline-block;border-radius:999px;padding:2px 4px}
-body.mob #warpDock.min .blkx{position:static;display:inline-block}
+/* Map controls on a phone: one dashed, compact block (year, view, map shape), folded by default */
+body.mob #sheetDocks #mapCtl{border:1px dashed var(--line);border-radius:12px;padding:6px 10px 8px;margin:8px 0;background:transparent;display:block}
+body.mob #mapCtl .mc-row{display:block}body.mob #mapCtl #warpDock,body.mob #mapCtl #timeDock{display:block;margin:8px 0}
+body.mob #mapCtl .mc-h small{display:block;margin:2px 0 0}
+body.mob #mapCtl.min{display:inline-block;border-radius:999px;padding:2px 4px}
+body.mob #mapCtl.min .blkx{position:static;display:inline-block}
+
+/* Open Map controls float over the sheet instead of squeezing the scrolling list above them; folded they are a one-line pill */
+body.mob #sheetDocks{padding:0 12px 4px;flex:0 0 auto}
+body.mob #sheetDocks #mapCtl:not(.min){position:fixed;left:10px;right:10px;bottom:calc(var(--nav-h) + 8px);z-index:40;max-height:60vh;overflow:auto;margin:0;background:var(--panel);box-shadow:0 8px 26px #0008}
+body.mob #sheetDocks #mapCtl.min{margin:2px 0}
+/* at half height keep the legend to one line so the options list (What matters to you...) gets the room */
+body.mob.sheet-half #slotHead details,body.mob.sheet-half #slotHead #scale{display:none}
+body.mob.sheet-half #lensHead p{display:none}
+body.mob #panel #mapCtl>.blkx{display:inline-block;top:6px;right:8px}
+body.mob #mapCtl:not(.min) .mc-h{padding-right:44px}

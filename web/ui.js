@@ -247,8 +247,8 @@ document.addEventListener("click", (e) => { if (!e.target.closest("#searchBox"))
 /* ---------- phones: docks move into the bottom sheet ---------- */
 function place() {
   const mob = window.innerWidth <= 720; UI.mobile = mob;
-  if (mob) { $("slotHead").appendChild($("legendDock")); $("sheetDocks").append($("timeDock"), $("warpDock")); }
-  else { document.body.append($("legendDock"), $("timeDock"), $("warpDock")); }
+  if (mob) { $("slotHead").appendChild($("legendDock")); $("sheetDocks").append($("mapCtl")); }
+  else { document.body.append($("legendDock"), $("mapCtl")); }
 }
 window.addEventListener("resize", () => { place(); });
 

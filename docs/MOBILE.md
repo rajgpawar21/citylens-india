@@ -14,3 +14,4 @@ Applies at widths up to 720 px (`web/mobile.css`, `web/mobile.js`); larger scree
 ## 2026-12-28 follow-up
 - Map shape (Explore and Prices) is now a folded, dashed "tool" block by default; the fold button shows the current %. Choice is remembered (localStorage `citylens.hidden.v1`, key `warpDock`).
 - Ask opens with a city-specific FAQ (`askFaq` in `web/ask.js`), limited to what the city has data for; it follows the city selector.
+- Map controls (2026-12-28 evening): year, Level/Change and Map shape are ONE dashed block (`#mapCtl`, key `mapCtl` in localStorage `citylens.hidden.v3`), folded by default, with a live summary ("2026 · shape 100%"). On a phone it is a one-line pill under the list; opened, it floats over the sheet so it never squeezes "What matters to you". At half height the legend collapses to one line.
