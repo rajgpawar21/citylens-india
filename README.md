@@ -74,7 +74,7 @@ Details, assumptions and tests of each choice: [docs/PROXIMITY_LENS_PLAN.md](doc
 | `scripts/` | Data preparation (extracts, rasters, snapshots), `export_points.py`, `build_corridors.py`, census checks, `make_manifest.py` |
 | `data/` | Input extracts and rasters (git-ignored; committed with `git add -f`; manifest in `docs/data_manifest.csv`) |
 | `outputs/` | Ranked CSVs per city: micro-markets, proximity, density |
-| `docs/` | Plans, data sources, harmonisation notes, [adding a city](docs/ADDING_A_CITY.md), working notes |
+| `docs/` | Plans, data sources, harmonisation notes, [adding a city](docs/ADDING_A_CITY.md), [phone layout](docs/MOBILE.md), [commercial property data](docs/COMMERCIAL.md), [price model](docs/PRICE_MODEL.md), working notes |
 | `tests/` | `python -m pytest -q` (53 tests: metro graph, weights, composite, MDS, fold-free fields, points, corridors) |
 | `legacy/pune-cartogram/` | The original v1 raster pipeline and its Actions UI, kept for reference |
 | `.github/workflows/` | `publish-explorer.yml` publishes `web/` to GitHub Pages at `/explorer/` and `pages-root/` (a redirect page) at the site root |

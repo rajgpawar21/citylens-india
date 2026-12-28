@@ -71,3 +71,12 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 
 - 2026-12-25: Compare headline flat-buyer score shipped (editable weights, test added); flat_buyers_map_book deck (33 slides) delivered; repo declared feature-complete. Remaining items are owner-side, see docs/NEXT_SESSION.md section A.
 - 2026-12-25: one-place-one-name merge (98 groups over 4 cities) with test and pipeline step; Hinjawadi living standard fixed (averaged scored squares within 1.5 km); Pink Line status corrected in deck; price-source notes added.
+
+
+## 2026-12-28 / 29
+- [x] Phone layout (bottom tab bar, sheet, menus), Tools tab (Compare, Studio, Ask), single Explore viewpoint, adaptive metro weight (docs/EXPLORE_SCORE.md, docs/MOBILE.md)
+- [x] Night lights: pixel view only, "Era colours"; Surface mix view; Year bar fixed above a scrolling panel; Map shape in map options; new map defaults; city-specific Ask FAQ; expandable lists with Find an area
+- [x] Price model: per-city ridge/HistGB blend, extra factors, honest nested accuracy (docs/PRICE_MODEL.md)
+- [~] Commercial scrapers (docs/COMMERCIAL.md): NoBroker Pune built into commercial.json; MagicBricks Pune, NoBroker Bengaluru/Hyderabad running. [ ] Delhi NCR (both portals), MagicBricks Bengaluru/Hyderabad, 99acres crawl, intake for each city, dedupe across portals, monthly re-run for history, Commercial layer in Prices, then bring back investor/commercial Explore viewpoints
+- [ ] REMINDER (Raj asked): "Option B" unify Explore area names with the Prices locality list (Kothrud missing in Explore today). Raise it once the commercial intake is done. Interim: Option C (Explore search also matches Prices names).
+- [ ] Optional: GitHub CI browser tests time out (pass locally); owner-side real-phone check

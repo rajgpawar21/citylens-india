@@ -29,3 +29,6 @@ Ask now answers questions directly instead of only routing to a view. `web/ask_a
 **Smart mode** (optional, shown only when the browser has WebGPU) loads a small language model in the page (`web/ask_llm.js`, WebLLM, no API or account, one-time download of several hundred MB). It is used only to (1) turn free-form wording into a JSON plan, which is validated against known cities/ranges and can only fill what the rules left empty, and (2) reword the computed answer, rejected if it contains any figure not in the result table. If it is unavailable or fails, the rule-based answer is shown.
 
 Limits: the answer layer covers rent questions for cities with rent data (Pune, Bengaluru, Hyderabad, Delhi NCR); other topics still route to views and tables. Smart mode could not be exercised in the build sandbox (no WebGPU or model host access); its validation logic is unit-tested with mocked output only.
+
+## City FAQ (2026-12-29)
+The Ask tab opens with chips "FAQ · <city>" (askFaq in web/ask.js). Only questions the city has data for are offered (rent, model, wards, slums, metro, rent_years); cities without rent get "Wards of X". The chips follow the city selector.

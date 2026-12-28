@@ -5,6 +5,9 @@
 | Handoff and current state | NEXT_SESSION.md (section A), MASTER_TODO.md |
 | Rents: scraping, layer, model | RENT_SCRAPING.md, RENT_LAYER.md, PRICE_MODEL.md |
 | Buy (price, yield, growth) | BUY.md |
+| Commercial (offices, shops): scraping and data | COMMERCIAL.md |
+| Phone layout, controls, expandable lists | MOBILE.md |
+| Explore score and weights | EXPLORE_SCORE.md |
 | Buildings and built-up area | BUILDING_INTELLIGENCE.md |
 | Night lights | LIGHTS.md |
 | Compare tab and headline score | COMPARE.md |
