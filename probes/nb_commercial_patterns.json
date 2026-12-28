@@ -1,0 +1,54 @@
+{
+ "commercial-properties-for-rent-in": {
+  "n": 33,
+  "years": {
+   "2022": 3,
+   "2024": 30
+  },
+  "example": "https://www.nobroker.in/commercial-properties-for-rent-in-vithalwadi_pune"
+ },
+ "commercial-properties-for-sale-in": {
+  "n": 274,
+  "years": {
+   "2020": 4,
+   "2021": 61,
+   "2023": 4,
+   "2024": 104,
+   "2025": 79,
+   "2026": 22
+  },
+  "example": "https://www.nobroker.in/commercial-properties-for-sale-in-yerawada_pune"
+ },
+ "commercial-properties-for-sale-near": {
+  "n": 130,
+  "years": {
+   "2024": 126,
+   "2025": 4
+  },
+  "example": "https://www.nobroker.in/commercial-properties-for-sale-near-yugal_sai_srushti_pune"
+ },
+ "commercial-shops-for-sale-in": {
+  "n": 1346,
+  "years": {
+   "2020": 5,
+   "2021": 1276,
+   "2022": 4,
+   "2023": 2,
+   "2024": 36,
+   "2025": 12,
+   "2026": 11
+  },
+  "example": "https://www.nobroker.in/commercial-shops-for-sale-in-yojana_nagar_pune"
+ },
+ "commercial-shops-for-sale-near": {
+  "n": 1216,
+  "years": {
+   "2021": 1096,
+   "2022": 25,
+   "2023": 76,
+   "2024": 17,
+   "2025": 2
+  },
+  "example": "https://www.nobroker.in/commercial-shops-for-sale-near-prakash_laxmi_pride_pune"
+ }
+}
