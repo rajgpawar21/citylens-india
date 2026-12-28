@@ -1,5 +1,5 @@
 """Commercial (office / shop / warehouse) asking rent and sale rates per locality, from the scraped NoBroker listings (scripts/scrape_commercial.py).
-Reads data/raw/scraped/nbcomm_*.jsonl (or paths given), writes web/data/<city>/commercial.json:
+Reads data/raw/scraped/*comm_*.jsonl (or paths given), writes web/data/<city>/commercial.json:
   city:  per type (office, shop, warehouse) and kind (rent INR/sqft/month, sale INR/sqft): n, median, p25, p75 for 'now' (live listings), 'vint' (by year the listing was first posted)
          and 'arch' (archived pages: what was live on the capture date), plus counts.
   areas: the same per named locality (the residential locality list), listings assigned to the nearest locality within 2.5 km; n < 3 means no figure is shown.
@@ -49,7 +49,7 @@ def summarize(rows):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--city", default="pune"); ap.add_argument("files", nargs="*"); a = ap.parse_args()
-    files = a.files or sorted(glob.glob(str(ROOT / f"data/raw/scraped/nbcomm_*{a.city}*.jsonl")) + glob.glob(str(ROOT / "data/raw/scraped/nbcomm_*.jsonl")))
+    files = a.files or sorted(glob.glob(str(ROOT / f"data/raw/scraped/*comm_*{a.city}*.jsonl")) + glob.glob(str(ROOT / "data/raw/scraped/*comm_*.jsonl")))
     rows = [r for r in load(files) if r["city"] == a.city]; meta = json.load(open(ROOT / f"web/data/{a.city}/meta.json")); ll0 = meta["lonlat0"]; proj = Projection(ll0[0], ll0[1])
     rent = json.load(open(ROOT / f"web/data/{a.city}/rent.full.json")); names = [(x["name"], x["x"], x["y"]) for x in rent["areas"]]; ax = np.array([[n[1], n[2]] for n in names])
     ok = [r for r in rows if r.get("lat") and r.get("lng")]; xy = np.column_stack(proj.fwd(np.array([r["lng"] for r in ok]), np.array([r["lat"] for r in ok])))
@@ -62,7 +62,7 @@ if __name__ == "__main__":
         s = summarize(by.get(nm, []))
         if s: areas.append({"name": nm, "x": x, "y": y, "n": len(by[nm]), "s": s})
     out = {"city": a.city, "unit": {"rent": "INR per sq ft per month (asking)", "sale": "INR per sq ft (asking)"}, "n_listings": len(rows), "n_assigned": sum(len(v) for v in by.values()), "city_stats": summarize(rows), "areas": areas,
-           "sources": [{"id": "C1", "title": "NoBroker commercial listings (own robots.txt-respecting collector; live pages and Internet Archive captures)", "url": "https://www.nobroker.in/", "tier": "unlicensed_scraped"}],
+           "sources": [{"id": "C2", "title": "MagicBricks commercial listings (own robots.txt-respecting collector, live result pages)", "url": "https://www.magicbricks.com/", "tier": "unlicensed_scraped"}, {"id": "C1", "title": "NoBroker commercial listings (own robots.txt-respecting collector; live pages and Internet Archive captures)", "url": "https://www.nobroker.in/", "tier": "unlicensed_scraped"}],
            "notes": ["Asking prices from listings, not registered deals.", "'now' = listings live when scraped. 'vint' groups every listing seen by the year it was first posted; older years contain only listings that stayed live, so read them as a weak trend. 'arch' = what archived pages showed on the capture date.",
                      f"Listings are assigned to the nearest residential locality within {MAX_KM} km; localities with fewer than {MIN_N} listings show no figure.", f"Filters: area {AREA[0]}-{AREA[1]} sq ft and plausible per sq ft ranges per type."]}
     json.dump(out, open(ROOT / f"web/data/{a.city}/commercial.json", "w"), separators=(",", ":"))

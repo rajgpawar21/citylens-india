@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       city: {description: "pune, bengaluru, hyderabad or delhi_ncr", default: pune}
-      mode: {description: "live or wayback", default: live}
+      portal: {description: "nobroker or magicbricks", default: nobroker}
+      mode: {description: "live or wayback (nobroker only)", default: live}
       years_from: {default: "2019"}
       years_to: {default: "2026"}
       per_year: {default: "400", description: "wayback: archived pages per year"}
@@ -17,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - timeout-minutes: 320
-        run: python -u scripts/scrape_commercial.py ${{ inputs.mode }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --per-year ${{ inputs.per_year }} --max-minutes 300
+        run: |
+          if [ "${{ inputs.portal }}" = magicbricks ]; then python -u scripts/scrape_magicbricks.py --city ${{ inputs.city }} --max-minutes 300
+          else python -u scripts/scrape_commercial.py ${{ inputs.mode }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --per-year ${{ inputs.per_year }} --max-minutes 300; fi
       - if: always()
-        run: scripts/ci_push_scraped.sh nbcomm ${{ inputs.city }} ${{ inputs.mode }}
+        run: if [ "${{ inputs.portal }}" = magicbricks ]; then scripts/ci_push_scraped.sh mbcomm ${{ inputs.city }} live; else scripts/ci_push_scraped.sh nbcomm ${{ inputs.city }} ${{ inputs.mode }}; fi
