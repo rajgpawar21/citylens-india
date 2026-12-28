@@ -2,108 +2,160 @@
  "99acres": {
   "host": "www.99acres.com",
   "robots_read": true,
-  "cdx_rows": null
+  "cdx_rows": 300,
+  "by_year": {
+   "2016": 209,
+   "2017": 60,
+   "2018": 2,
+   "2019": 2,
+   "2021": 1,
+   "2025": 26
+  },
+  "kinds": {
+   "rent:commercial": 239,
+   "sale:commercial": 48,
+   "other:commercial": 13
+  },
+  "sample_urls": [
+   "http://www.99acres.com:80/commercial-institutional-land-for-rent-lease-in-bhosari-pune-556-sq-yard-spid-V23733298",
+   "http://www.99acres.com:80/commercial-institutional-land-for-sale-in-pune-222-sq-yard-r1-spid-P26720951",
+   "http://www.99acres.com:80/commercial-office-space-for-rent-lease-in-aditya-shagun-mall-bavdhan-pune-400-sq-ft-spid-N27278407?pos=PD_VSP_U26442641",
+   "http://www.99acres.com:80/commercial-office-space-for-rent-lease-in-amanora-park-town-magarpatta-pune-500-sq-ft-spid-K24410211",
+   "http://www.99acres.com:80/commercial-office-space-for-rent-lease-in-aundh-gaon-pune-900-sq-ft-r2-spid-E26599082",
+   "http://www.99acres.com:80/commercial-office-space-for-rent-lease-in-b-m-mann-plots-hinjewadi-pune-600-sq-ft-spid-B27569061",
+   "http://www.99acres.com:80/commercial-office-space-for-rent-lease-in-baner-pune-1200-sq-ft-spid-X25089211",
+   "http://www.99acres.com:80/commercial-office-space-for-rent-lease-in-baner-pune-2000-sq-ft-to-3000-sq-ft-spid-B25057391"
+  ],
+  "robots_allowed_samples": "33/60",
+  "live_sample": {
+   "url": "http://www.99acres.com:80/commercial-office-space-for-rent-lease-in-baner-pune-1500-sq-ft-r2-spid-T17627989",
+   "result": "no page (blocked, 404 or error)"
+  }
  },
  "housing": {
   "host": "housing.com",
   "robots_read": true,
-  "cdx_rows": null
+  "cdx_rows": 300,
+  "by_year": {
+   "2024": 2,
+   "2025": 244,
+   "2026": 54
+  },
+  "kinds": {
+   "sale:commercial": 279,
+   "other:commercial": 21
+  },
+  "sample_urls": [
+   "https://housing.com/commercial/aarya-capital-in-chinchwad-1-pune-cpid-314167",
+   "https://housing.com/commercial/buy/commercial-office-space-for-sale-in-bhawani-peth-pune-MA3P5fapiajbb2t1djj0",
+   "https://housing.com/commercial/buy/commercial-office-space-for-sale-in-kesnand-pune-MA3P5fp87o4xk1fb4p8d",
+   "https://housing.com/commercial/buy/commercial-office-space-for-sale-in-pimpri-pune-MA3P2q1uwqz5uo79lvmy",
+   "https://housing.com/commercial/buy/commercial-office-space-for-sale-in-veerbhadra-nagar-baner-pune-MA3P6576ygmczkt9jrz5",
+   "https://housing.com/commercial/buy/commercial-property-for-sale-in-bankar-vasti-moshi-pune-P5wdwh7j7grn8doig",
+   "https://housing.com/commercial/buy/commercial-property-for-sale-in-chikli-pune-P58nndegtzuxhaw6y",
+   "https://housing.com/commercial/buy/commercial-property-for-sale-in-ganga-nagar-akurdi-pune-P3g7m2u7tg7o8xa6b"
+  ],
+  "robots_allowed_samples": "60/60",
+  "live_sample": {
+   "url": "https://housing.com/commercial/buy/commercial-property-for-sale-in-defence-area-pimple-gurav-pune-P4k8oo7kgq2ksf0qg",
+   "result": "no page (blocked, 404 or error)"
+  }
  },
  "magicbricks": {
   "host": "www.magicbricks.com",
   "robots_read": true,
-  "cdx_rows": null
- },
- "nobroker": {
-  "host": "www.nobroker.in",
-  "robots_read": true,
-  "cdx_rows": 600,
+  "cdx_rows": 355,
   "by_year": {
-   "2019": 3,
-   "2020": 4,
-   "2021": 181,
-   "2022": 3,
-   "2023": 6,
-   "2024": 267,
-   "2025": 110,
-   "2026": 26
+   "2018": 19,
+   "2019": 27,
+   "2022": 14,
+   "2023": 7,
+   "2024": 88,
+   "2025": 92,
+   "2026": 108
   },
   "kinds": {
-   "sale:commercial": 529,
-   "rent:commercial": 33,
-   "other:commercial": 12,
-   "rent:office": 10,
-   "other:shop": 5,
-   "other:retail": 4,
-   "sale:office": 3,
-   "sale:shop": 2,
-   "other:office": 1,
-   "other:coworking": 1
+   "rent:shop": 235,
+   "rent:office": 61,
+   "sale:shop": 33,
+   "sale:office": 25,
+   "other:shop": 1
   },
   "sample_urls": [
-   "https://www.nobroker.in/1-bhk-house-for-rent-in-nibm-post-office-road-pune",
-   "https://www.nobroker.in/commercial-properties-for-sale-in-alandi_road_yerawada_pune",
-   "https://www.nobroker.in/commercial-properties-for-sale-in-handewadi_pune",
-   "https://www.nobroker.in/commercial-properties-for-sale-in-nibm_post_office_road_pune",
-   "https://www.nobroker.in/commercial-properties-for-sale-in-shukrawar_peth_pune",
-   "https://www.nobroker.in/commercial-properties-for-sale-near-darode_jog_sumangal_pune",
-   "https://www.nobroker.in/commercial-properties-for-sale-near-siddharth_enclave_pune",
-   "https://www.nobroker.in/commercial-shops-for-sale-in-aniket_society_pune"
+   "https://www.magicbricks.com/office-space-for-rent-in-alandi-road-pune-pppfr",
+   "https://www.magicbricks.com/office-space-for-rent-in-pune-pppfr-amp",
+   "https://www.magicbricks.com/shops-for-rent-in-adarsh-nagar-pune-pppfr",
+   "https://www.magicbricks.com/shops-for-rent-in-camp-pune-pppfr",
+   "https://www.magicbricks.com/shops-for-rent-in-kalyani-nagar-pune-pppfr",
+   "https://www.magicbricks.com/shops-for-rent-in-mundhwa-manjari-road-pune-pppfr",
+   "https://www.magicbricks.com/shops-for-rent-in-pune-pppfr/page-4",
+   "https://www.magicbricks.com/shops-for-rent-in-vishal-nagar-pune-pppfr"
   ],
   "robots_allowed_samples": "60/60",
   "live_sample": {
-   "url": "https://www.nobroker.in/commercial-shops-for-sale-in-atma_nagar_pune",
-   "bytes": 237750,
-   "title": "Shops for Sale in Pimpri Colony Pimpri Colony Pune - NoBroker",
+   "url": "https://www.magicbricks.com/shops-for-rent-in-tathawade-pune-pppfr",
+   "bytes": 1213372,
+   "title": "Shops for Rent in Tathawade, Pune: 9+ Shops on Rent in Tathawade",
    "json_ld": 1,
-   "rupee_tokens": 34,
+   "rupee_tokens": 148,
    "next_data": false,
-   "price_json": 8
+   "price_json": 52
   }
  },
  "commonfloor": {
   "host": "www.commonfloor.com",
   "robots_read": true,
-  "cdx_rows": null
+  "cdx_rows": 0
  },
  "squareyards": {
   "host": "www.squareyards.com",
   "robots_read": true,
-  "cdx_rows": null
+  "cdx_rows": 96,
+  "by_year": {
+   "2022": 3,
+   "2023": 14,
+   "2024": 22,
+   "2025": 50,
+   "2026": 7
+  },
+  "kinds": {
+   "rent:commercial": 96
+  },
+  "sample_urls": [
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-amanora-park-town-pune",
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-budhwar-peth-pune",
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-hinjewadi-pune",
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-lulla-nagar-pune",
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-nibm-annexe-pune",
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-pimple-nilakh-pune",
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-ravet-pune",
+   "https://www.squareyards.com/rent/commercial-properties-for-rent-in-thergaon-pune"
+  ],
+  "robots_allowed_samples": "60/60",
+  "live_sample": {
+   "url": "https://www.squareyards.com/rent/commercial-properties-for-rent-in-lulla-nagar-pune",
+   "bytes": 706003,
+   "title": "Commercial Properties for Rent in Lulla Nagar, Pune: 8+ commercial properties in Lulla Nagar, Pune for Rent",
+   "json_ld": 36,
+   "rupee_tokens": 101,
+   "next_data": false,
+   "price_json": 34
+  }
  },
  "makaan": {
   "host": "www.makaan.com",
   "robots_read": true,
-  "cdx_rows": null
+  "cdx_rows": 0
  },
  "realestateindia": {
   "host": "www.realestateindia.com",
   "robots_read": true,
-  "cdx_rows": null
+  "cdx_rows": 0
  },
  "proptiger": {
   "host": "www.proptiger.com",
   "robots_read": true,
-  "cdx_rows": 1,
-  "by_year": {
-   "2022": 1
-  },
-  "kinds": {
-   "other:shop": 1
-  },
-  "sample_urls": [
-   "https://www.proptiger.com/patna/ashopur/majestic-developers-pune-majestic-janki-city-3033408"
-  ],
-  "robots_allowed_samples": "1/1",
-  "live_sample": {
-   "url": "https://www.proptiger.com/patna/ashopur/majestic-developers-pune-majestic-janki-city-3033408",
-   "bytes": 472358,
-   "title": "Majestic Developers Pune Majestic Janki City in Ashopur, Patna - Price, Location Map, Floor Plan &amp; Reviews :PropTiger.com",
-   "json_ld": 0,
-   "rupee_tokens": 1,
-   "next_data": false,
-   "price_json": 0
-  }
+  "cdx_rows": 0
  },
  "anarock": {
   "host": "www.anarock.com",
