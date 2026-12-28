@@ -6,12 +6,15 @@ Output: data/raw/scraped/commercial_probe.json (pushed to branch scraped-data by
 import json, re, sys, urllib.parse, collections
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import scrape_rent as sr
-PORTALS = {"99acres": "www.99acres.com", "housing": "housing.com", "magicbricks": "www.magicbricks.com", "nobroker": "www.nobroker.in", "commonfloor": "www.commonfloor.com",
+PORTALS = {"99acres": "www.99acres.com", "housing": "housing.com", "magicbricks": "www.magicbricks.com", "commonfloor": "www.commonfloor.com",
            "squareyards": "www.squareyards.com", "makaan": "www.makaan.com", "realestateindia": "www.realestateindia.com", "proptiger": "www.proptiger.com", "anarock": "www.anarock.com"}
 KIND = re.compile(r"(office|shop|showroom|commercial|co-?working|warehouse|retail)", re.I)
-def cdx(host, city, n=600, y0=2016, y1=2026):
-    h = host.replace("www.", ""); flt = urllib.parse.quote(f"original:.*(office|shop|showroom|commercial|coworking|co-working|retail).*{city}.*", safe="")
-    q = f"https://web.archive.org/cdx/search/cdx?url={h}/&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}&collapse=urlkey&from={y0}&to={y1}&limit={n}"
+NARROW = {"99acres": ["99acres.com/commercial-", "99acres.com/office-space", "99acres.com/shop"], "housing": ["housing.com/rent/commercial", "housing.com/in/buy/commercial", "housing.com/commercial"],
+          "magicbricks": ["magicbricks.com/office-space", "magicbricks.com/shop", "magicbricks.com/commercial"], "commonfloor": ["commonfloor.com/commercial"], "squareyards": ["squareyards.com/commercial", "squareyards.com/rent/commercial"],
+          "makaan": ["makaan.com/pune-residential-property/rent", "makaan.com/pune/commercial"], "realestateindia": ["realestateindia.com/pune-commercial", "realestateindia.com/commercial"]}
+def cdx(host, city, n=600, y0=2016, y1=2026, prefix=None):
+    h = prefix or host.replace("www.", ""); flt = urllib.parse.quote(f"original:.*(office|shop|showroom|commercial|coworking|co-working|retail).*{city}.*", safe="")
+    q = f"https://web.archive.org/cdx/search/cdx?url={h}/&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}&collapse=urlkey&from={y0}&to={y1}&limit={n}".replace(f"url={h}/&", f"url={h}&") if prefix else f"https://web.archive.org/cdx/search/cdx?url={h}/&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}&collapse=urlkey&from={y0}&to={y1}&limit={n}"
     t = sr.get(q, 3.0, retries=1, timeout=170)
     try: return json.loads(t)[1:] if t else None
     except Exception: return None
@@ -25,7 +28,12 @@ if __name__ == "__main__":
         try:
             rp = sr.robots(host); r["robots_read"] = rp is not None
         except Exception as e: r["robots_read"] = False
-        rows = cdx(host, city); r["cdx_rows"] = None if rows is None else len(rows)
+        rows = cdx(host, city)
+        if rows is None:   # broad host-wide query timed out: try the narrower listing prefixes
+            rows = []
+            for pf in NARROW.get(name, []):
+                x = cdx(host, city, n=300, prefix=pf); rows += x or []
+        r["cdx_rows"] = None if rows is None else len(rows)
         if rows:
             yrs = collections.Counter(ts[:4] for ts, _ in rows); r["by_year"] = dict(sorted(yrs.items()))
             kinds = collections.Counter(("rent" if re.search(r"rent|lease", u, re.I) else "sale" if re.search(r"sale|buy|resale", u, re.I) else "other") + ":" + (KIND.search(u).group(1).lower() if KIND.search(u) else "?") for _, u in rows); r["kinds"] = dict(kinds.most_common(12))
