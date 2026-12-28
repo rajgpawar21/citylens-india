@@ -75,10 +75,10 @@ rtLegendDraw = function () {
     if (!$("arMode")) { $("rtView").insertAdjacentHTML("afterend", arToggleHtml()); arToggleBind(sec); }
     $("rtView").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === RT.view));
     if (!$("rtFind")) { const s = document.createElement("input"); s.id = "rtFind"; s.type = "search"; s.placeholder = "Find an area"; s.className = "rt-find"; $("rtListTitle").parentElement.after(s); s.oninput = () => { RU.q = s.value.trim().toLowerCase(); rtRender(); }; }
-    const rows = (RT.rankShown || []).filter((t) => !RU.q || t.p.name.toLowerCase().includes(RU.q)), val = (t) => rtVec(t), mx = rows.length ? Math.max(...rows.map((t) => Math.abs(val(t)))) || 1 : 1, lim = RU.q ? 60 : RU.more ? 60 : 12;
+    const rows = (RT.rankShown || []).filter((t) => !RU.q || t.p.name.toLowerCase().includes(RU.q)), val = (t) => rtVec(t), mx = rows.length ? Math.max(...rows.map((t) => Math.abs(val(t)))) || 1 : 1, lim = RU.q ? 9999 : LM.open.rtList ? 9999 : 12;
     $("rtList").innerHTML = rows.slice(0, lim).map((t, i) => `<li data-k="${t.p.name + t.kind}" class="${RT.sel === t.p.name + t.kind ? "sel" : ""}"><b><em>${i + 1}</em> ${t.p.name}</b><span>${RT.mode === "actual" ? rtV(t.rent) : rtPct(val(t))}</span><small>${RT.mode === "actual" ? (t.der ? "estimated from other sizes" : t.p.pins ? t.p.pins + " reports" : "") : (RT.mode === "gap" ? rtV(t.rent) + " vs " + rtV(t.exp) + " expected" : rtV(t.base) + " in " + t.by + " to " + rtV(t.rent))}</small><i style="width:${Math.round((Math.abs(val(t)) / mx) * 100)}%"></i></li>`).join("") + (rows.length > lim ? `<li class="more">Show more (${rows.length - lim})</li>` : "");
     $("rtList").querySelectorAll("li[data-k]").forEach((li) => li.onclick = () => { const t = rows.find((x) => x.p.name + x.kind === li.dataset.k); RT.sel = RT.sel === li.dataset.k ? null : li.dataset.k; if (RT.sel && t) flyTo(t.p.x, t.p.y, Math.max(S.view.k, 70)); rtRender(); requestDraw(); });
-    const mo = $("rtList").querySelector("li.more"); if (mo) mo.onclick = () => { RU.more = true; rtRender(); };
+    $("rtList").querySelectorAll("li.more").forEach((m) => m.remove()); lmBar("rtList", RU.q ? 0 : rows.length, 12, () => rtRender(), "areas");
   };
 })();
 

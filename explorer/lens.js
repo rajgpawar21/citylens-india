@@ -420,7 +420,7 @@ function densList() {
   for (let i = 0; i < C.x.length; i++) { if (!C.valid[i]) continue; const v = densValue(i, y); if (v !== null && v !== undefined) rows.push({ i, v }); }
   rows.sort((a, b) => b.v - a.v);
   const seen = new Set(), out = [];
-  for (const r of rows) { const nm = nearName(C.x[r.i], C.y[r.i]); if (seen.has(nm)) continue; seen.add(nm); out.push({ ...r, nm }); if (out.length >= 8) break; }
+  for (const r of rows) { const nm = nearName(C.x[r.i], C.y[r.i]); if (seen.has(nm)) continue; seen.add(nm); out.push({ ...r, nm }); if (out.length >= lmLimit("pList", 8)) break; }
   $("pListTitle").textContent = DENS_TITLE[P.layer]; $("pRank").hidden = true;
   const f = (v, g) => (nz(v) ? g(v) : "n/a");
   $("pList").innerHTML = out.map((r, k) => `<li data-x="${S.cells.x[r.i]}" data-y="${S.cells.y[r.i]}">${r.nm}<small>${P.layer === "sol" ? "score " + r.v.toFixed(2) + " · " : ""}${f(d.pop_km2[r.i], (v) => Math.round(v).toLocaleString() + "/km²")} · ${f(d.floors[r.i], (v) => v.toFixed(1) + " storeys")} · ${f(d.space_pp[r.i], (v) => Math.round(v) + " m²/person")}</small></li>`).join("") + `<li style="cursor:default"><small>Best-scoring 1 km² cell per named area.</small></li>`;
@@ -432,15 +432,36 @@ function changeList() {
     if (!C.valid[i]) continue; const a = yearVal(P.layer, ys[0], i), b = yearVal(P.layer, ys[2], i);
     if (nz(a) && nz(b)) rows.push({ i, d: b - a, a, b });
   }
-  const pick = (arr) => { const seen = new Set(), out = []; for (const r of arr) { const nm = nearName(C.x[r.i], C.y[r.i]); if (seen.has(nm)) continue; seen.add(nm); out.push({ ...r, nm }); if (out.length >= 5) break; } return out; };
+  const pick = (arr) => { const seen = new Set(), out = []; for (const r of arr) { const nm = nearName(C.x[r.i], C.y[r.i]); if (seen.has(nm)) continue; seen.add(nm); out.push({ ...r, nm }); if (out.length >= lmLimit("pList", 5)) break; } return out; };
   const up = pick([...rows].sort((p, q) => q.d - p.d)), dn = pick([...rows].sort((p, q) => p.d - q.d)).filter((r) => r.d < 0);
   const li = (r) => `<li data-x="${C.x[r.i]}" data-y="${C.y[r.i]}">${r.nm}<small>${P.layer === "pop" ? `${Math.round(r.a * serOf().full).toLocaleString()} → ${Math.round(r.b * serOf().full).toLocaleString()}/km²` : `${r.a.toFixed(2)} → ${r.b.toFixed(2)} (${r.d >= 0 ? "+" : ""}${r.d.toFixed(2)})`}</small></li>`;
   $("pListTitle").textContent = `${LAYER_NAME[P.layer]}: biggest changes ${yrLabel(ys[0])}-${yrLabel(ys[2])}`; $("pRank").hidden = true;
   $("pList").innerHTML = up.map(li).join("") + (dn.length ? `<li style="cursor:default;list-style:none"><small><b>Fading</b></small></li>` + dn.map(li).join("") : "");
   $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
 }
+function areaNames() { const C = S.cells; if (C._nmFor === S.vec) return C._nm; C._nm = Array.from(C.x, (_, i) => (C.valid[i] ? nearName(C.x[i], C.y[i]) : null)); C._nmFor = S.vec; return C._nm; }
+function allAreaRows() {   // every named locality ranked by the value on screen (mean over its cells)
+  const C = S.cells, nm = areaNames(), y = yIdx(), ys = chgOn() ? changeEnds() : null, g = new Map();
+  for (let i = 0; i < C.x.length; i++) {
+    if (!C.valid[i] || !nm[i]) continue; let v, a = null;
+    if (ys) { a = yearVal(P.layer, ys[0], i); const b = yearVal(P.layer, ys[2], i); if (!nz(a) || !nz(b)) continue; v = b - a; }
+    else { v = DENS_LAYERS.has(P.layer) && P.dens ? densValue(i, y) : layerValue(i, y); if (!nz(v)) continue; }
+    const r = g.get(nm[i]) || { nm: nm[i], s: 0, n: 0, x: 0, y: 0, a: 0 }; r.s += v; r.n++; r.x += C.x[i]; r.y += C.y[i]; if (a !== null) r.a += a; g.set(nm[i], r);
+  }
+  return [...g.values()].map((r) => ({ nm: r.nm, v: r.s / r.n, n: r.n, x: r.x / r.n, y: r.y / r.n, a: r.a / r.n })).sort((p, q) => q.v - p.v);
+}
+function allAreasList(rows) {
+  const ys = chgOn() ? changeEnds() : null;
+  $("pListTitle").textContent = (ys ? `${LAYER_NAME[P.layer]}: change ${yrLabel(ys[0])}-${yrLabel(ys[2])}, all areas` : `${LAYER_NAME[P.layer] || "Score"}: all areas`); $("pRank").hidden = true;
+  $("pList").innerHTML = rows.map((r, k) => `<li data-x="${r.x}" data-y="${r.y}"><b>#${k + 1}</b> ${r.nm}<small>${ys ? `${r.a.toFixed(2)} → ${(r.a + r.v).toFixed(2)} (${r.v >= 0 ? "+" : ""}${r.v.toFixed(2)})` : "score " + r.v.toFixed(2)} · ${r.n} km²</small></li>`).join("");
+  $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
+}
 function proxList() {
   if (P.layer === "price") return priceList();
+  if (LM.open.pList) { const rows = allAreaRows(); if (rows.length) { allAreasList(rows); lmBar("pList", rows.length, 0, () => updateUI(), "areas"); return; } }
+  proxListTop(); const rows = (P.layer === "price") ? [] : allAreaRows(); lmBar("pList", rows.length, 8, () => updateUI(), "areas");
+}
+function proxListTop() {
   if (chgOn()) return changeList();
   if (DENS_LAYERS.has(P.layer) && P.dens) return densList();
   const D = P.data, N = D.years.length;

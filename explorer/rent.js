@@ -150,7 +150,8 @@ function rtRender() {
   if (RT.flip) rows = rows.slice().reverse(); RT.rankShown = rows;
   $("rtListTitle").textContent = RT.mode === "actual" ? (RT.flip ? "Cheapest areas" : "Most expensive areas") : RT.mode === "change" ? (RT.flip ? "Rose least" : "Rose most") : (RT.flip ? "Cheaper than expected" : "Pricier than expected");
   const mx = rows.length ? Math.max(...rows.map((t) => Math.abs(val(t)))) || 1 : 1;
-  $("rtList").innerHTML = rows.slice(0, 8).map((t) => `<li data-k="${t.p.name + t.kind}" class="${RT.sel === t.p.name + t.kind ? "sel" : ""}"><b>${t.p.name}</b><span>${RT.mode === "actual" ? rtV(t.rent) : rtPct(val(t))}</span><small>${RT.mode === "actual" ? (t.p.pins ? t.p.pins + " reports" : "") : RT.mode === "change" ? `${rtV(t.base)} in ${t.by} → ${rtV(t.rent)}` : `${rtV(t.rent)} vs ${rtV(t.exp)} expected`}</small><i style="width:${Math.round((Math.abs(val(t)) / mx) * 100)}%"></i></li>`).join("");
+  $("rtList").innerHTML = rows.slice(0, lmLimit("rtList", 8)).map((t) => `<li data-k="${t.p.name + t.kind}" class="${RT.sel === t.p.name + t.kind ? "sel" : ""}"><b>${t.p.name}</b><span>${RT.mode === "actual" ? rtV(t.rent) : rtPct(val(t))}</span><small>${RT.mode === "actual" ? (t.p.pins ? t.p.pins + " reports" : "") : RT.mode === "change" ? `${rtV(t.base)} in ${t.by} → ${rtV(t.rent)}` : `${rtV(t.rent)} vs ${rtV(t.exp)} expected`}</small><i style="width:${Math.round((Math.abs(val(t)) / mx) * 100)}%"></i></li>`).join("");
+  lmBar("rtList", rows.length, 8, () => { rtRender(); }, "areas");
   $("rtList").querySelectorAll("li").forEach((li) => li.onclick = () => { RT.sel = RT.sel === li.dataset.k ? null : li.dataset.k; rtRender(); requestDraw(); });
   rtDetail(); rtLegendDraw(); rtAbout();
 }

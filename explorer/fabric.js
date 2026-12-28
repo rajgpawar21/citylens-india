@@ -51,7 +51,7 @@ function fbLocRow(l) { const o = {}; FB_SEG.forEach(([k]) => o[k] = l[FB_LONG[k]
 function fbRender(p) {
   const D = FB.data, M = FB.metric, city = fbCityMean(), locs = fbLocs(), keyL = M === "mix" ? "buildings" : FB_LONG[M];
   const metrics = [["mix", "Dominant surface"]].concat(FB_SEG.map(([k, t]) => [k, t]));
-  const sorted = locs.slice().sort((a, b) => b[keyL] - a[keyL]), top = sorted.slice(0, 10), low = sorted.slice(-5).reverse();
+  const sorted = locs.slice().sort((a, b) => b[keyL] - a[keyL]), top = sorted.slice(0, lmLimit("fbList", 10)), low = LM.open.fbList ? [] : sorted.slice(-5).reverse();
   const legend = M === "mix" ? `<div class="fbleg">${FB_SEG.map(([k, t, c]) => `<span><i style="background:${c}"></i>${t} <b>${fbPct(city[k])}</b></span>`).join("")}</div><p class="note">Each cell is coloured by what covers most of its ground. The number is the city average.</p>`
     : `<div class="lgbar" style="height:10px;border-radius:5px;background:linear-gradient(90deg,#141a2e,${FB_SEG.find((x) => x[0] === M)[2]});margin:8px 0 2px"></div><div class="lgends"><span>0%</span><span>${fbPct(fbHi(M) / 2)}</span><span>${fbPct(fbHi(M))}</span></div><p class="note">Share of each cell that is ${FB_SEG.find((x) => x[0] === M)[1].toLowerCase()}. Scale runs to the 98th percentile of this city's cells; the city average is ${fbPct(city[M])}.</p>`;
   let sel = "";
@@ -60,7 +60,7 @@ function fbRender(p) {
     sel = `<div class="bd-sel"><div class="lab"><h3>Selected cell</h3><button id="fbClear" class="mini" title="Clear">×</button></div>${fbStack(o, 10)}${FB_SEG.map(([k, t, col]) => `<div class="bd-row"><span><i class="fbdot" style="background:${col}"></i>${t}</span><b>${fbPct(o[k])}</b><small>city ${fbPct(city[k])}</small></div>`).join("")}<p class="note">A 0.01° cell (about 1.1 km) near ${((c.cy + .5) * D.cell_deg).toFixed(3)}°N, ${((c.cx + .5) * D.cell_deg).toFixed(3)}°E.</p></div>`;
   }
   const row = (l) => `<button class="fbloc" data-n="${fbEsc(l.locality)}"><span>${fbEsc(l.locality)}</span>${fbStack(fbLocRow(l), 6)}<b>${fbPct(l[keyL])}</b></button>`;
-  const locHtml = locs.length ? `<div class="lab"><h3>Localities by ${M === "mix" ? "buildings" : FB_SEG.find((x) => x[0] === M)[1].toLowerCase()}</h3></div><p class="note">Average over cells within 1.2 km of each locality centre. Tap one to zoom.</p><div class="fblist">${top.map(row).join("")}</div><div class="lab"><h3>Lowest</h3></div><div class="fblist">${low.map(row).join("")}</div>` : `<p class="note">No locality list for this city.</p>`;
+  const locHtml = locs.length ? `<div class="lab"><h3>Localities by ${M === "mix" ? "buildings" : FB_SEG.find((x) => x[0] === M)[1].toLowerCase()}</h3></div><p class="note">Average over cells within 1.2 km of each locality centre. Tap one to zoom.</p><div class="fblist" id="fbList">${top.map(row).join("")}</div><div class="lab"><h3>Lowest</h3></div><div class="fblist">${low.map(row).join("")}</div>` : `<p class="note">No locality list for this city.</p>`;
   p.innerHTML = `${fbSwitchHtml()}<h3>Show</h3><div id="fbMetric" class="seg3" style="grid-template-columns:1fr 1fr">${metrics.map(([k, t]) => `<button data-v="${k}" class="${k === M ? "on" : ""}">${t}</button>`).join("")}</div>
     ${legend}<h3>City mix</h3>${fbStack(city, 14)}<p class="note">Share of the whole mapped area. "Other built" is paved or built ground that is neither a building nor a street (yards, plots, car parks, industrial yards).</p>
     ${sel}${locHtml}
@@ -72,4 +72,5 @@ function fbRender(p) {
     const l = locs.find((x) => x.locality === b.dataset.n); if (!l) return; const i = FB.idx.get(Math.floor(l.lon * 100) + "," + Math.floor(l.lat * 100));
     if (BD.map) BD.map.flyTo({ center: [l.lon, l.lat], zoom: 13.2, duration: 600 }); if (i != null) { BD.sel = i; bdSelLayer(); } bdRender();
   });
+  lmBar("fbList", locs.length, 10, () => fbRender(p), "localities");
 }
