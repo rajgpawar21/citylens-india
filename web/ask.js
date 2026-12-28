@@ -112,7 +112,7 @@ function askRender() {
   const man = ASK.man.cities, chips = []; const S = r.slots;
   if (S.city) chips.push(["city", man[S.city].name]); if (S.cities) chips.push(["cities", S.cities.map((c) => man[c].name).join(" + ")]); if (S.year) chips.push(["year", S.year]); if (S.bhk) chips.push(["bhk", S.bhk + " BHK"]); if (S.poi) chips.push(["poi", S.poi.join(", ")]);
   let h = askAnswerHtml(ASK.answer) + (chips.length ? `<div class="askrow"><span class="asklab">Understood</span>${chips.map(([k, v]) => `<button class="askchip on" data-clr="${k}" title="Remove">${askEsc(v)} ×</button>`).join("")}</div>` : "");
-  if (r.weak && !r.focus && !ASK.answer) h += `<p class="asknote">I could not match that to a view. Try describing what you want to see (rent, wards, slums, places, growth, accuracy), or pick an example.</p><div class="askrow">${ASK_EXAMPLES.map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
+  if (r.weak && !r.focus && !ASK.answer) h += `<p class="asknote">I could not match that to a view. Try describing what you want to see (rent, wards, slums, places, growth, accuracy), or pick an example.</p><div class="askrow">${askFaq(S.city || ($("city") && $("city").value)).map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
   const cur = r.focus || (r.ranked[0] && !r.weak ? r.ranked[0].id : null);
   let shown = r.ranked.filter((x) => x.score >= (r.ranked[0].score * 0.45)).slice(0, 3);
   if (r.focus) { const f = r.ranked.find((x) => x.id === r.focus) || (() => { const it = ASK.cat.intents.find((z) => z.id === r.focus), av = AskEngine.availability(it, S.city, ASK.man); return { id: it.id, kind: it.kind, title: it.title, blurb: it.blurb, why: [], available: av.ok, missing: av.missing }; })(); shown = r.slotOnly ? [f] : [f, ...shown.filter((x) => x.id !== r.focus)].slice(0, 3); }
@@ -126,7 +126,7 @@ function askRender() {
     h += pl.ok ? `<div class="askplan"><div class="asklab">What I will do</div><ol>${pl.steps.map((s) => `<li>${askEsc(s)}</li>`).join("")}</ol>${(pl.notes || []).map((n) => `<p class="asknote">${askEsc(n)}</p>`).join("")}<div class="askact"><button id="askGo" class="tbtn go">${pl.kind === "table" ? "Open table" : "Show on the map"}</button><span class="asknote">Add detail in the box above to refine, e.g. a year or another city.</span></div></div>` : `<p class="asknote warn">${askEsc(pl.reason)}</p>`;
   }
   out.innerHTML = h; ASK.lastQs = qs;
-  out.querySelectorAll("[data-ex]").forEach((b) => b.onclick = () => { $("askIn").value = ASK_EXAMPLES[+b.dataset.ex]; askSubmit(); });
+  ASK.faqList = askFaq(S.city || ($("city") && $("city").value)); out.removeAttribute("data-faq"); askFaqWire();
   out.querySelectorAll("[data-clr]").forEach((b) => b.onclick = () => { const k = b.dataset.clr; delete ASK.slots[k]; if (k === "city") delete ASK.slots.cities; ASK.text = ""; askRender(); });
   out.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { ASK.focus = b.dataset.pick; ASK.confirmed = true; ASK.text = ""; askRender(); });
   out.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => { const q = ASK.lastQs.find((z) => z.id === b.dataset.q), o = q.options[+b.dataset.o]; for (const [k, v] of Object.entries(o.set)) { if (k === "focus") { ASK.focus = v; ASK.confirmed = true; } else ASK.slots[k] = v; } ASK.text = ""; askRender(); });
@@ -170,6 +170,28 @@ function askAnswerWire() {
   if ($("askAnsMap")) $("askAnsMap").onclick = () => { const q = new URLSearchParams(); q.set("city", a.city); q.set("rent", a.plan && a.plan.metric === "gap" ? "gap" : a.plan && a.plan.metric === "change" ? "change" : "actual"); if (a.year) q.set("ry", a.year); q.set("rb", a.bhk || 2); q.set("hl", (a.highlight || []).slice(0, 12).join("|")); location.assign(location.pathname + "?" + q.toString()); };
   if ($("askAnsTbl")) $("askAnsTbl").onclick = () => { const all = a.all || a.rows, cols = a.cols; closeAsk(); showTable({ title: a.title, subtitle: a.summary, filename: "citylens-answer", cols: cols.map((c) => ({ key: c[0], label: c[1], ...(c[2] === "money" ? { type: "money" } : c[2] === "pct" || c[2] === "pct0" ? { type: "pct" } : c[2] ? { type: "num", dp: 0 } : {}) })), rows: all, note: (a.notes || []).join(" ") }); };
 }
+
+/* FAQ: questions worded for the city on screen, limited to what that city has data for. Each one runs through the normal Ask engine. */
+function askFaq(city) {
+  const c = ASK.man && ASK.man.cities[city]; if (!c) return ASK_EXAMPLES; const n = c.name, q = [];
+  if (c.rent) q.push(`Rent by area in ${n}`, `Which areas in ${n} are overpriced for what they offer?`, `How has rent changed in ${n} since ${c.rent_years && c.rent_years.length ? c.rent_years[0] : "2019"}?`, `2 BHK listings in ${n} with year posted`);
+  if (c.model) q.push(`How accurate is the price model for ${n}?`, `What drives rent in ${n}?`);
+  if (c.wards) q.push(c.rent ? `Rent by ward in ${n}` : `Wards of ${n}`);
+  if (c.slums) q.push(`Where are the slums in ${n}?`);
+  if (c.metro) q.push(`Which areas of ${n} gain most from the metro?`);
+  q.push(`Where are the offices and IT parks in ${n}?`, `How fast is ${n} growing?`, `What data does ${n} have?`, "Compare all cities");
+  return q;
+}
+function askFaqHtml(city) {
+  const c = ASK.man && ASK.man.cities[city], l = askFaq(city); ASK.faqList = l;
+  return `<div class="asklab">FAQ${c ? " · " + askEsc(c.name) : ""}</div><div class="askrow">${l.map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
+}
+function askFaqWire() { const o = $("askOut"); o.querySelectorAll("[data-ex]").forEach((b) => b.onclick = () => { $("askIn").value = (ASK.faqList || ASK_EXAMPLES)[+b.dataset.ex]; askSubmit(); }); }
+function askFaqShow() {
+  const o = $("askOut"); if (!o) return; const cur = (ASK.slots.city) || ($("city") && $("city").value);
+  if (!o.innerHTML.trim() || o.dataset.faq) { o.innerHTML = askFaqHtml(cur); o.dataset.faq = cur; askFaqWire(); }
+}
+document.addEventListener("change", (e) => { if (e.target && e.target.id === "city" && ASK.open && ASK.ready) { const o = $("askOut"); if (o && o.dataset.faq) { ASK.slots = {}; if (ASK.man.cities[e.target.value]) ASK.slots.city = e.target.value; o.innerHTML = ""; askFaqShow(); } } });
 async function openAsk() {
   let p = $("askPanel");
   if (!p) {
@@ -184,8 +206,7 @@ async function openAsk() {
   p.hidden = false; ASK.open = true; $("askBtn").classList.add("on"); $("askBtn").setAttribute("aria-expanded", "true");
   try { await askLoad(); } catch (e) { $("askOut").innerHTML = `<p class="asknote warn">Could not load the catalogue (${askEsc(e.message)}).</p>`; return; }
   if (!ASK.slots.city) { const c = $("city") && $("city").value; if (c && ASK.man.cities[c]) ASK.slots.city = c; }   // start from the city on screen
-  if (!$("askOut").innerHTML.trim()) $("askOut").innerHTML = `<div class="asklab">Try</div><div class="askrow">${ASK_EXAMPLES.map((e, i) => `<button class="askchip" data-ex="${i}">${askEsc(e)}</button>`).join("")}</div>`;
-  $("askOut").querySelectorAll("[data-ex]").forEach((b) => b.onclick = () => { $("askIn").value = ASK_EXAMPLES[+b.dataset.ex]; askSubmit(); }); $("askIn").focus();
+  askFaqShow(); $("askIn").focus();
 }
 function closeAsk() { const p = $("askPanel"); if (p) p.hidden = true; ASK.open = false; $("askBtn").classList.remove("on"); $("askBtn").setAttribute("aria-expanded", "false"); }
 $("askBtn").onclick = () => (ASK.open ? closeAsk() : openAsk());

@@ -443,3 +443,9 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 
 /* Ask now lives under Tools (Compare / Studio / Ask); the header button stays in the DOM for the code that drives the panel */
 #askBtn{display:none!important}
+
+/* Map shape: a tool, not a score pillar. Dashed outline, folded by default (blocks.js), shows the current % when folded. */
+#warpDock{border-style:dashed;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:none}
+#warpDock .dock-h span::before{content:"⤧ "}
+#warpDock.min{border-radius:999px}
+#warpDock .blkx{background:transparent;border-style:dashed}

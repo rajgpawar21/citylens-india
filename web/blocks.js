@@ -8,8 +8,10 @@
   function wrap(el, id) {
     if (!el || el.querySelector(":scope > .blkx")) return; el.dataset.blk = id; const h3 = null;
     const b = document.createElement("button"); b.type = "button"; b.className = "blkx";
-    const paint = () => { const m = el.classList.contains("min"); b.textContent = m ? "＋ " + label(el) : "–"; b.title = m ? "Show this block" : "Hide this block"; b.setAttribute("aria-expanded", String(!m)); };
+    const paint = () => { const m = el.classList.contains("min"); b.textContent = m ? "＋ " + label(el) + (id === "warpDock" ? " · " + ((document.getElementById("stretchOut") || {}).textContent || "") : "") : "–"; b.title = m ? "Show this block" : "Hide this block"; b.setAttribute("aria-expanded", String(!m)); };
     b.onclick = (e) => { e.stopPropagation(); el.classList.toggle("min"); saved[id] = el.classList.contains("min"); save(); paint(); };
+    if (saved[id] === undefined && id === "warpDock") saved[id] = true;   // Map shape starts folded; the choice is remembered once made
+    if (id === "warpDock") { const o = document.getElementById("stretchOut"); if (o) new MutationObserver(paint).observe(o, { childList: true, characterData: true, subtree: true }); }
     el.classList.toggle("min", !!saved[id]); if (h3) { b.classList.add("inl"); h3.append(b); } else el.prepend(b); paint();
   }
   function group(h3, secId) {   // one heading + the controls under it, up to the next heading

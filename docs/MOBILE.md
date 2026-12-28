@@ -10,3 +10,7 @@ Applies at widths up to 720 px (`web/mobile.css`, `web/mobile.js`); larger scree
 - **Map controls** (zoom, reset, options) ride on top of the sheet, on the right.
 - Add to Home Screen gives a full-screen app (manifest and icons), no browser bars.
 - Tests: `test_phone_layout` at 390x844, 360x780 and 320x568.
+
+## 2026-12-28 follow-up
+- Map shape (Explore and Prices) is now a folded, dashed "tool" block by default; the fold button shows the current %. Choice is remembered (localStorage `citylens.hidden.v1`, key `warpDock`).
+- Ask opens with a city-specific FAQ (`askFaq` in `web/ask.js`), limited to what the city has data for; it follows the city selector.
