@@ -9,7 +9,7 @@ const cv = $("map");
 let ctx = cv.getContext("2d");
 const S = {
   city: null, meta: null, vec: null, F: null, cells: null,
-  t: 1, snap: 0, mode: "map", metric: "M",
+  t: 0, snap: 0, mode: "map", metric: "M",
   view: { cx: 0, cy: 0, k: 30 }, W: 0, H: 0, dpr: 1,
   curDx: null, curDy: null, maxDisp: 0, centres: null, raf: 0,
 };
@@ -512,7 +512,7 @@ function setTheme(t, save) {
 (function () {
   let t = null;
   try { t = localStorage.getItem("theme"); } catch (e) {}
-  if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  if (!t) t = "light";   // default: light background (a saved choice still wins)
   setTheme(t, false);
   const cb = document.getElementById("lightTheme");
   if (cb) cb.onchange = () => setTheme(cb.checked ? "light" : "dark", true);

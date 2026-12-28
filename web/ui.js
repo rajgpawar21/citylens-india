@@ -245,10 +245,13 @@ $("search").addEventListener("keydown", (e) => {
 document.addEventListener("click", (e) => { if (!e.target.closest("#searchBox")) $("results").hidden = true; });
 
 /* ---------- phones: docks move into the bottom sheet ---------- */
+function panelScrollInit() {   // year/show bar stays put at the top of the panel; title, legend, options and lists scroll together beneath it
+  if ($("panelScroll")) return; const sc = document.createElement("div"); sc.id = "panelScroll"; const lh = $("lensHead"); lh.before(sc); sc.append(lh, $("slotHead"), $("body")); sc.before($("timeDock"));
+}
 function place() {
   const mob = window.innerWidth <= 720; UI.mobile = mob;
-  if (mob) { $("slotHead").appendChild($("legendDock")); $("sheetDocks").append($("mapCtl")); }
-  else { document.body.append($("legendDock"), $("mapCtl")); }
+  if (mob) $("slotHead").appendChild($("legendDock")); else document.body.append($("legendDock"));
+  panelScrollInit();
 }
 window.addEventListener("resize", () => { place(); });
 
