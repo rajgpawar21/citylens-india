@@ -1,0 +1,21 @@
+name: Probe commercial (office and shop) listing pages
+on: {workflow_dispatch: {inputs: {city: {default: pune}}}}
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -u scripts/commercial_probe.py ${{ inputs.city }}
+      - if: always()
+        run: |
+          mkdir -p /tmp/pr && cp data/raw/scraped/commercial_probe.json /tmp/pr/ 2>/dev/null || exit 0
+          git config user.name "rent-scraper"; git config user.email "rent-scraper@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            if git fetch -q origin scraped-data 2>/dev/null; then git checkout -q -f -B scraped-data origin/scraped-data; else git checkout -q --orphan scraped-data; git rm -rf -q . 2>/dev/null || true; fi
+            mkdir -p probes; cp /tmp/pr/commercial_probe.json probes/commercial_probe_${{ inputs.city }}.json; git add probes; git commit -q -m "commercial probe ${{ inputs.city }}" || true
+            git push -q origin scraped-data && break; sleep $((RANDOM % 20 + 5))
+          done
