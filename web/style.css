@@ -456,3 +456,7 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 #mapOpts #warpDock{position:static;width:auto;padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid var(--line)}
 #mapOpts #warpDock .ghost{width:100%;margin-top:4px}#mapOpts #warpDock details{margin-top:6px}#mapOpts #warpDock select{width:100%;margin-top:4px}
 #mapOpts{min-width:250px}
+
+/* expandable lists */
+.lm-btn{display:block;width:100%;margin:6px 0 2px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--accent,#c9902c);font:600 12px/1.2 inherit;cursor:pointer}
+.lm-btn:hover{background:color-mix(in srgb,var(--accent,#c9902c) 10%,transparent)}

@@ -435,8 +435,9 @@ function buildList() {
   });
   rows.sort((a, b) => (N > 1 ? b.d - a.d : b.score - a.score));
   $("listTitle").textContent = N > 1 ? "Fastest-rising micro-markets" : "Top micro-markets";
-  $("list").innerHTML = rows.slice(0, 8).map((r) =>
+  $("list").innerHTML = rows.slice(0, lmLimit("list", 8)).map((r) =>
     `<li data-x="${r.cx}" data-y="${r.cy}"><b>#${r.id}</b> ${r.names}<small>${r.n} km² · score ${r.score.toFixed(2)}${r.d !== null ? " · Δ " + (r.d >= 0 ? "+" : "") + r.d.toFixed(2) : ""}</small></li>`).join("");
+  lmBar("list", rows.length, 8, () => updateUI(), "micro-markets");
   $("list").querySelectorAll("li").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
 }
 function flyTo(x, y, k) {
