@@ -14,7 +14,7 @@ NARROW = {"99acres": ["99acres.com/commercial-", "99acres.com/office-space", "99
           "makaan": ["makaan.com/pune-residential-property/rent", "makaan.com/pune/commercial"], "realestateindia": ["realestateindia.com/pune-commercial", "realestateindia.com/commercial"]}
 def cdx(host, city, n=600, y0=2016, y1=2026, prefix=None):
     h = prefix or host.replace("www.", ""); flt = urllib.parse.quote(f"original:.*(office|shop|showroom|commercial|coworking|co-working|retail).*{city}.*", safe="")
-    q = f"https://web.archive.org/cdx/search/cdx?url={h}/&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}&collapse=urlkey&from={y0}&to={y1}&limit={n}".replace(f"url={h}/&", f"url={h}&") if prefix else f"https://web.archive.org/cdx/search/cdx?url={h}/&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}&collapse=urlkey&from={y0}&to={y1}&limit={n}"
+    q = f"https://web.archive.org/cdx/search/cdx?url={h}{'' if prefix else '/'}&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}&collapse=urlkey&from={y0}&to={y1}&limit={n}".replace(f"url={h}/&", f"url={h}&") if prefix else f"https://web.archive.org/cdx/search/cdx?url={h}{'' if prefix else '/'}&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter={flt}&collapse=urlkey&from={y0}&to={y1}&limit={n}"
     t = sr.get(q, 3.0, retries=1, timeout=170)
     try: return json.loads(t)[1:] if t else None
     except Exception: return None
