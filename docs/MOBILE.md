@@ -1,0 +1,12 @@
+# Phone layout (2026-12-28)
+
+Applies at widths up to 720 px (`web/mobile.css`, `web/mobile.js`); larger screens are unchanged.
+
+- **Bottom tab bar** with the four top-level tabs (Explore, Prices, Land, Tools), in thumb reach, safe-area aware.
+- **Slim header**: city, search, Data points, and a "more" menu (More layers, News, Map options, Copy link, How to read, Data sources and licences, theme).
+- **Bottom sheet** instead of the side panel. Four heights: hidden (map only), peek (title and legend), half, full. Drag the grip or the title, flick to snap, or tap the grip to step through. Pulling the content up grows the sheet; pulling down at the top shrinks it. Choosing a view with controls opens it half way; map-only views stay at peek.
+- **Data points menu** is a full-height sheet with a filter box, a close button, large rows, a sticky Done bar, and Coverage folded away.
+- **Tools** groups Compare, Studio and Ask (the Ask panel opens from its chip; the header Ask button is gone on every screen size).
+- **Map controls** (zoom, reset, options) ride on top of the sheet, on the right.
+- Add to Home Screen gives a full-screen app (manifest and icons), no browser bars.
+- Tests: `test_phone_layout` at 390x844, 360x780 and 320x568.

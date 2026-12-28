@@ -116,3 +116,7 @@ Listing sites spell places differently (Hinjawadi / Hinjewadi / Hinjawadi Villag
 ## Status 2026-12-28 (project wrap-up)
 Done and on main: lifestyle/jobs pillars from merged Overture places (no history), Overture history study (no growth signal), OSM completeness maps, Open Buildings temporal (annual 2016-2023, validated against night lights), urban fabric data for six cities, Surface mix view in the Buildings tab and in the Studio, price-model feature test (fabric and building growth add little; kept as candidates only). Ongoing data rules: docs/GROWTH_SIGNALS.md.
 Still open, none blocking: Surface mix is unreachable for Prayagraj and Jhansi (no satellite building grid, so the Buildings tab is off); night-light exports for Prayagraj and Jhansi; GitHub CI browser-test timeouts on the Buildings tab (pass locally); NDAP electricity lead; owner decision on today's places used in every year.
+
+## 2026-12-28 later: phone layout, Tools tab, Explore weights
+Done: phone layout (docs/MOBILE.md), Tools = Compare + Studio + Ask, Night lights shows pixels only (Seats view retired; Composite renamed Era colours), Explore has one viewpoint and an adaptive metro weight (docs/EXPLORE_SCORE.md).
+Queued by the owner, not started: (1) commercial property scrapers, offices and shops, rent and sale, all four cities (Pune first, then Bengaluru), every locality, with history; (2) rebuild the price/score model with all features (fabric, height, night-light level and change, POIs, metro), per city or pooled, whichever validates better; (3) real-phone check by the owner.

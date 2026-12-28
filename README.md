@@ -11,7 +11,7 @@ Redraw a city by how long it takes to get around, then see which neighbourhoods 
 
 | You want to know | Where to look |
 |---|---|
-| Which areas are good for what I care about? | **Explore** tab, *Overall* view, with *Home buyer / Rental investor / Retail* presets and weight sliders |
+| Which areas are good for what I care about? | **Explore** tab, *Overall* view, with weight sliders (the metro weight shrinks where daily life is already strong, see docs/EXPLORE_SCORE.md) |
 | How close are jobs and the metro? | **Explore**: *Jobs*, *Metro* (OSM offices, IT parks, SEZs, curated hubs; stations in service per year, planned lines as scenarios) |
 | Is it crowded or well-built? | **Explore**: *Living standard* (population, building cover, height, amenities) |
 | How do named belts compare (Hinjewadi–Wakad, HITEC City–Gachibowli …)? | **Explore**: *Corridors*, nine weighted factors |

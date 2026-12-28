@@ -1,4 +1,2 @@
 persona,cluster,areas,cells,area_km2,lat,lon,score,delta_vs_first,work,lifestyle,metro,year
 buyer,1,Chowk; Bairhana; New Bairahana,259,65.3,25.43617,81.84476,0.976,0.031,0.981,0.969,0.0,2026 (current)
-commercial,1,Chowk; Bairhana; New Bairahana,261,65.8,25.43829,81.84461,0.975,0.028,0.98,0.97,0.0,2026 (current)
-investor,1,New Bairahana; Bairhana; Chowk,261,65.8,25.43049,81.84846,0.978,0.034,0.985,0.962,0.0,2026 (current)

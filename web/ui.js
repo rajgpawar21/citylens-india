@@ -32,7 +32,7 @@ const COPY = {
   inflation: ["Time-warp inflation", "Teal areas are quick to reach, so they shrink on the travel-time map. Orange areas are slow and swell."],
   classic: ["Connected activity", "Busy places that are also quickly reachable from other busy places."],
 };
-const PERSONA_SHORT = { buyer: "Home buyer", investor: "Rental investor", commercial: "Retail / commercial" };
+const PERSONA_SHORT = { buyer: "Where to live" };
 const PRIMARY = new Set(["composite", "work", "lifestyle", "metro", "sol"]);
 const guard = (f, d) => { try { return f(); } catch (e) { return d; } };
 
@@ -99,6 +99,7 @@ function buildChips() {
   const sel = $("persona"), opts = [...sel.options].filter((o) => o.value !== "custom");
   $("chips").innerHTML = opts.map((o) => `<button data-k="${o.value}" role="radio">${PERSONA_SHORT[o.value] || o.text}</button>`).join("");
   $("chips").querySelectorAll("button").forEach((b) => b.onclick = () => { sel.value = b.dataset.k; sel.onchange({ target: sel }); });
+  $("chips").hidden = opts.length < 2;   // one viewpoint only (residential): nothing to choose
 }
 function relabelSliders() {
   const names = { Work: "Jobs access", Lifestyle: "Daily life", Metro: "Metro access", "Conn. activity": "Connected activity" };

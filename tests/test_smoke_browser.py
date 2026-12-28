@@ -106,14 +106,14 @@ def CP_CITIES(pg): return pg.evaluate("Object.keys(CP.data.cities).length")
 
 
 @pytest.mark.parametrize("city", ["pune", "hyderabad", "delhi_ncr"])
-def test_five_top_tabs_and_city_specific_data_points(server, city):
+def test_four_top_tabs_and_city_specific_data_points(server, city):
     with pw.sync_playwright() as p:
         try: b = p.chromium.launch()
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(2500)
         pg.evaluate("document.getElementById('welcome').hidden = true")
-        assert pg.evaluate("[...document.querySelectorAll('#tabs .tab.grp')].map(b => b.innerText.trim())") == ["Explore", "Prices", "Land", "Compare", "Studio"]
+        assert pg.evaluate("[...document.querySelectorAll('#tabs .tab.grp')].map(b => b.innerText.trim())") == ["Explore", "Prices", "Land", "Tools"]
         pg.evaluate("selectTab('rents')"); pg.wait_for_timeout(800)
         assert pg.evaluate("[...document.querySelectorAll('#subtabs button')].map(b => b.innerText)") == ["Rents", "Buy"]
         # Data points lists only this city's own layers (Delhi flood and localities must not leak into other cities)
@@ -149,4 +149,29 @@ def test_surface_mix_view(server, city):
             pg.click(f"#fbMetric button[data-v={k}]"); pg.wait_for_timeout(600)
         pg.click(".fbloc >> nth=0"); pg.wait_for_timeout(800); assert pg.evaluate("BD.sel") is not None
         pg.click("#fbView button[data-v=sat]"); pg.wait_for_timeout(1000); assert pg.evaluate("BD.gj.features.length") == n_sat
+        b.close(); assert not errs, errs
+
+
+@pytest.mark.parametrize("size", [(390, 844), (360, 780), (320, 568)])
+def test_phone_layout(server, size):
+    """Phones: bottom tab bar, draggable bottom sheet that snaps, no sideways scroll, data-points filter works, more menu opens."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, is_mobile=True, has_touch=True); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(3000); pg.evaluate("document.getElementById('welcome').hidden = true")
+        assert pg.evaluate("document.body.classList.contains('mob')")
+        nav = pg.evaluate("(() => { const r = document.getElementById('tabs').getBoundingClientRect(); return [r.bottom, r.top, getComputedStyle(document.getElementById('tabs')).position]; })()")
+        assert nav[2] == "fixed" and abs(nav[0] - size[1]) < 2, nav
+        for k in ["peek", "half", "full", "hidden"]:
+            pg.evaluate(f"mbGo('{k}', false)"); pg.wait_for_timeout(100); h = pg.evaluate("document.getElementById('panel').getBoundingClientRect().height")
+            assert (k != "full" or h > size[1] * 0.6) and (k != "hidden" or h < 60), (k, h)
+        pg.evaluate("mbGo('half', false)")
+        for g in ["prices", "land", "tools", "explore"]:
+            pg.click(f"#tabs .tab[data-g={g}]"); pg.wait_for_timeout(900)
+            assert pg.evaluate("document.documentElement.scrollWidth") <= size[0], g
+        pg.click("#dataBtn"); pg.wait_for_timeout(300); n0 = pg.evaluate("document.querySelectorAll('#dataList .dtog:not([hidden])').length")
+        pg.fill("#dataFilter", "metro"); pg.wait_for_timeout(200); n1 = pg.evaluate("document.querySelectorAll('#dataList .dtog:not([hidden])').length"); assert 0 < n1 < n0
+        pg.click(".pop-x >> nth=0"); pg.wait_for_timeout(200); assert pg.evaluate("document.getElementById('dataMenu').hidden")
+        pg.click("#moreBtn"); assert not pg.evaluate("document.getElementById('moreMenu').hidden")
         b.close(); assert not errs, errs

@@ -23,11 +23,15 @@ from . import embed, metrics, metro as metro_mod, router
 from .osm_scan import LIFESTYLE_CATEGORIES, cached_scan
 from .places import apply_places
 
+# Only residential data exists so far, so there is one viewpoint (the key stays "buyer" so old links keep working). Investor and commercial presets were removed
+# 2026-12-28 and return when commercial rent and sale data is in.
 PERSONAS = {  # default pillar weights; the viewer lets the user move them
-    "buyer": {"label": "Buyer who lives there", "work": 0.4, "lifestyle": 0.3, "metro": 0.3},
-    "investor": {"label": "Rental-yield investor", "work": 0.5, "lifestyle": 0.2, "metro": 0.3},
-    "commercial": {"label": "Commercial / retail", "work": 0.4, "lifestyle": 0.4, "metro": 0.2},
+    "buyer": {"label": "Where to live", "work": 0.4, "lifestyle": 0.3, "metro": 0.3},
 }
+# Metro matters less where daily life is already strong. A cell's metro weight is metro * (1 - METRO_ESTABLISHED_CUT * lifestyle), lifestyle in 0..1, and the weight
+# that frees up goes to jobs access and daily life (connectivity as a whole). Legacy premium areas (Koregaon Park, Viman Nagar) are bought for their standard of living;
+# developing areas (Hinjewadi, Balewadi) are still metro-sensitive. Checked against rents (docs/EXPLORE_SCORE.md): rank correlation with 2025 rents rose in all four cities.
+METRO_ESTABLISHED_CUT = 0.85
 CATEGORY_DEFAULTS = {"dining": 1.0, "nightlife": 0.5, "malls": 1.0, "cinemas": 0.5, "parks": 0.7}
 SEZ_SECTOR_SCALE = {  # share of `sez_mass` a SEZ of this sector group is assumed to add (assumption, editable)
     "IT / ITES & software": 1.0, "Electronics & semiconductors": 0.6, "Engineering, aerospace & auto": 0.5,
@@ -86,7 +90,7 @@ def gravity(minutes, weights, half_life):
 
 def composite(pillars: dict, weights: dict):
     """Weighted geometric mean over pillars with positive weight; pillars absent for a city drop out."""
-    keys = [k for k, w in weights.items() if w > 0 and k in pillars]
+    keys = [k for k, w in weights.items() if np.max(w) > 0 and k in pillars]   # a weight may be a per-cell array
     tot = sum(weights[k] for k in keys)
     if not keys:
         return np.zeros_like(next(iter(pillars.values())))
@@ -253,7 +257,7 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
         "nx": nx_, "ny": ny_, "personas": PERSONAS, "category_defaults": CATEGORY_DEFAULTS,
         "categories": LIFESTYLE_CATEGORIES, "peak_speed_factor": pf, "cluster_quantile": float(pc.get("cluster_quantile", 0.85)),
         "half_life": {"work": hl_w, "lifestyle": hl_l}, "job_horizon_min": float(pc.get("job_horizon_min", 45)),
-        "assumptions": {"sez_mass": float(pc.get("sez_mass", 3000)), "sez_sigma_km": 2.0, "sez_count": len(used)},
+        "metro_established_cut": METRO_ESTABLISHED_CUT, "assumptions": {"sez_mass": float(pc.get("sez_mass", 3000)), "sez_sigma_km": 2.0, "sez_count": len(used)},
         "years": [{"id": s["year"]["id"], "label": s["year"]["label"], "year": s["year"]["year"],
                    "scenario": bool(s["year"].get("scenario")), "median_trip_min": s["median_trip"],
                    "lines_active": s["active"]} for s in snaps],
@@ -307,7 +311,9 @@ def build(key, cfg, proj, grid_xy, cell, nx_, ny_, valid, v_ref, lattice, core, 
             p = snaps[i]["pillars"]
             pil = {"work": p["work"], "lifestyle": lifestyle_score(p["life"], CATEGORY_DEFAULTS), "metro": p["metro"]}
             cp = {k: v for k, v in pil.items() if k != "metro" or M.lines}   # a city with no metro has no metro pillar: it drops out instead of scoring 0
-            return composite(cp, {k: pw[k] for k in ("work", "lifestyle", "metro")}), pil
+            w = {k: pw[k] for k in ("work", "lifestyle", "metro")}
+            w["metro"] = pw["metro"] * (1.0 - METRO_ESTABLISHED_CUT * np.clip(pil["lifestyle"], 0.0, 1.0))
+            return composite(cp, w), pil
         sc, pil = score(last)
         sc0, _ = score(0)
         thr = float(np.quantile(sc[valid], float(pc.get("cluster_quantile", 0.85))))

@@ -1,5 +1,2 @@
 persona,cluster,areas,cells,area_km2,lat,lon,score,delta_vs_first,work,lifestyle,metro,year
 buyer,1,Khushipura; Subhash Ganj; Azad Ganj,104,26.3,25.45245,78.56798,0.977,0.068,0.981,0.972,0.0,2026 (current)
-commercial,1,Khushipura; Subhash Ganj; Talpura,108,27.3,25.45219,78.57111,0.976,0.06,0.98,0.972,0.0,2026 (current)
-investor,1,Azad Ganj; Khushipura; Subhash Ganj,101,25.5,25.45376,78.56438,0.979,0.082,0.984,0.969,0.0,2026 (current)
-investor,2,(unnamed),5,1.3,25.49955,78.5495,0.97,0.003,0.996,0.907,0.0,2026 (current)
