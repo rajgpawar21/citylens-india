@@ -446,20 +446,29 @@ function allAreaRows() {   // every named locality ranked by the value on screen
     if (!C.valid[i] || !nm[i]) continue; let v, a = null;
     if (ys) { a = yearVal(P.layer, ys[0], i); const b = yearVal(P.layer, ys[2], i); if (!nz(a) || !nz(b)) continue; v = b - a; }
     else { v = DENS_LAYERS.has(P.layer) && P.dens ? densValue(i, y) : layerValue(i, y); if (!nz(v)) continue; }
-    const r = g.get(nm[i]) || { nm: nm[i], s: 0, n: 0, x: 0, y: 0, a: 0 }; r.s += v; r.n++; r.x += C.x[i]; r.y += C.y[i]; if (a !== null) r.a += a; g.set(nm[i], r);
+    const r = g.get(nm[i]) || { nm: nm[i], s: 0, n: 0, x: 0, y: 0, a: 0, d: 0 }; r.s += v; r.n++; r.x += C.x[i]; r.y += C.y[i]; if (a !== null) r.a += a;
+    if (!ys && !(DENS_LAYERS.has(P.layer) && P.dens) && P.data.years.length > 1) { const v0 = layerValue(i, 0); if (nz(v0)) r.d += v - v0; }
+    g.set(nm[i], r);
   }
-  return [...g.values()].map((r) => ({ nm: r.nm, v: r.s / r.n, n: r.n, x: r.x / r.n, y: r.y / r.n, a: r.a / r.n })).sort((p, q) => q.v - p.v);
+  const byRise = !ys && P.rank === "rise" && P.data.years.length > 1 && !(DENS_LAYERS.has(P.layer) && P.dens);
+  return [...g.values()].map((r) => ({ nm: r.nm, v: r.s / r.n, n: r.n, x: r.x / r.n, y: r.y / r.n, a: r.a / r.n, d: r.d / r.n })).sort((p, q) => (byRise ? q.d - p.d : q.v - p.v));
 }
 function allAreasList(rows) {
-  const ys = chgOn() ? changeEnds() : null;
-  $("pListTitle").textContent = (ys ? `${LAYER_NAME[P.layer]}: change ${yrLabel(ys[0])}-${yrLabel(ys[2])}, all areas` : `${LAYER_NAME[P.layer] || "Score"}: all areas`); $("pRank").hidden = true;
-  $("pList").innerHTML = rows.map((r, k) => `<li data-x="${r.x}" data-y="${r.y}"><b>#${k + 1}</b> ${r.nm}<small>${ys ? `${r.a.toFixed(2)} → ${(r.a + r.v).toFixed(2)} (${r.v >= 0 ? "+" : ""}${r.v.toFixed(2)})` : "score " + r.v.toFixed(2)} · ${r.n} km²</small></li>`).join("");
+  const ys = chgOn() ? changeEnds() : null, N = P.data.years.length, canRise = !ys && N > 1 && !(DENS_LAYERS.has(P.layer) && P.dens);
+  $("pListTitle").textContent = (ys ? `${LAYER_NAME[P.layer]}: change ${yrLabel(ys[0])}-${yrLabel(ys[2])}, all areas` : `${LAYER_NAME[P.layer] || "Score"}: all areas`); $("pRank").hidden = !canRise;
+  $("pList").innerHTML = rows.map((r) => `<li data-x="${r.x}" data-y="${r.y}"><b>#${r.k}</b> ${r.nm}<small>${ys ? `${r.a.toFixed(2)} → ${(r.a + r.v).toFixed(2)} (${r.v >= 0 ? "+" : ""}${r.v.toFixed(2)})` : "score " + r.v.toFixed(2) + (canRise ? " · Δ " + (r.d >= 0 ? "+" : "") + r.d.toFixed(2) : "")} · ${r.n} km²</small></li>`).join("") || "<li>No area matches</li>";
   $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
 }
 function proxList() {
+  pFindInit(); $("pFind").hidden = P.layer === "price";
   if (P.layer === "price") return priceList();
-  if (LM.open.pList) { const rows = allAreaRows(); if (rows.length) { allAreasList(rows); lmBar("pList", rows.length, 0, () => updateUI(), "areas"); return; } }
+  const q = (P.find || "").toLowerCase();
+  if (LM.open.pList || q) { const all = allAreaRows(); all.forEach((r, k) => { r.k = k + 1; }); const rows = q ? all.filter((r) => r.nm.toLowerCase().includes(q)) : all; if (all.length) { allAreasList(rows); lmBar("pList", q ? 0 : rows.length, 0, () => updateUI(), "areas"); return; } }
   proxListTop(); const rows = (P.layer === "price") ? [] : allAreaRows(); lmBar("pList", rows.length, 8, () => updateUI(), "areas");
+}
+function pFindInit() {   // "Find an area" box above the Explore list; typing searches every locality
+  if ($("pFind")) return; const s = document.createElement("input"); s.id = "pFind"; s.type = "search"; s.placeholder = "Find an area"; s.className = "rt-find"; s.autocomplete = "off";
+  $("pListTitle").parentElement.after(s); s.oninput = () => { P.find = s.value.trim(); proxList(); };
 }
 function proxListTop() {
   if (chgOn()) return changeList();
