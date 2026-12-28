@@ -444,15 +444,15 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 /* Ask now lives under Tools (Compare / Studio / Ask); the header button stays in the DOM for the code that drives the panel */
 #askBtn{display:none!important}
 
-/* Map controls: year, level/change and map shape in ONE block that is separate from the score blocks (jobs, metro...). Dashed, folded by default (blocks.js). */
-#mapCtl{left:calc(var(--pw) + 28px);right:78px;bottom:14px;max-width:900px;border-style:dashed;background:color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:none;padding:8px 14px 10px}
-#mapCtl .mc-h span::before{content:"⤧ "}
-#mapCtl .mc-h small{color:var(--mute);font-size:11px;text-transform:none;letter-spacing:0;margin-left:6px}
-#mapCtl .mc-row{display:flex;gap:26px;align-items:flex-end;margin-top:6px}
-#mapCtl .cdock{flex:1;min-width:0}
-#mapCtl #warpDock{order:2;flex:0 0 236px}#mapCtl #timeDock{order:1;display:flex;gap:22px;align-items:flex-end}
-#mapCtl #warpDock .ghost{width:100%;margin-top:4px}#mapCtl #warpDock details{margin-top:6px}#mapCtl #warpDock select{width:100%;margin-top:4px}
-#mapCtl #timeDock section{flex:1;min-width:0}#mapCtl #timeDock #chgSec{flex:0 0 250px}
-#mapCtl.min{border-radius:999px;padding:4px 6px;right:auto;max-width:none}
-#mapCtl.min>*:not(.blkx){display:none!important}
-#mapCtl .blkx{background:transparent;border-style:dashed}
+/* Year / Show bar: fixed at the top of the panel; everything under it (title, legend, options, lists) scrolls. */
+#panelScroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+#panelScroll #body{flex:none;overflow:visible}
+#panelScroll #lensHead,#panelScroll #slotHead{flex:none}
+#panel #timeDock.tbar{position:static;width:auto;max-width:none;left:auto;right:auto;bottom:auto;display:block;flex:0 0 auto;border:0;border-bottom:1px dashed var(--line);border-radius:0;box-shadow:none;background:transparent;padding:8px 18px 6px}
+#panel #timeDock section{margin:4px 0}
+#panel #timeDock .dock-h{font-size:11px}
+#panel #timeDock.min{padding:4px 12px}
+#panel #timeDock>.blkx{top:4px;right:10px}
+#mapOpts #warpDock{position:static;width:auto;padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+#mapOpts #warpDock .ghost{width:100%;margin-top:4px}#mapOpts #warpDock details{margin-top:6px}#mapOpts #warpDock select{width:100%;margin-top:4px}
+#mapOpts{min-width:250px}

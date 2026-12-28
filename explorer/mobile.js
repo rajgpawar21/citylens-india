@@ -34,7 +34,7 @@ function mbDrag(el, opt = {}) {
   el.addEventListener("touchmove", (e) => {
     if (!MB.on) return; const y = e.touches[0].clientY, dy = y0 - y;
     if (!mode) {   // body: decide between scrolling the content and dragging the sheet
-      if (Math.abs(dy) < 6) return; const b = $("body");
+      if (Math.abs(dy) < 6) return; const b = $("panelScroll");
       mode = (MB.st !== "full" && dy > 0) || (dy < 0 && b.scrollTop <= 0) ? "sheet" : "scroll"; if (mode === "sheet") h0 = mbCur(), y0 = y;
     }
     if (mode !== "sheet") return; moved = true; e.preventDefault();
@@ -52,7 +52,7 @@ function mbBuildGrip() {
   $("panel").insertBefore(g, $("panel").firstChild);
   const next = { hidden: "peek", peek: "half", half: "full", full: "peek" };
   g.addEventListener("click", () => { if (MB.on && !MB.dragged) mbGo(next[MB.st]); });
-  mbDrag(g); mbDrag($("lensHead")); mbDrag($("body"), { body: true });
+  mbDrag(g); mbDrag($("lensHead")); mbDrag($("panelScroll"), { body: true });
 }
 function mbPlaceTabs() {
   const tabs = $("tabs"); if (!tabs) return;

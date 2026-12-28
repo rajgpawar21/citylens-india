@@ -12,9 +12,9 @@
 <link rel="icon" href="data:,">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=20261228d">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=20261228d">
-<link rel="stylesheet" href="mobile.css?v=20261228d">
+<link rel="stylesheet" href="style.css?v=20261228e">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=20261228e">
+<link rel="stylesheet" href="mobile.css?v=20261228e">
 </head>
 <body>
 <div id="bmap" aria-label="Map of building density"></div>
@@ -159,26 +159,7 @@
   <div id="scale"><div id="scaleBar"></div><span id="scaleText"></span></div>
 </div>
 
-<div id="mapCtl" class="dock">
-<div class="dock-h mc-h"><span>Map controls</span><small>year, view and map shape (not part of the score)</small></div>
-<div class="mc-row">
-<div id="warpDock" class="cdock">
-  <div class="dock-h"><span>Map shape</span><output id="stretchOut">100%</output></div>
-  <input id="stretch" type="range" min="0" max="100" value="100" aria-label="Map shape: geographic to travel-time">
-  <div class="ends"><span>Geographic</span><span>Travel time</span></div>
-  <button id="stretchPlay" class="ghost">▶ Animate</button>
-  <details id="shapeDet">
-    <summary>Travel time is based on…</summary>
-    <select id="shape" aria-label="Travel time basis">
-      <option value="free">Drive, free-flow</option>
-      <option value="peak">Drive, peak hour</option>
-      <option value="mm" selected>Drive + metro, peak hour</option>
-    </select>
-    <p id="shapeNote" class="note" hidden>Time-warp inflation and Connected activity are measured on free-flow drive times, so they use that map shape.</p>
-  </details>
-</div>
-
-<div id="timeDock" class="cdock">
+<div id="timeDock" class="dock tbar">
   <section id="pyearSec">
     <div class="dock-h"><span>Year</span><output id="pyearOut"></output><button id="pyearPlay" class="ghost" aria-label="Play years">▶ Play</button></div>
     <input id="pyear" type="range" min="0" max="0" step="0.02" value="0" aria-label="Year">
@@ -192,13 +173,11 @@
     <label id="chgFromRow" class="row" hidden><span>Compare from</span><select id="chgFrom"></select></label>
   </section>
 </div>
-</div>
-</div>
 
 <div id="card" hidden></div>
 <div id="tip" hidden></div>
 <div id="welcome" hidden>
-  <div><b>Welcome.</b> Cities here are drawn by <em>time</em>, not distance. Pick what you care about in the tabs above, then click any area for the detail. Open <b>Map controls</b> (folded by default) for the year and the map shape; drag the shape slider to see the city reshape.</div>
+  <div><b>Welcome.</b> Cities here are drawn by <em>time</em>, not distance. Pick what you care about in the tabs above, then click any area for the detail. The year is at the top of the panel; <b>Map shape</b> (geographic to travel time) is under the ⚙ map options.</div>
   <button id="welcomeOk" class="tbtn">Got it</button>
 </div>
 
@@ -209,7 +188,22 @@
   <button id="optsBtn" aria-label="Map display options" title="Map display options">⚙</button>
 </div>
 <div id="mapOpts" class="pop" hidden>
-  <label><input id="ghost" type="checkbox" checked><span>Faint geographic roads</span></label>
+<div id="warpDock" class="cdock mapshape">
+  <div class="dock-h"><span>Map shape</span><output id="stretchOut">0%</output></div>
+  <input id="stretch" type="range" min="0" max="100" value="0" aria-label="Map shape: geographic to travel-time">
+  <div class="ends"><span>Geographic</span><span>Travel time</span></div>
+  <button id="stretchPlay" class="ghost">▶ Animate</button>
+  <details id="shapeDet">
+    <summary>Travel time is based on…</summary>
+    <select id="shape" aria-label="Travel time basis">
+      <option value="free">Drive, free-flow</option>
+      <option value="peak">Drive, peak hour</option>
+      <option value="mm" selected>Drive + metro, peak hour</option>
+    </select>
+    <p id="shapeNote" class="note" hidden>Time-warp inflation and Connected activity are measured on free-flow drive times, so they use that map shape.</p>
+  </details>
+</div>
+  <label><input id="ghost" type="checkbox"><span>Faint geographic roads</span></label>
   <label><input id="labels" type="checkbox" checked><span>Place names</span></label>
   <label><input id="smooth" type="checkbox"><span>Smooth colours</span></label>
   <label><input id="lightTheme" type="checkbox"><span>Light theme</span></label>
@@ -233,32 +227,32 @@
     <details id="licences"><summary>Data sources and licences</summary><div id="licBody"></div></details>
   </div>
 </div>
-<script src="app.js?v=20261228d"></script>
-<script src="lens.js?v=20261228d"></script>
-<script src="corridors.js?v=20261228d"></script>
-<script src="layers.js?v=20261228d"></script>
-<script src="geo.js?v=20261228d"></script>
-<script src="rent.js?v=20261228d"></script>
-<script src="areas.js?v=20261228d"></script>
-<script src="rent_ui.js?v=20261228d"></script>
-<script src="ui.js?v=20261228d"></script>
-<script src="blocks.js?v=20261228d"></script>
-<script src="lights.js?v=20261228d"></script>
-<script src="lights_px.js?v=20261228d"></script>
-<script src="vendor/maplibre-gl.js?v=20261228d"></script>
-<script src="buildings.js?v=20261228d"></script>
-<script src="fabric.js?v=20261228d"></script>
-<script src="studio.js?v=20261228d"></script>
-<script src="compare.js?v=20261228d"></script>
-<script src="tabgroups.js?v=20261228d"></script>
-<script src="buy.js?v=20261228d"></script>
-<script src="news.js?v=20261228d"></script>
-<script src="coverage.js?v=20261228d"></script>
-<script src="ask_engine.js?v=20261228d"></script>
-<script src="ask_answer.js?v=20261228d"></script>
-<script src="ask_llm.js?v=20261228d"></script>
-<script src="tbl.js?v=20261228d"></script>
-<script src="ask.js?v=20261228d"></script>
-<script src="mobile.js?v=20261228d"></script>
+<script src="app.js?v=20261228e"></script>
+<script src="lens.js?v=20261228e"></script>
+<script src="corridors.js?v=20261228e"></script>
+<script src="layers.js?v=20261228e"></script>
+<script src="geo.js?v=20261228e"></script>
+<script src="rent.js?v=20261228e"></script>
+<script src="areas.js?v=20261228e"></script>
+<script src="rent_ui.js?v=20261228e"></script>
+<script src="ui.js?v=20261228e"></script>
+<script src="blocks.js?v=20261228e"></script>
+<script src="lights.js?v=20261228e"></script>
+<script src="lights_px.js?v=20261228e"></script>
+<script src="vendor/maplibre-gl.js?v=20261228e"></script>
+<script src="buildings.js?v=20261228e"></script>
+<script src="fabric.js?v=20261228e"></script>
+<script src="studio.js?v=20261228e"></script>
+<script src="compare.js?v=20261228e"></script>
+<script src="tabgroups.js?v=20261228e"></script>
+<script src="buy.js?v=20261228e"></script>
+<script src="news.js?v=20261228e"></script>
+<script src="coverage.js?v=20261228e"></script>
+<script src="ask_engine.js?v=20261228e"></script>
+<script src="ask_answer.js?v=20261228e"></script>
+<script src="ask_llm.js?v=20261228e"></script>
+<script src="tbl.js?v=20261228e"></script>
+<script src="ask.js?v=20261228e"></script>
+<script src="mobile.js?v=20261228e"></script>
 </body>
 </html>

@@ -1,18 +1,17 @@
 /* Hide controls: one "Map only" switch for every block, and a hide toggle on each block. */
 (() => {
-  const KEY = "citylens.hidden.v3";
+  const KEY = "citylens.hidden.v4";
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
-  const NAMES = { legendDock: "Legend", mapCtl: "Map controls", card: "Details", panel: "Panel" };
+  const NAMES = { legendDock: "Legend", timeDock: "Year", card: "Details", panel: "Panel" };
   const label = (el) => NAMES[el.id] || (el.querySelector("h3,.dock-h span,h2")?.textContent || "").replace(/[–＋]/g, "").trim().slice(0, 22) || "block";
-  const summ = () => { const t = document.getElementById("timeDock"), y = (((document.getElementById("pyearOut") || {}).textContent || "").match(/^\d{4}\*?/) || [""])[0], w = (document.getElementById("stretchOut") || {}).textContent; return " · " + [t && !t.hidden && y ? y : "", w ? "shape " + w : ""].filter(Boolean).join(" · "); };
+  const summ = () => { const t = document.getElementById("timeDock"), y = (((document.getElementById("pyearOut") || {}).textContent || "").match(/^\d{4}\*?/) || [""])[0], w = (document.getElementById("stretchOut") || {}).textContent; return y ? " · " + y : ""; };
   function wrap(el, id) {
     if (!el || el.querySelector(":scope > .blkx")) return; el.dataset.blk = id; const h3 = null;
     const b = document.createElement("button"); b.type = "button"; b.className = "blkx";
-    const paint = () => { const m = el.classList.contains("min"); b.textContent = m ? "＋ " + label(el) + (id === "mapCtl" ? summ() : "") : "–"; b.title = m ? "Show this block" : "Hide this block"; b.setAttribute("aria-expanded", String(!m)); };
+    const paint = () => { const m = el.classList.contains("min"); b.textContent = m ? "＋ " + label(el) + (id === "timeDock" ? summ() : "") : "–"; b.title = m ? "Show this block" : "Hide this block"; b.setAttribute("aria-expanded", String(!m)); };
     b.onclick = (e) => { e.stopPropagation(); el.classList.toggle("min"); saved[id] = el.classList.contains("min"); save(); paint(); };
-    if (saved[id] === undefined && id === "mapCtl") saved[id] = true;   // Map controls (year, view, map shape) start folded; the choice is remembered once made
-    if (id === "mapCtl") for (const i of ["stretchOut", "pyearOut"]) { const o = document.getElementById(i); if (o) new MutationObserver(paint).observe(o, { childList: true, characterData: true, subtree: true }); }
+        if (id === "timeDock") for (const i of ["pyearOut"]) { const o = document.getElementById(i); if (o) new MutationObserver(paint).observe(o, { childList: true, characterData: true, subtree: true }); }
     el.classList.toggle("min", !!saved[id]); if (h3) { b.classList.add("inl"); h3.append(b); } else el.prepend(b); paint();
   }
   function group(h3, secId) {   // one heading + the controls under it, up to the next heading
