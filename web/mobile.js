@@ -66,6 +66,7 @@ function mbMore() {
   const shade = document.createElement("div"); shade.id = "moreShade"; shade.hidden = true; const menu = document.createElement("div"); menu.id = "moreMenu"; menu.hidden = true;
   const items = [["\u25A4", "More layers", "layersBtn"], ["\uD83D\uDCF0", "News and developments", "newsBtn"], ["\u2699", "Map options", "optsBtn"], ["\uD83D\uDD17", "Copy link to this view", "shareBtn"], ["?", "How to read this map", "helpBtn"], ["\u00A9", "Data sources and licences", "licLink"]];
   items.forEach(([ic, label, id]) => { if (!$(id)) return; const x = document.createElement("button"); x.type = "button"; x.innerHTML = `<span>${ic}</span>${label}`; x.onclick = () => { close(); setTimeout(() => $(id).click(), 30); }; menu.appendChild(x); });
+  const bl = document.createElement("div"); bl.className = "note"; bl.style.cssText = "padding:8px 16px;font-size:11px;opacity:.6"; bl.textContent = "Version " + (document.body.dataset.build || "?"); menu.append(bl);
   const th = document.createElement("button"); th.type = "button"; th.innerHTML = `<span>\u263E</span>Light / dark theme`; th.onclick = () => { close(); const c = $("lightTheme"); if (c) { c.checked = !c.checked; c.dispatchEvent(new Event("change", { bubbles: true })); } }; menu.appendChild(th);
   document.body.append(shade, menu);
   function close() { menu.hidden = shade.hidden = true; b.setAttribute("aria-expanded", "false"); }
