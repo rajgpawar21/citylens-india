@@ -39,8 +39,8 @@ function compositeAt(y, i) {
   const D = P.data, parts = [["work", D.work[y][i]], ["lifestyle", lifestyleAt(y, i)]];
   if (D.lines && D.lines.length) parts.push(["metro", D.metro[y][i]]);   // no metro in the city: the pillar drops out instead of scoring 0
   if (P.w.classic > 0 && S.cells && S.cells.M) parts.push(["classic", S.cells.M[S.cells.M.length - 1][i]]);   // original score, current snapshot
-  let tw = 0, s = 0;
-  for (const [k, v] of parts) { const w = P.w[k]; if (w > 0) { tw += w; s += w * Math.log(Math.max(v, 0.02)); } }
+  let tw = 0, s = 0; const cut = D.metro_established_cut || 0;
+  for (const [k, v] of parts) { let w = P.w[k]; if (k === "metro" && cut) w *= 1 - cut * Math.min(1, Math.max(0, parts[1][1])); if (w > 0) { tw += w; s += w * Math.log(Math.max(v, 0.02)); } }
   return tw ? Math.exp(s / tw) : 0;
 }
 function recompute() {
@@ -370,7 +370,7 @@ const provNote = () => { const p = P.dens.provenance, m = []; if (p.population =
 const basisNote = () => P.sMode === "relative" ? `Relative: 1 = best tenth of ${cityName()}'s residential cells, 0 = worst tenth, so it ranks areas within ${cityName()} only.` : "Absolute: fixed cut-offs from assumed urban norms, so scores can be compared with other places and years once those are scored the same way.";
 function proxLegend() {
   const D = P.data, y = yIdx(), parts = {
-    composite: [SEQ, `Composite of Work, Lifestyle and Metro (plus the original Connected activity score if you give it a weight), as a weighted geometric mean: a place cannot score high with nothing in one pillar. Numbered blocks are contiguous clusters in the top ${Math.round((1 - (D.cluster_quantile ?? 0.92)) * 100)}% of cells.`],
+    composite: [SEQ, `Composite of Work, Lifestyle and Metro (the metro weight shrinks where daily life is already strong, because established areas are chosen for their standard of living and overall connectivity, not for the metro; plus the original Connected activity score if you give it a weight), as a weighted geometric mean: a place cannot score high with nothing in one pillar. Numbered blocks are contiguous clusters in the top ${Math.round((1 - (D.cluster_quantile ?? 0.92)) * 100)}% of cells.`],
     work: [RAMP.work, `Jobs reachable quickly at peak hour (offices + SEZ boost), ${D.half_life.work}-min half-life, by road or metro.`],
     lifestyle: [RAMP.lifestyle, `Restaurants, bars, malls, cinemas, parks reachable quickly (${D.half_life.lifestyle}-min half-life), weighted by the category sliders.`],
     metro: [RAMP.metro, "Closeness to a station in service that year (65%) plus how many more jobs metro adds within reach (35%)."],
