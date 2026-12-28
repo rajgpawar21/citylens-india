@@ -119,3 +119,16 @@ Features from RBI bank branches (`banks` count in the POI group) and WRIS lakes 
 ## Societies (Hyderabad)
 
 `scripts/master_add_societies.py` builds named housing societies from the exported Hyderabad listing points: at least 3 two-BHK listings in the same year under the same society name, generic labels ("Standalone Building", "Apartment") dropped, same-name clusters more than 3 km wide dropped. 104 societies (all 2021, source R29). Restricted tier like the listings themselves.
+
+
+## 2026-12-28: blended estimator (scripts/price_model_blend.py)
+Per city, every feature set x {signed ridge, ridge a=30, shallow HistGradientBoosting, 50/50 blend} is scored by grouped CV (whole localities held out); the best is refitted on all rows, and the honest accuracy is the nested CV of that whole choice. Trained on year-demeaned features with size weights as sample weights; deterministic (random_state=0). `export_rent.py` refits it at export for cities with `nonlinear: true`; `weights` holds a signed-ridge summary on the same factors for the Ask "What drives rent" table (predictions use the chosen estimator). New factors added to the candidate pool: night-light level and change, gyms, hotels, grocery, clinics, pharmacies ("everything" set).
+
+| City | Before | Honest R2 | After | Honest R2 |
+|---|---|---|---|---|
+| pune | ridge:all | 0.356 | blend:all | 0.366 |
+| bengaluru | ridge:all+fabric+growth | 0.279 | blend:all+fabric+growth | 0.297 |
+| hyderabad | ridge:base | 0.58 | ridge:base+neighbours | 0.577 |
+| delhi_ncr | ridge:all | 0.277 | blend:everything | 0.327 |
+
+Reading: gains are modest (+0.01 Pune, +0.02 Bengaluru, +0.05 Delhi NCR; Hyderabad keeps the simple model). The lab figures in docs/PRICE_MODEL_LAB.json used size-scaled features and were somewhat optimistic; the numbers above are the shipped, honest ones. A single pooled cross-city model was tested and was worse than per-city fits (docs/PRICE_MODEL_LAB.json), so weights stay per city.

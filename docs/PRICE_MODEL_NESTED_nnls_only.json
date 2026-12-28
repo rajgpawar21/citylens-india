@@ -1,0 +1,42 @@
+{
+ "pune": {
+  "nested_r2": 0.362,
+  "chosen_per_fold": [
+   "all|nnls",
+   "base+connectivity|nnls",
+   "base|nnls",
+   "base+connectivity|nnls",
+   "all|nnls"
+  ]
+ },
+ "bengaluru": {
+  "nested_r2": 0.22,
+  "chosen_per_fold": [
+   "base+fabric+growth|nnls",
+   "base+fabric+growth|nnls",
+   "everything|nnls",
+   "everything|nnls",
+   "base+fabric+growth|nnls"
+  ]
+ },
+ "hyderabad": {
+  "nested_r2": 0.481,
+  "chosen_per_fold": [
+   "all|nnls",
+   "everything|nnls",
+   "all|nnls",
+   "all|nnls",
+   "all|nnls"
+  ]
+ },
+ "delhi_ncr": {
+  "nested_r2": 0.104,
+  "chosen_per_fold": [
+   "base+poi|nnls",
+   "all|nnls",
+   "base+fabric|nnls",
+   "base+poi|nnls",
+   "all+fabric+growth|nnls"
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 {
  "city": "pune",
- "feature_set": "ridge:all",
+ "feature_set": "all",
  "cv_by_feature_set": {
   "base": {
    "cv_r2": 0.317,
@@ -93,7 +93,7 @@
   "lake_ha"
  ],
  "r2_equal_weight_composite": 0.18,
- "cv_r2_fundamentals": 0.356,
+ "cv_r2_fundamentals": 0.366,
  "cv_r2_with_future_term": 0.38,
  "weights": {
   "work": 0.0034,
@@ -143,7 +143,7 @@
   "d_lake": -0.0349,
   "lake_ha": -0.027
  },
- "in_sample_r2": 0.528,
+ "in_sample_r2": 0.712,
  "weights_with_future": {
   "work": 0.0008,
   "dining": 0.017,
@@ -194,12 +194,12 @@
   "future_change": 0.0465
  },
  "fe": {
-  "2016": 9.0827,
-  "2021": 9.4062,
-  "2022": 9.6601,
-  "2023": 9.4436,
-  "2024": 9.7638,
-  "2025": 9.7875
+  "2016": 9.6074,
+  "2021": 9.7591,
+  "2022": 10.0218,
+  "2023": 9.6016,
+  "2024": 9.9545,
+  "2025": 9.9977
  },
  "growth_test": {
   "n_areas": 70,
@@ -214,38 +214,65 @@
   "spearman_future_score_change_vs_growth": 0.169,
   "p_future": 0.1621
  },
- "estimator": "ridge:all",
+ "estimator": "blend:all",
  "cv_all_candidates": {
-  "ridge:base": 0.325,
-  "ridge:base+connectivity": 0.356,
-  "ridge:base+neighbours": 0.33,
-  "ridge:base+poi": 0.351,
-  "ridge:all": 0.412,
-  "ridge:base+fabric": 0.284,
-  "ridge:base+fabric+growth": 0.245,
-  "ridge:all+fabric+growth": 0.39,
-  "pca:all": 0.39,
-  "enet:all": 0.369
+  "base|lin": 0.325,
+  "base|rr": 0.34,
+  "base|hgb": 0.297,
+  "base|blend": 0.351,
+  "base+connectivity|lin": 0.356,
+  "base+connectivity|rr": 0.364,
+  "base+connectivity|hgb": 0.316,
+  "base+connectivity|blend": 0.372,
+  "base+neighbours|lin": 0.33,
+  "base+neighbours|rr": 0.36,
+  "base+neighbours|hgb": 0.36,
+  "base+neighbours|blend": 0.393,
+  "base+poi|lin": 0.351,
+  "base+poi|rr": 0.371,
+  "base+poi|hgb": 0.354,
+  "base+poi|blend": 0.4,
+  "all|lin": 0.412,
+  "all|rr": 0.402,
+  "all|hgb": 0.353,
+  "all|blend": 0.418,
+  "base+fabric|lin": 0.284,
+  "base+fabric|rr": 0.323,
+  "base+fabric|hgb": 0.304,
+  "base+fabric|blend": 0.341,
+  "base+fabric+growth|lin": 0.245,
+  "base+fabric+growth|rr": 0.291,
+  "base+fabric+growth|hgb": 0.312,
+  "base+fabric+growth|blend": 0.33,
+  "all+fabric+growth|lin": 0.39,
+  "all+fabric+growth|rr": 0.358,
+  "all+fabric+growth|hgb": 0.355,
+  "all+fabric+growth|blend": 0.397,
+  "everything|lin": 0.38,
+  "everything|rr": 0.349,
+  "everything|hgb": 0.345,
+  "everything|blend": 0.39
  },
  "estimator_picks_in_nested_folds": {
-  "enet:all": 3,
-  "ridge:base+neighbours": 1,
-  "pca:all": 3,
-  "ridge:base+poi": 1,
-  "ridge:all": 1,
-  "ridge:base+connectivity": 1
+  "base+connectivity|blend": 3,
+  "base+poi|blend": 1,
+  "all|blend": 3,
+  "everything|lin": 1,
+  "all|lin": 1,
+  "base+connectivity|rr": 1
  },
  "validation": {
   "nested_cv_r2": {
-   "selected_inside": 0.306,
+   "selected_inside": 0.297,
    "base": 0.277,
    "all_ridge": 0.341,
    "all_pca": 0.364,
-   "selected_pca": 0.318
+   "selected_pca": 0.319
   },
   "feature_set_picks_in_folds": {
-   "base+neighbours": 5,
-   "all": 6,
+   "base+neighbours": 4,
+   "everything": 2,
+   "all": 5,
    "base+connectivity": 1,
    "all+fabric+growth": 1,
    "base": 1,
@@ -690,26 +717,28 @@
    "2": 0.055,
    "3": 0.144
   },
-  "tau": 0.214,
+  "tau": 0.207,
   "weights_note": "rows weighted by 1/noise of their size; societies excluded from training (see price_model.INCLUDE_SOC)",
   "cv_r2_unweighted_out_of_area": {
-   "all_sizes": 0.332,
-   "1bhk": 0.34,
-   "2bhk": 0.344,
-   "3bhk": 0.298,
+   "all_sizes": 0.369,
+   "1bhk": 0.385,
+   "2bhk": 0.368,
+   "3bhk": 0.339,
    "n_rows_by_size": {
     "1": 215,
     "2": 173,
     "3": 85
    },
-   "2bhk_only_model_on_2bhk": 0.391
+   "2bhk_only_model_on_2bhk": 0.41
   },
   "leave_one_size_out": {
    "n_held_out": 311,
-   "r2_location_only": 0.348,
+   "r2_location_only": 0.388,
    "r2_location_plus_other_sizes": 0.653,
-   "median_abs_error_location_only_pct": 13.3,
-   "median_abs_error_with_other_sizes_pct": 9.0
+   "median_abs_error_location_only_pct": 12.5,
+   "median_abs_error_with_other_sizes_pct": 8.9
   }
- }
+ },
+ "nonlinear": true,
+ "weights_note": "signed ridge on the same factors: a readable summary; predictions use the chosen estimator"
 }

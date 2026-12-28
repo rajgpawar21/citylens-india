@@ -11,6 +11,6 @@ def test_javascript_parses(js):
 
 
 def test_index_scripts_exist_and_load_order_is_safe():
-    html = (ROOT / "web/index.html").read_text(); s = re.findall(r'<script src="([^"]+)"', html)
+    html = (ROOT / "web/index.html").read_text(); s = [x.split('?')[0] for x in re.findall(r'<script src="([^"]+)"', html)]
     assert all((ROOT / "web" / x).exists() for x in s)
     assert s.index("geo.js") < s.index("rent.js") < s.index("ui.js"), "geo.js wraps drawLabels first so rent dots draw on top"

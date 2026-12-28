@@ -4,7 +4,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = ["pune", "bengaluru", "hyderabad", "delhi_ncr"]
 FLOOR = {"pune": 0.25, "bengaluru": 0.2, "hyderabad": 0.3, "delhi_ncr": 0.2}   # minimum honest (nested CV) R2; a refit that drops below this fails CI
-KNOWN = ("ridge:", "pca:", "enet:")
+KNOWN = ("ridge:", "pca:", "enet:", "blend:", "hgb:", "rr:")
 
 
 def cfg(c): return json.load(open(ROOT / f"config/price_model/{c}.json"))

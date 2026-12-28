@@ -76,7 +76,10 @@ for city in sorted(df.city.unique()):
     MODEL = None; mp = ROOT / f"config/price_model/{city}.json"
     if FULL and mp.exists() and json.load(open(mp)).get("sizes"):   # a model without the size block is from before the all-size model: skipped until scripts/price_model_sizes.py has run
         MODEL = json.load(open(mp)); SZ = MODEL.get("sizes"); PM = pm.load(city); PM["feats"] = MODEL["features"]; mw = np.array([MODEL["weights"][k] for k in MODEL["features"]])
-    def expected(xv, yv, year):   # ln-model expected 2 BHK rent for a point and rent year, or None
+    if MODEL and MODEL.get("nonlinear"):
+        import price_model_blend as pb; expected = pb.make_expected(city, MODEL)   # ridge/HistGB blend, refitted deterministically
+    else:
+      def expected(xv, yv, year):   # ln-model expected 2 BHK rent for a point and rent year, or None
         if not MODEL or str(year) not in MODEL["fe"]: return None
         i = pm.cell_of(PM, xv, yv); z = pm.zfeat(PM, i, pm.prox_year(PM, int(year))); return round(math.exp(MODEL["fe"][str(year)] + float(z @ mw)))
     A = []

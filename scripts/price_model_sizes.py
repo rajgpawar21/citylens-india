@@ -36,6 +36,12 @@ for city in sys.argv[1:] or ["pune", "bengaluru", "hyderabad", "delhi_ncr"]:
     rs = [r for r in rs if cnt[r["year"]] >= 12]; allf = list(M["feats"]); idx = [allf.index(f) for f in cfg["features"]]; rs = [{**r, "z": r["z"][idx]} for r in rs]
     kind = cfg["estimator"].split(":")[0]; allidx = list(range(len(idx))); cand = (kind, [allf.index(f) for f in cfg["features"]] and allidx)
     X, y, yr, ys = pm.design(rs, False); Xu, yu, _, _ = pm.design(rs, False, weighted=False); area = np.array([r["area"] for r in rs]); bh = np.array([r["bhk"] for r in rs])
+    if cfg.get("nonlinear"):   # ridge/HistGB blend: train on the unscaled year-demeaned design with size weights, as price_model_blend does
+        import price_model_blend as pb; kind_ = cfg["estimator"].split(":")[0]; swa = np.array([r["sw"] for r in rs])
+        def fitpred(Xw, yw, Xt, yt, ar, tr, te):
+            sw_ = swa if len(yw) == len(swa) else np.ones(len(yw)); return pb.fit_model(kind_, Xt[tr], yt[tr], sw_[tr])(Xt[te])
+    else:
+        def fitpred(Xw, yw, Xt, yt, ar, tr, te): return Xt[te] @ pf.fit(cand[0], cand[1], Xw[tr], yw[tr], ar[tr])
     # --- out-of-area residuals (unweighted, 2 BHK-equivalent scale), 3 repeats
     oof = np.zeros((3, len(rs)))
     for rep in range(3):
@@ -43,7 +49,7 @@ for city in sys.argv[1:] or ["pune", "bengaluru", "hyderabad", "delhi_ncr"]:
         for q in range(5):
             tr, te = f != q, f == q
             if te.sum() == 0 or tr.sum() < 20: continue
-            w = pf.fit(cand[0], cand[1], X[tr], y[tr], area[tr]); oof[rep, te] = yu[te] - Xu[te] @ w
+            oof[rep, te] = yu[te] - fitpred(X, y, Xu, yu, area, tr, te)
     cv = {"all_sizes": r2(oof.ravel(), np.tile(yu, 3))}
     for b in (1, 2, 3): m = bh == b; cv[f"{b}bhk"] = r2(oof[:, m].ravel(), np.tile(yu[m], (3, 1)).ravel()) if m.any() else None
     cv["n_rows_by_size"] = {str(b): int((bh == b).sum()) for b in (1, 2, 3)}
@@ -54,7 +60,7 @@ for city in sys.argv[1:] or ["pune", "bengaluru", "hyderabad", "delhi_ncr"]:
         for q in range(5):
             tr, te = f != q, f == q
             if te.sum() == 0 or tr.sum() < 20: continue
-            w = pf.fit(cand[0], cand[1], X2[tr], y2[tr], a2[tr]); base[rep, te] = y2[te] - X2[te] @ w
+            base[rep, te] = y2[te] - fitpred(X2, y2, X2, y2, a2, tr, te)
     cv["2bhk_only_model_on_2bhk"] = r2(base.ravel(), np.tile(y2, 3))
     # --- tau: spread of area effects the location model cannot explain (total residual variance minus the size noise)
     e_mean = oof.mean(0); V = np.mean([np.var(e_mean[bh == b]) for b in (1, 2, 3) if (bh == b).sum() > 20]); tau = float(max(0.06, (max(V - np.mean([v ** 2 for v in sg.values()]), 0)) ** 0.5))
