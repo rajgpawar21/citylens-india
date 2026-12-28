@@ -1,0 +1,113 @@
+{
+ "99acres": {
+  "host": "www.99acres.com",
+  "robots_read": true,
+  "cdx_rows": null
+ },
+ "housing": {
+  "host": "housing.com",
+  "robots_read": true,
+  "cdx_rows": null
+ },
+ "magicbricks": {
+  "host": "www.magicbricks.com",
+  "robots_read": true,
+  "cdx_rows": null
+ },
+ "nobroker": {
+  "host": "www.nobroker.in",
+  "robots_read": true,
+  "cdx_rows": 600,
+  "by_year": {
+   "2019": 3,
+   "2020": 4,
+   "2021": 181,
+   "2022": 3,
+   "2023": 6,
+   "2024": 267,
+   "2025": 110,
+   "2026": 26
+  },
+  "kinds": {
+   "sale:commercial": 529,
+   "rent:commercial": 33,
+   "other:commercial": 12,
+   "rent:office": 10,
+   "other:shop": 5,
+   "other:retail": 4,
+   "sale:office": 3,
+   "sale:shop": 2,
+   "other:office": 1,
+   "other:coworking": 1
+  },
+  "sample_urls": [
+   "https://www.nobroker.in/1-bhk-house-for-rent-in-nibm-post-office-road-pune",
+   "https://www.nobroker.in/commercial-properties-for-sale-in-alandi_road_yerawada_pune",
+   "https://www.nobroker.in/commercial-properties-for-sale-in-handewadi_pune",
+   "https://www.nobroker.in/commercial-properties-for-sale-in-nibm_post_office_road_pune",
+   "https://www.nobroker.in/commercial-properties-for-sale-in-shukrawar_peth_pune",
+   "https://www.nobroker.in/commercial-properties-for-sale-near-darode_jog_sumangal_pune",
+   "https://www.nobroker.in/commercial-properties-for-sale-near-siddharth_enclave_pune",
+   "https://www.nobroker.in/commercial-shops-for-sale-in-aniket_society_pune"
+  ],
+  "robots_allowed_samples": "60/60",
+  "live_sample": {
+   "url": "https://www.nobroker.in/commercial-shops-for-sale-in-atma_nagar_pune",
+   "bytes": 237750,
+   "title": "Shops for Sale in Pimpri Colony Pimpri Colony Pune - NoBroker",
+   "json_ld": 1,
+   "rupee_tokens": 34,
+   "next_data": false,
+   "price_json": 8
+  }
+ },
+ "commonfloor": {
+  "host": "www.commonfloor.com",
+  "robots_read": true,
+  "cdx_rows": null
+ },
+ "squareyards": {
+  "host": "www.squareyards.com",
+  "robots_read": true,
+  "cdx_rows": null
+ },
+ "makaan": {
+  "host": "www.makaan.com",
+  "robots_read": true,
+  "cdx_rows": null
+ },
+ "realestateindia": {
+  "host": "www.realestateindia.com",
+  "robots_read": true,
+  "cdx_rows": null
+ },
+ "proptiger": {
+  "host": "www.proptiger.com",
+  "robots_read": true,
+  "cdx_rows": 1,
+  "by_year": {
+   "2022": 1
+  },
+  "kinds": {
+   "other:shop": 1
+  },
+  "sample_urls": [
+   "https://www.proptiger.com/patna/ashopur/majestic-developers-pune-majestic-janki-city-3033408"
+  ],
+  "robots_allowed_samples": "1/1",
+  "live_sample": {
+   "url": "https://www.proptiger.com/patna/ashopur/majestic-developers-pune-majestic-janki-city-3033408",
+   "bytes": 472358,
+   "title": "Majestic Developers Pune Majestic Janki City in Ashopur, Patna - Price, Location Map, Floor Plan &amp; Reviews :PropTiger.com",
+   "json_ld": 0,
+   "rupee_tokens": 1,
+   "next_data": false,
+   "price_json": 0
+  }
+ },
+ "anarock": {
+  "host": "www.anarock.com",
+  "robots_read": true,
+  "cdx_rows": 0
+ }
+}
