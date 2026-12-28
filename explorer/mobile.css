@@ -109,3 +109,8 @@ html{-webkit-text-size-adjust:100%}
   @media (max-height:700px){body.mob.sheet-half #zoom{display:none}}
 }
 @media (min-width:721px){#moreBtn,#moreMenu,#moreShade,#sheetGrip,#mobHint,.pop-x,#dataFilter{display:none!important}}
+
+/* Map shape on a phone: dashed, compact, folded by default */
+body.mob #sheetDocks #warpDock,body.mob #slotHead #warpDock{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin:6px 0;background:transparent}
+body.mob #warpDock.min{display:inline-block;border-radius:999px;padding:2px 4px}
+body.mob #warpDock.min .blkx{position:static;display:inline-block}
