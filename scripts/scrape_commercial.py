@@ -84,9 +84,13 @@ def run_live(a, f, seen):
 
 def run_wayback(a, f, seen):
     cslug = sr.CITY_SLUG[a.city][0]
-    q = (f"https://web.archive.org/cdx/search/cdx?url=nobroker.in/commercial-&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter=original:.*{cslug}.*"
-         f"&collapse=timestamp:6,urlkey&from={a.y0}&to={a.y1}&limit=20000")   # one capture per page and month
-    t = sr.get(q, 3.0, retries=1, timeout=170); rows = json.loads(t)[1:] if t else []
+    rows = []
+    for y in range(a.y0, a.y1 + 1):   # one CDX query per year, one capture per page (the first of that year)
+        q = (f"https://web.archive.org/cdx/search/cdx?url=nobroker.in/commercial-&matchType=prefix&output=json&fl=timestamp,original&filter=statuscode:200&filter=original:.*{cslug}.*"
+             f"&collapse=urlkey&from={y}&to={y}&limit=5000")
+        t = sr.get(q, 3.0, retries=1, timeout=170)
+        try: rows += json.loads(t)[1:] if t else []
+        except ValueError: pass
     rows = [(ts, u) for ts, u in rows if re.search(r"commercial-[a-z-]+-for-(rent|sale)-(in|near)-", u)]
     by = collections.defaultdict(list)
     for ts, u in rows: by[ts[:4]].append((ts, u))
