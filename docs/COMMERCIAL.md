@@ -83,3 +83,13 @@ Built into `web/data/<city>/commercial.json`: Pune (NoBroker + MagicBricks), Hyd
 NoBroker Delhi NCR live run of 2026-12-29 hit the job timeout (5 h 40 m) and saved nothing; the workflow now has `max_minutes` (default 240) so a long crawl still saves, and the run was relaunched. Wayback (archive) NoBroker runs finished for Hyderabad (485 rows) and Delhi NCR (4,487 rows) and are ingested; Bengaluru wayback saved nothing. Still pending: NoBroker Delhi NCR live (running), 99acres crawl (not written), monthly re-runs for history.
 
 - 2026-12-30: the timed-out NoBroker Delhi NCR run did save a partial file (listings/nbcomm_delhi_ncr_live_20261229T1311_...); ingested. The relaunched run (max_minutes 240) is still going and will add more.
+
+## Learned weights (2026-12-30, `scripts/commercial_weights.py`, `web/data/<city>/commercial_weights.json`)
+Commercial POV has a "Hand-set weights | Learned from rents" switch. Learned = non-negative regression of ln asking rent per sq ft on the log of the four pillars (jobs access, amenities, metro, people nearby), whole-locality cross-validation, coefficients normalised to 100, per category (office, shop); the office-share slider blends them as before. Rent only informs the weights, it is not in the score.
+| City | Office CV R2 (learned / equal weights) | Shop CV R2 (learned / equal weights) | Learned weights (office; shop) |
+|---|---|---|---|
+| Pune | 0.30 / 0.26 | 0.52 / 0.38 | jobs 63, metro 28, amenities 9; metro 70, jobs 30 |
+| Hyderabad | 0.09 / 0.02 | 0.37 / 0.28 | jobs 79, amenities 21; amenities 100 |
+| Bengaluru | 0.13 / 0.07 | 0.13 / 0.15 | jobs 92, metro 8; amenities 75, jobs 20, metro 6 |
+| Delhi NCR | 0.04 / 0.01 | 0.08 / 0.06 | amenities 98; amenities 90 |
+Reading: Pune's learned weights explain rents clearly better than the hand-set score (office 0.30 vs 0.11, shop 0.52 vs 0.26 for the hand-set score on the one-variable test). In the other three cities the pillars explain little of rent (Delhi NCR almost nothing), so the switch is offered but the hand-set weights stay the default. People nearby gets weight 0 everywhere: population density does not explain asking rent once jobs, metro and amenities are in. Rents reflect established hubs, so learned weights lean towards them.
