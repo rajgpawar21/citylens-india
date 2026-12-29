@@ -37,3 +37,14 @@ Office rent median 67 INR/sq ft/month (25th to 75th: 50 to 88); shop rent 68 (45
 - The residential-only score applies to the Residential POV only. The Commercial POV has its own score built from commercial inputs (commercial rent/yield, jobs and SEZ proximity, transit, footfall).
 - Labels: asking prices, not deals; trend lines faint/dotted (survivor-biased).
 - Order of work: Option B (unify Explore area names with the Prices locality list), then Prices two-row filter, then the Explore Residential/Commercial POV tabs, then the metrics tab.
+
+## Placement and commercial score (agreed 2026-12-29)
+- Explore: top switch Residential POV | Commercial POV; sub-tabs under each: Overall, the pillar tabs, and **Insights** (own sub-tab, last; diagnostic, no score). Residential Insights: yield, under/over-priced. Commercial Insights: commercial premium, commercial yield, shop/office spread, gap to expected rent.
+- Commercial score = pillars from fundamentals only (rent is NOT an input, to avoid circularity). Office: demand (jobs/SEZ/IT proximity, office density), talent catchment (population within 30/45 min by travel time), access (metro, centre), amenities, momentum (lights/built-up growth). Shop: 10-min catchment, footfall proxies (malls, metro), competition penalty, momentum. Warehouse: highway/ring-road access, airport/port time, low density, cheap land. Weights adapt like the residential metro weight.
+- Rent comes in afterwards: occupier lens = potential vs rent; investor lens = yield + growth.
+- Data-driven part: reuse scripts/price_model_blend.py per city and type on commercial rent psf (grouped CV by locality); use learned weights only if honest R2 is good, else keep hand-set weights; expected rent feeds Insights. Warehouse sale (n=74 in Pune) stays hand-weighted.
+- Build order: Pune Office first, then Shop, Warehouse, other cities.
+
+## Built so far (2026-12-29)
+- Prices > Rents / Buy now have a Property row (Residential | Office | Shop | Warehouse) in `web/commercial_ui.js`. Residential is unchanged; other types replace the panel and map dots with `data/<city>/commercial.json` (rent per sq ft per month on the Rents tab, sale per sq ft on Buy). Now plus listing-year chips (survivor-biased, flagged), ranked list with expand and Find an area, thin areas (under 10 listings) ranked last with a dashed ring. Types without enough listings are greyed; cities without commercial.json (all but Pune and Hyderabad today) show no row.
+- Still to do: Explore Residential/Commercial POV tabs, Insights tab, commercial score, Option B names.

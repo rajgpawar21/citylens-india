@@ -175,3 +175,23 @@ def test_phone_layout(server, size):
         pg.click(".pop-x >> nth=0"); pg.wait_for_timeout(200); assert pg.evaluate("document.getElementById('dataMenu').hidden")
         pg.click("#moreBtn"); assert not pg.evaluate("document.getElementById('moreMenu').hidden")
         b.close(); assert not errs, errs
+
+
+def test_commercial_property_row(server):
+    """Prices > Rent/Buy get a Property row; Office takes over the panel with listing-based figures, Residential restores the old panel; no row for cities without data."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1100, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune&rent=actual"); pg.wait_for_timeout(3000)
+        assert pg.evaluate("!document.getElementById('cmType').hidden")
+        pg.evaluate("document.querySelector('#cmType button[data-t=office]').click()"); pg.wait_for_timeout(600)
+        assert pg.evaluate("document.getElementById('rentSec').hidden && !document.getElementById('cmSec').hidden")
+        assert pg.evaluate("document.querySelectorAll('#cmList li').length") >= 10
+        pg.evaluate("document.querySelector('#subtabs button[data-k=buy]').click()"); pg.wait_for_timeout(600)
+        assert pg.evaluate("cmKind()") == "sale" and pg.evaluate("document.querySelectorAll('#cmList li').length") >= 10
+        pg.evaluate("document.querySelector('#cmType button[data-t=res]').click()"); pg.wait_for_timeout(500)
+        assert pg.evaluate("!document.getElementById('buySec').hidden && document.getElementById('cmSec').hidden")
+        pg.goto(f"{server}/?city=prayagraj"); pg.wait_for_timeout(2000)
+        assert pg.evaluate("!document.getElementById('cmType') || document.getElementById('cmType').hidden")
+        b.close(); assert not errs, errs
