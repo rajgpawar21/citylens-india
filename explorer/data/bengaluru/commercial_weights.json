@@ -1,0 +1,33 @@
+{
+ "city": "bengaluru",
+ "pillars": [
+  "work",
+  "life",
+  "pop",
+  "metro"
+ ],
+ "categories": {
+  "office": {
+   "n_areas": 276,
+   "weights": {
+    "work": 92.0,
+    "life": 0.0,
+    "pop": 0.0,
+    "metro": 8.0
+   },
+   "cv_r2": 0.127,
+   "cv_r2_equal_weights": 0.071
+  },
+  "shop": {
+   "n_areas": 285,
+   "weights": {
+    "work": 19.5,
+    "life": 74.7,
+    "pop": 0.0,
+    "metro": 5.7
+   },
+   "cv_r2": 0.134,
+   "cv_r2_equal_weights": 0.146
+  }
+ }
+}

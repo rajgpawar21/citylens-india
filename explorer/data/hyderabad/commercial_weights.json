@@ -1,0 +1,33 @@
+{
+ "city": "hyderabad",
+ "pillars": [
+  "work",
+  "life",
+  "pop",
+  "metro"
+ ],
+ "categories": {
+  "office": {
+   "n_areas": 189,
+   "weights": {
+    "work": 78.9,
+    "life": 21.1,
+    "pop": 0.0,
+    "metro": 0.0
+   },
+   "cv_r2": 0.087,
+   "cv_r2_equal_weights": 0.022
+  },
+  "shop": {
+   "n_areas": 195,
+   "weights": {
+    "work": 0.0,
+    "life": 100.0,
+    "pop": 0.0,
+    "metro": 0.0
+   },
+   "cv_r2": 0.373,
+   "cv_r2_equal_weights": 0.284
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "city": "delhi_ncr",
+ "pillars": [
+  "work",
+  "life",
+  "pop",
+  "metro"
+ ],
+ "categories": {
+  "office": {
+   "n_areas": 157,
+   "weights": {
+    "work": 0.0,
+    "life": 97.5,
+    "pop": 0.0,
+    "metro": 2.5
+   },
+   "cv_r2": 0.038,
+   "cv_r2_equal_weights": 0.012
+  },
+  "shop": {
+   "n_areas": 157,
+   "weights": {
+    "work": 7.1,
+    "life": 90.2,
+    "pop": 0.0,
+    "metro": 2.7
+   },
+   "cv_r2": 0.076,
+   "cv_r2_equal_weights": 0.058
+  }
+ }
+}

@@ -6,11 +6,13 @@
  * The commercial score uses the blend of the two (office share slider, default 50/50) as its pillar weights; the four pillar sliders can then be fine-tuned.
  * Same weighted geometric mean and adaptive metro weight as the residential score. Everything that reads P.comp (map, clusters, lists, change over years,
  * Find an area, Corridors "inside"/"surroundings") follows. Warehouse is intentionally not part of this (owner decision 2026-12-29). */
-const POV = { mode: "res", mix: 50, w: null,
+const POV = { mode: "res", mix: 50, w: null, src: "hand", learned: null,
+  hand: { office: { work: 35, pop: 30, metro: 20, life: 15 }, shop: { pop: 35, life: 30, metro: 20, work: 15 } },
   cat: { office: { work: 35, pop: 30, metro: 20, life: 15 }, shop: { pop: 35, life: 30, metro: 20, work: 15 } } };
 const POV_LAB = { work: "Jobs access", pop: "People nearby", metro: "Metro", life: "Daily-life amenities" };
 const POV_COPY = ["Commercial score", "Where a business has demand behind it, scored as a mix of office and shop: jobs within reach, people living nearby (staff and customers), metro, and amenities. Rent is not an input."];
-const povBlend = () => { const o = POV.mix / 100, w = {}; for (const k of Object.keys(POV.cat.office)) w[k] = Math.round((o * POV.cat.office[k] + (1 - o) * POV.cat.shop[k]) * 10) / 10; return w; };
+const povBlend = () => { const o = POV.mix / 100, w = {}, c = POV.cat; for (const k of ["work", "pop", "metro", "life"]) w[k] = Math.round((o * (c.office[k] || 0) + (1 - o) * (c.shop[k] || 0)) * 10) / 10; return w; };
+function povSource(src) { POV.src = src; const L = POV.learned; POV.cat = src === "learned" && L ? { office: L.office, shop: L.shop } : { office: { ...POV.hand.office }, shop: { ...POV.hand.shop } }; POV.w = povBlend(); }
 POV.w = povBlend();
 const povPop = (i) => { const d = P.dens; if (!d || !d.pop_km2) return null; const v = d.pop_km2[i], f = d.p95 && d.p95.pop; return v == null || !f ? null : Math.sqrt(Math.min(1, v / f)); };
 function povAt(y, i) {
@@ -51,10 +53,14 @@ function povUI() {
   const h3 = document.querySelector("#viewSec h3"); if (h3) h3.textContent = povCom() ? "What matters for a business?" : "What matters to you?";
   const bx = $("comBox"), com = on && povCom() && t === "composite"; bx.hidden = !com; $("customW").hidden = povCom() && t === "composite";
   povNote(); if (!com) return;
-  bx.innerHTML = `<div class="sliders" id="comSl"></div><p class="note">The commercial score mixes two categories, office and shop. The first slider sets how much each counts; the four below are the pillar weights it produces, which you can fine-tune.</p>`;
+  const L = POV.learned, srcRow = L ? `<div class="seg3" id="comSrc" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><button data-s="hand" class="${POV.src === "hand" ? "on" : ""}" title="Weights set from first principles">Hand-set weights</button><button data-s="learned" class="${POV.src === "learned" ? "on" : ""}" title="Weights fitted to asking rents in this city">Learned from rents</button></div>${POV.src === "learned" ? `<p class="note">Fitted to asking rents in this city (cross-validated R² ${L.r2.office != null ? "office " + L.r2.office : ""}${L.r2.shop != null ? ", shop " + L.r2.shop : ""}). Rents already reflect established hubs, so this favours them; a pillar at 0 did not help explain rents.</p>` : ""}` : "";
+  bx.innerHTML = srcRow + `<div class="sliders" id="comSl"></div><p class="note">The commercial score mixes two categories, office and shop. The first slider sets how much each counts; the four below are the pillar weights it produces, which you can fine-tune.</p>`;
   const mix = sliderRow("Office share (rest is shop)", "pov_mix", POV.mix, 100, (v) => { POV.mix = v; POV.w = povBlend(); for (const k of Object.keys(POV.w)) if (rows2[k]) rows2[k]._set(POV.w[k]); clearTimeout(POV.t); POV.t = setTimeout(() => refresh(), 60); });
+  bx.querySelectorAll("#comSrc button").forEach((b) => b.onclick = () => { povSource(b.dataset.s); povApply(); });
   $("comSl").appendChild(mix); const rows2 = {};
   for (const k of Object.keys(POV.w)) { rows2[k] = sliderRow(POV_LAB[k], "pov_" + k, POV.w[k], 100, (v) => { POV.w[k] = v; clearTimeout(POV.t); POV.t = setTimeout(() => refresh(), 60); }); $("comSl").appendChild(rows2[k]); }
 }
 const povOrigSync = uiSync; uiSync = function () { povOrigSync.apply(this, arguments); povUI(); };
-const povOrigLoad = loadCity; loadCity = async function (key) { await povOrigLoad(key); POV.mode = "res"; POV.mix = 50; POV.w = povBlend(); if (P.data) povApply(); };
+const povOrigLoad = loadCity; loadCity = async function (key) {
+  POV.learned = null; try { const j = await getJSON("data/" + key + "/commercial_weights.json"), c = j.categories || {}; if (c.office && c.shop) POV.learned = { office: c.office.weights, shop: c.shop.weights, r2: { office: c.office.cv_r2, shop: c.shop.cv_r2 } }; } catch (e) { POV.learned = null; }
+  await povOrigLoad(key); POV.mode = "res"; POV.mix = 50; povSource("hand"); if (P.data) povApply(); };
