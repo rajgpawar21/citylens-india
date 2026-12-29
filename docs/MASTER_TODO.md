@@ -84,3 +84,6 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - [x] 2026-12-29 evening: Explore order, POV row scope, mixed office+shop commercial score, Corridors per POV, standardised Insights, People nearby / Business hubs tabs, warehouse hidden everywhere, no dots on commercial views (docs/COMMERCIAL.md)
 - [ ] Next: commercial score from learned weights (nested R2 in docs/COMMERCIAL.md), expected-rent gap in Insights, Option B (Explore names = Prices list), other cities once scrapes land
 - [x] 2026-12-30 Option B done: Explore area names now use the Prices locality list first, OSM places fill gaps (placeList in web/lens.js); Kothrud etc. now have rows; Pune 158 to 197 named areas. Explore rankings by area shift accordingly.
+
+- [x] 2026-12-30: Rent vs fundamentals Insights metric; responsive audit (phone/tablet/desktop) with tablet top-bar and list-style fixes.
+- [ ] First-run welcome tip is wider than the screen on 820 px tablets (cosmetic).

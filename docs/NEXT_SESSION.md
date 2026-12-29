@@ -137,3 +137,6 @@ Queued by the owner, not started: (1) commercial property scrapers, offices and 
 - Docs refreshed: COMMERCIAL.md (new), MOBILE.md (current state), INDEX.md, MASTER_TODO.md, PRICE_MODEL.md (blend section).
 - Reminder owed to Raj: Option B (Explore area names = Prices locality list). Memory file /areas/citylens-india-open-items.md holds the same note.
 - Queue: collect finished scrape runs from branch scraped-data -> commercial_intake per city -> tests -> push; start Delhi NCR runs; write 99acres crawl.
+
+## 2026-12-30 update
+Done: Rent vs fundamentals (see COMMERCIAL.md), tablet/list fixes (MOBILE.md). Next: ingest NoBroker Delhi NCR run 52631714164 when finished (copy listings/nbcomm_delhi_ncr_live_* from origin/scraped-data, rerun commercial_intake, commercial_weights, commercial_expected for delhi_ncr, tests, push); 99acres crawler; momentum pillar.

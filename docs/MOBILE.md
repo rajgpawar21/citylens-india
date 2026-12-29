@@ -20,3 +20,7 @@ Applies at widths up to 720 px (`web/mobile.css`, `web/mobile.js`); larger scree
 - Known gap: Explore names cells from about 280 OSM place names, so some localities (e.g. Kothrud) have no row of their own; unifying Explore names with the Prices locality list is planned (see NEXT_SESSION.md, "Option B").
 - Prices > Rents/Buy: the Property row (Residential | Office | Shop | Warehouse, `commercial_ui.js`) sits above the panel content and shares its width; same expandable list and Find an area as other lists.
 - Explore sub-tabs (all phones too): Overall, Corridors, Insights, Jobs, Metro, Living standard, People nearby, Business hubs; the Residential/Commercial POV row appears only on the first three. The map note (`#mapNote`) is a one-line caption at the bottom of the map (top on phones).
+
+## Responsive audit 2026-12-30
+Checked Insights, People nearby and Business hubs at phone (390x844), tablet (820x1180) and desktop (1440x900): no horizontal overflow, no JS errors.
+Fixed: (1) tablets 721-1000 px wrapped the top bar to three rows so the panel covered the Explore/Prices/Land/Tools tabs; brand is now hidden and the search narrowed in that range. (2) The Insights, People nearby and Business hubs lists had no row styles (name and value ran together); they now share the rent-list look (`#insList`, `#mtList` in style.css). Cache tag 20261230d.
