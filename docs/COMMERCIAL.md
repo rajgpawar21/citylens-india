@@ -1,6 +1,6 @@
 # Commercial property (offices and shops): scraping and data
 
-Status 2026-12-29: Pune built from NoBroker; MagicBricks (Pune) and NoBroker (Bengaluru, Hyderabad) scrapes started; Delhi NCR not started; no UI yet. Residential stays the only thing in the Explore score.
+Status 2026-12-29: Pune (NoBroker + MagicBricks, 18,386 listings kept, 133 localities) and Hyderabad (NoBroker) built into commercial.json. The NoBroker Bengaluru run ran 3.6 h and saved nothing (cause not yet found; the script printed nothing to the log). Delhi NCR not started. No UI yet. Residential stays the only thing in the Explore score.
 
 ## Sources
 | Portal | State | How |
@@ -18,7 +18,10 @@ All collectors respect robots.txt (`scrape_rent.get`), wait 4-5 s between reques
 ## Output (`web/data/<city>/commercial.json`)
 City and per-locality statistics for `office|shop|warehouse` x `rent|sale`: n, median, p25, p75 in INR per sq ft per month (rent) or INR per sq ft (sale). Series: `now` (live listings), `vint` (by year first posted) and `arch` (archive captures). Listings go to the nearest residential locality within 2.5 km; fewer than 3 listings means no figure. Filters: 60 to 20,000 sq ft and plausible per-type price ranges (`LIM` in `commercial_intake.py`).
 
-## Pune numbers (NoBroker live, 2026-12-28)
+## Pune numbers (NoBroker + MagicBricks, 2026-12-29)
+Office rent median 73 INR/sq ft/month, shop 71, warehouse 20; office sale about 15,800 INR/sq ft, shop about 21,500. Hyderabad (NoBroker): shop rent 57, warehouse rent 23, office sale about 10,000, shop sale about 14,600.
+
+## Earlier Pune numbers (NoBroker live only, 2026-12-28)
 Office rent median 67 INR/sq ft/month (25th to 75th: 50 to 88); shop rent 68 (45 to 100); warehouse rent 20; office sale about 18,300 INR/sq ft; shop sale about 21,000. 11,615 listings kept, 10,679 assigned to 131 localities.
 
 ## Caveats
