@@ -78,3 +78,6 @@ Reading: the learned model explains roughly a third to a half of price differenc
 
 ## Ingest status 2026-12-29 18:35
 Built into `web/data/<city>/commercial.json`: Pune (NoBroker + MagicBricks), Hyderabad (NoBroker + MagicBricks), Bengaluru (NoBroker + MagicBricks), Delhi NCR (MagicBricks only: 14,428 listings; NoBroker Delhi NCR run still going, re-run intake when it lands). Prices > Office/Shop and Explore > Insights/Commercial POV light up for each city that has the file (Insights home measures need Buy data, so Delhi NCR shows only commercial measures).
+
+## Status 2026-12-30
+NoBroker Delhi NCR live run of 2026-12-29 hit the job timeout (5 h 40 m) and saved nothing; the workflow now has `max_minutes` (default 240) so a long crawl still saves, and the run was relaunched. Wayback (archive) NoBroker runs finished for Hyderabad (485 rows) and Delhi NCR (4,487 rows) and are ingested; Bengaluru wayback saved nothing. Still pending: NoBroker Delhi NCR live (running), 99acres crawl (not written), monthly re-runs for history.
