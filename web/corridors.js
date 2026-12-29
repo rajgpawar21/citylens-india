@@ -4,7 +4,7 @@
  * Loaded after lens.js; wraps loadCity, drawLabels and updateUI. */
 const CR = {
   data: null, on: false, sel: null, agg: "add", rows: [],
-  w: { work: 25, lifestyle: 15, metro: 15, jobs: 10, hubs: 10, sol: 10, growth: 5, hood: 10, inside: 0 },
+  w: { work: 25, lifestyle: 15, metro: 15, jobs: 10, hubs: 10, sol: 10, growth: 5, hood: 10, inside: 0, pop: 0 }, pov: "res",
 };
 const CR_FACTORS = [
   ["work", "Jobs access", "How easily jobs can be reached at peak hour"],
@@ -14,16 +14,24 @@ const CR_FACTORS = [
   ["hubs", "Work concentration", "Modelled work mass inside the corridor (OSM offices, work land use, SEZ and curated hubs; industrial land counts), square-root scaled to the largest corridor in the city"],
   ["sol", "Standard of living", "Standard of living on the Standard of living layer's weights (residential cells only)"],
   ["growth", "Growth", "Rise in composite from the earliest year to the year on the slider, scaled between the slowest and fastest corridor in the city (part of any rise is OSM mapping getting more complete)"],
+  ["pop", "People nearby", "Residents within reach: population density, square-root scaled to the city's 95th percentile cell (used in Commercial POV)"],
   ["hood", "Strength of surroundings", "Overall score of the ring of areas 0 to 3.5 km outside the corridor: a corridor next to strong areas scores higher"],
   ["inside", "Overall score inside", "The Overall score inside the corridor itself, with your viewpoint weights"],
 ];
-const CR_PRESETS = {
+const CR_PRESETS_RES = {
   balanced: ["Balanced", { work: 25, lifestyle: 15, metro: 15, jobs: 10, hubs: 10, sol: 10, growth: 5, hood: 10, inside: 0 }],
   commute: ["Jobs and commute", { work: 35, lifestyle: 5, metro: 20, jobs: 20, hubs: 10, sol: 0, growth: 0, hood: 10, inside: 0 }],
   living: ["Livability", { work: 10, lifestyle: 30, metro: 10, jobs: 0, hubs: 0, sol: 30, growth: 0, hood: 20, inside: 0 }],
   growth: ["Momentum", { work: 10, lifestyle: 10, metro: 15, jobs: 10, hubs: 10, sol: 0, growth: 35, hood: 10, inside: 0 }],
   surround: ["Neighbourhood first", { work: 10, lifestyle: 10, metro: 10, jobs: 0, hubs: 0, sol: 10, growth: 0, hood: 50, inside: 10 }],
 };
+const CR_PRESETS_COM = {
+  balanced: ["Balanced", { work: 15, lifestyle: 15, metro: 15, jobs: 10, hubs: 15, sol: 0, growth: 5, hood: 5, inside: 5, pop: 15 }],
+  office: ["Office belts", { work: 20, lifestyle: 10, metro: 15, jobs: 15, hubs: 30, sol: 0, growth: 0, hood: 5, inside: 5, pop: 0 }],
+  retail: ["Retail catchments", { work: 10, lifestyle: 25, metro: 15, jobs: 0, hubs: 5, sol: 0, growth: 5, hood: 5, inside: 0, pop: 35 }],
+  growth: ["Momentum", { work: 10, lifestyle: 10, metro: 15, jobs: 10, hubs: 10, sol: 0, growth: 35, hood: 5, inside: 0, pop: 5 }],
+};
+const crPresets = () => (CR.pov === "com" ? CR_PRESETS_COM : CR_PRESETS_RES);
 const crRows = {};
 const crWmean = (pairs, f) => { let n = 0, d = 0; for (const [i, w] of pairs) { const v = f(i); if (v === null || v === undefined || !isFinite(v)) continue; n += w * v; d += w; } return d ? n / d : null; };
 const crClamp = (v) => Math.max(0, Math.min(1, v));
@@ -43,6 +51,7 @@ function crCompute() {
     f.sol = P.dens && P.sw ? crWmean(c.cells, (i) => solAt(y, i)) : null;
     f.growth = endY > 0 ? crWmean(c.cells, (i) => P.comp[endY][i] - P.comp[0][i]) : null;
     f.growthRaw = f.growth;
+    f.pop = typeof povPop === "function" ? crWmean(c.cells, (i) => povPop(i)) : null;
     f.hood = crWmean(c.ring, (i) => comp[i]);
     f.inside = crWmean(c.cells, (i) => comp[i]);
     return { c, f };
@@ -71,13 +80,20 @@ function crBuildUI() {
     crRows[k] = sliderRow(label, "cr_" + k, CR.w[k], 100, (v) => { CR.w[k] = v; $("corrPreset").value = "custom"; crRefresh(); });
     crRows[k].classList.add("wide"); crRows[k].title = tip; $("corrSliders").appendChild(crRows[k]);
   }
-  $("corrPreset").innerHTML = Object.entries(CR_PRESETS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("") + `<option value="custom">Custom</option>`;
+  crPresetUI(); crVis();
+}
+function crPresetUI() {
+  const P_ = crPresets();
+  $("corrPreset").innerHTML = Object.entries(P_).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("") + `<option value="custom">Custom</option>`;
   $("corrPreset").value = "balanced";
-  $("corrPresets").innerHTML = Object.entries(CR_PRESETS).map(([k, v]) => `<button data-k="${k}" class="${k === "balanced" ? "on" : ""}">${v[0]}</button>`).join("");
+  $("corrPresets").innerHTML = Object.entries(P_).map(([k, v]) => `<button data-k="${k}" class="${k === "balanced" ? "on" : ""}">${v[0]}</button>`).join("");
   $("corrPresets").querySelectorAll("button").forEach((b) => b.onclick = () => { $("corrPreset").value = b.dataset.k; crPreset(b.dataset.k); });
 }
+const crHidden = () => (CR.pov === "com" ? ["sol"] : ["pop"]);   // standard of living is a residential factor, people nearby a commercial one
+function crVis() { for (const [k] of CR_FACTORS) if (crRows[k]) crRows[k].hidden = crHidden().includes(k); }
+function crSetPov(com) { CR.pov = com ? "com" : "res"; if (CR.built) { crPresetUI(); crVis(); crPreset("balanced"); } }
 function crChipSync() { const v = $("corrPreset").value; $("corrPresets").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === v)); }
-function crPreset(k) { const p = CR_PRESETS[k]; if (!p) return; CR.w = { ...p[1] }; for (const [f] of CR_FACTORS) crRows[f]._set(CR.w[f]); crRefresh(); }
+function crPreset(k) { const p = crPresets()[k]; if (!p) return; CR.w = { sol: 0, pop: 0, ...p[1] }; for (const [f] of CR_FACTORS) crRows[f]._set(CR.w[f]); crRefresh(); }
 
 const pct100 = (v) => v === null || v === undefined ? "n/a" : Math.round(v * 100);
 function crRender() {
@@ -92,7 +108,7 @@ function crRender() {
   if (r) {
     const tot = CR_FACTORS.reduce((s, [k]) => s + (CR.w[k] > 0 && r.f[k] !== null && r.f[k] !== undefined ? CR.w[k] : 0), 0) || 1;
     $("corrDetail").innerHTML = `<b>#${r.rank} ${r.c.name}</b> <span class="mute">score ${pct100(r.score)}</span>` +
-      `<table>${CR_FACTORS.map(([k, label]) => `<tr><td>${label}</td><td>${pct100(r.f[k])}${k === "growth" && r.f.growthRaw !== null ? ` <small>(${r.f.growthRaw >= 0 ? "+" : ""}${r.f.growthRaw.toFixed(2)} composite)</small>` : ""}</td><td class="mute">${CR.w[k] > 0 && r.f[k] !== null && r.f[k] !== undefined ? Math.round(100 * CR.w[k] / tot) + "% of score" : "not used"}</td></tr>`).join("")}</table>` +
+      `<table>${CR_FACTORS.filter(([k]) => !crHidden().includes(k)).map(([k, label]) => `<tr><td>${label}</td><td>${pct100(r.f[k])}${k === "growth" && r.f.growthRaw !== null ? ` <small>(${r.f.growthRaw >= 0 ? "+" : ""}${r.f.growthRaw.toFixed(2)} composite)</small>` : ""}</td><td class="mute">${CR.w[k] > 0 && r.f[k] !== null && r.f[k] !== undefined ? Math.round(100 * CR.w[k] / tot) + "% of score" : "not used"}</td></tr>`).join("")}</table>` +
       `<p class="note"><b>Public classification:</b> ${r.c.public}</p>${r.c.note ? `<p class="note">${r.c.note}</p>` : ""}<p class="note">${r.c.cells.length} one-km cells in the band, ${r.c.ring.length} in the surrounding ring.</p>`;
   }
 }

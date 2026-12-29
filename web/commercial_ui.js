@@ -3,7 +3,7 @@
  * Residential keeps its own panels untouched. Any other type takes over the panel and the map dots with data/<city>/commercial.json
  * (scripts/commercial_intake.py; asking prices from listings, see docs/COMMERCIAL.md). Rent tab = rent per sq ft per month, Buy tab = sale price per sq ft. */
 const CM = { data: null, type: "res", year: "now", sel: null, q: "", flip: false };
-const CM_TYPES = [["res", "Residential"], ["office", "Office"], ["shop", "Shop"], ["warehouse", "Warehouse"]];
+const CM_TYPES = [["res", "Residential"], ["office", "Office"], ["shop", "Shop"]];   // warehouse data stays in commercial.json but is not shown (owner decision 2026-12-29)
 const cmTab = () => (typeof activeTab === "function" ? activeTab() : null);
 const cmKind = () => (cmTab() === "buy" ? "sale" : "rent");
 const cmKey = (t) => (t || CM.type) + ":" + cmKind();
@@ -19,21 +19,12 @@ function cmRange(rows) { const v = rows.map((r) => r.s.med).sort((x, y) => x - y
 const cmCol = (v, rg) => rtRamp(Math.max(0, Math.min(1, (v - rg[0]) / ((rg[1] - rg[0]) || 1))));
 function cmYears() { const k = cmKey(), n = {}; if (!CM.data) return []; for (const a of CM.data.areas) { const e = a.s && a.s[k]; if (e) for (const y in e.vint || {}) if (e.vint[y].n >= 3) n[y] = (n[y] || 0) + 1; } return Object.keys(n).filter((y) => n[y] >= 8).sort(); }
 
-function cmDraw() {
-  const rows = cmRows(); if (!rows.length) return; const rg = cmRange(rows), zoom = Math.min(1.7, Math.max(0.75, S.view.k / 40));
-  const top = new Set(rows.slice().sort((a, b) => b.s.med - a.s.med).slice(0, 5).map((r) => r.a.name));
-  for (const r of rows) {
-    warp(r.a.x, r.a.y); const sx = toSX(WX), sy = toSY(WY); if (sx < -40 || sx > S.W + 40 || sy < -40 || sy > S.H + 40) continue;
-    const sel = CM.sel === r.a.name, rad = (5.5 + Math.min(5, Math.sqrt(r.s.n) * 0.7)) * zoom * (sel ? 1.35 : 1), thin = r.s.n < 10;
-    ctx.globalAlpha = thin ? 0.6 : 0.92; ctx.fillStyle = cmCol(r.s.med, rg); ctx.strokeStyle = sel ? COL.text : COL.bg; ctx.lineWidth = sel ? 2.4 : 1.6;
-    if (thin) { ctx.setLineDash([3, 2]); ctx.strokeStyle = sel ? COL.text : COL.mute || COL.text; ctx.lineWidth = sel ? 2.4 : 1.4; }
-    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    if (sel || top.has(r.a.name) || S.view.k > 90) {
-      ctx.font = `600 ${Math.round(11 * zoom)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text;
-      const lab = r.a.name.split(" (")[0] + "  " + cmFmt(r.s.med); ctx.strokeText(lab, sx, sy - rad - 8 * zoom); ctx.fillText(lab, sx, sy - rad - 8 * zoom);
-    }
-    DP.hits.push([sx, sy, Math.max(rad, 7), "comm", 0, r.a.name, "Commercial", r]);
-  }
+function cmDraw() {   // colour the 1 km cells by the nearest area's median (no dots); invisible hit areas keep hover and click working
+  const rows = cmRows(); if (!rows.length) return; const rg = cmRange(rows), areas = rows.map((r) => r.a);
+  cpPaint(areas, (k) => (rows[k].s.n >= 3 ? Math.max(0, Math.min(1, (rows[k].s.med - rg[0]) / ((rg[1] - rg[0]) || 1))) : null), (v) => rtRamp(v), 0.78);
+  const zoom = Math.min(1.7, Math.max(0.75, S.view.k / 40)), sel = rows.find((r) => r.a.name === CM.sel);
+  for (const r of rows) { warp(r.a.x, r.a.y); const sx = toSX(WX), sy = toSY(WY); if (sx < -40 || sx > S.W + 40 || sy < -40 || sy > S.H + 40) continue; DP.hits.push([sx, sy, 14, "comm", 0, r.a.name, "Commercial", r]); }
+  if (sel) { warp(sel.a.x, sel.a.y); const sx = toSX(WX), sy = toSY(WY); ctx.font = `600 ${Math.round(12 * zoom)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text; const lab = sel.a.name.split(" (")[0] + "  " + cmFmt(sel.s.med); ctx.strokeText(lab, sx, sy); ctx.fillText(lab, sx, sy); }
 }
 const cmOrigRt = rtDraw; rtDraw = function () { if (cmActive()) return; cmOrigRt(); };
 const cmOrigBy = byDraw; byDraw = function () { if (cmActive()) return; cmOrigBy(); };
@@ -53,7 +44,7 @@ function cmEnsure() {
 }
 function cmTypeRow() {
   const row = $("cmType"); row.hidden = !cmOn(); if (!cmOn()) return;
-  row.innerHTML = `<h3>Property</h3><div class="seg3" style="grid-template-columns:repeat(4,1fr)">${CM_TYPES.map(([k, l]) => `<button data-t="${k}" class="${CM.type === k ? "on" : ""}" ${k !== "res" && !cmHas(k) ? "disabled" : ""} title="${k === "res" ? "Homes: rent and purchase prices" : cmHas(k) ? "Asking prices from listings, per sq ft" : "Not enough listings for this city yet"}">${l}</button>`).join("")}</div>`;
+  row.innerHTML = `<h3>Property</h3><div class="seg3" style="grid-template-columns:repeat(3,1fr)">${CM_TYPES.map(([k, l]) => `<button data-t="${k}" class="${CM.type === k ? "on" : ""}" ${k !== "res" && !cmHas(k) ? "disabled" : ""} title="${k === "res" ? "Homes: rent and purchase prices" : cmHas(k) ? "Asking prices from listings, per sq ft" : "Not enough listings for this city yet"}">${l}</button>`).join("")}</div>`;
   row.querySelectorAll("button").forEach((b) => b.onclick = () => { CM.type = b.dataset.t; CM.sel = null; CM.q = ""; if (CM.year !== "now" && !cmYears().includes(CM.year)) CM.year = "now"; uiSync(); requestDraw(); });
 }
 function cmRender() {
@@ -65,7 +56,7 @@ function cmRender() {
     <div class="lab"><h3>Listings</h3></div><div id="cmYears" class="chips-row"><button data-y="now" class="${CM.year === "now" ? "on" : ""}" title="Listings live when last collected (Dec 2026)">Now</button>${ys.map((y) => `<button data-y="${y}" class="${CM.year === y ? "on" : ""}" title="Listings first posted in ${y} that were still live: older years are biased towards listings that did not sell or rent out">${y}</button>`).join("")}</div>
     ${CM.year === "now" ? "" : `<div class="rt-warn"><div>Older years only include listings still live at collection time, so this trend is indicative only.</div></div>`}
     <div class="rt-sum">City median <b>${cmFmt(cs && cs.now ? cs.now.med : null)}</b>${cmUnit()} · ${cs && cs.now ? cs.now.n.toLocaleString("en-IN") : 0} listings in ${rows.length} areas</div>
-    <div class="rtbar" style="background:linear-gradient(90deg,#fee391,#fe9929,#cc4c02,#7f0000);height:8px;border-radius:4px;margin:6px 0 2px"></div><div class="rt-sum" style="display:flex;justify-content:space-between"><small>${cmFmt(rg[0])}</small><small>${cmFmt(rg[1])}${cmUnit()} · dashed ring = under 10 listings</small></div>
+    <div class="rtbar" style="background:linear-gradient(90deg,#fee391,#fe9929,#cc4c02,#7f0000);height:8px;border-radius:4px;margin:6px 0 2px"></div><div class="rt-sum"><small>${cmFmt(rg[0])} to ${cmFmt(rg[1])}${cmUnit()} · areas with under 10 listings rank last</small></div>
     ${det}<div class="lab"><h3>${CM.flip ? "Cheapest areas" : "Most expensive areas"}</h3><button id="cmFlip" class="ghost" title="Reverse the ranking">↕</button></div>
     <input id="cmFind" type="search" class="rt-find" placeholder="Find an area" value="${cmEsc(CM.q)}"><ol id="cmList">${list.slice(0, lim).map((r, i) => `<li data-n="${cmEsc(r.a.name)}" class="${CM.sel === r.a.name ? "sel" : ""}"><b><em>${i + 1}</em> ${cmEsc(r.a.name)}</b><span>${cmFmt(r.s.med)}</span><small>${r.s.n} listings · ${cmFmt(r.s.p25)} to ${cmFmt(r.s.p75)}${r.s.n < 10 ? " · thin" : ""}</small><i style="width:${Math.round((r.s.med / mx) * 100)}%"></i></li>`).join("")}</ol>
     <details class="rt-about"><summary>About this data</summary><div><p>${cmEsc(CM.data.notes || "")}</p><p>Sources: ${(CM.data.sources || []).map(cmEsc).join(", ")}. Listings are assigned to the nearest locality within 2.5 km; an area needs 3 or more listings to show a figure.</p></div></details>`;

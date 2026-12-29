@@ -81,3 +81,5 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - [ ] REMINDER (Raj asked): "Option B" unify Explore area names with the Prices locality list (Kothrud missing in Explore today). Raise it once the commercial intake is done. Interim: Option C (Explore search also matches Prices names).
 - [ ] Optional: GitHub CI browser tests time out (pass locally); owner-side real-phone check
 - [ ] Commercial UI (spec in docs/COMMERCIAL.md 'UI plan'): Prices two-row filter (Rent|Buy / Residential|Commercial|Shop|Warehouse); metrics/ratios tab under Explore; Explore sub-tabs Residential POV / Commercial POV. Scrapers relaunched 2026-12-29 13:00 (NoBroker Bengaluru+Delhi NCR, MagicBricks Bengaluru/Hyderabad/Delhi NCR).
+- [x] 2026-12-29 evening: Explore order, POV row scope, mixed office+shop commercial score, Corridors per POV, standardised Insights, People nearby / Business hubs tabs, warehouse hidden everywhere, no dots on commercial views (docs/COMMERCIAL.md)
+- [ ] Next: commercial score from learned weights (nested R2 in docs/COMMERCIAL.md), expected-rent gap in Insights, Option B (Explore names = Prices list), other cities once scrapes land

@@ -469,3 +469,6 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 #cmList li b em{font-style:normal;color:var(--mute);font-weight:500;margin-right:4px;font-size:11px}#cmList li.more{display:block;text-align:center;color:var(--accent);font-size:12px;border-style:dashed}
 #cmType{margin:0 0 6px}#cmType button:disabled{opacity:.4}
 #povRow{margin:0 0 8px}#comBox{margin-bottom:8px}
+#mapNote{position:fixed;left:calc(50% + 190px);bottom:14px;transform:translateX(-50%);max-width:min(560px,86%);padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--bg,#111) 82%,transparent);color:var(--text,#eee);font-size:12px;line-height:1.35;text-align:center;pointer-events:none;z-index:4}
+body.mob #mapNote{top:54px;font-size:11px}
+#chips{display:none!important}

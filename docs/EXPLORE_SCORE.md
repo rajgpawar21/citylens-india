@@ -19,3 +19,5 @@ A full cut of 1.0 scored slightly higher still, but it switches the metro off en
 
 ## Commercial POV (2026-12-29)
 Explore has a Residential POV (this score) and a Commercial POV with its own office/shop score: see docs/COMMERCIAL.md.
+
+Update 2026-12-29: Commercial POV is a single score mixing office and shop (see docs/COMMERCIAL.md, "Revision 2026-12-29 evening"); warehouse is not shown anywhere.
