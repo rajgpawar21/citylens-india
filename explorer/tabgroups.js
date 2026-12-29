@@ -3,7 +3,7 @@
  * hides their individual buttons, shows five group buttons, and puts a small switch for the views inside the active group at the top of the side panel.
  * To move a view into another group, edit TOPS below; a view listed in no group is shown as its own top-level tab, so nothing can disappear. */
 const TOPS = [
-  { id: "explore", label: "Explore", color: "#ffd166", subs: ["composite", "work", "metro", "sol", "corridors"], tip: "Where is best to live and work: jobs, metro, living standard, corridors" },
+  { id: "explore", label: "Explore", color: "#ffd166", subs: ["composite", "work", "metro", "sol", "corridors", "insights"], tip: "Where is best to live and work: jobs, metro, living standard, corridors" },
   { id: "prices", label: "Prices", color: "#e08a3c", subs: ["rents", "buy"], tip: "Rents and purchase prices, by locality and year" },
   { id: "land", label: "Land", color: "#9bd0c8", subs: ["buildings", "lights"], tip: "Buildings, built-up area and night lights" },
   { id: "tools", label: "Tools", color: "#c58af9", subs: ["compare", "studio", "ask"], tip: "Compare two localities, build your own map, or ask in plain words" },
