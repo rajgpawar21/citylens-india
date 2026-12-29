@@ -211,3 +211,21 @@ def test_explore_commercial_pov(server):
         pg.evaluate("document.querySelector('#povRow button[data-p=res]').click()"); pg.wait_for_timeout(600)
         assert abs(pg.evaluate("P.comp[7].reduce((x, y) => x + y, 0)") - a) < 1e-3
         b.close(); assert not errs, errs
+
+
+def test_explore_insights_tab(server):
+    """Explore > Insights shows commercial/home ratios for Pune, is disabled where the data is missing, and Overall comes back cleanly."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1100, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(3000)
+        pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').click()"); pg.wait_for_timeout(800)
+        assert pg.evaluate("!document.getElementById('insSec').hidden") and pg.evaluate("document.querySelectorAll('#insList li').length") >= 10
+        for m in ["cprem", "hyield", "spread", "shopoff"]:
+            pg.evaluate(f"document.querySelector('#insM button[data-m={m}]').click()"); assert pg.evaluate("document.querySelectorAll('#insList li').length") >= 5
+        pg.evaluate("document.querySelector('#subtabs button[data-k=composite]').click()"); pg.wait_for_timeout(500)
+        assert pg.evaluate("document.getElementById('insSec').hidden && !document.getElementById('viewSec').hidden")
+        pg.goto(f"{server}/?city=bengaluru"); pg.wait_for_timeout(2500)
+        assert pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').disabled")
+        b.close(); assert not errs, errs

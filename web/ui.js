@@ -9,7 +9,7 @@ const BY = { tab: false, on: false, data: null };
 const BDT = { on: false };   // Buy tab state (web/buy.js)
 const TABS = [
   ["composite", "Overall", "#ffd166"], ["work", "Jobs", "#5fa0ff"],
-  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"], ["compare", "Compare", "#7bd88f"], ["studio", "Studio", "#c58af9"],
+  ["metro", "Metro", "#2ec4b6"], ["sol", "Living standard", "#f0a35e"], ["corridors", "Corridors", "#9ad17a"], ["rents", "Rents", "#e08a3c"], ["lights", "Lights", "#f5d76e"], ["buy", "Buy", "#d96ba8"], ["buildings", "Buildings", "#9bd0c8"], ["insights", "Insights", "#c9a0ff"], ["compare", "Compare", "#7bd88f"], ["studio", "Studio", "#c58af9"],
 ];
 const COPY = {
   composite: ["Overall", "Where jobs, daily life and metro are all close: the best all-round places to live and work."],
@@ -47,6 +47,7 @@ function buildTabs() {
 }
 function selectTab(k) {
   closePops();
+  if (typeof INS !== "undefined") { INS.tab = k === "insights"; if (INS.tab) k = "composite"; }   // Insights keeps the Explore map state and adds its own panel (web/commercial_insights.js)
   if (typeof CP !== "undefined") { CP.tab = k === "compare"; if (!CP.tab && document.body.classList.contains("cp-on")) cpShow(false); }
   if (typeof ST !== "undefined") { ST.tab = k === "studio"; if (!ST.tab && document.body.classList.contains("st-on")) stShow(false); }
   BDT.on = k === "buildings"; if (typeof BD !== "undefined") { BD.tab = BDT.on; bdShow(BDT.on); }
@@ -61,7 +62,7 @@ function selectTab(k) {
   else { CR.on = false; RT.tab = false; RT.on = false; LT.tab = false; LT.on = false; if (P.layer !== k) setLayer(k); else { updateUI(); requestDraw(); } }
   if (UI.mobile && $("panel").classList.contains("collapsed")) { /* keep the map visible on phones */ }
 }
-const activeTab = () => (typeof CP !== "undefined" && CP.tab ? "compare" : typeof ST !== "undefined" && ST.tab ? "studio" : BDT.on && BD.data ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
+const activeTab = () => (typeof INS !== "undefined" && INS.tab ? "insights" : typeof CP !== "undefined" && CP.tab ? "compare" : typeof ST !== "undefined" && ST.tab ? "studio" : BDT.on && BD.data ? "buildings" : BY.tab && BY.data ? "buy" : LT.tab && LT.data ? "lights" : RT.tab && RT.data ? "rents" : CR.on && P.layer === "composite" && CR.data ? "corridors" : PRIMARY.has(P.layer) ? P.layer : null);
 
 /* ---------- popovers ---------- */
 const POPS = [["layersMenu", "layersBtn"], ["dataMenu", "dataBtn"], ["mapOpts", "optsBtn"]];
