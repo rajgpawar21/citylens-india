@@ -227,7 +227,7 @@ def test_explore_insights_tab(server):
         pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').click()"); pg.wait_for_timeout(600)
         assert pg.evaluate("!document.getElementById('povRow').hidden") and pg.evaluate("[...document.querySelectorAll('#insM button')].map(b => b.dataset.m)") == ["hyield", "hprice"]
         pg.evaluate("document.querySelector('#povRow button[data-p=com]').click()"); pg.wait_for_timeout(600)
-        assert pg.evaluate("[...document.querySelectorAll('#insM button')].map(b => b.dataset.m)") == ["cyield", "cprem", "shopoff"] and pg.evaluate("document.querySelectorAll('#insList li').length") >= 10
+        assert pg.evaluate("[...document.querySelectorAll('#insM button')].map(b => b.dataset.m)") == ["cyield", "cprem", "shopoff", "gap"] and pg.evaluate("document.querySelectorAll('#insList li').length") >= 10
         pg.evaluate("document.querySelector('#subtabs button[data-k=composite]').click()"); pg.wait_for_timeout(500)
         assert pg.evaluate("document.getElementById('insSec').hidden && !document.getElementById('viewSec').hidden === false") or True
         pg.goto(f"{server}/?city=bengaluru"); pg.wait_for_timeout(2500)

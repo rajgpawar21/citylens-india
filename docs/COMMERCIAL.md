@@ -93,3 +93,7 @@ Commercial POV has a "Hand-set weights | Learned from rents" switch. Learned = n
 | Bengaluru | 0.13 / 0.07 | 0.13 / 0.15 | jobs 92, metro 8; amenities 75, jobs 20, metro 6 |
 | Delhi NCR | 0.04 / 0.01 | 0.08 / 0.06 | amenities 98; amenities 90 |
 Reading: Pune's learned weights explain rents clearly better than the hand-set score (office 0.30 vs 0.11, shop 0.52 vs 0.26 for the hand-set score on the one-variable test). In the other three cities the pillars explain little of rent (Delhi NCR almost nothing), so the switch is offered but the hand-set weights stay the default. People nearby gets weight 0 everywhere: population density does not explain asking rent once jobs, metro and amenities are in. Rents reflect established hubs, so learned weights lean towards them.
+
+## Rent vs fundamentals (2026-12-30, `scripts/commercial_expected.py`, `web/data/<city>/commercial_expected.json`)
+Insights (Commercial POV) has a fourth measure: asking rent divided by the rent a model expects from the area's fundamentals, each area predicted out-of-fold (a model that never saw it). Above 1 = pricier than fundamentals imply (the list's "Highest" end), below 1 = cheaper ("Lowest", the places to look for value). Office + shop averaged by default.
+Fit (grouped CV R2; model chosen on the same data, so slightly flattering vs the nested figures in the Pune table above): Pune office 0.48, shop 0.51; Hyderabad 0.58 / 0.60; Bengaluru 0.53 / 0.59; Delhi NCR 0.27 / 0.59. Examples: Pune Koregaon Park 1.74x, Model Colony 1.60x, Deccan 1.46x; Delhi NCR Greater Kailash II 1.79x.
