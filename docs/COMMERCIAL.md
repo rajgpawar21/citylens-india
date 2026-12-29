@@ -29,3 +29,11 @@ Office rent median 67 INR/sq ft/month (25th to 75th: 50 to 88); shop rent 68 (45
 - `vint` for older years only contains listings that stayed live: a weak, survivor-biased trend. A real time series needs repeated scrapes (run monthly) or another source.
 - Cross-portal duplicates are not merged yet (same unit on two portals counts twice).
 - No UI yet; when a Commercial layer exists, the investor/commercial viewpoints can return to Explore.
+
+## UI plan (agreed with Raj, 2026-12-29)
+- **Prices tab filter, two rows.** Row 1: Rent | Buy. Row 2 (property type): Residential | Commercial (offices) | Shop | Warehouse. The map, list, click card and Find an area follow the pair (e.g. Rent + Shop = shop rent per sq ft per month; Buy + Warehouse = warehouse sale per sq ft). Types with no data for the city (or no sale data) are greyed out. On the phone both rows are scrolling chip rows.
+- **Metrics and ratio insights** (commercial rent to residential rent, rent-to-sale yield, shop vs residential premium, warehouse belt) live in their own tab(s) under Explore, not in Prices.
+- **Explore gets two sub-tabs: Residential POV and Commercial POV.** Residential POV is today's Overall score. Commercial POV scores offices (jobs/SEZ proximity, transit, commercial rent). Shop and warehouse POVs are optional: fold into Commercial POV or skip.
+- Explore's overall score stays residential-only; commercial is a separate view.
+- Labels: asking prices, not deals; trend lines faint/dotted (survivor-biased).
+- Order of work: Option B (unify Explore area names with the Prices locality list), then Prices two-row filter, then the Explore Residential/Commercial POV tabs, then the metrics tab.
