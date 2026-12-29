@@ -411,9 +411,18 @@ function priceList() {
   $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
 }
 const DENS_TITLE = { sol: "Highest standard of living", pop: "Most densely populated", cover: "Most built-up", height: "Tallest buildings" };
+/* One locality vocabulary across Explore, Prices, Compare and Ask: the rent/Prices localities (when the city has them) come first, and OSM place names fill the gaps.
+ * An OSM place is dropped if a Prices locality has the same name; Prices localities win ties (distance bias 1.35 against OSM places). Cities without Prices data use OSM names only. */
+function placeList() {
+  if (S._pl && S._plFor === S.vec && S._plRT === RT.data) return S._pl;
+  const key = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, ""), out = [], have = new Set();
+  if (RT.data && RT.data.areas) for (const a of RT.data.areas) { const n = String(a.name).split(" (")[0]; if (!have.has(key(n))) { have.add(key(n)); out.push({ n, x: a.x, y: a.y, w: 1 }); } }
+  for (const q of S.vec.places) if (q.r >= 1 && q.r <= 2 && !have.has(key(q.n))) out.push({ n: q.n, x: q.x, y: q.y, w: RT.data ? 1.35 : 1 });
+  S._pl = out; S._plFor = S.vec; S._plRT = RT.data; return out;
+}
 function nearName(x, y) {
-  const p = S.vec.places.filter((q) => q.r >= 1 && q.r <= 2 && Math.hypot(q.x - x, q.y - y) < 3).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-  return p ? p.n : "unnamed area";
+  let best = null, bd = 1e9; for (const q of placeList()) { const d = Math.hypot(q.x - x, q.y - y) * q.w; if (d < 3 && d < bd) { bd = d; best = q; } }
+  return best ? best.n : "unnamed area";
 }
 function densList() {
   const C = S.cells, y = yIdx(), d = P.dens, rows = [];
@@ -439,7 +448,7 @@ function changeList() {
   $("pList").innerHTML = up.map(li).join("") + (dn.length ? `<li style="cursor:default;list-style:none"><small><b>Fading</b></small></li>` + dn.map(li).join("") : "");
   $("pList").querySelectorAll("li[data-x]").forEach((li) => li.onclick = () => flyTo(+li.dataset.x, +li.dataset.y, 60));
 }
-function areaNames() { const C = S.cells; if (C._nmFor === S.vec) return C._nm; C._nm = Array.from(C.x, (_, i) => (C.valid[i] ? nearName(C.x[i], C.y[i]) : null)); C._nmFor = S.vec; return C._nm; }
+function areaNames() { const C = S.cells; if (C._nmFor === S.vec && C._nmRT === RT.data) return C._nm; C._nmRT = RT.data; C._nm = Array.from(C.x, (_, i) => (C.valid[i] ? nearName(C.x[i], C.y[i]) : null)); C._nmFor = S.vec; return C._nm; }
 function allAreaRows() {   // every named locality ranked by the value on screen (mean over its cells)
   const C = S.cells, nm = areaNames(), y = yIdx(), ys = chgOn() ? changeEnds() : null, g = new Map();
   for (let i = 0; i < C.x.length; i++) {

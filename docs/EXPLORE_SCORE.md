@@ -21,3 +21,6 @@ A full cut of 1.0 scored slightly higher still, but it switches the metro off en
 Explore has a Residential POV (this score) and a Commercial POV with its own office/shop score: see docs/COMMERCIAL.md.
 
 Update 2026-12-29: Commercial POV is a single score mixing office and shop (see docs/COMMERCIAL.md, "Revision 2026-12-29 evening"); warehouse is not shown anywhere.
+
+## Area names (2026-12-30)
+Explore lists name 1 km cells with one vocabulary shared with Prices: rent localities first (same name, same position), OSM place names only where no Prices locality has that name; Prices localities win ties (distance bias 1.35). Cities without rent data (Prayagraj, Jhansi) keep OSM names only.
