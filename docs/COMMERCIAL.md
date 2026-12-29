@@ -75,3 +75,6 @@ Reading: the learned model explains roughly a third to a half of price differenc
 - **Insights** reduced to a few measures that follow the POV. Residential: Home yield, Home price. Commercial: Commercial yield, Commercial vs homes, Shop vs office rent (office + shop together by default, or either alone). Dropped: yield spread and the warehouse variants.
 - **Appendix tabs for Commercial POV** (stand-alone, like Jobs/Metro): People nearby (population density within each 1 km cell, square-root scaled) and Business hubs (work mass: offices, work land use, SEZ, curated hubs). Jobs and Metro already serve both POVs.
 - **No dots** on commercial views: Prices (Office/Shop) and Insights colour the 1 km cells by the nearest area's value (within 2.5 km), `web/cellpaint.js`; hover and click still work. One-line explanatory notes appear on the map (`cpNote`).
+
+## Ingest status 2026-12-29 18:35
+Built into `web/data/<city>/commercial.json`: Pune (NoBroker + MagicBricks), Hyderabad (NoBroker + MagicBricks), Bengaluru (NoBroker + MagicBricks), Delhi NCR (MagicBricks only: 14,428 listings; NoBroker Delhi NCR run still going, re-run intake when it lands). Prices > Office/Shop and Explore > Insights/Commercial POV light up for each city that has the file (Insights home measures need Buy data, so Delhi NCR shows only commercial measures).
