@@ -52,3 +52,15 @@ Office rent median 67 INR/sq ft/month (25th to 75th: 50 to 88); shop rent 68 (45
 - Explore > Insights sub-tab (`web/commercial_insights.js`, tab id `insights`, wired in ui.js/tabgroups.js): measures Commercial yield (rent x 12 / sale), Commercial vs homes (sale psf / home buy psf), Home yield (Buy data), Yield spread, Shop vs office rent; Office/Shop/Warehouse switch; map dots, ranked list with expand and Find an area, detail card. Home figures matched to the nearest Buy area within 1.5 km. Thin data (<10 listings, <5 home reports) flagged and ranked last. Disabled for cities without both datasets. No score of its own. Not yet: gap to expected rent (needs the commercial model), growth gap.
 
 - 2026-12-29: MagicBricks Hyderabad run ended in 40 s with 0 listings (800 requests refused instantly, likely a temporary block when three MagicBricks runs started together; a sample fetch of the same URLs then worked). Rerun one MagicBricks city at a time. NoBroker Bengaluru/Delhi NCR and MagicBricks Bengaluru/Delhi NCR still running.
+
+## Pune model scores (2026-12-29, `scripts/commercial_model.py`, config/commercial_model/pune.json)
+Honest score = nested, grouped cross-validation R2 (whole localities held out; the model choice is re-made inside every training fold), same features and estimators as the residential model. Target = log asking price per sq ft, weighted by listing count.
+| Target (Pune) | Areas | R2, fundamentals model | R2, hand-weighted Commercial POV score alone |
+|---|---|---|---|
+| Office rent | 123 | 0.37 | 0.11 |
+| Shop rent | 130 | 0.48 | 0.26 |
+| Warehouse rent | 95 | 0.38 | n/a (no POV score) |
+| Office sale | 105 | 0.32 | 0.04 |
+| Shop sale | 117 | 0.32 | 0.07 |
+Residential (Pune rent, blend:all): 0.37 on the same honest basis (docs/PRICE_MODEL.md). Not strictly comparable: residential is year-demeaned across 2019 to 2026 rows, commercial is one cross-section of current asking prices.
+Reading: the learned model explains roughly a third to a half of price differences between localities, in line with residential; the hand-weighted POV score on its own is a weak price predictor (it is not meant to predict rent, but the gap says its weights can be improved from the model). Next: use the model's learned weights (or a score from them) for the Commercial POV where the honest R2 beats the hand-weighted one, and feed the model's expected rent into Insights as "above or below what fundamentals imply".

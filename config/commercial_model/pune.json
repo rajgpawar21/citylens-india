@@ -1,0 +1,56 @@
+{
+ "city": "pune",
+ "year_index": 6,
+ "targets": {
+  "office:rent": {
+   "n_areas": 123,
+   "nested_cv_r2_fundamentals": 0.371,
+   "picks": [
+    "blend:base+neighbours",
+    "blend:everything",
+    "hgb:everything"
+   ],
+   "cv_r2_pov_score_only": 0.109
+  },
+  "shop:rent": {
+   "n_areas": 130,
+   "nested_cv_r2_fundamentals": 0.475,
+   "picks": [
+    "blend:base+neighbours",
+    "blend:everything"
+   ],
+   "cv_r2_pov_score_only": 0.255
+  },
+  "warehouse:rent": {
+   "n_areas": 95,
+   "nested_cv_r2_fundamentals": 0.379,
+   "picks": [
+    "blend:base+neighbours",
+    "blend:everything",
+    "hgb:base+neighbours"
+   ]
+  },
+  "office:sale": {
+   "n_areas": 105,
+   "nested_cv_r2_fundamentals": 0.324,
+   "picks": [
+    "rr:base"
+   ],
+   "cv_r2_pov_score_only": 0.035
+  },
+  "shop:sale": {
+   "n_areas": 117,
+   "nested_cv_r2_fundamentals": 0.318,
+   "picks": [
+    "rr:base",
+    "rr:base+neighbours",
+    "rr:everything"
+   ],
+   "cv_r2_pov_score_only": 0.07
+  },
+  "warehouse:sale": {
+   "n_areas": 7,
+   "note": "too few areas for a model"
+  }
+ }
+}
