@@ -8,6 +8,7 @@ on:
       years_from: {default: "2019"}
       years_to: {default: "2026"}
       per_year: {default: "400", description: "wayback: archived pages per year"}
+      max_minutes: {default: "240", description: "stop crawling after this many minutes so the results are always saved"}
 permissions: {contents: write}
 jobs:
   scrape:
@@ -17,9 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - timeout-minutes: 320
+      - timeout-minutes: 300
         run: |
-          if [ "${{ inputs.portal }}" = magicbricks ]; then python -u scripts/scrape_magicbricks.py --city ${{ inputs.city }} --max-minutes 300
-          else python -u scripts/scrape_commercial.py ${{ inputs.mode }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --per-year ${{ inputs.per_year }} --max-minutes 300; fi
+          if [ "${{ inputs.portal }}" = magicbricks ]; then python -u scripts/scrape_magicbricks.py --city ${{ inputs.city }} --max-minutes ${{ inputs.max_minutes }}
+          else python -u scripts/scrape_commercial.py ${{ inputs.mode }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --per-year ${{ inputs.per_year }} --max-minutes ${{ inputs.max_minutes }}; fi
       - if: always()
         run: if [ "${{ inputs.portal }}" = magicbricks ]; then scripts/ci_push_scraped.sh mbcomm ${{ inputs.city }} live; else scripts/ci_push_scraped.sh nbcomm ${{ inputs.city }} ${{ inputs.mode }}; fi
