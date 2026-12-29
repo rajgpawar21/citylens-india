@@ -59,13 +59,17 @@ def localities(city):
     return sorted(names)
 
 def run_live(a, f, seen):
-    cslug = sr.CITY_SLUG[a.city][0]; queue = collections.deque(localities(a.city)); done = set(); n = 0; t0 = time.time()
+    # NoBroker URL slugs: Bengaluru is "bangalore"; Delhi NCR localities may sit under any of several city slugs (first with results wins)
+    cslugs = {"bengaluru": ["bangalore"], "delhi_ncr": ["delhi", "gurgaon", "noida", "ghaziabad", "faridabad"]}.get(a.city, [sr.CITY_SLUG[a.city][0]])
+    queue = collections.deque(localities(a.city)); done = set(); n = 0; t0 = time.time(); total = 0
     kinds = [("properties-for-rent-in", "rent"), ("properties-for-sale-in", "sale"), ("shops-for-sale-in", "sale")]
     while queue and n < a.limit and time.time() - t0 < a.max_minutes * 60:
         loc = queue.popleft(); sl = slug(loc)
         if sl in done: continue
         done.add(sl)
+        hit = None
         for pat, _ in kinds:
+          for cslug in ([hit] if hit else cslugs):
             base = f"{HOST}commercial-{pat}-{sl}_{cslug}"; page = 0; url = base
             while url and page < a.pages:
                 if url in seen: break
@@ -73,13 +77,15 @@ def run_live(a, f, seen):
                 if "web.archive.org" not in url and url.split("/")[2] in sr._blocked: print("host blocked: stopping"); return n
                 n += 1
                 if not h: break
-                rs = records(h, url, a.city, "live"); seen.add(url)
+                rs = records(h, url, a.city, "live"); seen.add(url); total += len(rs)
+                if rs and not hit: hit = cslug
                 for r in rs: f.write(json.dumps(r) + "\n")
                 f.flush()
                 for r in rs:   # snowball: localities seen in results
                     if r["locality"] and slug(r["locality"]) not in done and r["locality"] not in queue: queue.append(r["locality"])
-                print(url, len(rs), "queue", len(queue), flush=True)
+                print(url, len(rs), "total", total, "queue", len(queue), flush=True)
                 nxt = re.search(r'rel="next" href="([^"]+)"', h); url = nxt.group(1) if nxt and len(rs) >= 20 else None; page += 1
+            if hit: break
     return n
 
 def run_wayback(a, f, seen):
