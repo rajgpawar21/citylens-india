@@ -81,3 +81,5 @@ Built into `web/data/<city>/commercial.json`: Pune (NoBroker + MagicBricks), Hyd
 
 ## Status 2026-12-30
 NoBroker Delhi NCR live run of 2026-12-29 hit the job timeout (5 h 40 m) and saved nothing; the workflow now has `max_minutes` (default 240) so a long crawl still saves, and the run was relaunched. Wayback (archive) NoBroker runs finished for Hyderabad (485 rows) and Delhi NCR (4,487 rows) and are ingested; Bengaluru wayback saved nothing. Still pending: NoBroker Delhi NCR live (running), 99acres crawl (not written), monthly re-runs for history.
+
+- 2026-12-30: the timed-out NoBroker Delhi NCR run did save a partial file (listings/nbcomm_delhi_ncr_live_20261229T1311_...); ingested. The relaunched run (max_minutes 240) is still going and will add more.
