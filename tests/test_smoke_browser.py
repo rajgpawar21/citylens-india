@@ -195,3 +195,19 @@ def test_commercial_property_row(server):
         pg.goto(f"{server}/?city=prayagraj"); pg.wait_for_timeout(2000)
         assert pg.evaluate("!document.getElementById('cmType') || document.getElementById('cmType').hidden")
         b.close(); assert not errs, errs
+
+
+def test_explore_commercial_pov(server):
+    """Explore has Residential | Commercial POV; Commercial swaps the Overall score for a fundamentals-only commercial one and restores cleanly."""
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1100, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(3000)
+        assert pg.evaluate("!document.getElementById('povRow').hidden")
+        a = pg.evaluate("P.comp[7].reduce((x, y) => x + y, 0)")
+        pg.evaluate("document.querySelector('#povRow button[data-p=com]').click()"); pg.wait_for_timeout(600)
+        assert pg.evaluate("document.querySelectorAll('#comSl .sl').length") == 4 and pg.evaluate("P.comp[7].reduce((x, y) => x + y, 0)") != a
+        pg.evaluate("document.querySelector('#povRow button[data-p=res]').click()"); pg.wait_for_timeout(600)
+        assert abs(pg.evaluate("P.comp[7].reduce((x, y) => x + y, 0)") - a) < 1e-3
+        b.close(); assert not errs, errs

@@ -16,3 +16,6 @@ A full cut of 1.0 scored slightly higher still, but it switches the metro off en
 **Viewpoints.** Only one viewpoint remains ("Where to live", key `buyer` so old links work). Rental-yield investor and Commercial / retail presets were removed because only residential data exists; they return once commercial rent and sale data is in.
 
 **Files.** The pillars did not change, so `scripts/patch_explore_weights.py` updated the exported `proximity.json` files and dropped the other viewpoints from `outputs/<city>_proximity.csv`. The ranked cluster rows in those CSVs still use the previous weights until the next full `traveltime.build`.
+
+## Commercial POV (2026-12-29)
+Explore has a Residential POV (this score) and a Commercial POV with its own office/shop score: see docs/COMMERCIAL.md.
