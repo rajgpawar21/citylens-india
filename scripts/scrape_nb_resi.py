@@ -83,6 +83,7 @@ def main():
                     lp = lp_of(h)
                     if not lp and shown_empty < 4:   # diagnose: keep the page and say what it contains
                         shown_empty += 1; (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_empty_{a.city}_{shown_empty}.html").write_text(h[:150000])
+                        kk = h.find("propertyCode"); ii = h.find("listPageProperties"); (sr.OUT / "samples" / f"nbresi_ctx_{a.city}_{shown_empty}.txt").write_text(f"i={ii} k={kk} len={len(h)}\n" + h[max(0, ii - 300):ii + 1500] + "\n=====\n" + h[max(0, kk - 1500):kk + 5000]); (sr.OUT / "samples" / f"nbresi_ctx_{a.city}_{shown_empty}.txt")
                         for mk in ("listPageProperties", "propertyCode"):
                             for mm in list(re.finditer(mk, h))[:2]: print("CTX", mk, repr(h[max(0, mm.start() - 120):mm.start() + 260]), flush=True)
                         t = re.search(r"<title>([^<]*)", h); print("EMPTY", url, len(h), (t.group(1) if t else "")[:90], "| markers:", [m for m in ("listPageProperties", "__NEXT_DATA__", "propertyCode", "captcha", "Access Denied") if m in h], flush=True)
