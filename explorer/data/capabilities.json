@@ -5,7 +5,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.297,
+   "model_r2": 0.225,
    "name": "Bengaluru",
    "point_layers": {
     "airports": "Airports",
@@ -34,7 +34,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 319,
+   "rent_areas": 334,
    "rent_years": [
     2016,
     2017,
@@ -56,7 +56,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.327,
+   "model_r2": 0.347,
    "name": "Delhi NCR",
    "point_layers": {
     "airports": "Airports",
@@ -86,7 +86,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 175,
+   "rent_areas": 177,
    "rent_years": [
     2019,
     2020,
@@ -106,7 +106,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.577,
+   "model_r2": 0.588,
    "name": "Hyderabad",
    "point_layers": {
     "airports": "Airports",
@@ -134,7 +134,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 197,
+   "rent_areas": 201,
    "rent_years": [
     2019,
     2021,
@@ -229,7 +229,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.366,
+   "model_r2": 0.356,
    "name": "Pune",
    "point_layers": {
     "airports": "Airports",
@@ -257,7 +257,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 136,
+   "rent_areas": 141,
    "rent_years": [
     2016,
     2019,
