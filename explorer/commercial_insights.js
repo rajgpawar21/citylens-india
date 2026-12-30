@@ -46,7 +46,7 @@ function insDraw() {   // colour the 1 km cells by the nearest area's value; no 
   if (sel) { warp(sel.a.x, sel.a.y); const sx = toSX(WX), sy = toSY(WY); ctx.font = `600 ${Math.round(12 * zoom)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3.5; ctx.strokeStyle = COL.halo; ctx.fillStyle = COL.text; const lab = sel.a.name.split(" (")[0] + "  " + insFmt(sel.val); ctx.strokeText(lab, sx, sy); ctx.fillText(lab, sx, sy); }
 }
 const insOrigLabels = drawLabels; drawLabels = function () { insOrigLabels(); if (insTab()) insDraw(); };
-const insOrigCells = drawCells; drawCells = function () { insOrigCells(); if (insTab()) { ctx.save(); ctx.globalAlpha = 0.62; ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, S.W, S.H); ctx.restore(); } };
+const insOrigCells = drawCells; drawCells = function () { insOrigCells(); if (insTab()) { ctx.save(); ctx.globalAlpha = 0.86; ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, S.W, S.H); ctx.restore(); } };
 const insOrigDescribe = dpDescribe;
 dpDescribe = function (h) { if (h[3] !== "ins") return insOrigDescribe(h); const r = h[7]; return `<b>${insEsc(r.a.name)}</b><br><small>${insMeta()[1]}: <b>${insFmt(r.val)}</b>${r.thin ? "<br>thin data: indicative only" : ""}<br>Click for details</small>`; };
 cv.addEventListener("click", (e) => { if (!insTab()) return; const q = cv.getBoundingClientRect(), h = DP.hitAt && DP.hitAt(e.clientX - q.left, e.clientY - q.top); if (h && h[3] === "ins") { INS.sel = h[5]; insRender(); requestDraw(); } });

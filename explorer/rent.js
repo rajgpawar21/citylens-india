@@ -100,7 +100,7 @@ function rtDraw() {
 }
 // dim the base map behind the rent dots so they read clearly
 const rtOrigCells = drawCells;
-drawCells = function () { rtOrigCells(); if (RT.on && RT.tab) { ctx.save(); ctx.globalAlpha = 0.62; ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, S.W, S.H); ctx.restore(); } };
+drawCells = function () { rtOrigCells(); if (RT.on && RT.tab) { ctx.save(); ctx.globalAlpha = 0.86; ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, S.W, S.H); ctx.restore(); } };
 const rtOrigLabels = drawLabels;
 drawLabels = function () { rtOrigLabels(); if (RT.on) { rtCompute(); rtDraw(); } };
 const rtOrigDescribe = dpDescribe;
