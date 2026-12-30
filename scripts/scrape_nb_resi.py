@@ -9,6 +9,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scrape_rent as sr
 from scrape_commercial import list_page_properties, localities, slug, HOST
 
+def lp_of(h):
+    """Listings of a residential page. The state is a JSON string inside a script (quotes escaped as \\"), so unescape once, find listPageProperties and its first array (key `data`)."""
+    r = list_page_properties(h)
+    if r: return r
+    i = h.find('listPageProperties')
+    if i < 0: return []
+    seg = h[i:i + 40_000_000].replace('\\\\', '\\').replace('\\"', '"')
+    j = seg.find('"data":[')
+    if j < 0 or j > 4000: j = seg.find("[")
+    if j < 0: return []
+    k = seg.index("[", j)
+    return list_page_properties('"listPageProperties":' + seg[k:]) or []
+
 def bhk_of(p):
     for k in ("bhk", "type", "typeDesc", "propertyTitle", "title"):
         v = p.get(k)
@@ -20,7 +33,7 @@ def bhk_of(p):
 
 def records(h, url, city, today):
     out = []
-    for p in list_page_properties(h) or []:
+    for p in lp_of(h):
         if p.get("buyerProperty"): continue
         rent = p.get("rent") or p.get("price"); b = bhk_of(p)
         loc = p.get("localityTruncated") or p.get("locality")
@@ -50,7 +63,7 @@ def main():
                     if "www.nobroker.in" in sr._blocked: print("host blocked: stopping"); return
                     n += 1
                     if not h: break
-                    lp = list_page_properties(h) or []
+                    lp = lp_of(h)
                     if not lp and shown_empty < 4:   # diagnose: keep the page and say what it contains
                         shown_empty += 1; (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_empty_{a.city}_{shown_empty}.html").write_text(h[:150000])
                         for mk in ("listPageProperties", "propertyCode"):
