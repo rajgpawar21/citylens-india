@@ -39,7 +39,7 @@ function rtCompute() {
     const i = RT.cache[kind + p.name] ?? (RT.cache[kind + p.name] = rtNearest(p.x, p.y));
     const der = !rtObs(p, Y, kind === "a" ? bh : 2);   // estimated, not reported
     let base = 0, by = null; for (const y of ys) { const v = rtObs(p, y, kind === "a" ? bh : 2); if (v) { base = v; by = y; break; } }   // change is measured between reported rents only
-    return { p, kind, i, x: rtX(i), rent, ly: Math.log(rent), w, base, by, der, chg: base && !der ? rent / base - 1 : null };
+    return { p, kind, i, x: rtX(i), rent, ly: Math.log(rent), w, base, by, der, chg: base && !der && by ? Math.pow(rent / base, 1 / Math.max(1, +Y - +by)) - 1 : null };
   };
   const areas = RT.data.areas.map((a) => mk(a, "a", Math.max(1, a.pins || 1))).filter(Boolean);
   const socs = [];   // societies are not shown: too little data to be useful (see docs/RENT_LAYER.md)
@@ -58,17 +58,20 @@ function rtCompute() {
 }
 const rtK = (v) => "₹" + (v >= 1e5 ? (v / 1e5).toFixed(1) + "L" : Math.round(v / 1000) + "k");
 const rtPct = (g) => (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
-function rtDiv(g, span) {   // -1 … +1 diverging ramp (green low, red high)
-  g = Math.max(-1, Math.min(1, g / span));
-  return g < 0 ? `rgb(${Math.round(120 - 80 * -g)},${Math.round(190 - 20 * -g)},${Math.round(150 - 10 * -g)})` : `rgb(${Math.round(150 + 90 * g)},${Math.round(150 - 80 * g)},${Math.round(130 - 60 * g)})`;
+const GROW_POS = [[232, 228, 214], [253, 174, 97], [215, 75, 31], [127, 20, 10]], GROW_NEG = [[232, 228, 214], [145, 191, 219], [69, 117, 180], [20, 50, 110]];
+function growRGB(g, span) {   // growth per year -> colour: blue = falling, pale = flat, orange to deep red = rising (colour-blind safe; same idea as the night-lights change map)
+  const z = Math.max(-1, Math.min(1, g / span)), st = z < 0 ? GROW_NEG : GROW_POS, f = Math.abs(z) * 3, k = Math.min(2, Math.floor(f)), u = f - k, a = st[k], b = st[k + 1];
+  return [Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), Math.round(a[2] + (b[2] - a[2]) * u)];
 }
+const GROW_CSS = "linear-gradient(90deg,#14326e,#4575b4,#91bfdb,#e8e4d6,#fdae61,#d74b1f,#7f140a)";
+function rtDiv(g, span) { const c = growRGB(g, span); return `rgb(${c[0]},${c[1]},${c[2]})`; }
 function rtRamp(f) {   // pale yellow -> orange -> deep red
   const st = [[254, 227, 145], [254, 153, 41], [204, 76, 2], [127, 0, 0]], k = Math.min(2, Math.floor(f * 3)), u = f * 3 - k, a = st[k], b = st[k + 1];
   return `rgb(${Math.round(a[0] + (b[0] - a[0]) * u)},${Math.round(a[1] + (b[1] - a[1]) * u)},${Math.round(a[2] + (b[2] - a[2]) * u)})`;
 }
 function rtColour(t) {
   if (RT.mode === "gap") return t.gap == null ? "#8892a6" : rtDiv(t.gap, 0.3);
-  if (RT.mode === "change") return t.chg == null ? "#8892a6" : rtDiv(t.chg, 0.8);
+  if (RT.mode === "change") return t.chg == null ? "#8892a6" : rtDiv(t.chg, 0.12);
   const a = RT.all.areas.map((x) => x.rent), lo = Math.min(...a), hi = Math.max(...a), f = hi > lo ? Math.max(0, Math.min(1, (t.rent - lo) / (hi - lo))) : 0.5;
   return rtRamp(f);
 }
@@ -104,7 +107,7 @@ const rtOrigDescribe = dpDescribe;
 dpDescribe = function (h) {
   if (h[3] !== "rent") return rtOrigDescribe(h);
   const t = h[7], bh = t.kind === "a" ? RT.bhk : 2, v = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
-  const est = t.der ? `<br><i>Estimated from this area's other sizes and its location, not reported</i>` : "", line2 = RT.mode === "change" && t.chg != null ? `${rtPct(t.chg)} since ${t.by}` : RT.mode === "gap" && t.gap != null ? `${rtPct(t.gap)} vs score-based expectation` : t.kind === "s" ? t.p.area : t.p.pins ? `${t.p.pins} reports` : "";
+  const est = t.der ? `<br><i>Estimated from this area's other sizes and its location, not reported</i>` : "", line2 = RT.mode === "change" && t.chg != null ? `${rtPct(t.chg)} a year since ${t.by}` : RT.mode === "gap" && t.gap != null ? `${rtPct(t.gap)} vs score-based expectation` : t.kind === "s" ? t.p.area : t.p.pins ? `${t.p.pins} reports` : "";
   return `<b>${t.p.name}</b><br><small>${bh} BHK · ${RT.year}: <b>${v(t.rent)}</b>/month${line2 ? "<br>" + line2 : ""}${est}<br>Click for the trend</small>`;
 };
 cv.addEventListener("click", (e) => {

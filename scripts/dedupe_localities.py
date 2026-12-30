@@ -59,6 +59,37 @@ def drop_contradictions(d):
     d["areas"] = [a for a in d["areas"] if a["p"]]; return n
 
 
+def pre_same(c, buy, pb, full, pf, lite, pl, pr, pp, lst, pls, check):
+    """Apply the reviewed variant list (config 'same'): rename, then merge areas that now share a name inside one file. In --check mode only count what is left."""
+    mp = AL.get("same", {}).get(c, {})
+    if not mp: return
+    for d, p, mf in ((buy, pb, merge_buy), (full, pf, merge_rent), (lite, pl, merge_rent)):
+        if not d or not d.get("areas"): continue
+        if not any(a["name"] in mp for a in d["areas"]): continue
+        if check: print(f"{c}: reviewed variants still present in {p.name}"); continue
+        by = {}
+        for a in d["areas"]:
+            n = mp.get(a["name"], a["name"]); by.setdefault(n, []).append(a)
+        out = []
+        for n, g in by.items():
+            m = g[0] if len(g) == 1 else mf(g)
+            m = dict(m); m["name"] = n; out.append(m)
+        d["areas"] = out; p.write_text(json.dumps(d, separators=(",", ":")))
+    if check: return
+    if pr:
+        seen, pts = set(), []
+        for a in pr["points"]:
+            n = mp.get(a["name"], a["name"])
+            if n in seen: continue
+            seen.add(n); a = dict(a); a["name"] = n; pts.append(a)
+        pr["points"] = pts; pp.write_text(json.dumps(pr, separators=(",", ":")))
+    if lst:
+        ix = lst["fields"].index("name")
+        for r in lst["rows"]:
+            if r[ix] in mp: r[ix] = mp[r[ix]]
+        pls.write_text(json.dumps(lst, separators=(",", ":")))
+
+
 def run(check=False):
     report, remaining = [], 0
     for c in CITIES:
@@ -66,6 +97,8 @@ def run(check=False):
         if buy and not check:
             k = drop_contradictions(buy)
             if k: pb.write_text(json.dumps(buy, separators=(",", ":"))); print(f"{c}: dropped {k} self-contradicting price records")
+        pre_same(c, buy, pb, full, pf, lite, pl, pr, pp, lst, pls, check)
+        buy, pb = load(c, "buy"); full, pf = load(c, "rent.full"); lite, pl = load(c, "rent"); pr, pp = load(c, "prices"); lst, pls = load(c, "rent_listings")
         ent = []   # (file, index, name, x, y, weight)
         for fn, d, key, kind in (("buy", buy, "areas", "buy"), ("rent.full", full, "areas", "rent"), ("rent", lite, "areas", "rent")):
             for i, a in enumerate((d or {}).get(key, [])): ent.append((fn, i, a["name"], a["x"], a["y"], score(kind, a)))

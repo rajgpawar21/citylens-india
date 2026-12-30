@@ -1,9 +1,63 @@
 {
-  "_doc": "Preferred spelling when several spellings of one place are merged (see traveltime/localities.py). Left side: any spelling; right side: the name to keep. Names not listed keep the spelling with the most data.",
-  "preferred": {
-    "Hinjewadi": "Hinjawadi",
-    "Hinjawadi Village": "Hinjawadi",
-    "Yerwada": "Yerawada",
-    "Lohgaon": "Lohegaon"
+ "_doc": "Preferred spelling when several spellings of one place are merged (see traveltime/localities.py). Left side: any spelling; right side: the name to keep. Names not listed keep the spelling with the most data.",
+ "preferred": {
+  "Hinjewadi": "Hinjawadi",
+  "Hinjawadi Village": "Hinjawadi",
+  "Yerwada": "Yerawada",
+  "Lohgaon": "Lohegaon"
+ },
+ "_same": "Reviewed spelling/suffix variants that are the same place but sit too far apart, or differ by a word the automatic rule keeps (Road, Layout, Hobli...). Applied by dedupe_localities.py before the automatic merge. Right side = name kept. Add a line here whenever scripts/audit_locality_names.py shows a true duplicate.",
+ "same": {
+  "pune": {
+   "Bibvewadi": "Bibwewadi",
+   "Wadgaon Budruk Narhe": "Vadgaon Budruk",
+   "Bund Garden Road": "Bund Garden",
+   "Market Yard Road": "Market Yard",
+   "Pradhikaran Nigdi": "Pradhikaran",
+   "Kondhwa Road": "Kondhwa",
+   "Pashan Road": "Pashan",
+   "Dhanori Road": "Dhanori",
+   "Kasba": "Kasba Peth",
+   "Baner Road": "Baner",
+   "Ganesh": "Ganesh Nagar",
+   "Wadakinala Wadaki": "Wadaki"
+  },
+  "bengaluru": {
+   "Battarahalli": "Bhattarahalli",
+   "Babusabpalya": "Babusapalya",
+   "Btm Layout 2Nd Stage": "Btm 2Nd Stage",
+   "Sarjapur": "Sarjapura Road",
+   "Domlur Layout": "Domlur",
+   "Pr Layout Sampangiram Nagar": "Sampangiram Nagar",
+   "Rayapuram Jagajeevanram Nagar": "Jagajeevanram Nagar",
+   "Varthur Road": "Varthur",
+   "Begur Road": "Begur",
+   "Hennur Bande": "Hennur",
+   "Uttarahalli Hobli": "Uttarahalli",
+   "New Thippasandra": "Thippasandra"
+  },
+  "delhi_ncr": {
+   "Uttam Nagar West": "Uttam Nagar",
+   "Laxmi": "Laxmi Nagar",
+   "Mohan": "Mohan Nagar"
+  },
+  "hyderabad": {
+   "Gundlapochampally": "Gundlapochampalli",
+   "Dullapally": "Dulapally",
+   "Adibhatla": "Adibatla",
+   "Jagadgiri Gutta": "Jagathgiri Gutta",
+   "Patancheruvu": "Patancheru",
+   "Moosarambagh Road": "Moosarambagh",
+   "Saroornagar_East": "Saroornagar",
+   "Vivekananda Nagar, Kukatpally": "Vivekananda Nagar Kukatpally",
+   "Sangareddy Town Sangareddy": "Sangareddy",
+   "Beeramguda, Ramachandra Puram, Nh 9": "Beeramguda Ramachandrapuram",
+   "Beeramguda Main Road": "Beeramguda Ramachandrapuram",
+   "Nallakunta Main Road": "Nallakunta",
+   "Gandhamguda Road": "Gandamguda",
+   "Kowkoor Main Road": "Kowkoor",
+   "Nagole Road": "Nagole",
+   "Puppalaguda Manikonda Main Road": "Puppalaguda"
   }
+ }
 }

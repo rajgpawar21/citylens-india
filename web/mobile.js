@@ -118,3 +118,6 @@ const mbOrigDP = dpBuildMenu;
 dpBuildMenu = function () { mbOrigDP.apply(this, arguments); if (MB.on && $("dataFilter") && $("dataFilter").value) mbFilter(); };
 document.addEventListener("click", (e) => { if (!MB.on) return; if (e.target.closest && e.target.closest("#dataBtn,#layersBtn")) { const f = $("dataFilter"); if (f) f.value = ""; mbFilter(); } });
 mbApply(); setTimeout(() => { MB.ready = true; if (MB.on) { mbGo("peek", false); mbHint(); } }, 1500);
+
+/* Outermost city-load wrapper (this file loads last): once every tab's data for the new city has arrived, a Studio that was opened early is rebuilt so it sees the purchase / building / fabric data too. */
+{ const mbOrigLoad = loadCity; loadCity = async function (key) { await mbOrigLoad(key); if (typeof ST !== "undefined" && ST.tab && ST.reg && typeof stOpen === "function") { ST.reg = null; ST.loadedCity = null; await stOpen(); } }; }

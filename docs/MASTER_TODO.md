@@ -87,3 +87,13 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 
 - [x] 2026-12-30: Rent vs fundamentals Insights metric; responsive audit (phone/tablet/desktop) with tablet top-bar and list-style fixes.
 - [ ] First-run welcome tip is wider than the screen on 820 px tablets (cosmetic).
+
+## 2026-12-30 (afternoon)
+- [x] Phone: stray text strip beside the Explore map (the map caption) fixed; tag 20261230e.
+- [x] Locality-name audit across rent, buy, commercial, prices (`scripts/audit_locality_names.py`); 43 reviewed variants merged via `config/locality_aliases.json` `same`; commercial files rebuilt; learned weights and expected rents refreshed.
+- [x] Prices: Growth view (rent and buy) now shows growth per year on a colour-blind-safe blue / pale / orange-red ramp, like the night-lights change map; place names redrawn with a heavy halo (`web/readable_labels.js`).
+- [x] Coverage audit by city and year (`scripts/coverage_audit.py`, `docs/COVERAGE_BY_YEAR.md`); live rent scrape started to fill 2026 (Pune 15, Hyderabad 13, Delhi NCR 2 localities).
+- [x] CI browser-smoke was red since 2026-12-29: Studio registry was built before buy/building data arrived on slow runners; rebuilt after the city load, test waits and WebGL flags added.
+- [ ] Ingest the live rent run, re-run `coverage_audit.py`, repeat until the current year is within ~20% of the best year for each city.
+- [ ] Explore tab trim (proposal sent to Raj: Overall, Corridors, Insights, Ingredients).
+- [ ] Monthly live scrape to build real price history.

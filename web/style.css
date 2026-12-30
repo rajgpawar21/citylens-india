@@ -470,7 +470,8 @@ body.cp-on #map,body.cp-on #bmap,body.cp-on #smap,body.cp-on #panel,body.cp-on .
 #cmType{margin:0 0 6px}#cmType button:disabled{opacity:.4}
 #povRow{margin:0 0 8px}#comBox{margin-bottom:8px}
 #mapNote{position:fixed;left:calc(50% + 190px);bottom:14px;transform:translateX(-50%);max-width:min(560px,86%);padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--bg,#111) 82%,transparent);color:var(--text,#eee);font-size:12px;line-height:1.35;text-align:center;pointer-events:none;z-index:4}
-body.mob #mapNote{top:54px;font-size:11px}
+body.mob #mapNote{left:50%;right:auto;top:calc(var(--top) + 6px);bottom:auto;width:max-content;max-width:calc(100% - 24px);font-size:11px}
+@media (max-width:1000px){#mapNote{left:50%}}
 #chips{display:none!important}
 
 /* Insights / People nearby / Business hubs lists: same row look as the rent list */
