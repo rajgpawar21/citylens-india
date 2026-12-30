@@ -53,6 +53,8 @@ def main():
                     lp = list_page_properties(h) or []
                     if not lp and shown_empty < 4:   # diagnose: keep the page and say what it contains
                         shown_empty += 1; (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_empty_{a.city}_{shown_empty}.html").write_text(h[:150000])
+                        for mk in ("listPageProperties", "propertyCode"):
+                            for mm in list(re.finditer(mk, h))[:2]: print("CTX", mk, repr(h[max(0, mm.start() - 120):mm.start() + 260]), flush=True)
                         t = re.search(r"<title>([^<]*)", h); print("EMPTY", url, len(h), (t.group(1) if t else "")[:90], "| markers:", [m for m in ("listPageProperties", "__NEXT_DATA__", "propertyCode", "captcha", "Access Denied") if m in h], flush=True)
                         if shown_empty == 2 and not found_any and pi + 1 < len(PATS): pi += 1; print("switching URL pattern to", PATS[pi], flush=True)
                     if lp and shown < 2: shown += 1; print("fields:", sorted(lp[0])[:60], flush=True); (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_{a.city}_{shown}.html").write_text(h[:150000])
