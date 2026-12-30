@@ -7,64 +7,36 @@ import argparse, json, re, sys, time, collections, datetime
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scrape_rent as sr
-from scrape_commercial import list_page_properties, localities, slug, HOST
+from scrape_commercial import localities, slug, HOST
 
-_dbg = 0; _dbg2 = 0
-def lp_of(h):
-    """Listings of a residential page. The state is a JSON string inside a script (quotes escaped), so unescape once, find the first listing (it carries "propertyCode"),
-    walk back to the object that holds it, take the array that object sits in and parse it with the bracket matcher."""
-    r = list_page_properties(h)
-    if r: return r
-    i = h.find("listPageProperties")
-    if i < 0: return []
-    m = re.search(r'(?<!\\)"', h[i:])   # end of the JS string literal that holds the state
-    chunk = h[i:i + m.start()] if m else h[i:]
-    try: seg = json.loads('"' + chunk + '"')
-    except ValueError: seg = chunk.replace("\\\\", "\\").replace('\\"', '"')
-    k = seg.find('"propertyCode"')
-    if k < 0: return []
-    depth = 0; st = None
-    for q in range(k, -1, -1):
-        c = seg[q]
-        if c == "}": depth += 1
-        elif c == "{":
-            if depth == 0: st = q; break
-            depth -= 1
-    if st is None: return []
-    j = st
-    while j > 0 and seg[j - 1] in " \n": j -= 1
-    if j == 0 or seg[j - 1] != "[":
-        global _dbg
-        if _dbg < 3: _dbg += 1; print("LPDBG before-first-listing:", repr(seg[max(0, st - 300):st + 60]), flush=True)
-        return []   # first listing must open its array
-    out = list_page_properties('"listPageProperties":' + seg[j - 1:])
-    if not out:
-        global _dbg2
-        if _dbg2 < 2:
-            _dbg2 += 1; print("LPDBG2 parse failed; seg len", len(seg), "first chars", repr(seg[j - 1:j + 80]), flush=True)
-            try: sr.OUT.joinpath("samples", f"nbresi_seg_{_dbg2}.txt").write_text(seg[max(0, j - 200):j + 200000])
-            except Exception as e: print("LPDBG2 save failed", e)
-    return out or []
+def _grab(w, key, num=False):
+    m = re.search(r'\\"' + key + r'\\":' + (r'(-?[\d.]+)' if num else r'\\"((?:[^\\"]|\\(?!"))*)\\"'), w)
+    return m.group(1) if m else None
 
-def bhk_of(p):
-    for k in ("bhk", "type", "typeDesc", "propertyTitle", "title"):
-        v = p.get(k)
-        if v is None: continue
-        m = re.search(r"(\d+)\s*-?\s*bhk", str(v), re.I) or re.search(r"bhk\s*(\d+)", str(v), re.I)
-        if m: return int(m.group(1))
-        if k == "bhk" and str(v).isdigit(): return int(v)
-    return None
+def listings(h):
+    """One dict per listing. The page state is an escaped JSON string whose listing objects carry \\"propertyCode\\"; the fields of a listing are read from that point to the next listing
+    (id, typeDesc = "2 BHK", locality, formattedPrice, buyerProperty, city, latitude, ...). Regex on the raw text, so no JSON nesting or escaping can break it."""
+    pos = [m.start() for m in re.finditer(r'\\"propertyCode\\":', h)]; out = {}
+    for n, st in enumerate(pos):
+        w = h[st:(pos[n + 1] if n + 1 < len(pos) else st + 12000)][:12000]; pid = _grab(w, "id")
+        if not pid or pid in out: continue
+        out[pid] = {"id": pid, "type": _grab(w, "typeDesc") or _grab(w, "propertyTitle"), "locality": _grab(w, "locality"), "price": _grab(w, "formattedPrice"), "buyer": _grab(w, "buyerProperty") == "true" if False else bool(re.search(r'\\"buyerProperty\\":true', w)),
+                    "city": _grab(w, "city"), "size": _grab(w, "propertySize", True), "furn": _grab(w, "furnishingDesc") or _grab(w, "furnishing"), "lat": _grab(w, "latitude", True), "url": _grab(w, "detailUrl")}
+    return list(out.values())
 
 def records(h, url, city, today):
     out = []
-    for p in lp_of(h):
-        if p.get("buyerProperty"): continue
-        rent = p.get("rent") or p.get("price"); b = bhk_of(p)
-        loc = p.get("localityTruncated") or p.get("locality")
-        if not rent or b not in (1, 2, 3) or not loc or not 2000 <= int(rent) <= 500000: continue
-        fu = (p.get("furnishingDesc") or p.get("furnishing") or "")
-        out.append({"url": f"{HOST}property/{p.get('propertyCode') or p.get('id')}", "bhk": b, "sqft": int(p["propertySize"]) if p.get("propertySize") else None, "locality": str(loc).strip().title(),
-                    "city": city, "rent": int(rent), "furnishing": str(fu).lower().replace(" ", "-") or None, "site": "nobroker", "seen": today, "mode": "live"})
+    for p in listings(h):
+        if p["buyer"]: continue
+        m = re.search(r"(\d+)\s*BHK", p["type"] or "", re.I); b = int(m.group(1)) if m else None
+        try: rent = int(re.sub(r"[^\d]", "", p["price"] or ""))
+        except ValueError: rent = None
+        mu = re.search(r"for-rs-(\d+)", p["url"] or "")
+        if not rent and mu: rent = int(mu.group(1))
+        loc = (p["locality"] or "").strip()
+        if not rent or b not in (1, 2, 3) or not loc or not 2000 <= rent <= 500000 or (p["city"] or "").lower() not in sr.CITY_SLUG.get(city, (city,)) + (city,) and city != "delhi_ncr": continue
+        out.append({"url": f"{HOST}property/{p['id']}", "bhk": b, "sqft": int(float(p["size"])) if p["size"] else None, "locality": loc.title(), "city": city, "rent": rent,
+                    "furnishing": (p["furn"] or "").lower().replace(" ", "-") or None, "site": "nobroker", "seen": today, "mode": "live"})
     return out
 
 def main():
@@ -87,7 +59,7 @@ def main():
                     if "www.nobroker.in" in sr._blocked: print("host blocked: stopping"); return
                     n += 1
                     if not h: break
-                    lp = lp_of(h)
+                    lp = listings(h)
                     if not lp and shown_empty < 4:   # diagnose: keep the page and say what it contains
                         shown_empty += 1; (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_empty_{a.city}_{shown_empty}.html").write_text(h[:150000])
                         kk = h.find("propertyCode"); ii = h.find("listPageProperties"); (sr.OUT / "samples" / f"nbresi_ctx_{a.city}_{shown_empty}.txt").write_text(f"i={ii} k={kk} len={len(h)}\n" + h[max(0, ii - 300):ii + 1500] + "\n=====\n" + h[max(0, kk - 1500):kk + 5000]); (sr.OUT / "samples" / f"nbresi_ctx_{a.city}_{shown_empty}.txt")
@@ -102,7 +74,7 @@ def main():
                     if lp: found_any = True
                     if lp and not hit: hit = cs
                     for p in lp:   # snowball: localities seen in the results
-                        l = p.get("localityTruncated") or p.get("locality")
+                        l = p.get("locality")
                         if l and slug(l) not in done and l not in queue: queue.append(l)
                     print(url, "page", len(lp), "kept", len(rs), "total", ok, "queue", len(queue), flush=True)
                     nxt = re.search(r'rel="next" href="([^"]+)"', h); url = nxt.group(1) if nxt and len(lp) >= 20 else None; page += 1
