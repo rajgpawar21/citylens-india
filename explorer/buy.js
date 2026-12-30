@@ -63,6 +63,7 @@ const byDiv = (z) => { const t = Math.max(-1, Math.min(1, z / 2)); return t >= 0
 function byColour(r, rng) {
   const v = byVal(r); if (v == null) return [136, 146, 166];
   if (["rentv", "growv", "both", "alloc"].includes(BY.mode)) return byDiv(BY.mode === "alloc" ? v * 1.6 : v);
+  if (BY.mode === "growth") return growRGB(v, 0.12);
   return seqColour((v - rng[0]) / (rng[1] - rng[0] || 1));
 }
 function byRange() { const { R } = byCompute(), v = R.map(byVal).filter((x) => x != null).sort((a, b) => a - b); return v.length ? [v[Math.floor(v.length * 0.05)], v[Math.floor(v.length * 0.95)]] : [0, 1]; }
@@ -71,6 +72,7 @@ function byTag(v) { return v == null ? "" : v > 0.5 ? "under" : v < -0.5 ? "over
 function byLegend() {
   const m = BY.mode;
   if (["rentv", "growv", "both", "alloc"].includes(m)) return `<div class="lgbar" style="height:10px;border-radius:5px;background:linear-gradient(90deg,rgb(225,70,80),rgb(200,205,216),rgb(38,170,105));margin:6px 0 2px"></div><div class="lgkey" style="justify-content:space-between"><span>overvalued</span><span>fair</span><span>undervalued</span></div>`;
+  if (m === "growth") return `<div class="lgbar" style="height:10px;border-radius:5px;background:${GROW_CSS};margin:6px 0 2px"></div><div class="lgkey" style="justify-content:space-between"><span>−12%/yr or less</span><span>flat</span><span>+12%/yr or more</span></div>`;
   const [a, b] = byRange(), f = (x) => (m === "price" ? "₹" + Math.round(x).toLocaleString("en-IN") : m === "yield" ? x.toFixed(1) + "%" : (x * 100).toFixed(1) + "%");
   return `<div class="lgbar" style="height:10px;border-radius:5px;background:linear-gradient(90deg,rgb(18,24,46),rgb(74,54,124),rgb(200,70,120),rgb(255,209,102));margin:6px 0 2px"></div><div class="lgkey" style="justify-content:space-between"><span>${f(a)}</span><span>${f(b)}</span></div>`;
 }

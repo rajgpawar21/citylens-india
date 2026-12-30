@@ -17,7 +17,7 @@ const ruRamp = (f) => {   // light to dark, perceptually even (yellow, orange, r
   return [Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), Math.round(a[2] + (b[2] - a[2]) * u)];
 };
 function ruColourRGB(t, rank) {
-  if (RT.mode === "gap" || RT.mode === "change") { const v = rtVec(t); if (v == null) return null; const c = rtDiv(v, RT.mode === "gap" ? 0.3 : 0.8).match(/\d+/g).map(Number); return c; }
+  if (RT.mode === "gap" || RT.mode === "change") { const v = rtVec(t); if (v == null) return null; const c = rtDiv(v, RT.mode === "gap" ? 0.3 : 0.12).match(/\d+/g).map(Number); return c; }
   return ruRamp(rank(t.rent));
 }
 function ruState() {
@@ -32,7 +32,7 @@ function ruPaintAreas() {
 }
 AR.painters.push(ruPaintAreas);
 rtColour = function (t) {
-  if (RT.mode !== "actual") return rtVec(t) == null ? "#8892a6" : rtDiv(rtVec(t), RT.mode === "gap" ? 0.3 : 0.8);
+  if (RT.mode !== "actual") return rtVec(t) == null ? "#8892a6" : rtDiv(rtVec(t), RT.mode === "gap" ? 0.3 : 0.12);
   const { rank } = ruState(), c = ruRamp(rank(t.rent)); return `rgb(${c[0]},${c[1]},${c[2]})`;
 };
 rtDraw = function () {   // no bubbles: the areas are painted as ground colour (ruPaintAreas); here only hit targets, the selection ring and a few labels
@@ -56,9 +56,9 @@ rtLegendDraw = function () {
   const el = $("rtLegend"); if (!el || !RT.all) return; const { A, vals } = ruState(); if (!A.length) { el.innerHTML = ""; return; }
   const v = (RT.mode === "actual" ? A.map((t) => t.rent) : vals).slice().sort((a, b) => a - b), q = (p) => v[Math.min(v.length - 1, Math.floor(p * (v.length - 1)))], lo = v[0], hi = v[v.length - 1], bins = 14, hist = new Array(bins).fill(0);
   for (const x of v) hist[Math.min(bins - 1, Math.floor(((x - lo) / (hi - lo || 1)) * bins))]++; const mx = Math.max(...hist);
-  const fmt = RT.mode === "actual" ? rtK : RT.mode === "change" ? (x) => rtPct(x) : (x) => rtPct(x);
-  const ramp = RT.mode === "actual" ? "linear-gradient(90deg,#ffeda0,#feb24c,#f03b20,#8c1450,#3c0a46)" : "linear-gradient(90deg,#4aa88c,#8892a6,#f0465a)";
-  const title = RT.mode === "actual" ? `${RT.bhk} BHK rent per month, ${RT.year}` : RT.mode === "change" ? `Rent change, ${RT.year} vs earliest year` : `Rent vs score-based expectation, ${RT.year}`;
+  const fmt = RT.mode === "actual" ? rtK : RT.mode === "change" ? (x) => rtPct(x) + "/yr" : (x) => rtPct(x);
+  const ramp = RT.mode === "actual" ? "linear-gradient(90deg,#ffeda0,#feb24c,#f03b20,#8c1450,#3c0a46)" : GROW_CSS;
+  const title = RT.mode === "actual" ? `${RT.bhk} BHK rent per month, ${RT.year}` : RT.mode === "change" ? `Rent growth per year, earliest reported year to ${RT.year}` : `Rent vs score-based expectation, ${RT.year}`;
   el.innerHTML = `<div class="hd">${title}</div><div class="rthist">${hist.map((h) => `<i style="height:${Math.max(2, Math.round((h / mx) * 26))}px"></i>`).join("")}</div><div class="rtbar" style="background:${ramp}"></div>
     <div class="ends"><span>${fmt(lo)}</span><span>median ${fmt(q(0.5))}</span><span>${fmt(hi)}</span></div><div class="rtq">${RT.mode === "actual" ? "Colours follow rank among areas: the middle colour is the median, so one outlier does not flatten the rest. " : ""}${A.length} areas${(RT.all.areas.filter((t) => (t.p.pins || 1) < 2).length) ? `; ringed dots rest on a single report` : ""}${A.some((t) => t.der) ? `; dashed outline = ${A.filter((t) => t.der).length} areas where ${RT.bhk} BHK was not reported and is estimated from the area's other sizes` : ""}.</div>`;
 };

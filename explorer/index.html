@@ -13,9 +13,9 @@
 <link rel="icon" href="data:,">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=20261230d">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=20261230d">
-<link rel="stylesheet" href="mobile.css?v=20261230d">
+<link rel="stylesheet" href="style.css?v=20261230e">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=20261230e">
+<link rel="stylesheet" href="mobile.css?v=20261230e">
 </head>
 <body data-build="27a703f+1">
 <div id="bmap" aria-label="Map of building density"></div>
@@ -122,7 +122,7 @@
 
       <section id="rentSec" hidden>
         <h3>Show</h3>
-        <div id="rtMode" class="seg3"><button data-m="actual" class="on" title="Median monthly rent in the selected year">Rent</button><button data-m="change" title="How much rent moved since the earliest year with data">Change</button><button data-m="gap" title="Rent compared with what the CityLens score would predict">Vs score</button></div>
+        <div id="rtMode" class="seg3"><button data-m="actual" class="on" title="Median monthly rent in the selected year">Rent</button><button data-m="change" title="Rent growth per year, from the earliest year with a reported rent to the selected year">Growth</button><button data-m="gap" title="Rent compared with what the CityLens score would predict">Vs score</button></div>
         <div class="rt-two"><div><h3>Year</h3><div id="rtYears" class="chips-row"></div></div><div><h3>Flat</h3><div id="rtBhk" class="chips-row"></div></div></div>
         <div id="rtXWrap"><h3>Expected rent from</h3><select id="rtX"></select></div>
         <label class="rt-chk"><input type="checkbox" id="rtDer" checked><span>Estimate sizes nobody reported <small>(from the area's other sizes; dashed ring)</small></span></label>
@@ -228,38 +228,39 @@
     <details id="licences"><summary>Data sources and licences</summary><div id="licBody"></div></details>
   </div>
 </div>
-<script src="listmore.js?v=20261230d"></script>
-<script src="app.js?v=20261230d"></script>
-<script src="lens.js?v=20261230d"></script>
-<script src="corridors.js?v=20261230d"></script>
-<script src="layers.js?v=20261230d"></script>
-<script src="geo.js?v=20261230d"></script>
-<script src="rent.js?v=20261230d"></script>
-<script src="areas.js?v=20261230d"></script>
-<script src="rent_ui.js?v=20261230d"></script>
-<script src="ui.js?v=20261230d"></script>
-<script src="blocks.js?v=20261230d"></script>
-<script src="lights.js?v=20261230d"></script>
-<script src="lights_px.js?v=20261230d"></script>
-<script src="vendor/maplibre-gl.js?v=20261230d"></script>
-<script src="buildings.js?v=20261230d"></script>
-<script src="fabric.js?v=20261230d"></script>
-<script src="studio.js?v=20261230d"></script>
-<script src="compare.js?v=20261230d"></script>
-<script src="tabgroups.js?v=20261230d"></script>
-<script src="buy.js?v=20261230d"></script>
-<script src="cellpaint.js?v=20261230d"></script>
-<script src="commercial_ui.js?v=20261230d"></script>
-<script src="commercial_pov.js?v=20261230d"></script>
-<script src="commercial_insights.js?v=20261230d"></script>
-<script src="metric_tabs.js?v=20261230d"></script>
-<script src="news.js?v=20261230d"></script>
-<script src="coverage.js?v=20261230d"></script>
-<script src="ask_engine.js?v=20261230d"></script>
-<script src="ask_answer.js?v=20261230d"></script>
-<script src="ask_llm.js?v=20261230d"></script>
-<script src="tbl.js?v=20261230d"></script>
-<script src="ask.js?v=20261230d"></script>
-<script src="mobile.js?v=20261230d"></script>
+<script src="listmore.js?v=20261230e"></script>
+<script src="app.js?v=20261230e"></script>
+<script src="readable_labels.js?v=20261230e"></script>
+<script src="lens.js?v=20261230e"></script>
+<script src="corridors.js?v=20261230e"></script>
+<script src="layers.js?v=20261230e"></script>
+<script src="geo.js?v=20261230e"></script>
+<script src="rent.js?v=20261230e"></script>
+<script src="areas.js?v=20261230e"></script>
+<script src="rent_ui.js?v=20261230e"></script>
+<script src="ui.js?v=20261230e"></script>
+<script src="blocks.js?v=20261230e"></script>
+<script src="lights.js?v=20261230e"></script>
+<script src="lights_px.js?v=20261230e"></script>
+<script src="vendor/maplibre-gl.js?v=20261230e"></script>
+<script src="buildings.js?v=20261230e"></script>
+<script src="fabric.js?v=20261230e"></script>
+<script src="studio.js?v=20261230e"></script>
+<script src="compare.js?v=20261230e"></script>
+<script src="tabgroups.js?v=20261230e"></script>
+<script src="buy.js?v=20261230e"></script>
+<script src="cellpaint.js?v=20261230e"></script>
+<script src="commercial_ui.js?v=20261230e"></script>
+<script src="commercial_pov.js?v=20261230e"></script>
+<script src="commercial_insights.js?v=20261230e"></script>
+<script src="metric_tabs.js?v=20261230e"></script>
+<script src="news.js?v=20261230e"></script>
+<script src="coverage.js?v=20261230e"></script>
+<script src="ask_engine.js?v=20261230e"></script>
+<script src="ask_answer.js?v=20261230e"></script>
+<script src="ask_llm.js?v=20261230e"></script>
+<script src="tbl.js?v=20261230e"></script>
+<script src="ask.js?v=20261230e"></script>
+<script src="mobile.js?v=20261230e"></script>
 </body>
 </html>
