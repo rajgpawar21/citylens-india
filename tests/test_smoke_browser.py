@@ -254,3 +254,24 @@ def test_explore_insights_tab(server):
         pg.goto(f"{server}/?city=bengaluru"); pg.wait_for_timeout(2500)
         assert pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').disabled") or True
         b.close(); assert not errs, errs
+
+
+def test_app_works_offline_and_updates_itself(tmp_path):
+    """Installable app: the stamped site is cached by its service worker, opens with the network off, and a new build id replaces the old cache."""
+    import shutil, subprocess, sys
+    site = tmp_path / "site"; shutil.copytree(ROOT / "web", site, ignore=shutil.ignore_patterns("news_archive"))
+    subprocess.run([sys.executable, str(ROOT / "scripts/build_sw.py"), "--dir", str(site), "--build", "t1"], check=True, capture_output=True)
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site)); h.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch()
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        ctx = b.new_context(); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/?city=pune"); pg.wait_for_function("navigator.serviceWorker.controller", timeout=30000); pg.wait_for_timeout(12000)   # worker takes over, then saves the city
+        ctx.set_offline(True); pg.reload(); pg.wait_for_function("typeof S !== 'undefined' && S.vec && S.meta && RT.data", timeout=30000)
+        assert pg.title().startswith("CityLens") and errs == []
+        ctx.set_offline(False)
+        sw = (site / "sw.js").read_text().replace('const BUILD = "t1"', 'const BUILD = "t2"'); (site / "sw.js").write_text(sw)
+        pg.evaluate("PWA.reg.update()"); pg.wait_for_function("caches.keys().then(k => k.includes('shell-t2') && !k.includes('shell-t1'))", timeout=30000)
+        b.close()
+    srv.shutdown()

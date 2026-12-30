@@ -6,7 +6,3 @@ A merge needs: within 1.5 km, the same name by sound (vowels, h, y, doubled lett
 
 | City | Kept as | Merged spellings |
 |---|---|---|
-
-
-## Reviewed variants (2026-12-30)
-Some true duplicates are too far apart for the automatic rule (over 1.5 km) or differ by a word the rule keeps (Road, Layout, Hobli, Main Road). They are listed by hand in `config/locality_aliases.json` under `same` and applied by `scripts/dedupe_localities.py` before the automatic merge. `scripts/audit_locality_names.py` finds the candidates across rent, buy, commercial and price points; it prints pairs, a person decides. This pass merged 12 Pune, 12 Bengaluru, 3 Delhi NCR and 16 Hyderabad variants and rebuilt the commercial files so their names follow. Pairs deliberately left apart: Sector 36 / 36A style sub-sectors, Raja Garden / Rajouri Garden, Shaniwar / Somwar / Raviwar Peth, Manjari Budruk / Khurd, Ambegaon Budruk / Khurd.

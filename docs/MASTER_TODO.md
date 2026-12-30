@@ -102,3 +102,10 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - [x] New residential live rent scraper and workflow (the sitemap-based live mode found nothing); started for 4 cities.
 - [ ] Ingest the four residential runs, refresh, re-run coverage_audit.py; repeat monthly.
 - [ ] CI browser-smoke: diagnostics added; read the next failure's message (buildings never ready / Studio buy+buildings) and fix.
+
+## 2026-12-31
+- [x] Residential live rent ingested (four NoBroker runs, 5,761 listings). 2026 localities with rent: Pune 15 to 50, Hyderabad 13 to 62, Delhi NCR 2 to 26, Bengaluru 249 to 294. Delhi NCR is still thin (only 415 listings; check the slug list and re-run). Hyderabad: Kukatpally Housing Board Road merged.
+- [x] Installable, offline, self-updating app (docs/APP.md): service worker, install and offline items in the menu, publish-time stamping, install.html for peers, browser test.
+- [ ] Re-run the residential scrape monthly (and Delhi NCR with more localities); then coverage_audit.py.
+- [ ] CI browser-smoke still red on GitHub (buildings/Studio never get their data on the runner); diagnostics added, read the next failure.
+- [ ] Optional: store apps via Capacitor (Google Play $25 once; iOS needs $99/yr and a cloud build).

@@ -487,3 +487,5 @@ body.mob #mapNote{left:50%;right:auto;top:calc(var(--top) + 6px);bottom:auto;wid
 #ingRow span{font-size:11px;color:var(--mute);margin-right:2px}
 #ingRow button{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:600;font-size:12px}
 #ingRow button.on{background:var(--sel);color:var(--text);border-color:var(--accent)}
+#pwaToast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:60;max-width:min(92vw,420px);padding:10px 16px;border-radius:12px;background:#1f2937;color:#fff;font-size:14px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#pwaToast.on{opacity:1;transform:translate(-50%,0)}

@@ -30,6 +30,8 @@ jobs:
           pip install -r requirements.txt pandas scikit-learn
           python scripts/check_compliance.py
           python -m pytest -q --ignore=tests/test_smoke_browser.py
+      - name: Stamp the app (service worker build id, offline file lists, version line)
+        run: python scripts/build_sw.py --dir web --build "${GITHUB_SHA::7}"
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
