@@ -24,3 +24,6 @@ Applies at widths up to 720 px (`web/mobile.css`, `web/mobile.js`); larger scree
 ## Responsive audit 2026-12-30
 Checked Insights, People nearby and Business hubs at phone (390x844), tablet (820x1180) and desktop (1440x900): no horizontal overflow, no JS errors.
 Fixed: (1) tablets 721-1000 px wrapped the top bar to three rows so the panel covered the Explore/Prices/Land/Tools tabs; brand is now hidden and the search narrowed in that range. (2) The Insights, People nearby and Business hubs lists had no row styles (name and value ran together); they now share the rent-list look (`#insList`, `#mtList` in style.css). Cache tag 20261230d.
+
+## Explore tabs (2026-12-30)
+Explore shows four sub-tabs: Overall, Corridors, Insights, Ingredients. Ingredients opens a chip row ("What goes into the score") with the views behind the score; residential POV: Jobs, Metro, Living standard; commercial POV: Business hubs, People nearby, Metro, Jobs. The POV row is hidden inside Ingredients, so switch POV on Overall first. Code: `tgSync` in `web/tabgroups.js` (`TG_ING`), styles `#ingRow` in style.css.

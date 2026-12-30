@@ -98,3 +98,7 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - [ ] Explore tab trim (proposal sent to Raj: Overall, Corridors, Insights, Ingredients).
 - [ ] Monthly live scrape to build real price history.
 - 2026-12-30: NoBroker Delhi NCR live run (run 52631714164) ingested (+18 rows only; the earlier partial file already had nearly everything); Delhi NCR weights and expected rents refreshed (office R2 0.28, shop 0.59).
+- [x] Explore trimmed to Overall, Corridors, Insights, Ingredients (chips follow the POV: residential Jobs/Metro/Living standard; commercial Business hubs/People nearby/Metro/Jobs). Tag 20261230f.
+- [x] New residential live rent scraper and workflow (the sitemap-based live mode found nothing); started for 4 cities.
+- [ ] Ingest the four residential runs, refresh, re-run coverage_audit.py; repeat monthly.
+- [ ] CI browser-smoke: diagnostics added; read the next failure's message (buildings never ready / Studio buy+buildings) and fix.
