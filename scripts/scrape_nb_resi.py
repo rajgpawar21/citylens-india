@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scrape_rent as sr
 from scrape_commercial import list_page_properties, localities, slug, HOST
 
-_dbg = 0
+_dbg = 0; _dbg2 = 0
 def lp_of(h):
     """Listings of a residential page. The state is a JSON string inside a script (quotes escaped), so unescape once, find the first listing (it carries "propertyCode"),
     walk back to the object that holds it, take the array that object sits in and parse it with the bracket matcher."""
@@ -37,7 +37,14 @@ def lp_of(h):
         global _dbg
         if _dbg < 3: _dbg += 1; print("LPDBG before-first-listing:", repr(seg[max(0, st - 300):st + 60]), flush=True)
         return []   # first listing must open its array
-    return list_page_properties('"listPageProperties":' + seg[j - 1:]) or []
+    out = list_page_properties('"listPageProperties":' + seg[j - 1:])
+    if not out:
+        global _dbg2
+        if _dbg2 < 2:
+            _dbg2 += 1; print("LPDBG2 parse failed; seg len", len(seg), "first chars", repr(seg[j - 1:j + 80]), flush=True)
+            try: sr.OUT.joinpath("samples", f"nbresi_seg_{_dbg2}.txt").write_text(seg[max(0, j - 200):j + 200000])
+            except Exception as e: print("LPDBG2 save failed", e)
+    return out or []
 
 def bhk_of(p):
     for k in ("bhk", "type", "typeDesc", "propertyTitle", "title"):
