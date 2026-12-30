@@ -97,3 +97,4 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - [ ] Ingest the live rent run, re-run `coverage_audit.py`, repeat until the current year is within ~20% of the best year for each city.
 - [ ] Explore tab trim (proposal sent to Raj: Overall, Corridors, Insights, Ingredients).
 - [ ] Monthly live scrape to build real price history.
+- 2026-12-30: NoBroker Delhi NCR live run (run 52631714164) ingested (+18 rows only; the earlier partial file already had nearly everything); Delhi NCR weights and expected rents refreshed (office R2 0.28, shop 0.59).
