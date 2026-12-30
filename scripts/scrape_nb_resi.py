@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=240); ap.add_argument("--limit", type=int, default=100000); a = ap.parse_args()
     cslugs = {"bengaluru": ["bangalore"], "delhi_ncr": ["delhi", "gurgaon", "noida", "ghaziabad", "faridabad"]}.get(a.city, [sr.CITY_SLUG[a.city][0]])
     sr.OUT.mkdir(parents=True, exist_ok=True); path = sr.OUT / "nobroker_live.jsonl"; today = datetime.date.today().isoformat()
+    PATS = ["flats-for-rent-in", "apartments-for-rent-in", "houses-for-rent-in", "properties-for-rent-in"]; pi = 0; shown_empty = 0; found_any = False
     queue = collections.deque(localities(a.city)); done = set(); n = ok = 0; t0 = time.time(); shown = 0; seen_ids = set()
     with open(path, "a") as f:
         while queue and n < a.limit and time.time() - t0 < a.max_minutes * 60:
@@ -42,17 +43,23 @@ def main():
             if sl in done: continue
             done.add(sl); hit = None
             for cs in ([hit] if hit else cslugs):
-                url = f"{HOST}flats-for-rent-in-{sl}_{cs}"; page = 0
+                if shown_empty < 4 and not found_any: pass
+                url = f"{HOST}{PATS[pi]}-{sl}_{cs}"; page = 0
                 while url and page < a.pages:
                     h = sr.get(url, a.delay, retries=1)
                     if "www.nobroker.in" in sr._blocked: print("host blocked: stopping"); return
                     n += 1
                     if not h: break
                     lp = list_page_properties(h) or []
+                    if not lp and shown_empty < 4:   # diagnose: keep the page and say what it contains
+                        shown_empty += 1; (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_empty_{a.city}_{shown_empty}.html").write_text(h[:150000])
+                        t = re.search(r"<title>([^<]*)", h); print("EMPTY", url, len(h), (t.group(1) if t else "")[:90], "| markers:", [m for m in ("listPageProperties", "__NEXT_DATA__", "propertyCode", "captcha", "Access Denied") if m in h], flush=True)
+                        if shown_empty == 2 and not found_any and pi + 1 < len(PATS): pi += 1; print("switching URL pattern to", PATS[pi], flush=True)
                     if lp and shown < 2: shown += 1; print("fields:", sorted(lp[0])[:60], flush=True); (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_{a.city}_{shown}.html").write_text(h[:150000])
                     rs = [r for r in records(h, url, a.city, today) if r["url"] not in seen_ids]
                     for r in rs: seen_ids.add(r["url"]); f.write(json.dumps(r) + "\n")
                     f.flush(); ok += len(rs)
+                    if lp: found_any = True
                     if lp and not hit: hit = cs
                     for p in lp:   # snowball: localities seen in the results
                         l = p.get("localityTruncated") or p.get("locality")
