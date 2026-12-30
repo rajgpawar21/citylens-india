@@ -16,7 +16,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install rasterio pyproj numpy pandas
       - run: python -u scripts/fetch_open_buildings_temporal.py "${{ matrix.year }}" out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: "obt-${{ matrix.year }}", path: "out/obt_*.csv", retention-days: 14}
   publish:
     needs: fetch
