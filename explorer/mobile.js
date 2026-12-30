@@ -121,3 +121,6 @@ mbApply(); setTimeout(() => { MB.ready = true; if (MB.on) { mbGo("peek", false);
 
 /* Outermost city-load wrapper (this file loads last): once every tab's data for the new city has arrived, a Studio that was opened early is rebuilt so it sees the purchase / building / fabric data too. */
 { const mbOrigLoad = loadCity; loadCity = async function (key) { await mbOrigLoad(key); if (typeof ST !== "undefined" && ST.tab && ST.reg && typeof stOpen === "function") { ST.reg = null; ST.loadedCity = null; await stOpen(); } }; }
+
+/* Outermost drawLabels wrapper: the readable place names go on top of every tab's colour painting (several tabs paint inside drawLabels). */
+{ const mbOrigLabels = drawLabels; drawLabels = function () { mbOrigLabels(); if (typeof rlTop === "function") rlTop(); }; }

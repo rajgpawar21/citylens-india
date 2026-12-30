@@ -48,5 +48,12 @@ function arPaint(pts, col, key, sel) {
 const arToggleHtml = () => `<div class="lab"><h3>Area style</h3></div><div id="arMode" class="seg3" style="grid-template-columns:1fr 1fr"><button data-a="fill" class="${AR.mode === "fill" ? "on" : ""}" title="Colour the ground, fading out far from any locality">Colour fill</button><button data-a="cut" class="${AR.mode === "cut" ? "on" : ""}" title="Locality cut-outs with outlines and names, so areas are easy to tell apart">Locality cut-outs</button></div>`;
 function arToggleBind(root) { const e = root.querySelector("#arMode"); if (e) e.querySelectorAll("button").forEach((b) => b.onclick = () => { AR.mode = b.dataset.a; e.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); requestDraw(); }); }
 const arOrigCells = drawCells, arOrigLayer = drawCellsLayer;
-drawCells = function () { arOrigCells(); if (!S.deferTags) AR.painters.forEach((p) => p()); };
+/* Price and Insight views paint coloured areas over the cells. The cell-cluster name tags used to be drawn first and then covered by that paint (dim, hard to read), and they crowd the
+ * map's own place names. So while an area painter is active the tags are held back and not drawn at all; the place names are drawn on top by readable_labels.js. */
+drawCells = function () {
+  if (S.deferTags) { arOrigCells(); return; }
+  const hold = typeof activeTab === "function" && ["rents", "buy", "insights", "catch", "hubs"].includes(activeTab()); if (hold) { S.deferTags = true; S.tagQueue = []; }
+  try { arOrigCells(); } finally { if (hold) S.deferTags = false; }
+  AR.painters.forEach((p) => p());
+};
 drawCellsLayer = function () { arOrigLayer(); if (S.smooth && S.cells) AR.painters.forEach((p) => p()); };
