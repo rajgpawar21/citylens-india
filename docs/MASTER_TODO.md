@@ -109,3 +109,4 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - [ ] Re-run the residential scrape monthly (and Delhi NCR with more localities); then coverage_audit.py.
 - [ ] CI browser-smoke still red on GitHub (buildings/Studio never get their data on the runner); diagnostics added, read the next failure.
 - [ ] Optional: store apps via Capacitor (Google Play $25 once; iOS needs $99/yr and a cloud build).
+- [x] 31 Dec: place names hidden under fills on Prices / Insights fixed (rlTop outermost). Still possible: fade roads/grey cells further in painted views.

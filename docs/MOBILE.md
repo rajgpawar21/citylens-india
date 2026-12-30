@@ -27,3 +27,6 @@ Fixed: (1) tablets 721-1000 px wrapped the top bar to three rows so the panel co
 
 ## Explore tabs (2026-12-30)
 Explore shows four sub-tabs: Overall, Corridors, Insights, Ingredients. Ingredients opens a chip row ("What goes into the score") with the views behind the score; residential POV: Jobs, Metro, Living standard; commercial POV: Business hubs, People nearby, Metro, Jobs. The POV row is hidden inside Ingredients, so switch POV on Overall first. Code: `tgSync` in `web/tabgroups.js` (`TG_ING`), styles `#ingRow` in style.css.
+
+## Place names on painted maps (31 Dec 2026)
+Prices and Explore → Insights paint colour fills *inside* `drawLabels` (insights, buy, rent, commercial), which used to cover the base place names. `readable_labels.js` now exposes `rlTop()`, called from the outermost `drawLabels` wrapper at the end of `mobile.js`, so the place names (5 px halo) are always the last thing drawn. Cell-cluster tags are dropped in painted views (`areas.js`). Rule for new tabs: paint in `drawCells`/`drawLabels` as you like, never draw text after `rlTop()`.
