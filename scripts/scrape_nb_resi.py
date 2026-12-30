@@ -10,17 +10,27 @@ import scrape_rent as sr
 from scrape_commercial import list_page_properties, localities, slug, HOST
 
 def lp_of(h):
-    """Listings of a residential page. The state is a JSON string inside a script (quotes escaped as \\"), so unescape once, find listPageProperties and its first array (key `data`)."""
+    """Listings of a residential page. The state is a JSON string inside a script (quotes escaped), so unescape once, find the first listing (it carries "propertyCode"),
+    walk back to the object that holds it, take the array that object sits in and parse it with the bracket matcher."""
     r = list_page_properties(h)
     if r: return r
-    i = h.find('listPageProperties')
+    i = h.find("listPageProperties")
     if i < 0: return []
-    seg = h[i:i + 40_000_000].replace('\\\\', '\\').replace('\\"', '"')
-    j = seg.find('"data":[')
-    if j < 0 or j > 4000: j = seg.find("[")
-    if j < 0: return []
-    k = seg.index("[", j)
-    return list_page_properties('"listPageProperties":' + seg[k:]) or []
+    seg = h[i:].replace("\\\\", "\\").replace('\\"', '"')
+    k = seg.find('"propertyCode"')
+    if k < 0: return []
+    depth = 0; st = None
+    for q in range(k, -1, -1):
+        c = seg[q]
+        if c == "}": depth += 1
+        elif c == "{":
+            if depth == 0: st = q; break
+            depth -= 1
+    if st is None: return []
+    j = st
+    while j > 0 and seg[j - 1] in " \n": j -= 1
+    if j == 0 or seg[j - 1] != "[": return []   # first listing must open its array
+    return list_page_properties('"listPageProperties":' + seg[j - 1:]) or []
 
 def bhk_of(p):
     for k in ("bhk", "type", "typeDesc", "propertyTitle", "title"):
