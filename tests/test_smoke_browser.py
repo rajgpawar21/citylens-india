@@ -50,7 +50,7 @@ def test_buildings_tab_opens_and_extrudes(server, city):
         try: b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        diag = []; pg.on("console", lambda m: diag.append("console:" + m.type + ":" + m.text[:160]) if m.type in ("error", "warning") else None); pg.on("requestfailed", lambda r: diag.append("failed:" + r.url[:140])); pg.on("response", lambda r: diag.append(f"http{r.status}:" + r.url[:140]) if r.status >= 400 else None)
+        diag = []; pg.on("console", lambda m: diag.append("console:" + m.type + ":" + m.text[:160])); pg.on("crash", lambda: diag.append("PAGE CRASHED")); pg.on("requestfailed", lambda r: diag.append("failed:" + r.url[:140])); pg.on("response", lambda r: diag.append(f"http{r.status}:" + r.url[:140]) if r.status >= 400 else None)
         pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(3000)
         pg.evaluate("document.getElementById('welcome').hidden = true")
         try:   # slow runners: selecting the tab before the building data has loaded is ignored, so select again until the map is ready
@@ -59,7 +59,7 @@ def test_buildings_tab_opens_and_extrudes(server, city):
                 if pg.evaluate("!!BD.ready"): break
                 pg.wait_for_timeout(1000)
             pg.wait_for_function("BD.ready", timeout=5000)
-        except Exception: raise AssertionError("buildings never ready; BD.data=%s; diag=%s; errs=%s" % (pg.evaluate("!!BD.data"), diag[:12], errs[:5]))
+        except Exception: raise AssertionError("buildings never ready; state=%s; diag=%s; errs=%s" % (pg.evaluate("[!!BD.data, BD.city, !!BY.data, !!RT.data, !!S.vec, !!S.meta, S.meta && S.meta.key, typeof S.loading !== 'undefined' ? S.loading : null]"), diag[:14], errs[:5]))
         assert pg.evaluate("BD.data && BD.data.n > 3000 && BD.ready"), "Buildings data or map did not load"
         assert pg.evaluate("document.body.classList.contains('bd-on') && !document.getElementById('buildSec').hidden")
         assert pg.evaluate("document.querySelector('.tab.on').dataset.k") == "buildings"
