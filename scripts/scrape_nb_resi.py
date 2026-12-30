@@ -1,0 +1,64 @@
+"""Current (live) residential RENT listings from NoBroker locality pages, one request per 25 listings, per city. Same method and rules as scrape_commercial.py:
+robots.txt checked, >= --delay seconds between requests, no login, 403/429/block page stops the host. Page: https://www.nobroker.in/flats-for-rent-in-<locality>_<city>
+with the listings in the embedded `listPageProperties` JSON. Output rows match scrape_rent.py (url, bhk, sqft, locality, city, rent, furnishing, site, seen, mode) so
+scripts/rent_intake.py + master_add_scraped.py take them unchanged. The first pages are saved as samples/ and the field names are printed, because the page layout can change.
+  python scripts/scrape_nb_resi.py --city pune --max-minutes 120"""
+import argparse, json, re, sys, time, collections, datetime
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scrape_rent as sr
+from scrape_commercial import list_page_properties, localities, slug, HOST
+
+def bhk_of(p):
+    for k in ("bhk", "type", "typeDesc", "propertyTitle", "title"):
+        v = p.get(k)
+        if v is None: continue
+        m = re.search(r"(\d+)\s*-?\s*bhk", str(v), re.I) or re.search(r"bhk\s*(\d+)", str(v), re.I)
+        if m: return int(m.group(1))
+        if k == "bhk" and str(v).isdigit(): return int(v)
+    return None
+
+def records(h, url, city, today):
+    out = []
+    for p in list_page_properties(h) or []:
+        if p.get("buyerProperty"): continue
+        rent = p.get("rent") or p.get("price"); b = bhk_of(p)
+        loc = p.get("localityTruncated") or p.get("locality")
+        if not rent or b not in (1, 2, 3) or not loc or not 2000 <= int(rent) <= 500000: continue
+        fu = (p.get("furnishingDesc") or p.get("furnishing") or "")
+        out.append({"url": f"{HOST}property/{p.get('propertyCode') or p.get('id')}", "bhk": b, "sqft": int(p["propertySize"]) if p.get("propertySize") else None, "locality": str(loc).strip().title(),
+                    "city": city, "rent": int(rent), "furnishing": str(fu).lower().replace(" ", "-") or None, "site": "nobroker", "seen": today, "mode": "live"})
+    return out
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--city", default="pune"); ap.add_argument("--delay", type=float, default=4.0); ap.add_argument("--pages", type=int, default=6)
+    ap.add_argument("--max-minutes", type=float, default=240); ap.add_argument("--limit", type=int, default=100000); a = ap.parse_args()
+    cslugs = {"bengaluru": ["bangalore"], "delhi_ncr": ["delhi", "gurgaon", "noida", "ghaziabad", "faridabad"]}.get(a.city, [sr.CITY_SLUG[a.city][0]])
+    sr.OUT.mkdir(parents=True, exist_ok=True); path = sr.OUT / "nobroker_live.jsonl"; today = datetime.date.today().isoformat()
+    queue = collections.deque(localities(a.city)); done = set(); n = ok = 0; t0 = time.time(); shown = 0; seen_ids = set()
+    with open(path, "a") as f:
+        while queue and n < a.limit and time.time() - t0 < a.max_minutes * 60:
+            loc = queue.popleft(); sl = slug(loc)
+            if sl in done: continue
+            done.add(sl); hit = None
+            for cs in ([hit] if hit else cslugs):
+                url = f"{HOST}flats-for-rent-in-{sl}_{cs}"; page = 0
+                while url and page < a.pages:
+                    h = sr.get(url, a.delay, retries=1)
+                    if "www.nobroker.in" in sr._blocked: print("host blocked: stopping"); return
+                    n += 1
+                    if not h: break
+                    lp = list_page_properties(h) or []
+                    if lp and shown < 2: shown += 1; print("fields:", sorted(lp[0])[:60], flush=True); (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"nbresi_{a.city}_{shown}.html").write_text(h[:150000])
+                    rs = [r for r in records(h, url, a.city, today) if r["url"] not in seen_ids]
+                    for r in rs: seen_ids.add(r["url"]); f.write(json.dumps(r) + "\n")
+                    f.flush(); ok += len(rs)
+                    if lp and not hit: hit = cs
+                    for p in lp:   # snowball: localities seen in the results
+                        l = p.get("localityTruncated") or p.get("locality")
+                        if l and slug(l) not in done and l not in queue: queue.append(l)
+                    print(url, "page", len(lp), "kept", len(rs), "total", ok, "queue", len(queue), flush=True)
+                    nxt = re.search(r'rel="next" href="([^"]+)"', h); url = nxt.group(1) if nxt and len(lp) >= 20 else None; page += 1
+                if hit: break
+    print(f"requests {n}, kept {ok} listings -> {path}")
+main()

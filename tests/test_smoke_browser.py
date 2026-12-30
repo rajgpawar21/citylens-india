@@ -225,10 +225,20 @@ def test_explore_insights_tab(server):
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1100, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(3000)
-        assert pg.evaluate("[...document.querySelectorAll('#subtabs button')].slice(0, 6).map(b => b.dataset.k)") == ["composite", "corridors", "insights", "work", "metro", "sol"]
-        for k in ["work", "metro", "sol", "catch", "hubs"]:
-            pg.evaluate(f"document.querySelector('#subtabs button[data-k={k}]').click()"); pg.wait_for_timeout(400)
+        assert pg.evaluate("[...document.querySelectorAll('#subtabs button')].map(b => b.dataset.k)") == ["composite", "corridors", "insights", "ing"]
+        for k in ["work", "metro", "sol"]:
+            pg.evaluate(f"selectTab('{k}')"); pg.wait_for_timeout(400)
             assert pg.evaluate("document.getElementById('povRow').hidden"), k
+            assert pg.evaluate("document.querySelector('#subtabs button.on').dataset.k") == "ing" and pg.evaluate("[...document.querySelectorAll('#ingRow button')].map(b => b.dataset.k)") == ["work", "metro", "sol"]
+        pg.evaluate("document.querySelector('#subtabs button[data-k=composite]').click()"); pg.wait_for_timeout(400)
+        pg.evaluate("document.querySelector('#povRow button[data-p=com]').click()"); pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelector('#subtabs button[data-k=ing]').click()"); pg.wait_for_timeout(500)
+        assert pg.evaluate("[...document.querySelectorAll('#ingRow button')].map(b => b.dataset.k)") == ["hubs", "catch", "metro", "work"] and pg.evaluate("activeTab()") == "hubs"
+        for k in ["catch", "hubs"]:
+            pg.evaluate(f"document.querySelector('#ingRow button[data-k={k}]').click()"); pg.wait_for_timeout(400)
+            assert pg.evaluate("document.getElementById('povRow').hidden"), k
+        pg.evaluate("document.querySelector('#subtabs button[data-k=composite]').click()"); pg.wait_for_timeout(400)
+        pg.evaluate("document.querySelector('#povRow button[data-p=res]').click()"); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').click()"); pg.wait_for_timeout(600)
         assert pg.evaluate("!document.getElementById('povRow').hidden") and pg.evaluate("[...document.querySelectorAll('#insM button')].map(b => b.dataset.m)") == ["hyield", "hprice"]
         pg.evaluate("document.querySelector('#povRow button[data-p=com]').click()"); pg.wait_for_timeout(600)

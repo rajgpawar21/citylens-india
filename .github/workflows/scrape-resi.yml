@@ -1,0 +1,19 @@
+name: Scrape residential rent listings (NoBroker locality pages, current year)
+on:
+  workflow_dispatch:
+    inputs:
+      city: {description: "pune, bengaluru, hyderabad or delhi_ncr", default: pune}
+      max_minutes: {default: "240", description: "stop crawling after this many minutes so the results are always saved"}
+permissions: {contents: write}
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - timeout-minutes: 300
+        run: python -u scripts/scrape_nb_resi.py --city ${{ inputs.city }} --max-minutes ${{ inputs.max_minutes }}
+      - if: always()
+        run: scripts/ci_push_scraped.sh nobroker ${{ inputs.city }} live
