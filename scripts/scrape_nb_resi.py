@@ -17,7 +17,10 @@ def lp_of(h):
     if r: return r
     i = h.find("listPageProperties")
     if i < 0: return []
-    seg = h[i:].replace("\\\\", "\\").replace('\\"', '"')
+    m = re.search(r'(?<!\\)"', h[i:])   # end of the JS string literal that holds the state
+    chunk = h[i:i + m.start()] if m else h[i:]
+    try: seg = json.loads('"' + chunk + '"')
+    except ValueError: seg = chunk.replace("\\\\", "\\").replace('\\"', '"')
     k = seg.find('"propertyCode"')
     if k < 0: return []
     depth = 0; st = None
