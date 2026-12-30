@@ -168,7 +168,10 @@ function draw() {
     ctx.setLineDash([2, 4]); ctx.strokeStyle = COL.ghost; ctx.lineWidth = 1;
     strokeLayer(S.vec.roads.major, vb, false); ctx.setLineDash([]);
   }
+  const faded = typeof rlActive === "function" && rlActive();   // painted views: main roads fade into the dimmed base like the night-light view
+  ctx.save(); if (faded) ctx.globalAlpha = 0.25;
   ctx.strokeStyle = COL.major; ctx.lineWidth = 2.0 * z; strokeLayer(S.vec.roads.major, vb, true);
+  ctx.restore();
 
   if ($("labels").checked) drawLabels();
   updateScale();

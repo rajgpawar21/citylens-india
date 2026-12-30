@@ -30,3 +30,4 @@ Explore shows four sub-tabs: Overall, Corridors, Insights, Ingredients. Ingredie
 
 ## Place names on painted maps (31 Dec 2026)
 Prices and Explore → Insights paint colour fills *inside* `drawLabels` (insights, buy, rent, commercial), which used to cover the base place names. `readable_labels.js` now exposes `rlTop()`, called from the outermost `drawLabels` wrapper at the end of `mobile.js`, so the place names (5 px halo) are always the last thing drawn. Cell-cluster tags are dropped in painted views (`areas.js`). Rule for new tabs: paint in `drawCells`/`drawLabels` as you like, never draw text after `rlTop()`.
+Painted views (Prices, Insights) now follow the night-light method: base map veil 0.86 (was 0.62) and main roads at 25% opacity, so roads and grey cells recede behind the fills.
