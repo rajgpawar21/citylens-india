@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scrape_rent as sr
 from scrape_commercial import list_page_properties, localities, slug, HOST
 
+_dbg = 0
 def lp_of(h):
     """Listings of a residential page. The state is a JSON string inside a script (quotes escaped), so unescape once, find the first listing (it carries "propertyCode"),
     walk back to the object that holds it, take the array that object sits in and parse it with the bracket matcher."""
@@ -29,7 +30,10 @@ def lp_of(h):
     if st is None: return []
     j = st
     while j > 0 and seg[j - 1] in " \n": j -= 1
-    if j == 0 or seg[j - 1] != "[": return []   # first listing must open its array
+    if j == 0 or seg[j - 1] != "[":
+        global _dbg
+        if _dbg < 3: _dbg += 1; print("LPDBG before-first-listing:", repr(seg[max(0, st - 300):st + 60]), flush=True)
+        return []   # first listing must open its array
     return list_page_properties('"listPageProperties":' + seg[j - 1:]) or []
 
 def bhk_of(p):
