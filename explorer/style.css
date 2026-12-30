@@ -482,3 +482,8 @@ body.mob #mapNote{left:50%;right:auto;top:calc(var(--top) + 6px);bottom:auto;wid
 #insList li b em,#mtList li b em{font-style:normal;color:var(--mute);font-weight:500;margin-right:4px;font-size:11px}#insList li.more,#mtList li.more{display:block;text-align:center;color:var(--accent);font-size:12px;border-style:dashed}
 /* tablets: keep the top bar to two rows (brand hidden, narrower search) so the panel never overlaps the tabs */
 @media (min-width:721px) and (max-width:1000px){.brand{display:none}#search,#search:focus{width:120px}}
+
+#ingRow{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:4px 10px 2px}#ingRow[hidden]{display:none}
+#ingRow span{font-size:11px;color:var(--mute);margin-right:2px}
+#ingRow button{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:600;font-size:12px}
+#ingRow button.on{background:var(--sel);color:var(--text);border-color:var(--accent)}
