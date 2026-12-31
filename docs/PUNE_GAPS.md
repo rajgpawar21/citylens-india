@@ -32,3 +32,6 @@
 2. `python3 scripts/mbresi_sale_intake.py` (R35) and `python3 scripts/master_add_scraped.py` (rent incl. R36; sale rows are skipped there)
 3. `python3 scripts/buy_intake.py` (housing_trends history), `python3 scripts/export_buy.py pune`, rent export (`scripts/rent_refresh.py` steps), `scripts/dedupe_localities.py`, commercial intake + weights + expected
 4. `python3 scripts/pune_gap_audit.py` and `python3 scripts/coverage_audit.py`; re-launch targeted runs (`--only "<localities>"` on scrape-resi-mb) for whatever `web/data/pune/gap_targets.json` still lists.
+
+## Other cities (31 Dec 2026)
+`python3 scripts/pune_gap_audit.py --city <c>` works for every city (writes docs/<C>_GAPS.md and web/data/<c>/gap_targets.json). Launched the same day: MagicBricks residential rent and sale and MagicBricks commercial for Bengaluru, Hyderabad and Delhi NCR (the residential scraper loops the NCR sub-cities), plus NoBroker commercial for Bengaluru and Delhi NCR. History runs (`scrape-history.yml`) for these cities wait until the Pune history run shows which archive sources yield.
