@@ -76,7 +76,9 @@ def run_live(a, f, seen):
                 h = sr.get(url, a.delay, retries=1)
                 if "web.archive.org" not in url and url.split("/")[2] in sr._blocked: print("host blocked: stopping"); return n
                 n += 1
-                if not h: break
+                if not h:
+                    if n <= 40 or n % 100 == 0: print("no page (404, refused by robots.txt or network):", url, flush=True)
+                    break
                 rs = records(h, url, a.city, "live"); seen.add(url); total += len(rs)
                 if rs and not hit: hit = cslug
                 for r in rs: f.write(json.dumps(r) + "\n")
