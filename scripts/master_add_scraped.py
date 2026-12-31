@@ -6,13 +6,13 @@ import csv, json, re
 from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]; P = ROOT / "data/master/master_prices_full.csv"
-SID = {"housing": "R32", "nobroker": "R33"}
+SID = {"housing": "R32", "nobroker": "R33", "magicbricks": "R36"}
 def clean(s):   # URL slugs carry noise such as "banashankari bangalore for rs 8000"
     s = re.sub(r"\b(for|at|rs|inr)\b.*$", "", str(s).lower()); s = re.sub(r"\b(bangalore|bengaluru|pune|hyderabad|delhi|gurgaon|gurugram|noida|ghaziabad|faridabad|greater noida|secunderabad|rent|flat|apartment|house)\b", " ", s)
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", s)).strip()
 norm = clean
 MINL = int(os.environ.get("MIN_LISTINGS", "3"))   # listings needed for one (site, locality, size, year) median
-L = [json.loads(l) for f in (ROOT / "data/raw/scraped").glob("*.jsonl") if "_sale_" not in f.name and "_trends_" not in f.name and "comm_" not in f.name for l in open(f)]   # sale and price-trend files belong to scripts/buy_intake.py
+L = [json.loads(l) for f in (ROOT / "data/raw/scraped").glob("*.jsonl") if "_sale_" not in f.name and "_trends_" not in f.name and "comm_" not in f.name for l in open(f) if '"kind": "sale"' not in l]   # sale and price-trend files belong to scripts/buy_intake.py
 if not L: raise SystemExit("no scraped files yet")
 old = list(csv.DictReader(open(P))); cols = list(old[0].keys()); keep = [r for r in old if r["source_id"] not in SID.values()]
 m = pd.DataFrame(keep); m = m[m.lat.astype(str).ne("") & m.lat.notna()].copy(); m["lat"] = pd.to_numeric(m.lat, errors="coerce"); m["lon"] = pd.to_numeric(m.lon, errors="coerce"); m = m.dropna(subset=["lat", "lon"]); m["k"] = m.locality.map(norm)

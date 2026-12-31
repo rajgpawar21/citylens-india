@@ -1,0 +1,26 @@
+name: Scrape past years for one city (Internet Archive captures)
+on:
+  workflow_dispatch:
+    inputs:
+      city: {description: "pune, bengaluru, hyderabad or delhi_ncr", default: pune}
+      years_from: {default: "2013"}
+      years_to: {default: "2026"}
+      limit: {description: "listings/pages per site", default: "3000"}
+      per_cap: {description: "max URLs per locality, BHK and year (0 = random sample)", default: "2"}
+permissions: {contents: write}
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [housing, nobroker, housing_trends, nobroker_sale, housing_sale, 99acres_sale]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - timeout-minutes: 310
+        run: python -u scripts/scrape_rent.py wayback --site ${{ matrix.site }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --per-cap ${{ inputs.per_cap }} --max-minutes 290
+      - if: always()
+        run: scripts/ci_push_scraped.sh ${{ matrix.site }} ${{ inputs.city }} wayback

@@ -11,7 +11,7 @@ import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parents[1]; KL, KE = 110.574, 111.320; CITIES = ["pune", "bengaluru", "hyderabad", "delhi_ncr"]
 SQFT2 = 1000          # typical 2 BHK built-up area used to turn price per sq ft into a price (Anarock quotes use the same 1,000 sq ft)
 NEAR_KM = 2.0
-PRIORITY = {"R27": 0, "R34": 1, "R1": 2}   # KONU median asking (Hyderabad 2025-26), Housing.com price-trend average, Anarock quoted price
+PRIORITY = {"R27": 0, "R35": 0.5, "R34": 1, "R1": 2}   # KONU median asking (Hyderabad 2025-26), Housing.com price-trend average, Anarock quoted price
 M = re.compile(r"median_(\d)bhk_price_per_sqft")
 
 def rent_near(R, x, y, yr):
