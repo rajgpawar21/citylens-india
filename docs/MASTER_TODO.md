@@ -110,3 +110,4 @@ remote set-url; private-repo flags before going public; check 21 Dec digest; Cod
 - [ ] CI browser-smoke still red on GitHub (buildings/Studio never get their data on the runner); diagnostics added, read the next failure.
 - [ ] Optional: store apps via Capacitor (Google Play $25 once; iOS needs $99/yr and a cloud build).
 - [x] 31 Dec: place names hidden under fills on Prices / Insights fixed (rlTop outermost). Still possible: fade roads/grey cells further in painted views.
+- [ ] 31 Dec: Pune completeness drive. Runs dispatched (MB rent, MB sale, MB + NB commercial, history). NEXT: ingest per docs/PUNE_GAPS.md, rerun scripts/pune_gap_audit.py, targeted re-runs for localities still thin, then report any area that stays thin.

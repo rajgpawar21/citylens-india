@@ -13,3 +13,22 @@
 | shop_sale | 191 (78%) |
 | rent_history_thin | 207 (84%) |
 | buy_history_thin | 199 (81%) |
+
+## Why Pune looked thin (findings, 31 Dec 2026)
+- The NoBroker locality pages only expose 4–9 listings each (no paging) and 45% of the slugs returned nothing, so the 30 Dec run kept just 1,068 rent listings (50 localities for 2026). That route cannot make Pune complete.
+- MagicBricks result pages carry 30 listings per page with /page-N paging (≈90% usable). `scripts/scrape_magicbricks_resi.py` (workflow `scrape-resi-mb.yml`) crawls the city list page by page, then every known locality; kinds rent and sale.
+- Past years can only come from Internet Archive captures (`scrape-history.yml`: housing, nobroker, housing_trends, nobroker_sale, housing_sale, 99acres_sale). Years with no capture cannot be filled by any scraper.
+
+## Runs launched 31 Dec 2026 (all Pune, GitHub Actions)
+| Workflow | Fills |
+|---|---|
+| scrape-resi-mb (rent) | 2026 rent per locality and BHK |
+| scrape-resi-mb (sale) | 2026 buy price per sq ft per locality (source R35) |
+| scrape-commercial magicbricks / nobroker live | office and shop rent and sale |
+| scrape-history | 2013–2026 rent and buy via archive captures |
+
+## Ingest after the runs finish
+1. `python3 scripts/rent_intake.py --branch`
+2. `python3 scripts/mbresi_sale_intake.py` (R35) and `python3 scripts/master_add_scraped.py` (rent incl. R36; sale rows are skipped there)
+3. `python3 scripts/buy_intake.py` (housing_trends history), `python3 scripts/export_buy.py pune`, rent export (`scripts/rent_refresh.py` steps), `scripts/dedupe_localities.py`, commercial intake + weights + expected
+4. `python3 scripts/pune_gap_audit.py` and `python3 scripts/coverage_audit.py`; re-launch targeted runs (`--only "<localities>"` on scrape-resi-mb) for whatever `web/data/pune/gap_targets.json` still lists.
