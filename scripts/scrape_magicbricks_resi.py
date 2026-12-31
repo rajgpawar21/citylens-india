@@ -43,7 +43,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--city", default="pune"); ap.add_argument("--delay", type=float, default=5.0); ap.add_argument("--max-minutes", type=float, default=200)
     ap.add_argument("--city-pages", type=int, default=80); ap.add_argument("--loc-pages", type=int, default=6); ap.add_argument("--kinds", default="rent,sale"); ap.add_argument("--only", default="", help="comma list of locality names (targeted run)"); a = ap.parse_args()
     sr.OUT.mkdir(parents=True, exist_ok=True); path = sr.OUT / "mbresi_live.jsonl"; today = datetime.date.today().isoformat(); ids = set(); t0 = time.time(); n = 0; shown = 0
-    cities = CITIES[a.city]; city = cities[0]; f = open(path, "a"); locs = collections.Counter(); loc_city = {}; pat = {}
+    cities = CITIES[a.city]; city = cities[0]; f = open(path, "a"); locs = collections.Counter(); loc_city = {}; pat = {}; refused = collections.Counter()
     def over(): return time.time() - t0 > a.max_minutes * 60
     def crawl(kind, place, pages):
         nonlocal n, shown
@@ -53,6 +53,10 @@ def main():
             for pg in range(1, pages + 1):
                 if over(): return got
                 url = base if pg == 1 else f"{base}/page-{pg}"
+                if not sr.allowed(url):
+                    refused[tpl] += 1
+                    if refused[tpl] <= 2: print("robots.txt disallows", url, flush=True)
+                    break
                 h = sr.get(url, a.delay, retries=1); n += 1
                 if "www.magicbricks.com" in sr._blocked: print("host blocked: stopping"); sys.exit(0)
                 if not h: break
@@ -78,5 +82,5 @@ def main():
         nm = todo[0]; done.add(slug(nm))
         for k in kinds: crawl(k, f"{slug(nm)}-{loc_city.get(slug(nm), city)}", a.loc_pages)
         if not only: names = sorted(set(names) | set(locs))
-    print("requests", n, "listings", len(ids), "localities", len(locs))
+    print("robots refusals", dict(refused)); print("requests", n, "listings", len(ids), "localities", len(locs))
 main()
