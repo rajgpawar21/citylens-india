@@ -43,7 +43,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--city", default="pune"); ap.add_argument("--delay", type=float, default=5.0); ap.add_argument("--max-minutes", type=float, default=200)
     ap.add_argument("--city-pages", type=int, default=80); ap.add_argument("--loc-pages", type=int, default=6); ap.add_argument("--kinds", default="rent,sale"); ap.add_argument("--only", default="", help="comma list of locality names (targeted run)"); a = ap.parse_args()
     sr.OUT.mkdir(parents=True, exist_ok=True); path = sr.OUT / "mbresi_live.jsonl"; today = datetime.date.today().isoformat(); ids = set(); t0 = time.time(); n = 0; shown = 0
-    city = CITIES[a.city][0]; f = open(path, "a"); locs = collections.Counter(); pat = {}
+    cities = CITIES[a.city]; city = cities[0]; f = open(path, "a"); locs = collections.Counter(); loc_city = {}; pat = {}
     def over(): return time.time() - t0 > a.max_minutes * 60
     def crawl(kind, place, pages):
         nonlocal n, shown
@@ -60,7 +60,7 @@ def main():
                 if raw and shown < 3:
                     shown += 1; print("fields:", sorted(first[0])[:80], flush=True); (sr.OUT / "samples").mkdir(exist_ok=True); (sr.OUT / "samples" / f"mbresi_{kind}_{shown}.json").write_text(json.dumps(first[0])[:20000])
                 new = [r for r in rs if r["id"] not in ids]
-                for r in new: ids.add(r["id"]); f.write(json.dumps(r) + "\n"); locs[r["locality"]] += 1
+                for r in new: ids.add(r["id"]); f.write(json.dumps(r) + "\n"); locs[r["locality"]] += 1; loc_city.setdefault(slug(r["locality"]), place if place in cities else city)
                 f.flush(); got += len(new); print(url, "raw", raw, "kept", len(rs), "new", len(new), "total", len(ids), flush=True)
                 if raw < 25: break
             if got or raw:
@@ -69,13 +69,14 @@ def main():
     kinds = [k for k in a.kinds.split(",") if k in PATS]
     only = [x.strip() for x in a.only.split(",") if x.strip()]
     if not only:
-        for k in kinds: crawl(k, city, a.city_pages)
+        for c in cities:
+            for k in kinds: crawl(k, c, a.city_pages)
     names = only or sorted(set(sc.localities(a.city)) | set(locs)); done = set()
     while not over():
         todo = [x for x in names if slug(x) not in done] or [x for x in sorted(locs) if slug(x) not in done]
         if not todo: break
         nm = todo[0]; done.add(slug(nm))
-        for k in kinds: crawl(k, f"{slug(nm)}-{city}", a.loc_pages)
+        for k in kinds: crawl(k, f"{slug(nm)}-{loc_city.get(slug(nm), city)}", a.loc_pages)
         if not only: names = sorted(set(names) | set(locs))
     print("requests", n, "listings", len(ids), "localities", len(locs))
 main()
