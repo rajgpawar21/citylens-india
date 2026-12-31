@@ -35,3 +35,10 @@
 
 ## Other cities (31 Dec 2026)
 `python3 scripts/pune_gap_audit.py --city <c>` works for every city (writes docs/<C>_GAPS.md and web/data/<c>/gap_targets.json). Launched the same day: MagicBricks residential rent and sale and MagicBricks commercial for Bengaluru, Hyderabad and Delhi NCR (the residential scraper loops the NCR sub-cities), plus NoBroker commercial for Bengaluru and Delhi NCR. History runs (`scrape-history.yml`) for these cities wait until the Pune history run shows which archive sources yield.
+
+## Trial runs before full runs (31 Dec 2026)
+Rule from Raj: every scraper gets a 6-minute trial per city first; full runs only after the log looks right. Findings:
+- MagicBricks residential (rent+sale) and commercial: trials fine for Pune, Bengaluru, Hyderabad, Delhi NCR (about 1,500 listings per 6 minutes).
+- The first full Pune runs made 0 requests: the runner's robots.txt fetch was refused (the parser then refuses everything). Transient: a re-run on a new runner worked, and Delhi NCR showed the same once then worked. `scrape_magicbricks_resi.py` now logs robots refusals. Idea not applied: re-ask for robots.txt a few times when it is refused (an edit to scrape_rent.py was blocked by a safety check and needs an explicit OK).
+- NoBroker commercial, Bengaluru: every locality page returns nothing (404), same as the earlier 3.6 h silent run. MagicBricks covers Bengaluru; NoBroker Bengaluru needs a different URL shape (open). Delhi NCR NoBroker commercial works (partly: some locality slugs 404).
+- `scrape_commercial.py live` now logs pages that return nothing.
