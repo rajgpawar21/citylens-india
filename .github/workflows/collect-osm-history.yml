@@ -1,0 +1,22 @@
+name: Collect OSM development history (Overpass attic)
+on:
+  workflow_dispatch:
+    inputs:
+      city: {default: pune}
+      years: {default: "2015,2019,2023,2026"}
+      cats: {description: "optional comma list of categories", default: ""}
+      trial: {description: "true = 4 categories x 2 years", default: "true"}
+      max_minutes: {default: "300"}
+permissions: {contents: write}
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyyaml
+      - run: python -u scripts/collect_osm_history.py --city "${{ inputs.city }}" --years "${{ inputs.years }}" --cats "${{ inputs.cats }}" --max_minutes ${{ inputs.max_minutes }} $([ "${{ inputs.trial }}" = "true" ] && echo --trial)
+      - if: always()
+        run: scripts/ci_push_scraped.sh osmhist ${{ inputs.city }} live
