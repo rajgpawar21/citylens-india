@@ -6,6 +6,7 @@ on:
       years_from: {default: "2013"}
       years_to: {default: "2026"}
       limit: {description: "listings/pages per site", default: "3000"}
+      sites: {description: "JSON list of sources to run (the Internet Archive index rate-limits, so run few at a time)", default: '["housing_trends"]'}
       per_cap: {description: "max URLs per locality, BHK and year (0 = random sample)", default: "2"}
 permissions: {contents: write}
 jobs:
@@ -15,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [housing, nobroker, housing_trends, nobroker_sale, housing_sale, 99acres_sale]
+        site: ${{ fromJSON(inputs.sites) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
