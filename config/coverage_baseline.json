@@ -10,11 +10,11 @@
    "slums": true
   },
   "counts": {
-   "rent_areas": 457,
+   "rent_areas": 460,
    "societies": 0,
    "point_layers": 24
   },
-  "model_r2": 0.216
+  "model_r2": 0.228
  },
  "delhi_ncr": {
   "flags": {
@@ -27,11 +27,11 @@
    "slums": true
   },
   "counts": {
-   "rent_areas": 278,
+   "rent_areas": 318,
    "societies": 0,
    "point_layers": 25
   },
-  "model_r2": 0.311
+  "model_r2": 0.294
  },
  "hyderabad": {
   "flags": {
@@ -44,11 +44,11 @@
    "slums": true
   },
   "counts": {
-   "rent_areas": 245,
+   "rent_areas": 243,
    "societies": 0,
    "point_layers": 23
   },
-  "model_r2": 0.521
+  "model_r2": 0.513
  },
  "jhansi": {
   "flags": {
@@ -95,10 +95,10 @@
    "slums": true
   },
   "counts": {
-   "rent_areas": 201,
+   "rent_areas": 209,
    "societies": 0,
    "point_layers": 23
   },
-  "model_r2": 0.409
+  "model_r2": 0.403
  }
 }

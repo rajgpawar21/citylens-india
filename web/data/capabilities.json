@@ -5,7 +5,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.216,
+   "model_r2": 0.228,
    "name": "Bengaluru",
    "point_layers": {
     "airports": "Airports",
@@ -34,7 +34,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 457,
+   "rent_areas": 460,
    "rent_years": [
     2016,
     2017,
@@ -45,7 +45,8 @@
     2023,
     2024,
     2025,
-    2026
+    2026,
+    2027
    ],
    "slums": true,
    "societies": 0,
@@ -56,7 +57,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.311,
+   "model_r2": 0.294,
    "name": "Delhi NCR",
    "point_layers": {
     "airports": "Airports",
@@ -86,7 +87,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 278,
+   "rent_areas": 318,
    "rent_years": [
     2019,
     2020,
@@ -95,7 +96,8 @@
     2023,
     2024,
     2025,
-    2026
+    2026,
+    2027
    ],
    "slums": true,
    "societies": 0,
@@ -106,7 +108,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.521,
+   "model_r2": 0.513,
    "name": "Hyderabad",
    "point_layers": {
     "airports": "Airports",
@@ -134,7 +136,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 245,
+   "rent_areas": 243,
    "rent_years": [
     2019,
     2021,
@@ -142,7 +144,8 @@
     2023,
     2024,
     2025,
-    2026
+    2026,
+    2027
    ],
    "slums": true,
    "societies": 0,
@@ -229,7 +232,7 @@
    "listings": true,
    "metro": true,
    "model": true,
-   "model_r2": 0.409,
+   "model_r2": 0.403,
    "name": "Pune",
    "point_layers": {
     "airports": "Airports",
@@ -257,7 +260,7 @@
     "workland": "IT parks and work land"
    },
    "rent": true,
-   "rent_areas": 201,
+   "rent_areas": 209,
    "rent_years": [
     2016,
     2019,
@@ -267,7 +270,8 @@
     2023,
     2024,
     2025,
-    2026
+    2026,
+    2027
    ],
    "slums": true,
    "societies": 0,
