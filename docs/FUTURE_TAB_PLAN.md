@@ -126,3 +126,5 @@ Reading it honestly: the curve is the **mapping** curve as much as the **buildin
 4. for transport, take dates from official sources (Maha Metro opening dates and tenders) instead of OSM.
 
 **Required UI element (Raj, 1 Jan 2027):** the Future tab shows a disclaimer text block, visible whenever history years are shown (not hidden behind an info icon). Text is stored in the data as `disclaimer` in `web/data/<city>/future_history.json` (single source, set in `scripts/build_future_history.py`) and the tab renders that field verbatim.
+
+**mahatenders (tried three ways, stopped):** direct URL returns "session expired"; with a cookie from the home page it still does; the home page has no link to the latest-tenders list we can follow. The public list sits behind the portal's interactive search (captcha). Verdict: manual/alternative route. Tender news comes instead from the departments' own pages (Pune Metro, PMRDA, MIDC) and the newspaper notices.
