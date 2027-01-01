@@ -1,0 +1,62 @@
+# Future tab — plan (Pune first), 1 Jan 2027
+
+Goal: a map tab showing what is coming to each part of Pune (bridges/flyovers, metro, roads, airport, IT parks, offices, housing, big tenders), with a status, a date, a source link, and a clear "how sure are we" label per item. No price forecasts are claimed; the tab shows evidence, and a score only after it is back-tested on our own price history.
+
+## 1. What an item is (schema)
+`web/data/pune/future.json`: one row per **project** (not per article).
+id, name, aliases[], type (metro, flyover/grade separator, road/ring road, airport, rail, IT park/SEZ, office, residential, civic/water, tender-only), geometry (point or line; km coordinates like the rest of the app), localities[] (from our own locality list, with distance), stage, stage_history[] (date, stage, source), announced_date, target_date, target_slips (how many times the date moved), cost_cr, agency, contractor, source_tier, sources[] (url, title, date, outlet), confidence, last_seen.
+Stages: proposed → approved/funded → tender floated → tender awarded → under construction → partly open → complete (plus stalled/cancelled, e.g. the Chandni Chowk–Bhugaon tender cancelled after bids exceeded the estimate).
+Source tiers: A = official (agency site, tender portal, RERA, gazette, exchange filing); B = press with named officials and figures; C = single-outlet or rumour (shown greyed, never scored).
+
+## 2. Sources (Pune)
+| Need | Source | Access | Notes |
+|---|---|---|---|
+| Metro (Line 1/2 extensions, Line 3, Phase 2) | Maha Metro (punemetrorail.org tenders, corrigenda PDFs), PMRDA project pages (pmrda.gov.in), Pune IT City Metro | HTML/PDF | PMRDA page is prose only, with progress "as on Jan 2026" while the page itself was modified Dec 2026: status must carry its as-of date |
+| Flyovers, grade separators, roads | PMC project department tenders and standing-committee/general-body resolutions; PCMC; PWD; MSIDC; NHAI | mahatenders.gov.in (may need captcha: never bypass), PMC/PCMC tender pages, committee agenda PDFs | tender notices carry location text, value, dates |
+| Ring roads, HCMTR, Purandar airport, expressways, rail | MSRDC, PMRDA (inner ring road, development plan), NHAI, AAI/MADC, Railways (PIB press releases), Maharashtra budget speeches | HTML/PDF | big projects that move areas 10+ km away |
+| Land-use and FSI changes (often the biggest driver) | PMRDA draft development plan (6-month deadline noted in the 2026-27 budget news), PMC DP/TOD zones along metro, UDCPR amendments, gazette notifications | PDF/maps | check the shapefile/KML availability in a probe |
+| New residential and commercial supply | MahaRERA registered projects (location, type, units, possession date, promoter) | public search; check captcha in a probe | best source for "new residential/office development" with a locality and a possession date |
+| IT parks / SEZ / industrial | MIDC notices (Hinjewadi phase 4, Chakan, Talegaon), Maharashtra IT/ITeS policy notices, Dept of Commerce SEZ notifications, company filings (BSE/NSE announcements for listed developers and IT firms), broker quarterly office-supply reports (press releases of Colliers, JLL, CBRE, Knight Frank, Anarock) | HTML/PDF | reports give micro-market pipelines, not exact sites |
+| Ground truth for construction | OpenStreetMap tags (`construction`, `proposed`, `railway=construction`), via Overpass from Actions | API | independent check on whether a road/metro segment physically exists; also shows newly opened stations |
+| News, English and Marathi | Free Press Journal, Punekar News, Hindustan Times Pune, TOI Pune, Indian Express, Pune Mirror, Sakal, Loksatta, Lokmat | RSS / sitemap, headline + link only | used as a lead generator and for slippage evidence, not as the fact base |
+| Aggregators (tender mirrors like publicservicesmap.in) | only for leads | page states no reuse terms and names mahatenders.gov.in as source | go to the original; do not republish mirrors |
+
+## 3. Pipeline
+1. **Collectors** (GitHub Actions, daily, cron; robots.txt honoured, polite delay, no login, no captcha bypass, a 403/429 stops that host; same rules as the listing scrapers). Each writes raw rows to `data/raw/future/<source>_<date>.jsonl` on branch `scraped-data`.
+2. **Candidate queue**: rule-based first pass (keywords: flyover, grade separator, metro, station, ring road, IT park, tower, RERA number, crore) plus a place gazetteer made from our ~500 Pune locality names and OSM names, so each row gets locality candidates.
+3. **Classification and merge into projects** by a model in a working session (the Actions runners have no model access): I review new candidates when asked, merge them into `data/future/projects.yaml` (hand-curated registry with ids/aliases), and record why. Automation only fetches and queues; it never decides a stage.
+4. **Export** `scripts/build_future.py` → `web/data/pune/future.json` + `future_by_locality.json`; PWA picks it up on the next update.
+5. **Health page**: per source, last successful fetch, rows, refusals; a stale source turns its items grey.
+
+## 4. The tab (phone first)
+Filters row: All · Transport · Jobs (IT/office) · Homes · Civic/tenders, and a stage chip (Planned / Tendered / Building / Opening soon / Done).
+Map: points and lines, colour by stage, ring = confidence. Tap → bottom sheet: one line of what, agency, cost, dates (announced vs now, with "date moved N times"), the localities affected, and source links.
+Locality view (tap an area or use Find an area): "What's coming near Baner": list sorted by stage and distance. Later: a "Growth pipeline" score per locality once validated (section 6).
+Compare/Ask integration: the Ask engine can answer "what is coming to Kharadi?" from the same file.
+
+## 5. Tender relevance rule
+A tender is "special" when value is at least ₹10 crore, or its type is transport/flyover/bridge/road-widening on an arterial, water/sewer trunk, metro/rail, IT/industrial estate, airport, or land acquisition for those; routine repairs and small works (for example a ₹9.99 lakh pothole job) are dropped. Each kept tender is tied to its parent project (for example a project-management-consultant tender for the Karvenagar flyover is stage "tender floated", and a later construction tender moves the same project forward).
+
+## 6. Value model (after the data exists)
+Not a prediction. Step 1: show stage-weighted proximity ("pipeline within 2 km") per locality. Step 2: back-test on our history: Pune Metro Line 1 and 2 openings (2022–24) against rent and buy growth near stations versus matched areas, using buy history (2013+) and rent (2021+). Publish the score only if it beats a location-only baseline on held-out areas; otherwise keep the tab descriptive. Slippage is a feature: projects that moved their date many times (Line 3 moved from Mar 2023 to Mar 2025 to Mar 2026 and was still reported as "likely" in late 2026) are discounted.
+
+## 7. Gaps found in this plan (and what is done about each)
+1. **Conflicting facts.** News on Line 3's opening ranged from April to June to 3 November 2026 to "opened" by year-end; PMRDA's page shows progress as of Jan 2026 on a page edited Dec 2026. → every fact stores as-of date and tier; the registry keeps stage_history; conflicts show the latest tier-A value.
+2. **No model inside Actions.** Extraction cannot be fully automatic. → queue plus in-session curation; the tab works without it (tier-A structured sources such as RERA and tender lists are parsed by rules).
+3. **Captchas / logins.** mahatenders.gov.in and MahaRERA may require a captcha; PMC documents are sign-in gated. → probe from Actions first (our standing rule); if captcha, do not automate that source and use agency pages, PDFs, committee agendas and RERA via whatever is open; tell Raj which sources stayed manual.
+4. **Where is it?** Many items give a road or junction, not coordinates (Ambedkar Chowk Karvenagar, Paud Phata–Warje). → gazetteer + OSM junction names + manual pin for big items; lines for corridors; every pin flags "approximate".
+5. **Same project, many names and agencies** (Hinjawadi–Shivajinagar = Line 3 = Maan–Hinjewadi metro; PMRDA, Tata-Siemens SPV and Maha Metro all speak about it). → registry with aliases; never one row per article.
+6. **Copyright.** News text cannot be copied. → store headline, outlet, date, link and our own one-line fact; no article body.
+7. **Mirrors of government tenders have no stated reuse terms.** → use originals; mirrors only for leads.
+8. **Cancelled or stalled projects** (Chandni Chowk–Bhugaon tender cancelled) would look like progress. → explicit stalled/cancelled stages and a visible "last activity" date; items with no update in 12 months turn grey.
+9. **Selection bias in the value story.** Announcements cluster in areas that are already expensive. → validate against baseline before scoring; show evidence only until then.
+10. **Marathi sources.** Headlines need translation. → session-time translation of queued items; keep original link.
+11. **Scope creep.** Bengaluru/Hyderabad/Delhi NCR reuse the same schema and collectors; only the source table changes (ADDING_A_CITY.md gets a section).
+12. **Not testable from this sandbox:** MahaRERA, mahatenders, PMC and Maha Metro tender pages could not be opened here (session allowlist); their structure and captcha status must be probed from GitHub Actions in phase 0.
+
+## 8. Phases
+0. Probe run from Actions (read-only, robots honoured): for each source print status, content type, whether a captcha or login appears, and a sample of rows. Output decides which sources are automated.
+1. Registry with the ~60 biggest Pune projects curated by hand from tier-A pages (metro lines and extensions, ring roads, HCMTR, Purandar airport, Pune–Bengaluru expressway, flyovers in tender, Hinjewadi phase 4, big IT/office parks) + the Future tab showing them.
+2. Collectors for tender lists and RERA; candidate queue; weekly curation.
+3. News leads feed; slippage tracking; locality "What's coming" view and Ask integration.
+4. Back-test and, if it holds, the pipeline score; then repeat for the other cities.
