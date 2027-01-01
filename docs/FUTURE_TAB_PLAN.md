@@ -89,3 +89,20 @@ Method: `scripts/probe_sources.py` (robots.txt honoured, one page per source, ma
 | **Unreachable from the US runner** | PCMC, MahaRERA search, IGR Maharashtra (timeouts, typical of India-only access), Overpass (network unreachable, retry), Punyanagari and Maharashtra Times e-paper (certificate errors), Prabhat (DNS) |
 Manual vs automated, today: tender notices from mahatenders/Maha Metro/MIDC/NHAI and Lokmat/TV9/Loksatta-e-paper leads can be automated; PCMC, MahaRERA and IGR need an India-based runner before we know; a captcha is never solved by us, and a source that requires one stays manual or gets a different route (the same notice in a newspaper, an agency PDF, or a data request).
 Next: (a) improve the probe to print the matching robots rule and re-test refusals once, (b) probe again from an India-based runner for the unreachable government sites, (c) first collectors for the open sources, (d) newspaper tender-notice route (Marathi e-paper PDFs/OCR where the paper permits it).
+
+
+## 10. History of developments (past 5 to 10+ years) - sources tested 1 Jan 2027
+Goal (Raj): the year slider also runs into the past, so every development on the map today (SEZ, IT park, office, mall, hospital, metro station, flyover, ...) gets a timeline: when it appeared and in which phases.
+Probe of history sources from GitHub Actions (`config/future_sources.json`, kind `history`):
+| Source | Result | Use |
+|---|---|---|
+| **OSM history via Overpass "attic" (`[date:"YYYY-01-01"]`)** | works (trial: Pune, 4 categories x 2 years = 648 rows) | first-seen year per object = the year it appears in the map; needs caveat: mapping lags building, early years are less complete, so read it as "by year X it existed" |
+| Open Buildings 2.5D Temporal (Google, 2016-2023) | bucket readable (earlier probe) | building presence and height per year: independent of mapping lag, used as the cross-check |
+| Internet Archive CDX | reachable but rate-limited | developer and park websites ("phase 2 launched"), price history |
+| GHSL built-up epochs (JRC) | page reachable | coarse 5-year built-up layers as a third cross-check |
+| Wikipedia / Wikidata APIs | refused by robots.txt for our bot | use the Wikipedia dumps or hand-curated lists instead (metro station opening dates are few) |
+| SEZ India (notification dates), PCMC, IGR | unreachable from the US runner | need an India-based runner, or the official SEZ list PDF |
+| STPI | 403 | not used |
+| MahaRERA project registration dates (phases of residential projects) | search needs a captcha | manual route: you solve it, save the result; nothing automated |
+Collector: `scripts/collect_osm_history.py` + `.github/workflows/collect-osm-history.yml` (categories: industrial/commercial/retail land, office and industrial buildings, IT-park-named places, malls, hospitals, universities, metro and rail stations, metro lines, flyovers, expressways, airport terminals, named apartments, construction and proposed tags). Full Pune run: yearly snapshots 2014-2026.
+Next: turn first-seen years into a `web/data/<city>/future.json` timeline, cross-check with Open Buildings Temporal, then repeat for the other three cities.
