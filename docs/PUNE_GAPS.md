@@ -22,3 +22,6 @@
 | Hyderabad | 96 (13) | 504 | 212 | 218 |
 | Delhi NCR | 161 (2) | 219 | 201 | 200 |
 The Internet Archive history jobs mostly timed out (their CDX index kept failing); years before 2021 stay thin.
+
+## Second pass (1 Jan 2027): targeted runs for still-thin localities
+`scrape-resi-mb.yml` with `only` = the localities listed in `web/data/<city>/gap_targets.json` (rent_current + buy_current + rent_bhk_incomplete, comma parts dropped: ~430–470 names per city), rent and sale, 285 minutes each. Trials first (5 minutes, Pune and Delhi NCR: 900+ listings each). Several jobs started together can get their robots.txt refused on some runners (0 requests, finishes in 3 minutes); check that a run is still going after 2 minutes and re-dispatch the failed ones one at a time. `scrape-history.yml` now takes a `sites` list and `max_minutes`; run ONE archive source at a time (the archive index rate-limits). After the runs: `python3 scripts/rent_intake.py --branch`, `python3 scripts/mbresi_sale_intake.py`, `python3 scripts/master_add_scraped.py`, then the rest of `scripts/rebuild_after_ingest.sh` (models first when rent changed: see ing steps in this file's ingest list).
