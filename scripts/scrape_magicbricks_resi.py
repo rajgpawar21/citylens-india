@@ -80,7 +80,9 @@ def main():
         todo = [x for x in names if slug(x) not in done] or [x for x in sorted(locs) if slug(x) not in done]
         if not todo: break
         nm = todo[0]; done.add(slug(nm))
-        for k in kinds: crawl(k, f"{slug(nm)}-{loc_city.get(slug(nm), city)}", a.loc_pages)
+        for k in kinds:
+            for cc in ([loc_city[slug(nm)]] if slug(nm) in loc_city else cities):   # several sub-cities (Delhi NCR): try each until the locality exists
+                if crawl(k, f"{slug(nm)}-{cc}", a.loc_pages): break
         if not only: names = sorted(set(names) | set(locs))
     print("robots refusals", dict(refused)); print("requests", n, "listings", len(ids), "localities", len(locs))
 main()
