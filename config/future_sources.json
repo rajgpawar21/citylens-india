@@ -1,50 +1,310 @@
-{"_doc": "Sources the Future tab may use (Pune first). kind: gov = agency/portal, news_en, news_mr = Marathi newspaper (national/regional/local), epaper, open = open data / API. Every URL is only PROBED first (robots honoured, one page, polite delay); scripts/probe_sources.py reports access, captcha/login markers, RSS/sitemaps and a headline sample. Add more; the probe shows what works.",
+{
+ "_doc": "Sources the Future tab may use (Pune first). kind: gov = agency/portal, news_en, news_mr = Marathi newspaper (national/regional/local), epaper, open = open data / API. Every URL is only PROBED first (robots honoured, one page, polite delay); scripts/probe_sources.py reports access, captcha/login markers, RSS/sitemaps and a headline sample. Add more; the probe shows what works.",
  "sources": [
-  {"id":"mahatenders","kind":"gov","url":"https://mahatenders.gov.in/nicgep/app?page=FrontEndLatestActiveTenders&service=page"},
-  {"id":"mahatenders_home","kind":"gov","url":"https://mahatenders.gov.in/"},
-  {"id":"pmc_home","kind":"gov","url":"https://pmc.gov.in/"},
-  {"id":"pmc_tenders","kind":"gov","url":"https://pmc.gov.in/en/tenders"},
-  {"id":"pcmc_home","kind":"gov","url":"https://www.pcmcindia.gov.in/"},
-  {"id":"pmrda_home","kind":"gov","url":"https://www.pmrda.gov.in/"},
-  {"id":"pmrda_metro3","kind":"gov","url":"https://www.pmrda.gov.in/?p=5390"},
-  {"id":"pmrda_innerring","kind":"gov","url":"https://www.pmrda.gov.in/en/inner-ring-road/"},
-  {"id":"punemetro_home","kind":"gov","url":"https://punemetrorail.org/"},
-  {"id":"punemetro_tenders","kind":"gov","url":"https://punemetrorail.org/tenders"},
-  {"id":"maharera_home","kind":"gov","url":"https://maharera.maharashtra.gov.in/"},
-  {"id":"maharera_search","kind":"gov","url":"https://maharerait.mahaonline.gov.in/searchlist/search"},
-  {"id":"msrdc","kind":"gov","url":"https://msrdc.org/"},
-  {"id":"midc","kind":"gov","url":"https://www.midcindia.org/"},
-  {"id":"nhai","kind":"gov","url":"https://nhai.gov.in/"},
-  {"id":"dgipr","kind":"gov","url":"https://dgipr.maharashtra.gov.in/"},
-  {"id":"pib_pune","kind":"gov","url":"https://pib.gov.in/"},
-  {"id":"igr","kind":"gov","url":"https://igrmaharashtra.gov.in/"},
-  {"id":"datagov","kind":"open","url":"https://data.gov.in/"},
-  {"id":"overpass","kind":"open","url":"https://overpass-api.de/api/status"},
-  {"id":"gdelt","kind":"open","url":"https://api.gdeltproject.org/api/v2/doc/doc?query=Pune%20metro&mode=artlist&maxrecords=5&format=json"},
-  {"id":"gnews_rss_mr","kind":"open","url":"https://news.google.com/rss/search?q=%E0%A4%AA%E0%A5%81%E0%A4%A3%E0%A5%87+%E0%A4%A8%E0%A4%BF%E0%A4%B5%E0%A4%BF%E0%A4%A6%E0%A4%BE&hl=mr&gl=IN&ceid=IN:mr"},
-  {"id":"fpj_pune","kind":"news_en","url":"https://www.freepressjournal.in/pune"},
-  {"id":"punekar_news","kind":"news_en","url":"https://www.punekarnews.in/"},
-  {"id":"ht_pune","kind":"news_en","url":"https://www.hindustantimes.com/cities/pune-news"},
-  {"id":"toi_pune","kind":"news_en","url":"https://timesofindia.indiatimes.com/city/pune"},
-  {"id":"ie_pune","kind":"news_en","url":"https://indianexpress.com/section/cities/pune/"},
-  {"id":"pune_mirror","kind":"news_en","url":"https://punemirror.com/"},
-  {"id":"sakal","kind":"news_mr","url":"https://www.esakal.com/pune"},
-  {"id":"lokmat_pune","kind":"news_mr","url":"https://www.lokmat.com/pune/"},
-  {"id":"loksatta_pune","kind":"news_mr","url":"https://www.loksatta.com/pune/"},
-  {"id":"maharashtra_times_pune","kind":"news_mr","url":"https://maharashtratimes.com/city/pune/articlelist/2429904.cms"},
-  {"id":"pudhari","kind":"news_mr","url":"https://pudhari.news/maharashtra/pune"},
-  {"id":"prabhat","kind":"news_mr","url":"https://www.prabhatnews.com/"},
-  {"id":"divya_marathi","kind":"news_mr","url":"https://divyamarathi.bhaskar.com/local/maharashtra/pune/"},
-  {"id":"saam","kind":"news_mr","url":"https://www.saamtv.com/pune/"},
-  {"id":"abp_majha","kind":"news_mr","url":"https://marathi.abplive.com/news/pune"},
-  {"id":"tv9_marathi","kind":"news_mr","url":"https://tv9marathi.com/maharashtra/pune"},
-  {"id":"punyanagari","kind":"news_mr","url":"https://www.punyanagari.in/"},
-  {"id":"tarun_bharat","kind":"news_mr","url":"https://www.tarunbharat.com/"},
-  {"id":"kesari","kind":"news_mr","url":"https://www.kesari.in/"},
-  {"id":"navakal","kind":"news_mr","url":"https://www.navakal.in/"},
-  {"id":"epaper_sakal","kind":"epaper","url":"https://epaper.esakal.com/"},
-  {"id":"epaper_lokmat","kind":"epaper","url":"https://epaper.lokmat.com/"},
-  {"id":"epaper_loksatta","kind":"epaper","url":"https://epaper.loksatta.com/"},
-  {"id":"epaper_pudhari","kind":"epaper","url":"https://epaper.pudhari.news/"},
-  {"id":"epaper_mt","kind":"epaper","url":"https://epaper.maharashtratimes.com/"}
- ]}
+  {
+   "id": "mahatenders",
+   "kind": "gov",
+   "url": "https://mahatenders.gov.in/nicgep/app?page=FrontEndLatestActiveTenders&service=page"
+  },
+  {
+   "id": "mahatenders_home",
+   "kind": "gov",
+   "url": "https://mahatenders.gov.in/"
+  },
+  {
+   "id": "pmc_home",
+   "kind": "gov",
+   "url": "https://pmc.gov.in/"
+  },
+  {
+   "id": "pmc_tenders",
+   "kind": "gov",
+   "url": "https://pmc.gov.in/en/tenders"
+  },
+  {
+   "id": "pcmc_home",
+   "kind": "gov",
+   "url": "https://www.pcmcindia.gov.in/"
+  },
+  {
+   "id": "pmrda_home",
+   "kind": "gov",
+   "url": "https://www.pmrda.gov.in/"
+  },
+  {
+   "id": "pmrda_metro3",
+   "kind": "gov",
+   "url": "https://www.pmrda.gov.in/?p=5390"
+  },
+  {
+   "id": "pmrda_innerring",
+   "kind": "gov",
+   "url": "https://www.pmrda.gov.in/en/inner-ring-road/"
+  },
+  {
+   "id": "punemetro_home",
+   "kind": "gov",
+   "url": "https://punemetrorail.org/"
+  },
+  {
+   "id": "punemetro_tenders",
+   "kind": "gov",
+   "url": "https://punemetrorail.org/tenders"
+  },
+  {
+   "id": "maharera_home",
+   "kind": "gov",
+   "url": "https://maharera.maharashtra.gov.in/"
+  },
+  {
+   "id": "maharera_search",
+   "kind": "gov",
+   "url": "https://maharerait.mahaonline.gov.in/searchlist/search"
+  },
+  {
+   "id": "msrdc",
+   "kind": "gov",
+   "url": "https://msrdc.org/"
+  },
+  {
+   "id": "midc",
+   "kind": "gov",
+   "url": "https://www.midcindia.org/"
+  },
+  {
+   "id": "nhai",
+   "kind": "gov",
+   "url": "https://nhai.gov.in/"
+  },
+  {
+   "id": "dgipr",
+   "kind": "gov",
+   "url": "https://dgipr.maharashtra.gov.in/"
+  },
+  {
+   "id": "pib_pune",
+   "kind": "gov",
+   "url": "https://pib.gov.in/"
+  },
+  {
+   "id": "igr",
+   "kind": "gov",
+   "url": "https://igrmaharashtra.gov.in/"
+  },
+  {
+   "id": "datagov",
+   "kind": "open",
+   "url": "https://data.gov.in/"
+  },
+  {
+   "id": "overpass",
+   "kind": "open",
+   "url": "https://overpass-api.de/api/status"
+  },
+  {
+   "id": "gdelt",
+   "kind": "open",
+   "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=Pune%20metro&mode=artlist&maxrecords=5&format=json"
+  },
+  {
+   "id": "gnews_rss_mr",
+   "kind": "open",
+   "url": "https://news.google.com/rss/search?q=%E0%A4%AA%E0%A5%81%E0%A4%A3%E0%A5%87+%E0%A4%A8%E0%A4%BF%E0%A4%B5%E0%A4%BF%E0%A4%A6%E0%A4%BE&hl=mr&gl=IN&ceid=IN:mr"
+  },
+  {
+   "id": "fpj_pune",
+   "kind": "news_en",
+   "url": "https://www.freepressjournal.in/pune"
+  },
+  {
+   "id": "punekar_news",
+   "kind": "news_en",
+   "url": "https://www.punekarnews.in/"
+  },
+  {
+   "id": "ht_pune",
+   "kind": "news_en",
+   "url": "https://www.hindustantimes.com/cities/pune-news"
+  },
+  {
+   "id": "toi_pune",
+   "kind": "news_en",
+   "url": "https://timesofindia.indiatimes.com/city/pune"
+  },
+  {
+   "id": "ie_pune",
+   "kind": "news_en",
+   "url": "https://indianexpress.com/section/cities/pune/"
+  },
+  {
+   "id": "pune_mirror",
+   "kind": "news_en",
+   "url": "https://punemirror.com/"
+  },
+  {
+   "id": "sakal",
+   "kind": "news_mr",
+   "url": "https://www.esakal.com/pune"
+  },
+  {
+   "id": "lokmat_pune",
+   "kind": "news_mr",
+   "url": "https://www.lokmat.com/pune/"
+  },
+  {
+   "id": "loksatta_pune",
+   "kind": "news_mr",
+   "url": "https://www.loksatta.com/pune/"
+  },
+  {
+   "id": "maharashtra_times_pune",
+   "kind": "news_mr",
+   "url": "https://maharashtratimes.com/city/pune/articlelist/2429904.cms"
+  },
+  {
+   "id": "pudhari",
+   "kind": "news_mr",
+   "url": "https://pudhari.news/maharashtra/pune"
+  },
+  {
+   "id": "prabhat",
+   "kind": "news_mr",
+   "url": "https://www.prabhatnews.com/"
+  },
+  {
+   "id": "divya_marathi",
+   "kind": "news_mr",
+   "url": "https://divyamarathi.bhaskar.com/local/maharashtra/pune/"
+  },
+  {
+   "id": "saam",
+   "kind": "news_mr",
+   "url": "https://www.saamtv.com/pune/"
+  },
+  {
+   "id": "abp_majha",
+   "kind": "news_mr",
+   "url": "https://marathi.abplive.com/news/pune"
+  },
+  {
+   "id": "tv9_marathi",
+   "kind": "news_mr",
+   "url": "https://tv9marathi.com/maharashtra/pune"
+  },
+  {
+   "id": "punyanagari",
+   "kind": "news_mr",
+   "url": "https://www.punyanagari.in/"
+  },
+  {
+   "id": "tarun_bharat",
+   "kind": "news_mr",
+   "url": "https://www.tarunbharat.com/"
+  },
+  {
+   "id": "kesari",
+   "kind": "news_mr",
+   "url": "https://www.kesari.in/"
+  },
+  {
+   "id": "navakal",
+   "kind": "news_mr",
+   "url": "https://www.navakal.in/"
+  },
+  {
+   "id": "epaper_sakal",
+   "kind": "epaper",
+   "url": "https://epaper.esakal.com/"
+  },
+  {
+   "id": "epaper_lokmat",
+   "kind": "epaper",
+   "url": "https://epaper.lokmat.com/"
+  },
+  {
+   "id": "epaper_loksatta",
+   "kind": "epaper",
+   "url": "https://epaper.loksatta.com/"
+  },
+  {
+   "id": "epaper_pudhari",
+   "kind": "epaper",
+   "url": "https://epaper.pudhari.news/"
+  },
+  {
+   "id": "epaper_mt",
+   "kind": "epaper",
+   "url": "https://epaper.maharashtratimes.com/"
+  },
+  {
+   "id": "hist_wikidata_pune",
+   "kind": "history",
+   "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fi%20%3Fl%20%3Fd%20WHERE%20%7B%20%3Fi%20wdt%3AP131%20wd%3AQ1538%3B%20wdt%3AP571%20%3Fd.%20%3Fi%20rdfs%3Alabel%20%3Fl%20FILTER%28lang%28%3Fl%29%3D%22en%22%29%20%7D%20LIMIT%205"
+  },
+  {
+   "id": "hist_overpass_attic_main",
+   "kind": "history",
+   "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%5Bdate%3A%222017-01-01T00%3A00%3A00Z%22%5D%3B%28way%5B%22landuse%22%3D%22industrial%22%5D%2818.55%2C73.70%2C18.65%2C73.78%29%3B%29%3Bout%20count%3B"
+  },
+  {
+   "id": "hist_overpass_attic_kumi",
+   "kind": "history",
+   "url": "https://overpass.kumi.systems/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%5Bdate%3A%222017-01-01T00%3A00%3A00Z%22%5D%3B%28way%5B%22landuse%22%3D%22industrial%22%5D%2818.55%2C73.70%2C18.65%2C73.78%29%3B%29%3Bout%20count%3B"
+  },
+  {
+   "id": "hist_overpass_attic_coffee",
+   "kind": "history",
+   "url": "https://overpass.private.coffee/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%5Bdate%3A%222017-01-01T00%3A00%3A00Z%22%5D%3B%28way%5B%22landuse%22%3D%22industrial%22%5D%2818.55%2C73.70%2C18.65%2C73.78%29%3B%29%3Bout%20count%3B"
+  },
+  {
+   "id": "hist_wikipedia_pune_metro",
+   "kind": "history",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Pune_Metro&prop=wikitext&format=json&section=0"
+  },
+  {
+   "id": "hist_wikipedia_hinjawadi",
+   "kind": "history",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Rajiv_Gandhi_Infotech_Park&prop=wikitext&format=json&section=0"
+  },
+  {
+   "id": "hist_sez_india",
+   "kind": "history",
+   "url": "https://sezindia.nic.in/"
+  },
+  {
+   "id": "hist_dpiit_sez_list",
+   "kind": "history",
+   "url": "https://sezindia.nic.in/cms/list-of-formal-approvals.php"
+  },
+  {
+   "id": "hist_stpi",
+   "kind": "history",
+   "url": "https://www.stpi.in/"
+  },
+  {
+   "id": "hist_wayback_cdx_probe",
+   "kind": "history",
+   "url": "https://web.archive.org/cdx/search/cdx?url=kharadi.com&limit=3&output=json"
+  },
+  {
+   "id": "hist_ghsl",
+   "kind": "history",
+   "url": "https://human-settlement.emergency.copernicus.eu/download.php"
+  },
+  {
+   "id": "hist_mahametro_stations",
+   "kind": "history",
+   "url": "https://www.punemetrorail.org/"
+  },
+  {
+   "id": "hist_pmrda_dp",
+   "kind": "history",
+   "url": "https://www.pmrda.gov.in/en/"
+  },
+  {
+   "id": "hist_pmc_dev_plan",
+   "kind": "history",
+   "url": "https://pmc.gov.in/en/development-plan"
+  }
+ ]
+}
