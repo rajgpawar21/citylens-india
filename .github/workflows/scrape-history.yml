@@ -7,6 +7,7 @@ on:
       years_to: {default: "2026"}
       limit: {description: "listings/pages per site", default: "3000"}
       sites: {description: "JSON list of sources to run (the Internet Archive index rate-limits, so run few at a time)", default: '["housing_trends"]'}
+      max_minutes: {description: "stop after this many minutes (results are saved)", default: "290"}
       per_cap: {description: "max URLs per locality, BHK and year (0 = random sample)", default: "2"}
 permissions: {contents: write}
 jobs:
@@ -22,6 +23,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - timeout-minutes: 310
-        run: python -u scripts/scrape_rent.py wayback --site ${{ matrix.site }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --per-cap ${{ inputs.per_cap }} --max-minutes 290
+        run: python -u scripts/scrape_rent.py wayback --site ${{ matrix.site }} --city ${{ inputs.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --per-cap ${{ inputs.per_cap }} --max-minutes ${{ inputs.max_minutes }}
       - if: always()
         run: scripts/ci_push_scraped.sh ${{ matrix.site }} ${{ inputs.city }} wayback
