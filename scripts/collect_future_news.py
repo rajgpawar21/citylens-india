@@ -43,7 +43,15 @@ if t:
         if len(txt) > 25: f.write(json.dumps({"source": "punemetro_tenders", "title": txt[:400], "link": hs[0] if hs else "", "published": "", "summary": "", "matched": ["tender"]}, ensure_ascii=False) + "\n"); k += 1; n += 1
     print("punemetro_tenders table rows", len(rows), "kept", k)
 MT = "https://mahatenders.gov.in/nicgep/app?page=FrontEndLatestActiveTenders&service=page"
-t = get(MT)
+import http.cookiejar
+CJ = http.cookiejar.CookieJar(); OP = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CJ))
+def get_s(u):   # ordinary browser-like session: the portal hands out a session cookie on its home page; no login, no captcha involved
+    if not sr.allowed(u): print("robots refuses", u); return None
+    time.sleep(a.delay)
+    try: return OP.open(urllib.request.Request(u, headers={"User-Agent": sr.UA, "Accept": "text/html,*/*"}), timeout=60).read().decode("utf-8", "ignore")
+    except Exception as e: print("error", u, str(e)[:80]); return None
+home = get_s("https://mahatenders.gov.in/nicgep/app"); print("mahatenders home bytes", len(home or ""), "cookies", len(CJ))
+t = get_s(MT)
 if t:
     (out / "mahatenders_sample.html").write_text(t[:400000]); k = 0
     for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S | re.I):
