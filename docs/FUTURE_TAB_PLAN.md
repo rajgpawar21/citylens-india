@@ -34,6 +34,18 @@ Map: points and lines, colour by stage, ring = confidence. Tap → bottom sheet:
 Locality view (tap an area or use Find an area): "What's coming near Baner": list sorted by stage and distance. Later: a "Growth pipeline" score per locality once validated (section 6).
 Compare/Ask integration: the Ask engine can answer "what is coming to Kharadi?" from the same file.
 
+## 4b. Year slider and the Future Score (Raj's addition, 1 Jan 2027)
+The tab uses the app's year bar. Years up to 2026 show realised data; 2027–2032 are marked "projected" (hatched bar, label "scenario, not a forecast"). Moving the slider shows which developments have opened by that year and how each locality's score changes.
+
+**Score for a locality L in year Y** = the existing Explore score for L (work access, metro access, services/lights, price, etc.) recomputed for year Y with the projects that are open by Y, plus a pipeline term for projects still under way.
+1. *Transport projects go through the existing model, not through invented weights.* Each metro station/line, ring-road link, flyover or airport has an opening year. For year Y the travel-time network includes everything open by Y, so the Explore "metro" and "work" ingredients recompute on their own (Line 3 in 2027 changes Baner/Balewadi/Hinjawadi; Purandar airport and ring road change the east and south).
+2. *Jobs and housing supply change the other ingredients.* A new IT park or office campus adds to the jobs catchment from its delivery year (phased by RERA/possession dates); new housing adds supply, which can push rents down, so its effect is signed and small until back-tested.
+3. *Pipeline term.* Projects not yet open add a discounted bonus: stage probability (proposed 0.15, approved/funded 0.35, tender 0.5, building 0.8, open 1.0; placeholders until calibrated) times distance decay, ramping in over the 2 years before opening (markets move on announcement and again on opening).
+4. *Dates are uncertain, so there are two scenarios.* "Official dates" and "Slipped" (each project's date pushed by the average slip of similar past projects, e.g. Line 3 slipped about 3 years). The slider shows one at a time with a toggle; the difference between them is shown as the uncertainty.
+5. *Growth colouring.* The growth map (blue falling, pale flat, orange to deep red rising, same ramp as Prices and Night lights) colours each locality by the annual change of the Future Score between the selected year and the previous one, plus a "vs 2026" view for the cumulative change. Only relative change between localities is meaningful.
+
+Guard rails: prices already include some of what is announced (double counting), so the score is described as "connectivity and pipeline score", not a price prediction. It is back-tested first: the same method run on 2019–2026 using the real Line 1 and Line 2 opening years must rank localities' later rent/price growth better than the no-future baseline, otherwise the pipeline term is dropped and only the mechanical transport recompute (point 1) is shown. Weights and stage probabilities are tuned on the back-test, never by hand.
+
 ## 5. Tender relevance rule
 A tender is "special" when value is at least ₹10 crore, or its type is transport/flyover/bridge/road-widening on an arterial, water/sewer trunk, metro/rail, IT/industrial estate, airport, or land acquisition for those; routine repairs and small works (for example a ₹9.99 lakh pothole job) are dropped. Each kept tender is tied to its parent project (for example a project-management-consultant tender for the Karvenagar flyover is stage "tender floated", and a later construction tender moves the same project forward).
 
@@ -54,9 +66,14 @@ Not a prediction. Step 1: show stage-weighted proximity ("pipeline within 2 km")
 11. **Scope creep.** Bengaluru/Hyderabad/Delhi NCR reuse the same schema and collectors; only the source table changes (ADDING_A_CITY.md gets a section).
 12. **Not testable from this sandbox:** MahaRERA, mahatenders, PMC and Maha Metro tender pages could not be opened here (session allowlist); their structure and captcha status must be probed from GitHub Actions in phase 0.
 
+13. **Year slider needs a future transit graph.** The travel-time engine must accept a network per year (stations with opening dates). → phase 1b: add `opens` dates to the metro/road network files; recompute the Explore ingredients per year offline (`scripts/build_future_scores.py`) and ship per-year score files so the phone does no heavy work.
+14. **Selection/double counting and hindsight.** The back-test can only use projects whose dates we can reconstruct (Line 1 and 2 openings are well documented; smaller projects are not). → back-test on metro first; everything else stays descriptive until there is evidence.
+15. **Projected years could be mistaken for facts.** → hatched year bar, "scenario" label on the map, and the two-scenario toggle.
+
 ## 8. Phases
 0. Probe run from Actions (read-only, robots honoured): for each source print status, content type, whether a captcha or login appears, and a sample of rows. Output decides which sources are automated.
 1. Registry with the ~60 biggest Pune projects curated by hand from tier-A pages (metro lines and extensions, ring roads, HCMTR, Purandar airport, Pune–Bengaluru expressway, flyovers in tender, Hinjewadi phase 4, big IT/office parks) + the Future tab showing them.
 2. Collectors for tender lists and RERA; candidate queue; weekly curation.
+2b. Year slider: opening years on the transit network, per-year recomputed Explore scores, growth colouring, official/slipped toggle.
 3. News leads feed; slippage tracking; locality "What's coming" view and Ask integration.
 4. Back-test and, if it holds, the pipeline score; then repeat for the other cities.
