@@ -77,3 +77,15 @@ Not a prediction. Step 1: show stage-weighted proximity ("pipeline within 2 km")
 2b. Year slider: opening years on the transit network, per-year recomputed Explore scores, growth colouring, official/slipped toggle.
 3. News leads feed; slippage tracking; locality "What's coming" view and Ask integration.
 4. Back-test and, if it holds, the pipeline score; then repeat for the other cities.
+
+## 9. Phase 0 probe result (1 Jan 2027, GitHub Actions, 47 sources, read only)
+Method: `scripts/probe_sources.py` (robots.txt honoured, one page per source, markers for captcha/login/bot wall). Caveat: a "captcha" marker only means the word appears in the page (a form's reCAPTCHA script trips it), and "blocked by robots" can also be the transient robots.txt refusal seen on the listing scrapers; both need a second look before a source is written off.
+
+| Class | Sources |
+|---|---|
+| **Open and readable (automate first)** | mahatenders latest-active-tenders page (HTTP 200; search on the portal is the captcha part), Pune Metro tenders, MIDC, NHAI, PMRDA pages (have RSS; "captcha" marker needs checking), MSRDC and DGIPR (marker needs checking), Lokmat Pune (Marathi 76%), TV9 Marathi (RSS), ABP Majha, Kesari, Loksatta e-paper page |
+| **robots.txt disallows our bot (not fetched, not bypassed)** | MahaRERA home, data.gov.in, Google News RSS, Free Press Journal, Punekar News, Indian Express, Pune Mirror, Sakal, Loksatta site, Pudhari, Saam, Tarun Bharat, Navakal, Sakal/Lokmat/Pudhari e-papers |
+| **Refused (HTTP 403/429)** | PIB, Times of India, Divya Marathi, GDELT (429: rate limit, retry later and slower) |
+| **Unreachable from the US runner** | PCMC, MahaRERA search, IGR Maharashtra (timeouts, typical of India-only access), Overpass (network unreachable, retry), Punyanagari and Maharashtra Times e-paper (certificate errors), Prabhat (DNS) |
+Manual vs automated, today: tender notices from mahatenders/Maha Metro/MIDC/NHAI and Lokmat/TV9/Loksatta-e-paper leads can be automated; PCMC, MahaRERA and IGR need an India-based runner before we know; a captcha is never solved by us, and a source that requires one stays manual or gets a different route (the same notice in a newspaper, an agency PDF, or a data request).
+Next: (a) improve the probe to print the matching robots rule and re-test refusals once, (b) probe again from an India-based runner for the unreachable government sites, (c) first collectors for the open sources, (d) newspaper tender-notice route (Marathi e-paper PDFs/OCR where the paper permits it).
