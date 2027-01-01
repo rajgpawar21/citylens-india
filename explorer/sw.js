@@ -2,7 +2,7 @@
 /* CityLens service worker. BUILD and SHELL are stamped by scripts/build_sw.py when the site is published, so every push to main gives a new worker and the app updates itself.
  * App files: cached on install (works offline). Data files: always asked for with a cheap "has it changed?" request first, the saved copy is used when offline or slow.
  * Nothing here ever blocks the page: any failure falls back to the network. */
-const BUILD = "5840a93";
+const BUILD = "f13adb8";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "app.js", "areas.js", "ask.js", "ask_answer.js", "ask_catalogue.json", "ask_engine.js", "ask_llm.js", "blocks.js", "buildings.js", "buy.js", "cellpaint.js", "commercial_insights.js", "commercial_pov.js", "commercial_ui.js", "compare.js", "corridors.js", "coverage.js", "fabric.js", "geo.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "install.html", "layers.js", "lens.js", "lights.js", "lights_px.js", "listmore.js", "manifest.webmanifest", "metric_tabs.js", "mobile.css", "mobile.js", "news.js", "pwa.js", "readable_labels.js", "rent.js", "rent_ui.js", "studio.js", "style.css", "tabgroups.js", "tbl.js", "ui.js", "vendor/maplibre-gl.LICENSE.txt", "vendor/maplibre-gl.css", "vendor/maplibre-gl.js"];
 const SH = "shell-" + BUILD, DT = "data-v1";
 self.addEventListener("install", (e) => {
