@@ -42,4 +42,12 @@ if t:
         txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " | ", tr))).strip(" |"); hs = re.findall(r'href="([^"]+)"', tr)
         if len(txt) > 25: f.write(json.dumps({"source": "punemetro_tenders", "title": txt[:400], "link": hs[0] if hs else "", "published": "", "summary": "", "matched": ["tender"]}, ensure_ascii=False) + "\n"); k += 1; n += 1
     print("punemetro_tenders table rows", len(rows), "kept", k)
+MT = "https://mahatenders.gov.in/nicgep/app?page=FrontEndLatestActiveTenders&service=page"
+t = get(MT)
+if t:
+    (out / "mahatenders_sample.html").write_text(t[:400000]); k = 0
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S | re.I):
+        txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " | ", tr))).strip(" |"); hs = re.findall(r'href="([^"]+)"', tr)
+        if len(txt) > 25: f.write(json.dumps({"source": "mahatenders", "title": txt[:500], "link": hs[0] if hs else "", "published": "", "summary": "", "matched": ["tender"]}, ensure_ascii=False) + "\n"); k += 1; n += 1
+    print("mahatenders rows kept", k, "page bytes", len(t), "captcha word", bool(re.search("captcha", t, re.I)))
 print("rows", n, "of", tot, "feed items")
