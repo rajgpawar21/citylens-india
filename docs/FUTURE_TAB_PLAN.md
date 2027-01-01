@@ -116,3 +116,11 @@ Next: turn first-seen years into a `web/data/<city>/future.json` timeline, cross
 | MSRDC RSS | it is a real-estate blog, not road notices: low value, 1 match |
 | MIDC RSS | feed is not valid XML and the regex fallback found no items: needs its tender page instead |
 Next: classify the metro tender rows into projects (corridor, stations, stage, dates), add the mahatenders latest-tenders page (structure still to inspect), Lokmat/ABP Pune pages, then the other cities' metro authorities.
+
+## 12. Pune OSM history: full run result (1 Jan 2027)
+Yearly snapshots 2014-2026, 18 categories: 6,172 objects in `web/data/pune/future_history.json` (built by `scripts/build_future_history.py`).
+Reading it honestly: the curve is the **mapping** curve as much as the **building** curve. Visible bulk-mapping spikes: hospitals 2020-21 (about 420 added, a COVID-era mapping drive), apartments 2024 (417), industrial buildings 2022-25, flyovers and roads 2014/2019/2021. Metro lines and stations first appear 2023-25 although the construction began earlier. So before anything is shown as "built in year X":
+1. use an object's own `start_date`/`opening_date` tag when it has one;
+2. cross-check with Open Buildings Temporal (2016-2023 building presence and height) for buildings;
+3. never show a year-to-year count chart of raw OSM appearances as if it were construction;
+4. for transport, take dates from official sources (Maha Metro opening dates and tenders) instead of OSM.
