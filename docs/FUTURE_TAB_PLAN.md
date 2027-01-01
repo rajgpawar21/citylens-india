@@ -124,3 +124,5 @@ Reading it honestly: the curve is the **mapping** curve as much as the **buildin
 2. cross-check with Open Buildings Temporal (2016-2023 building presence and height) for buildings;
 3. never show a year-to-year count chart of raw OSM appearances as if it were construction;
 4. for transport, take dates from official sources (Maha Metro opening dates and tenders) instead of OSM.
+
+**Required UI element (Raj, 1 Jan 2027):** the Future tab shows a disclaimer text block, visible whenever history years are shown (not hidden behind an info icon). Text is stored in the data as `disclaimer` in `web/data/<city>/future_history.json` (single source, set in `scripts/build_future_history.py`) and the tab renders that field verbatim.
