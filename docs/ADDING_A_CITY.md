@@ -33,3 +33,6 @@ Do these after steps 1-7 above, in this order. Each step names the script and th
 8. `python3 scripts/build_manifest.py`, `python3 scripts/check_compliance.py`, `python3 -m pytest -q tests --deselect tests/test_smoke_browser.py`, then the browser tests in the background.
 
 **E. Look at it on three screens** (phone 390 px, tablet 820 px, desktop 1440 px): Explore (both POVs), Insights, Prices (Rent, Growth, Buy). Check that place names are readable on the dark end of the ramps (`web/readable_labels.js`), that the top bar stays on two rows, and that no text strip appears beside the map (`#mapNote`).
+
+### After every big ingest (learned 31 Dec 2026)
+Run `scripts/rebuild_after_ingest.sh` (exports from the master, one merge pass that repeats until stable, commercial rebuild, indexes). Do not run `export_buy.py` after the merge: it restores the unmerged names. Merge rules: a village core (`X Gaon`, `X Gaothan`, `X Village` before any comma) stays its own place unless `config/locality_aliases.json` "same" says otherwise (Hinjawadi Village); names whose prices differ by more than 1.5x with 10+ listings each stay apart; text after a comma is only a region label. Review `docs/LOCALITY_MERGES.md` (merged list and "Kept apart" table) after each ingest.

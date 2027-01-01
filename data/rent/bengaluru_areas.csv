@@ -37,14 +37,15 @@ Basavanapura,77.38312,12.85016,1
 Basaveshwara Nagar,77.53913,12.99376,2
 Begur,77.62579,12.87393,1
 Belathur,77.75712,13.00401,1
-Bellahalli,77.64271,13.09977,3
 Bendre Nagar,77.56392,12.91021,3
 Bennigana Halli,77.66260,12.99492,4
 Benson Town,77.60368,12.99734,2
+Bettadasanapura,77.63194,12.84162,2
 Bhattarahalli,77.71428,13.02580,3
+Bhoganahalli Road,77.70091,12.92651,1
 Bhuvaneshwari Nagar,77.54938,12.92325,3
-Bidarahalli,77.71561,13.06055,1
 Bilekahalli,77.60857,12.89797,3
+Billamaranahalli,77.63745,13.15038,2
 Bismillahnagar,77.60338,12.92634,1
 Bommanahalli,77.62390,12.90895,4
 Bommasandra,77.69161,12.81624,4
@@ -62,7 +63,6 @@ Byrasandra,77.66578,12.98222,3
 C V Raman Nagar,77.66498,12.98565,6
 Carmelaram,77.70651,12.91120,2
 Challaghatta,77.45400,12.89607,3
-Chambenahalli,77.76279,12.88051,1
 Chamrajpet,77.56292,12.95842,1
 Chandapura,77.70628,12.80044,2
 Chandra Layout,77.52509,12.95904,7
@@ -80,6 +80,7 @@ Cv Raman Nagar,77.66498,12.98565,2
 Dasarahalli,77.61153,13.05625,7
 Devasandra,77.70568,13.00393,5
 Doddabidarakallu,77.49400,13.03522,2
+Doddagubbi,77.67318,13.07120,2
 Doddakannalli,77.69488,12.90824,1
 Doddanekkundi,77.70277,12.96745,1
 Doddanekundi,77.69648,12.97132,1
@@ -129,6 +130,8 @@ Hoskote,77.79214,13.07301,1
 Hosur,77.82295,12.71834,1
 Hsr Layout,77.64033,12.91431,9
 Hulimavu,77.60280,12.87735,3
+Huskur,77.70710,12.86077,4
+Ibbaluru,77.66309,12.92129,2
 Immadihalli,77.76205,12.96640,3
 Indira Nagar,77.64047,12.97329,6
 Indiranagar,77.64047,12.97329,4
@@ -184,13 +187,13 @@ Kengeri Satellite Town,77.48429,12.92297,4
 Kodi Halli,77.64790,12.96285,10
 Kodigehalli,77.57677,13.06011,6
 Kodihalli,77.64790,12.96285,10
-Kogilu,77.61677,13.10397,3
 Kommasandra,77.74087,12.86087,1
 Konanakunte,77.56975,12.87929,3
 Konena Agrahara,77.66234,12.95861,6
 Koralur,77.78445,12.99732,1
 Koramangala,77.62408,12.93574,1
 Kothanur,77.64939,13.06136,1
+Kothnur,77.58373,12.87425,1
 Kpc Layout,77.67785,12.90419,3
 Kr Puram,77.69594,13.00752,2
 Krishnarajapura,77.67767,12.99990,1
@@ -209,6 +212,8 @@ Madiwala,77.61763,12.92381,6
 Mahadevapura,77.68973,12.99124,6
 Mahalakshmi Layout,77.54470,13.01132,16
 Mahalakshmipuram,77.54602,13.00120,1
+Mahatma Gandhi Road,77.60679,12.97553,3
+Maithri Layout,77.75592,12.98486,3
 Mallasandra,77.78371,13.00815,5
 Mallathahalli,77.50572,12.96232,3
 Malleshpalya,77.67435,12.97441,2
@@ -232,7 +237,6 @@ Nagavara,77.62360,13.03746,2
 Nagondanahalli,77.77034,12.97516,1
 Nandini Layout,77.53483,13.01197,6
 Narayanapura,77.60146,13.16279,2
-Nayanda Halli,77.52201,12.94451,6
 Neelasandra,77.61409,12.95218,1
 Nelamangala,77.39636,13.09530,2
 New Thippasandra,77.65369,12.97370,2
@@ -246,6 +250,7 @@ Pattandur Agrahara,77.73777,12.98764,2
 Peenya,77.52733,13.03294,2
 Puttenahalli,77.58076,13.11043,5
 R T  Nagar,77.59571,13.02272,3
+Radha Reddy Layout,77.68980,12.90885,1
 Rajaji Nagar,77.55488,12.98823,3
 Rajajinagar,77.55488,12.98823,3
 Rajarajeshwari Nagar,77.51552,12.92744,9
@@ -296,6 +301,7 @@ Thyagaraja Nagar,77.56830,12.93139,6
 Tin Factory,77.66913,12.99662,10
 Udaya Nagar,77.67245,12.99636,3
 Ulsoor,77.62467,12.97788,3
+Ulsoor Road,77.62467,12.97788,3
 Uttarahalli,77.54554,12.90557,4
 Varanasi,77.68607,13.03050,2
 Varthur,77.74699,12.94065,1
@@ -315,6 +321,7 @@ Wellington Paradise,77.64082,12.87851,1
 Whitefield,77.74974,12.96964,6
 Wilson Garden,77.59683,12.94893,2
 Wilson Garden Police Station,77.59577,12.95133,4
+Yarandahalli,77.66736,12.80877,1
 Yelachenahalli,77.57008,12.89797,4
 Yelahanka,77.59635,13.10070,3
 Yelahanka New Town,77.58119,13.09780,2

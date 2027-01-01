@@ -1,18 +1,26 @@
 name,lon,lat,n_candidates
+Alpha 1,77.51274,28.47103,2
 Anand Vihar,77.31250,28.64111,12
+Ardee City Sector 52,77.08213,28.44484,2
 "Arjun Nagar, Safdarjung Enclave",77.22706,28.57273,6
 Ashok Nagar,77.65902,28.71560,9
 Aya Nagar,77.13215,28.47622,3
+B Block East Of Kailash,77.25552,28.56211,2
 Badarpur,77.30686,28.49421,3
 Bali Nagar,77.12818,28.65414,4
+Bijwasan,77.06041,28.53483,3
 Burari,77.19957,28.72983,1
 Chattarpur,77.18125,28.49714,1
+Chhatarpur Extension,77.17500,28.50672,1
 Chhattarpur,77.18303,28.50385,1
 Chittaranjan Park,77.25165,28.53769,2
 Defence Colony,77.23304,28.57136,12
+Dlf Cyber City,77.09180,28.49731,9
 Dwarka Mor,77.03328,28.61931,2
 Garhi,77.44087,28.70501,2
+Gaur City 2,77.42336,28.61902,2
 Gautam Nagar,77.21245,28.56212,3
+Geeta Colony,77.27500,28.65109,6
 Govindpuri,77.26379,28.53516,5
 Greater Kailash,77.24383,28.55585,4
 Greater Kailash Ii,77.24247,28.53382,6
@@ -26,6 +34,9 @@ Janakpuri,77.08748,28.62193,1
 Jangpura,77.23932,28.58304,1
 Jasola,77.29197,28.54685,1
 Kalkaji,77.25880,28.54695,3
+Kalkaji Extension,77.25880,28.54695,7
+Kamla Nagar,77.20395,28.68068,9
+Karam Pura,77.14723,28.66465,1
 Karampura,77.14723,28.66465,1
 Karol Bagh,77.18902,28.65300,8
 Katwaria Sarai,77.18628,28.54189,6
@@ -39,17 +50,21 @@ Lajpat Nagar,77.24329,28.56609,30
 Lajpat Nagar Ii,77.24318,28.57009,2
 Lajpat Nagar Iii,77.24049,28.56788,2
 Lajpat Nagar Iv,77.23980,28.56118,2
+Lal Kuan,77.47372,28.63338,6
 Laxmi Nagar,77.27513,28.63602,12
 Madangir,77.23279,28.52479,1
 Mahavir Enclave,77.07898,28.60003,2
 Mahipalpur,77.12569,28.54448,3
+Malcha,77.18341,28.60394,1
 Malviya Nagar,77.21245,28.53392,15
 Mayur Vihar,77.29263,28.60986,6
 Mayur Vihar Ii,77.30266,28.61853,2
 Mehrauli,77.17832,28.52183,1
+Mehrauli Road,77.17832,28.52183,1
 Model Town,77.18852,28.70733,4
 Najafgarh,76.98811,28.61921,3
 Naraina,77.13497,28.62646,1
+Naraina Vihar,77.14032,28.62734,10
 Neb Sarai,77.20150,28.50550,2
 New Ashok Nagar,77.30813,28.59356,9
 Om Vihar,77.05143,28.61790,2
@@ -57,32 +72,48 @@ Palam,77.08282,28.59189,5
 Panchsheel Enclave,77.22914,28.54405,8
 Panchsheel Park,77.21408,28.54335,4
 Pandav Nagar,77.28304,28.61955,9
+Pari Chowk Area,77.50972,28.46424,1
 Paschim Vihar,77.09596,28.66958,2
 Patel Nagar,77.16436,28.64962,18
 Patparganj,77.29056,28.61159,1
 Pitampura,77.13010,28.69951,4
 Preet Vihar,77.28993,28.63538,6
+Prithviraj Road,77.21771,28.59646,3
 Punjabi Bagh,77.14072,28.67139,14
 Rajouri Garden,77.12393,28.64511,12
 Rajpur,77.35696,28.73757,3
 Ramesh Nagar,77.13433,28.65018,12
 Safdarjung Enclave,77.19256,28.56502,2
 Saket,77.21373,28.52441,13
+Saraswati Vihar,77.08328,28.47722,4
 Sarita Vihar,77.29352,28.53348,6
+Sarvapriya Vihar,77.20735,28.54224,10
 Sarvodaya Enclave,77.20147,28.53812,2
+Sector 10 Extension,77.00253,28.45399,5
+Sector 111,77.03362,28.52228,2
+Sector 112,77.01886,28.52034,2
 Sector 13 Dwarka,77.03631,28.60583,2
+Sector 82A,76.96393,28.38588,2
+Sector 88A,76.95394,28.43379,2
+Sector 95,76.91149,28.41494,2
 Shadipur,77.16072,28.65260,5
 Shahdara,77.29035,28.67730,4
+Shakarpur,77.27938,28.62808,2
 Shalimar Bagh,77.16119,28.70813,4
 Shastri Nagar,77.27610,28.64395,6
 Sheikh Sarai,77.23225,28.53380,4
 Shivalik,77.20811,28.53538,1
+Shivalik Colony,77.20811,28.53538,1
 "Shivalik, Malviya Nagar",77.20811,28.53538,1
+Sohna,77.06710,28.24599,2
+Sri Niwaspuri,77.26006,28.56338,4
 Subhash Nagar,77.11521,28.63635,15
 Tagore Garden Extension,77.11508,28.65181,5
 Tilak Nagar,77.09184,28.64043,6
 Uttam Nagar,77.06111,28.62152,3
+Vaishali Extension,77.33469,28.64716,2
 Vasant Kunj,77.15413,28.52925,2
 Vikaspuri,77.07314,28.63864,1
 Vivek Vihar,77.31947,28.66803,4
 West Patel Nagar,77.16292,28.65193,12
+West Vinod Nagar,77.29668,28.62313,3

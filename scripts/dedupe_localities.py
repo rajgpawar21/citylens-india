@@ -4,7 +4,7 @@ Preferred spellings: config/locality_aliases.json. Safe to run any number of tim
 Files rewritten per city: buy.json, rent.full.json, rent.json, prices.json, rent_listings.json. Report: docs/LOCALITY_MERGES.md.
   python scripts/dedupe_localities.py            merge and write
   python scripts/dedupe_localities.py --check    write nothing; exit 1 if any unmerged variants remain (used by the tests and CI)"""
-import json, sys
+import json, collections, statistics, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 from traveltime.localities import clusters, pick_name
@@ -90,8 +90,73 @@ def pre_same(c, buy, pb, full, pf, lite, pl, pr, pp, lst, pls, check):
         pls.write_text(json.dumps(lst, separators=(",", ":")))
 
 
-def run(check=False):
-    report, remaining = [], 0
+APART = []
+VILLAGE = re.compile(r"\b(gaon|gaothan|gaonthan|gavthan|village)\b", re.I)
+def is_village(name): return bool(VILLAGE.search(name.split(",")[0]))   # 'Aundh Gaon, Aundh' is the village core of Aundh; 'Thergaon, Pimpri Chinchwad' only names its region
+def val(kind, a):
+    """(latest price per sq ft or 2 BHK rent, listings behind it or None)."""
+    if kind == "buy":
+        ys = sorted(y for y, e in a.get("p", {}).items() if e.get("a") or e.get("2"))
+        e = a["p"][ys[-1]] if ys else None
+        return ((e.get("a") or e.get("2")), e.get("n") or 0) if e else None
+    ys = sorted(y for y, e in a.get("s", {}).items() if e.get("r2"))
+    return (a["s"][ys[-1]]["r2"], None) if ys else None
+
+def split_unlike(cl, ent, vals, c, notes, same_ok):
+    """Decide which names inside a spelling cluster really are one place.
+    1. A village-core name (Aundh Gaon, Baner Gaon, Kharadi Gaon ...) is its own place, separate from the urban locality, unless config/locality_aliases.json 'same' says it is the same (Hinjawadi Village).
+    2. Any two names whose prices differ by more than 1.5x (both with >= 10 listings) are different places."""
+    out = []
+    for g in cl:
+        names = sorted({ent[i][2] for i in g})
+        if len(names) < 2: out.append(g); continue
+        apart = {n for n in names if is_village(n) and n not in same_ok and any(not is_village(m) for m in names)}
+        for n in apart: notes.append((c, n, "village core kept apart from " + ", ".join(m for m in names if not is_village(m)), "name rule (Gaon / Village)"))
+        st = collections.defaultdict(list)
+        for i in g:
+            if vals[i] and vals[i][1] is not None and vals[i][1] >= 10 and ent[i][0] == "buy" and ent[i][2] not in apart: st[ent[i][2]].append(vals[i][0])
+        med = {n: statistics.median(v) for n, v in st.items()}
+        for x in sorted(med):
+            for y in sorted(med):
+                if x < y and x not in apart and y not in apart and max(med[x], med[y]) / min(med[x], med[y]) > 1.5:
+                    apart.add(y); notes.append((c, y, "kept apart from " + x, f"price x{max(med[x], med[y]) / min(med[x], med[y]):.2f}"))
+        keepg = [i for i in g if ent[i][2] not in apart]
+        if keepg: out.append(keepg)
+        for n in sorted(apart): out.append([i for i in g if ent[i][2] == n])
+    return out
+
+def merge_exact_names(c):
+    """Two entries with exactly the same name in one file (usually one mis-placed by the geocoder far from the other) are one place: merge them whatever the distance."""
+    n = 0
+    for fn, mf in (("buy", merge_buy), ("rent.full", merge_rent), ("rent", merge_rent)):
+        d, p = load(c, fn)
+        if not d or not d.get("areas"): continue
+        A = d["areas"]; idx = {}
+        for i, a in enumerate(A): idx.setdefault(a["name"], []).append(i)
+        dup = {k: v for k, v in idx.items() if len(v) > 1}
+        if not dup: continue
+        drop = set(); new = {}
+        for k, v in dup.items():
+            m = mf([A[j] for j in v]); m["name"] = k; new[v[0]] = m; drop.update(v)
+        d["areas"] = [new.get(j, a) for j, a in enumerate(A) if j not in drop or j in new]; p.write_text(json.dumps(d, separators=(",", ":"))); n += len(drop) - len(new)
+    if n: print(f"{c}: merged {n} same-name entries placed apart")
+
+def fix_yields(c):
+    """After merging, a price and the rent next to it may come from different records: recompute the yield from the final pair (or drop it when not credible)."""
+    d, p = load(c, "buy")
+    if not d: return
+    for a in d["areas"]:
+        for e in a["p"].values():
+            ps = e.get("2") or e.get("a")
+            if "yl" in e and e.get("r2") and ps:
+                y = 12 * e["r2"] / (ps * d["sqft2"]) * 100
+                if 0.3 <= y <= 15: e["yl"] = round(y, 2)
+                else:
+                    for k in ("yl", "r2", "rs"): e.pop(k, None)
+    p.write_text(json.dumps(d, separators=(",", ":")))
+
+def run(check=False, write=True):
+    report, remaining = [], 0; APART.clear()
     for c in CITIES:
         buy, pb = load(c, "buy"); full, pf = load(c, "rent.full"); lite, pl = load(c, "rent"); pr, pp = load(c, "prices"); lst, pls = load(c, "rent_listings")
         if buy and not check:
@@ -99,12 +164,12 @@ def run(check=False):
             if k: pb.write_text(json.dumps(buy, separators=(",", ":"))); print(f"{c}: dropped {k} self-contradicting price records")
         pre_same(c, buy, pb, full, pf, lite, pl, pr, pp, lst, pls, check)
         buy, pb = load(c, "buy"); full, pf = load(c, "rent.full"); lite, pl = load(c, "rent"); pr, pp = load(c, "prices"); lst, pls = load(c, "rent_listings")
-        ent = []   # (file, index, name, x, y, weight)
+        ent = []; vals = []   # ent: (file, index, name, x, y, weight)
         for fn, d, key, kind in (("buy", buy, "areas", "buy"), ("rent.full", full, "areas", "rent"), ("rent", lite, "areas", "rent")):
-            for i, a in enumerate((d or {}).get(key, [])): ent.append((fn, i, a["name"], a["x"], a["y"], score(kind, a)))
-        for i, a in enumerate((pr or {}).get("points", [])): ent.append(("prices", i, a["name"], a["x"], a["y"], 1))
+            for i, a in enumerate((d or {}).get(key, [])): ent.append((fn, i, a["name"], a["x"], a["y"], score(kind, a))); vals.append(val("buy" if fn == "buy" else "rent", a))
+        for i, a in enumerate((pr or {}).get("points", [])): ent.append(("prices", i, a["name"], a["x"], a["y"], 1)); vals.append(None)
         if not ent: continue
-        cl = clusters([(e[2], e[3], e[4]) for e in ent]); canon = {}
+        cl = clusters([(e[2], e[3], e[4]) for e in ent]); canon = {}; cl = split_unlike(cl, ent, vals, c, APART, set(AL.get('same', {}).get(c, {})) | set(AL.get('same', {}).get(c, {}).values()))
         for g in cl:
             names = sorted({ent[i][2] for i in g}); w = {}
             for i in g: w[ent[i][2]] = w.get(ent[i][2], 0) + ent[i][5]
@@ -145,15 +210,32 @@ def run(check=False):
                 if r[ix] in name_map: r[ix] = name_map[r[ix]]
             pls.write_text(json.dumps(lst, separators=(",", ":")))
     if not check:
+        for c in CITIES: merge_exact_names(c); fix_yields(c)
+    if not check and write:
         L = ["# Locality name merges", "", "One place, one name. Listing sites spell the same neighbourhood several ways; `scripts/dedupe_localities.py` merges variants that are the same place (rules in `traveltime/localities.py`, preferred spellings in `config/locality_aliases.json`). Merged places keep every year of history from all spellings.", "",
              "A merge needs: within 1.5 km, the same name by sound (vowels, h, y, doubled letters, case and spacing ignored; Stage II = 2nd Stage; Village / Secunderabad / city suffixes and text after a comma dropped), and the same numbers and block letters. Sector 12 is never merged with Sector 13.", "", "| City | Kept as | Merged spellings |", "|---|---|---|"]
         L += [f"| {c} | {k} | {', '.join(v)} |" for c, k, v in sorted(report)]
+        L += (["", "## Kept apart (village cores and price-contradicting names)", "", "| city | name | kept apart from | evidence |", "|---|---|---|---|"] + [f"| {a} | {b} | {d} | {e} |" for a, b, d, e in sorted(set(APART))])
         (ROOT / "docs/LOCALITY_MERGES.md").write_text("\n".join(L) + "\n")
     return report
 
 
+def write_doc(report, apart):
+    L = ["# Locality name merges", "", "One place, one name. Listing sites spell the same neighbourhood several ways; `scripts/dedupe_localities.py` merges variants that are the same place (rules in traveltime/localities.py; config/locality_aliases.json for forced merges).",
+         "A village core (Aundh Gaon, Baner Gaon ...) is never merged into the urban locality, and names whose prices differ by more than 1.5x (each with 10+ listings) are kept apart.", "", "| city | kept name | merged names |", "|---|---|---|"]
+    L += [f"| {c} | {k} | {', '.join(v)} |" for c, k, v in sorted(report)]
+    L += ["", "## Kept apart (village cores and price-contradicting names)", "", "| city | name | kept apart from | evidence |", "|---|---|---|---|"] + [f"| {a} | {b} | {d} | {e} |" for a, b, d, e in sorted(set(apart))]
+    (ROOT / "docs/LOCALITY_MERGES.md").write_text("\n".join(L) + "\n")
+
 if __name__ == "__main__":
-    chk = "--check" in sys.argv; r = run(chk)
+    chk = "--check" in sys.argv
+    if chk: r = run(True)
+    else:   # repeat until nothing more merges (one merge can expose another), then write the report once
+        r, ap = [], []
+        for _ in range(4):
+            x = run(False, write=False); r += x; ap += APART
+            if not x: break
+        write_doc(r, ap)
     print(f"{len(r)} groups of spelling variants {'still unmerged' if chk else 'merged'}")
     if chk and r:
         for c, k, v in r[:20]: print(" ", c, k, v)

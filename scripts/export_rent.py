@@ -98,7 +98,7 @@ for city in sorted(df.city.unique()):
             for b in (1, 2, 3): e["x%d" % b] = round(ex_b[b])   # expected rent of each size from location alone
             if seen:   # area effect from the sizes that ARE reported here, shrunk towards 0 (price_model_sizes.py): fills the sizes nobody reported
                 res = [math.log(v / ex_b[b]) for b, v in seen.items()]; sd = [SZ["noise_sd"][str(b)] for b in seen]; tau = SZ["tau"]
-                u = sum(r_ / q ** 2 for r_, q in zip(res, sd)) / (1 / tau ** 2 + sum(1 / q ** 2 for q in sd)); e["u"] = round(u, 3)
+                u = sum(r_ / q ** 2 for r_, q in zip(res, sd)) / (1 / tau ** 2 + sum(1 / q ** 2 for q in sd)); u = max(-math.log(4), min(math.log(4), u)); e["u"] = round(u, 3)   # an estimate never strays beyond 4x the location-only expectation (ultra-prime areas such as Jor Bagh)
                 for b in (1, 2, 3):
                     if b not in seen: e["d%d" % b] = round(ex_b[b] * math.exp(u))
         A.append({"name": a["name"], "x": x, "y": y, "pins": a["pins"] or 0, "s": s})

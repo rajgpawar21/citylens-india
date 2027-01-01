@@ -14,15 +14,15 @@ def test_matcher_merges_spellings_not_neighbours():
 
 
 def test_no_spelling_variants_left():
-    left = []
-    for c in CITIES:
-        for f, key in (("buy", "areas"), ("rent.full", "areas"), ("prices", "points")):
-            p = ROOT / f"web/data/{c}/{f}.json"
-            if not p.exists(): continue
-            A = json.load(open(p)).get(key, [])
-            for g in clusters([(a["name"], a["x"], a["y"]) for a in A]):
-                if len(g) > 1: left.append((c, f, [A[i]["name"] for i in g]))
+    import sys; sys.path.insert(0, str(ROOT / "scripts")); import dedupe_localities
+    left = dedupe_localities.run(check=True)   # same rules as the merger: village cores (Aundh Gaon) and price-contradicting names stay apart
     assert not left, f"unmerged spellings (run scripts/dedupe_localities.py): {left[:5]}"
+
+
+def test_village_cores_stay_apart_from_the_urban_locality():
+    names = {a["name"] for a in json.load(open(ROOT / "web/data/pune/buy.json"))["areas"]}
+    assert "Aundh" in names and "Baner" in names
+    assert any("Baner Gaon" in n for n in names) or any("Aundh Gaon" in n for n in names)
 
 
 def test_hinjawadi_is_one_place_with_full_history():

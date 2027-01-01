@@ -8,26 +8,26 @@
  ],
  "categories": {
   "office": {
-   "n_areas": 97,
+   "n_areas": 176,
    "weights": {
-    "work": 55.7,
-    "life": 37.6,
+    "work": 61.1,
+    "life": 14.0,
     "pop": 0.0,
-    "metro": 6.7
+    "metro": 24.9
    },
-   "cv_r2": 0.221,
-   "cv_r2_equal_weights": 0.151
+   "cv_r2": 0.282,
+   "cv_r2_equal_weights": 0.244
   },
   "shop": {
-   "n_areas": 102,
+   "n_areas": 189,
    "weights": {
-    "work": 0.0,
+    "work": 37.6,
     "life": 0.0,
     "pop": 0.0,
-    "metro": 100.0
+    "metro": 62.4
    },
-   "cv_r2": 0.313,
-   "cv_r2_equal_weights": 0.215
+   "cv_r2": 0.472,
+   "cv_r2_equal_weights": 0.375
   }
  }
 }
