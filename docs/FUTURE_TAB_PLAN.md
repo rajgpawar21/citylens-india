@@ -106,3 +106,13 @@ Probe of history sources from GitHub Actions (`config/future_sources.json`, kind
 | MahaRERA project registration dates (phases of residential projects) | search needs a captcha | manual route: you solve it, save the result; nothing automated |
 Collector: `scripts/collect_osm_history.py` + `.github/workflows/collect-osm-history.yml` (categories: industrial/commercial/retail land, office and industrial buildings, IT-park-named places, malls, hospitals, universities, metro and rail stations, metro lines, flyovers, expressways, airport terminals, named apartments, construction and proposed tags). Full Pune run: yearly snapshots 2014-2026.
 Next: turn first-seen years into a `web/data/<city>/future.json` timeline, cross-check with Open Buildings Temporal, then repeat for the other three cities.
+
+## 11. First collector trial (1 Jan 2027): `scripts/collect_future_news.py`, workflow `collect-future-news.yml`
+| Source | Trial result |
+|---|---|
+| **Pune Metro tenders page** | works: the table gives tender number, date, work name, submission and opening dates (e.g. Rajaram Pul to Khadakwasla elevated viaduct with 7 stations; Chandni Chowk / Katraj / Vitthalwadi extension OCS; 4,737 rows incl. old ones). Best single source for metro phases and dates |
+| PMRDA RSS | works, English and Marathi notices (consultant appointments, e-tender cancellations) |
+| TV9 Marathi Pune RSS | works, very noisy: only 1 of 60 items matched after tightening keywords |
+| MSRDC RSS | it is a real-estate blog, not road notices: low value, 1 match |
+| MIDC RSS | feed is not valid XML and the regex fallback found no items: needs its tender page instead |
+Next: classify the metro tender rows into projects (corridor, stations, stage, dates), add the mahatenders latest-tenders page (structure still to inspect), Lokmat/ABP Pune pages, then the other cities' metro authorities.
