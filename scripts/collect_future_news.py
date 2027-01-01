@@ -51,7 +51,10 @@ def get_s(u):   # ordinary browser-like session: the portal hands out a session 
     try: return OP.open(urllib.request.Request(u, headers={"User-Agent": sr.UA, "Accept": "text/html,*/*"}), timeout=60).read().decode("utf-8", "ignore")
     except Exception as e: print("error", u, str(e)[:80]); return None
 home = get_s("https://mahatenders.gov.in/nicgep/app"); print("mahatenders home bytes", len(home or ""), "cookies", len(CJ))
-t = get_s(MT)
+import urllib.parse as _up
+lk = [_up.urljoin("https://mahatenders.gov.in/nicgep/app", html.unescape(h)) for h in re.findall(r'href="([^"]*)"', home or "") if re.search("LatestActiveTenders|TenderByOrganisation|FrontEndTendersByOrganisation", h, re.I)]
+print("mahatenders links from home:", [x[:120] for x in lk[:4]])
+t = get_s(lk[0]) if lk else get_s(MT)
 if t:
     (out / "mahatenders_sample.html").write_text(t[:400000]); k = 0
     for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S | re.I):
