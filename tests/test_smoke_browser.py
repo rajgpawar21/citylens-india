@@ -246,6 +246,8 @@ def test_explore_insights_tab(server):
         pg.evaluate("document.querySelector('#subtabs button[data-k=composite]').click()"); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelector('#povRow button[data-p=res]').click()"); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').click()"); pg.wait_for_timeout(600)
+        try: pg.wait_for_function("document.querySelectorAll('#insM button').length >= 2", timeout=20000)   # slow shared runners
+        except Exception: pass
         assert pg.evaluate("!document.getElementById('povRow').hidden") and pg.evaluate("[...document.querySelectorAll('#insM button')].map(b => b.dataset.m)") == ["hyield", "hprice"]
         pg.evaluate("document.querySelector('#povRow button[data-p=com]').click()"); pg.wait_for_timeout(600)
         assert pg.evaluate("[...document.querySelectorAll('#insM button')].map(b => b.dataset.m)") == ["cyield", "cprem", "shopoff", "gap"] and pg.evaluate("document.querySelectorAll('#insList li').length") >= 10

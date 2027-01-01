@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# stacked pushes used to run 4 browser suites at once on shared runners and time out; only the newest push is tested
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest
