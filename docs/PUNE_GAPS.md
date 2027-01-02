@@ -13,3 +13,6 @@
 | shop_sale | 344 (71%) |
 | rent_history_thin | 437 (90%) |
 | buy_history_thin | 412 (85%) |
+
+## Summary for the 209-area Prices list (2 Jan 2027)
+110 of 209 areas have current rent, buy (3 or more listings) and office and shop rent (5 or more each). Thin: no current rent 40 (mostly old-city peths and small urban pockets: Kasba, Narayan, Shaniwar, Somwar Peth, Khadki, Market Yard, Shastri Nagar, Siddharth Nagar, and outer towns Alandi, Dehu Road, Nere, Bopkhel; plus Magarpatta City and Nibm, which are listed under neighbouring names), buy under 3 listings 44, office rent under 5 in 40, shop rent under 5 in 24, rent history shorter than 4 years in 162 (the whole city: pre-2021 data barely exists online). Several "thin" buy rows are name variants of places that already have data (for example "Hinjewadi Rajiv Gandhi Infotech Park Hinjawadi", "Pimple Gurav Pimpri Chinchwad", "Kharadi Gaon Kharadi", "Nigdi Pimpri Chinchwad", "Nibm Annex Mohammadwadi"): merge candidates for config/locality_aliases.json.
