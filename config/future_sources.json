@@ -305,6 +305,96 @@
    "id": "hist_pmc_dev_plan",
    "kind": "history",
    "url": "https://pmc.gov.in/en/development-plan"
+  },
+  {
+   "id": "bmrcl_tenders",
+   "kind": "tender",
+   "url": "https://english.bmrc.co.in/tenders/"
+  },
+  {
+   "id": "bmrcl_home",
+   "kind": "tender",
+   "url": "https://english.bmrc.co.in/"
+  },
+  {
+   "id": "kppp_karnataka",
+   "kind": "tender",
+   "url": "https://kppp.karnataka.gov.in/"
+  },
+  {
+   "id": "kiadb",
+   "kind": "tender",
+   "url": "https://kiadb.karnataka.gov.in/"
+  },
+  {
+   "id": "bda_blr",
+   "kind": "tender",
+   "url": "https://bdabangalore.org/"
+  },
+  {
+   "id": "hmrl_home",
+   "kind": "tender",
+   "url": "https://hmrl.telangana.gov.in/"
+  },
+  {
+   "id": "hmrl_tenders",
+   "kind": "tender",
+   "url": "https://hmrl.telangana.gov.in/tenders"
+  },
+  {
+   "id": "hmda",
+   "kind": "tender",
+   "url": "https://www.hmda.gov.in/"
+  },
+  {
+   "id": "tsiic",
+   "kind": "tender",
+   "url": "https://tsiic.telangana.gov.in/"
+  },
+  {
+   "id": "telangana_tenders",
+   "kind": "tender",
+   "url": "https://tender.telangana.gov.in/"
+  },
+  {
+   "id": "dmrc_tenders",
+   "kind": "tender",
+   "url": "https://www.delhimetrorail.com/tenders"
+  },
+  {
+   "id": "ncrtc_tenders",
+   "kind": "tender",
+   "url": "https://ncrtc.in/tenders/"
+  },
+  {
+   "id": "noida_auth",
+   "kind": "tender",
+   "url": "https://www.noidaauthorityonline.in/"
+  },
+  {
+   "id": "yeida",
+   "kind": "tender",
+   "url": "https://yamunaexpresswayauthority.com/"
+  },
+  {
+   "id": "gnida",
+   "kind": "tender",
+   "url": "https://www.greaternoidaauthority.in/"
+  },
+  {
+   "id": "hsiidc",
+   "kind": "tender",
+   "url": "https://hsiidc.org.in/"
+  },
+  {
+   "id": "dda",
+   "kind": "tender",
+   "url": "https://dda.gov.in/tenders"
+  },
+  {
+   "id": "up_etender",
+   "kind": "tender",
+   "url": "https://etender.up.nic.in/"
   }
  ]
 }

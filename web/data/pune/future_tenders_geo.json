@@ -1,0 +1,1355 @@
+{
+"city": "pune",
+"n": 48,
+"note": "Places are found by name in the tender text and placed at place level; lines join the named places in text order and are not alignments.",
+"tenders": [
+{
+"no": "P2-C05/2026",
+"year": 2026,
+"class": "construction",
+"stage": "archive",
+"work": "Design & Construction of a) Elevated Metro Viaduct of length 8.841 km (approx.) with structural work of Seven Elevated Stations from Rajaram Pul to Khadakwasla, b) Viaduct of length 0.617 km (approx.) for spur line conne",
+"places": [
+{
+"n": "Rajaram Pul",
+"la": 18.4965,
+"ln": 73.8269
+},
+{
+"n": "Khadakwasla",
+"la": 18.4433,
+"ln": 73.7691
+}
+]
+},
+{
+"no": "P2-TR-05/2026",
+"year": 2026,
+"class": "systems",
+"stage": "open",
+"work": "Design, Supply, Installation, Testing and Commissioning of 25 kV Flexible & Rigid Overhead Catenary System (OCS/OHE) and Sectioning posts for Chandni Chowk, Katraj and Vitthalwadi Extension in Corridor-I & II of Pune Met",
+"places": [
+{
+"n": "Chandni Chowk",
+"la": 18.5086,
+"ln": 73.7877
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+},
+{
+"n": "Vitthalwadi",
+"la": 18.5745,
+"ln": 73.985
+}
+],
+"opening": "20-01-2027"
+},
+{
+"no": "P2-C03(R)/2026(ICB)",
+"year": 2026,
+"class": "construction",
+"stage": "open",
+"work": "Design & Construction of Elevated Metro Viaduct of Length 6.465 Km with structural work of Six Elevated Stations of Line 4A from SNDT College to Manikbaug of Pune Metro Rail Project Phase-2 including 1st level flyovers a",
+"places": [
+{
+"n": "Sndt College",
+"la": 18.5075,
+"ln": 73.8286
+},
+{
+"n": "Manikbaug",
+"la": 18.465,
+"ln": 73.827
+}
+],
+"opening": "13-01-2027",
+"line": [
+[
+73.8286,
+18.5075
+],
+[
+73.827,
+18.465
+]
+]
+},
+{
+"no": "P2-TR-06/2026",
+"year": 2026,
+"class": "systems",
+"stage": "open",
+"work": "Design, Supply, Installation, Testing & Commissioning of Receiving Cum Auxiliary Main Cum Traction Sub Stations Including EHVConnection from Grid Substation, 33 kV Cable Network, ASS& SCADASystem for Pune Metro Rail Proj",
+"places": [
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+},
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+},
+{
+"n": "Chandani Chowk",
+"la": 18.5086,
+"ln": 73.7877
+},
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+},
+{
+"n": "Vitthalwadi",
+"la": 18.5745,
+"ln": 73.985
+}
+],
+"opening": "13-01-2027"
+},
+{
+"no": "P2-C04/2026",
+"year": 2026,
+"class": "construction",
+"stage": "archive",
+"work": "Construction of 4 Elevated Metro Stations viz. Viman Nagar, Somnath Nagar,Kharadi Bypass & Tuljabhawani excluding Viaduct, Pier Arms, Girder Erection, Deck Slab at Concourse & Platform Level and E&M Works but including P",
+"places": [
+{
+"n": "Viman Nagar",
+"la": 18.5679,
+"ln": 73.9143
+},
+{
+"n": "Somnath Nagar",
+"la": 18.569,
+"ln": 73.929
+},
+{
+"n": "Kharadi Bypass",
+"la": 18.55,
+"ln": 73.939
+},
+{
+"n": "Tuljabhawani",
+"la": 18.555,
+"ln": 73.948
+},
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+},
+{
+"n": "Wagholi",
+"la": 18.58,
+"ln": 73.98
+},
+{
+"n": "Vitthalwadi",
+"la": 18.5745,
+"ln": 73.985
+}
+]
+},
+{
+"no": "P2\u00b7DDC-04/2026",
+"year": 2026,
+"class": "consultancy",
+"stage": "result",
+"work": "Detailed Design Consultancy Services for 10 (Ten) Elevated Stations of Line 4B: Hadapsar - Loni Kalbhor and 4 (Four) Elevated Stations of Line 4C:Hadapsar - Saswad Excluding Viaduct in Station Portion of Pune Metro Rail ",
+"places": [
+{
+"n": "Hadapsar",
+"la": 18.5089,
+"ln": 73.926
+},
+{
+"n": "Loni Kalbhor",
+"la": 18.485,
+"ln": 74.02
+},
+{
+"n": "Saswad",
+"la": 18.348,
+"ln": 74.033
+}
+]
+},
+{
+"no": "P2-Consul-02/2025",
+"year": 2025,
+"class": "consultancy",
+"stage": "result",
+"work": "Consultancy Services for carrying out Environmental Impact Assessment Studies (EIA) and Environmental Management Plan (EMP) studies for Kharadl-HadapsarSwargate\u00b7Khadakwasla and Nal Stop.Warje-Manik Baugh corridor of Pune",
+"places": [
+{
+"n": "Khadakwasla",
+"la": 18.4433,
+"ln": 73.7691
+},
+{
+"n": "Nal Stop",
+"la": 18.5012,
+"ln": 73.8307
+},
+{
+"n": "Warje",
+"la": 18.4833,
+"ln": 73.801
+}
+]
+},
+{
+"no": "P2-Consul-03/2025",
+"year": 2025,
+"class": "consultancy",
+"stage": "result",
+"work": "Consultancy Services for carrying out R&R studies for Kharadi-HadapsarSwargate-Khadakwasla and Nal Stop-Warje-Manik Baugh corridor of Pune Metro Phase -2",
+"places": [
+{
+"n": "Kharadi",
+"la": 18.5515,
+"ln": 73.94
+},
+{
+"n": "Khadakwasla",
+"la": 18.4433,
+"ln": 73.7691
+},
+{
+"n": "Nal Stop",
+"la": 18.5012,
+"ln": 73.8307
+},
+{
+"n": "Warje",
+"la": 18.4833,
+"ln": 73.801
+}
+]
+},
+{
+"no": "P1A-TR-03/2025",
+"year": 2025,
+"class": "systems",
+"stage": "result",
+"work": "Design, Supply, Installation, Testing & Commissioning Of 25kV Flexible Overhead Catenary System, associated 25kV Sectioning Posts, 33kV Auxiliary Sub-Station (ASS), associated Cabling And SCADA Systems For Pune Metro Rai",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+}
+]
+},
+{
+"no": "P1A-UGC/2024(ICB)",
+"year": 2024,
+"class": "construction",
+"stage": "result",
+"work": "Design and Construction of Underground Stations at Market Yard, Padmavati, Katraj and Associated Tunnels at North South Corridor of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Market Yard",
+"la": 18.49,
+"ln": 73.864
+},
+{
+"n": "Padmavati",
+"la": 18.476,
+"ln": 73.858
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+}
+],
+"line": [
+[
+73.864,
+18.49
+],
+[
+73.858,
+18.476
+],
+[
+73.8586,
+18.4514
+]
+]
+},
+{
+"no": "P2-C02/2026",
+"year": 2026,
+"class": "construction",
+"stage": "archive",
+"work": "Design & Construction of Elevated Metro Viaduct of Length 4.8 Km and 1st Level Six Lane Elevated Road of length 4.7 Km including Solid Ramp along with structural work of four Elevated Stations from Ramwadi to Tuljabhavan",
+"places": [
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+},
+{
+"n": "Tuljabhavani",
+"la": 18.555,
+"ln": 73.948
+},
+{
+"n": "Wagholi",
+"la": 18.58,
+"ln": 73.98
+},
+{
+"n": "Vitthalwadi",
+"la": 18.5745,
+"ln": 73.985
+}
+],
+"line": [
+[
+73.908,
+18.553
+],
+[
+73.948,
+18.555
+],
+[
+73.98,
+18.58
+],
+[
+73.985,
+18.5745
+]
+]
+},
+{
+"no": "P2-C01/2025",
+"year": 2025,
+"class": "construction",
+"stage": "archive",
+"work": "Design & Construction of Elevated Metro Viaduct of Length 1.123 Km, Two Metro Stations viz. Kothrud Bus Depot & Chandani Chowk, 1st Level Integrated Double Decker flyover at Kothrud Depot and Connecting FOB to National H",
+"places": [
+{
+"n": "Kothrud Bus Depot",
+"la": 18.504,
+"ln": 73.807
+},
+{
+"n": "Chandani Chowk",
+"la": 18.5086,
+"ln": 73.7877
+},
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+},
+{
+"n": "Bhakti Shakti",
+"la": 18.6505,
+"ln": 73.7706
+},
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+}
+]
+},
+{
+"no": "P2-DDC03/2025",
+"year": 2025,
+"class": "consultancy",
+"stage": "closed",
+"work": "Detailed Design Consultancy services for 14 (Fourteen) Elevated Stations viz. Kharadi Chowk - Dandekar Pul, Excluding Viaduct in Station Portion on Kharadi-Khadakwasla Corridor of Pune Metro Rail Project..",
+"places": [
+{
+"n": "Kharadi Chowk",
+"la": 18.552,
+"ln": 73.94
+},
+{
+"n": "Dandekar Pul",
+"la": 18.501,
+"ln": 73.843
+},
+{
+"n": "Khadakwasla",
+"la": 18.4433,
+"ln": 73.7691
+}
+]
+},
+{
+"no": "P1A-UGC(R)/2025(ICB)",
+"year": 2025,
+"class": "construction",
+"stage": "closed",
+"work": "Design and Construction of Underground Stations at Market Yard, Padmavati, Katraj stations & Associated Tunnels in Stage -I and stations at Bibwewadi & Balaji Nagar in Stage -II of Swargate-Katraj Section of Pune Metro R",
+"places": [
+{
+"n": "Market Yard",
+"la": 18.49,
+"ln": 73.864
+},
+{
+"n": "Padmavati",
+"la": 18.476,
+"ln": 73.858
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+},
+{
+"n": "Bibwewadi",
+"la": 18.467,
+"ln": 73.86
+},
+{
+"n": "Balaji Nagar",
+"la": 18.458,
+"ln": 73.859
+},
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+}
+],
+"line": [
+[
+73.864,
+18.49
+],
+[
+73.858,
+18.476
+],
+[
+73.8586,
+18.4514
+],
+[
+73.86,
+18.467
+],
+[
+73.859,
+18.458
+],
+[
+73.8636,
+18.5018
+]
+]
+},
+{
+"no": "P1A-TR-03/2025(R).",
+"year": 2025,
+"class": "systems",
+"stage": "closed",
+"work": "Design, Supply, Installation, Testing & Commissioning Of 25kV Flexible Overhead Catenary System, associated 25kV Sectioning Posts, 33kV Auxiliary Sub-Station (ASS), associated Cabling And S~ADA Systems PCMC-Nigdi Elevate",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+}
+]
+},
+{
+"no": "P2-DPR-02/2025(NCB)",
+"year": 2025,
+"class": "consultancy",
+"stage": "closed",
+"work": "Consultancy services for Preparation of Alternative Analysis Report (AAR) & Detailed Project Report (DPR) for new corridors providing connectivity to Pune Airport Lohgoan) and Kondhwa/ Yewalewadi /Undri area",
+"places": [
+{
+"n": "Lohgoan",
+"la": 18.582,
+"ln": 73.9197
+}
+]
+},
+{
+"no": "P1A-E&M-01/2025",
+"year": 2025,
+"class": "consultancy",
+"stage": "closed",
+"work": "Design Verification, Supply, Installation, Testing and Commissioning of Electrical & Mechanical (E&M), Elevators & Escalators Works at Elevated Stations of PCMC-Nigdi Corridor of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+}
+]
+},
+{
+"no": "P2-DDC02/2025(NCB)",
+"year": 2025,
+"class": "consultancy",
+"stage": "closed",
+"work": "Detailed Design Consultancy services for 14 (Fourteen) Elevated Stations Excluding Viaduct in Station Portion on Kharadi-Khadakwasla and Nal Stop - Manik Baug Corridors of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Kharadi",
+"la": 18.5515,
+"ln": 73.94
+},
+{
+"n": "Khadakwasla",
+"la": 18.4433,
+"ln": 73.7691
+},
+{
+"n": "Nal Stop",
+"la": 18.5012,
+"ln": 73.8307
+},
+{
+"n": "Manik Baug",
+"la": 18.465,
+"ln": 73.827
+}
+]
+},
+{
+"no": "P1A-T01/2025",
+"year": 2025,
+"class": "systems",
+"stage": "archive",
+"work": "Design, Supply, Installation, Testing and Commissioning of Standard Gauge Ballastless Track including supply of 1080 Grade HH Rails, Track Fastenings, 1in9, R300 Ballastless turnouts and other miscellaneous works for Ele",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+}
+]
+},
+{
+"no": "P1A-C02/2024(ICB)",
+"year": 2024,
+"class": "construction",
+"stage": "closed",
+"work": "Construction of four (04) nos Elevated Metro Stations viz. Chinchwad, Akurdi, Nigdi & Bhakti Shakti excluding viaduct, pier arms, girder erection, deck slab at concourse & platform level and E&M works but including Plumb",
+"places": [
+{
+"n": "Chinchwad",
+"la": 18.643,
+"ln": 73.794
+},
+{
+"n": "Akurdi",
+"la": 18.648,
+"ln": 73.77
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+},
+{
+"n": "Bhakti Shakti",
+"la": 18.6505,
+"ln": 73.7706
+}
+],
+"line": [
+[
+73.794,
+18.643
+],
+[
+73.77,
+18.648
+],
+[
+73.77,
+18.649
+],
+[
+73.7706,
+18.6505
+]
+]
+},
+{
+"no": "P1A/DDC-03/2024(NCB)",
+"year": 2024,
+"class": "consultancy",
+"stage": "closed",
+"work": "Detailed Design Consultancy Services for 2 (Two) Elevated Stations in Line 2A-Vanaz to Chandni Chowk and for 11 (Eleven) Elevated Stations in Line 2B-Ramwadi to Wagholi excluding Viaduct in station portions of Pune Metro",
+"places": [
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+},
+{
+"n": "Chandni Chowk",
+"la": 18.5086,
+"ln": 73.7877
+},
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+},
+{
+"n": "Wagholi",
+"la": 18.58,
+"ln": 73.98
+}
+]
+},
+{
+"no": "P1C-24/2024",
+"year": 2024,
+"class": "construction",
+"stage": "closed",
+"work": "Execution of balance Civil, Structural, Architectural, Plumbing & Site Development Works of Station Box Including Works of Entry-Exits at Range Hills and other stations of Pune Metro Rail Project .",
+"places": [
+{
+"n": "Range Hills",
+"la": 18.55029,
+"ln": 73.84581
+}
+]
+},
+{
+"no": "P1A-PC",
+"year": 2024,
+"class": "consultancy",
+"stage": "closed",
+"work": "Appointment of Proof Checking Consultant for Detailed Structural Design of Viaduct of PCMC to Nigdi Corridor (4.52 km approx.) of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+}
+]
+},
+{
+"no": "P1A-Consul-01R/2024",
+"year": 2024,
+"class": "consultancy",
+"stage": "closed",
+"work": "Consultancy Services for Carrying out Environmental Impact Assessment (EIA) and Preparation of Environmental Mitigation Plan (EMP) for North-South corridor of Pune Metro Rail Project Phase-1 Extension (PCMC to NIGDI and ",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+},
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+}
+]
+},
+{
+"no": "P1A-C-01/2023",
+"year": 2023,
+"class": "construction",
+"stage": "closed",
+"work": "Design and Construction of Elevated Viaduct of Length 4.519 Kms from CH: (-)1079.899m to CH: (-)5599.298m between PCMC and NIGDI (Bhakti Shakti) on the North-South Corridor of Pune Metro Rail Project- Reach1 \u2013 Extension.",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+},
+{
+"n": "Bhakti Shakti",
+"la": 18.6505,
+"ln": 73.7706
+}
+],
+"line": [
+[
+73.8009,
+18.6279
+],
+[
+73.77,
+18.649
+],
+[
+73.7706,
+18.6505
+]
+]
+},
+{
+"no": "P1A-DDC",
+"year": 2023,
+"class": "consultancy",
+"stage": "archive",
+"work": "Appointment of Detail Design Consultant for Detail Design of Architectural and Tunnel Ventilation System (TVS) including SES Simulation & CFD Simulation of Stations and Tunnel, Environmental Control System (ECS), Buildin",
+"places": [
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+}
+]
+},
+{
+"no": "P1Misc-34/2024",
+"year": 2024,
+"class": "construction",
+"stage": "closed",
+"work": "Geotechnical Investigation of Underground Section of NS Corridor Phase-I Extension Swargate-Katraj of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+}
+],
+"line": [
+[
+73.8636,
+18.5018
+],
+[
+73.8586,
+18.4514
+]
+]
+},
+{
+"no": "P1A-Consul-02/2023",
+"year": 2023,
+"class": "consultancy",
+"stage": "archive",
+"work": "Consultancy Services for Carrying out Social Impact Assessment (SIA), Preparation of Social Implementation Management Plan, Resettlement Policy Framework (RPF), Resettlement Action Plan (RAP) and Indigenous Peoples Plan ",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+},
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+},
+{
+"n": "Katraj",
+"la": 18.4514,
+"ln": 73.8586
+}
+]
+},
+{
+"no": "P1A/DDC-01/2023",
+"year": 2023,
+"class": "consultancy",
+"stage": "closed",
+"work": "Detailed Design Consultancy Services for 3 (Three) Elevated Stations viz. Chinchwad, Akurdi, and Nigdi, excluding Viaduct in station portions on PCMC to Nigdi Corridor of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Chinchwad",
+"la": 18.643,
+"ln": 73.794
+},
+{
+"n": "Akurdi",
+"la": 18.648,
+"ln": 73.77
+},
+{
+"n": "Nigdi",
+"la": 18.649,
+"ln": 73.77
+},
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+}
+]
+},
+{
+"no": "P1-T06/2021",
+"year": 2021,
+"class": "construction",
+"stage": "closed",
+"work": "Design, Supply, Installation, Testing and Commissioning of Standard Gauge Ballastless Track for the Elevated Section of Reach-3 (Civil Court to Ramwadi) and Underground Section of Reach-4 (Range Hill to Swargate) of Pune",
+"places": [
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+},
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+},
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+}
+]
+},
+{
+"no": "P1EG-03/2021",
+"year": 2021,
+"class": "construction",
+"stage": "closed",
+"work": "Supply, Installation, Testing & Commissioning of Electrical & Mechanical (E&M) works at Civil Court Elevated Interchange Station, Metro Bhavan including OCC, two basement car parking at Civil Court and Cable Stayed Bridg",
+"places": [
+{
+"n": "Chhatrapati Sambhaji Udyan",
+"la": 18.52008,
+"ln": 73.84738
+}
+]
+},
+{
+"no": "P1M&P-01/2018",
+"year": 2018,
+"class": "construction",
+"stage": "archive",
+"work": "DESIGN, MANUFACTURE, SUPPLY, INSTALLATION, TESTING, COMMISSIONING AND COMPREHENSIVE MAINTENANCE SERVICES (CMS) OF MACHINERY AND PLANTS FOR 02 (TWO) NUMBERS OF ROLLING STOCK DEPOTS AT RANGE HILL AND VANAZ OF PUNE METRO RA",
+"places": [
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+},
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+}
+],
+"line": [
+[
+73.831,
+18.5426
+],
+[
+73.805,
+18.5076
+]
+]
+},
+{
+"no": "P1-T04/2018",
+"year": 2018,
+"class": "construction",
+"stage": "closed",
+"work": "Supply of Fastening System for Ballastless Track for North-South Corridor-1 and East-West Corridor-2 including Connectivity to Depot (Vanaz & Range Hill) of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+},
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+}
+],
+"line": [
+[
+73.805,
+18.5076
+],
+[
+73.831,
+18.5426
+]
+]
+},
+{
+"no": "P1-T05B(R)/2019",
+"year": 2019,
+"class": "construction",
+"stage": "closed",
+"work": "Design, Supply, Installation, Testing and Commissioning of Standard Gauge Ballasted Track in Vanaz Depot and Ballastless Track for the Elevated Sections of Reach-2 (Vanaz to Civil Court) of Pune Metro Rail Project",
+"places": [
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+}
+]
+},
+{
+"no": "P1-T05A/2019",
+"year": 2019,
+"class": "construction",
+"stage": "closed",
+"work": "Design, Supply, Installation, Testing and Commissioning of Standard Gauge Ballasted Track in Range Hill Depot and Ballastless Track for the Elevated Section of Reach-1 (Pimpri Chinchwad Municipal Corporation (PCMC) to Ra",
+"places": [
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+},
+{
+"n": "Chinchwad",
+"la": 18.643,
+"ln": 73.794
+},
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+}
+]
+},
+{
+"no": "P1UGC-02/2018",
+"year": 2018,
+"class": "construction",
+"stage": "closed",
+"work": "Design and Construction of Underground Stations at Budhwar Peth, Mandai and Swargate and Associated Tunnels on the North-South Corridor of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+}
+]
+},
+{
+"no": "P1C-07/2018",
+"year": 2018,
+"class": "construction",
+"stage": "closed",
+"work": "CONSTRUCTION OF 2 Nos. ROLLING STOCK DEPOTS AT RANGE HILL & VANAZ INCLUDING CIVIL AND E&M WORKS FOR PUNE METRO RAIL PROJECT.",
+"places": [
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+},
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+}
+],
+"line": [
+[
+73.831,
+18.5426
+],
+[
+73.805,
+18.5076
+]
+]
+},
+{
+"no": "P1C-06/2018",
+"year": 2018,
+"class": "construction",
+"stage": "closed",
+"work": "CONSTRUCTION OF SEVEN (07) NOS. ELEVATED METRO RAIL STATIONS EXCLUDING VIADUCT VIZ. RAMWADI, KALYANI NAGAR, YERAWADA, BUND GARDEN, RUBY HALL CLINIC, PUNE STN & MANGALWARPETH ON REACH-3 OF PUNE METRO RAIL PROJECT.",
+"places": [
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+},
+{
+"n": "Kalyani Nagar",
+"la": 18.54448,
+"ln": 73.90569
+},
+{
+"n": "Bund Garden",
+"la": 18.54059,
+"ln": 73.88344
+},
+{
+"n": "Ruby Hall Clinic",
+"la": 18.53271,
+"ln": 73.87775
+}
+],
+"line": [
+[
+73.908,
+18.553
+],
+[
+73.90569,
+18.54448
+],
+[
+73.88344,
+18.54059
+],
+[
+73.87775,
+18.53271
+]
+]
+},
+{
+"no": "P1UGC-01/2018",
+"year": 2018,
+"class": "construction",
+"stage": "closed",
+"work": "Design and Construction of Underground stations viz. Shivajinagar and Civil Court and tunnels between Agriculture college and Northern End of Budhwar Peth Station on the North-South Corridor of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Shivajinagar",
+"la": 18.5314,
+"ln": 73.8446
+},
+{
+"n": "Agriculture College",
+"la": 18.533,
+"ln": 73.84149
+}
+],
+"line": [
+[
+73.8446,
+18.5314
+],
+[
+73.84149,
+18.533
+]
+]
+},
+{
+"no": "P1/TR-04/2018",
+"year": 2018,
+"class": "systems",
+"stage": "closed",
+"work": "SUPPLY, INSTALLATION, TESTING & COMMISSIONING OF 25KV FLEXIBLE OVERHEAD CATENARY SYSTEM (OCS / OHE) ALONG WITH 22/25 KV RSS/TSS FOR PRIORITY SECTION (PCMC TO PHUGEWADI) OF PUNE METRO RAIL PROJECT",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Phugewadi",
+"la": 18.59111,
+"ln": 73.83115
+}
+]
+},
+{
+"no": "P1C-05/2018",
+"year": 2018,
+"class": "construction",
+"stage": "archive",
+"work": "CONSTRUCTION OF METRO CORRIDOR OF LENGTH 7.657 KM WHICH INCLUDES: 1. DESIGN AND CONSTRUCTION OF ELEVATED VIADUCT OF LENGTH 7.578 KM FROM CH:6688.652 TO CH:6817 AND CH:6896 TO CH:14346.0 BETWEEN CIVIL COURT AND RAMWADI & ",
+"places": [
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+}
+]
+},
+{
+"no": "P1UG-04/2018",
+"year": 2018,
+"class": "construction",
+"stage": "closed",
+"work": "1. Construction of Underground shafts for tunnelling at Agricultural College and KEY DETAILS : Swargate; 2. Swargate Metro Station; 3. Multi-modal Integration at Swargate Metro Station; and R&R facilities.",
+"places": [
+{
+"n": "Swargate",
+"la": 18.5018,
+"ln": 73.8636
+}
+]
+},
+{
+"no": "P1C-04/2017",
+"year": 2017,
+"class": "construction",
+"stage": "closed",
+"work": "Construction of Eight (08) Nos. Elevated Metro Rail Stations Excluding Viaduct in Station Portion viz. Vanaz, Anand Nagar, Ideal Colony, Nal Stop, Garware College, Deccan, Sambhaji Park & PMC on Corridor-2 (E-W Corridor)",
+"places": [
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+},
+{
+"n": "Nal Stop",
+"la": 18.5012,
+"ln": 73.8307
+},
+{
+"n": "Garware College",
+"la": 18.51198,
+"ln": 73.83805
+}
+],
+"line": [
+[
+73.805,
+18.5076
+],
+[
+73.8307,
+18.5012
+],
+[
+73.83805,
+18.51198
+]
+]
+},
+{
+"no": "P1C-03/2017",
+"year": 2017,
+"class": "construction",
+"stage": "closed",
+"work": "Construction Of Nine (09) Nos. Elevated Metro Stations Excluding Viaduct Viz. PimpriChinchwad Municipal Corporation, Tukaram Nagar, Bhosari, Kasarwadi, Phugewadi, Dapodi, Bopodi, Khadki And Range Hill On Corridor-1 Of Pu",
+"places": [
+{
+"n": "Kasarwadi",
+"la": 18.59962,
+"ln": 73.82727
+},
+{
+"n": "Phugewadi",
+"la": 18.59111,
+"ln": 73.83115
+},
+{
+"n": "Dapodi",
+"la": 18.58145,
+"ln": 73.83269
+},
+{
+"n": "Bopodi",
+"la": 18.56966,
+"ln": 73.8381
+},
+{
+"n": "Khadki",
+"la": 18.56226,
+"ln": 73.84208
+},
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+}
+],
+"line": [
+[
+73.82727,
+18.59962
+],
+[
+73.83115,
+18.59111
+],
+[
+73.83269,
+18.58145
+],
+[
+73.8381,
+18.56966
+],
+[
+73.84208,
+18.56226
+],
+[
+73.831,
+18.5426
+]
+]
+},
+{
+"no": "P1DDC-02/2017",
+"year": 2017,
+"class": "consultancy",
+"stage": "archive",
+"work": "Detailed Design Consultancy Services for 12 (Twelve) Elevated Stations viz Vanaz, Anand Nagar, Ideal Colony, Nal Stop, Garware College, Mangalwar Peth, Pune Railway Station, Ruby Hall, Bund Garden, Yerawada, Kalyani Naga",
+"places": [
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+},
+{
+"n": "Nal Stop",
+"la": 18.5012,
+"ln": 73.8307
+},
+{
+"n": "Garware College",
+"la": 18.51198,
+"ln": 73.83805
+},
+{
+"n": "Mangalwar Peth",
+"la": 18.53009,
+"ln": 73.86544
+},
+{
+"n": "Bund Garden",
+"la": 18.54059,
+"ln": 73.88344
+},
+{
+"n": "Kalyani Nagar",
+"la": 18.54448,
+"ln": 73.90569
+},
+{
+"n": "Ramwadi",
+"la": 18.553,
+"ln": 73.908
+}
+]
+},
+{
+"no": "P1C-02/2017",
+"year": 2017,
+"class": "construction",
+"stage": "closed",
+"work": "Design and Construction of Elevated Viaduct of Length 7.150 Kms from CH:(-)625 to CH:6525 between Vanaz and Civil Court on the East-West Corridor of Pune Metro Rail Project",
+"places": [
+{
+"n": "Vanaz",
+"la": 18.5076,
+"ln": 73.805
+}
+]
+},
+{
+"no": "P1Consul-03/2017",
+"year": 2017,
+"class": "consultancy",
+"stage": "closed",
+"work": "Detailed Design Consultancy Services for 9 (Nine) Elevated Stations from PCMC to Range Hill Excluding Viaduct in Station Portion on Corridor-1 of Pune Metro Rail Project.",
+"places": [
+{
+"n": "Pcmc",
+"la": 18.6279,
+"ln": 73.8009
+},
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+}
+]
+},
+{
+"no": "P1C-01/2017",
+"year": 2017,
+"class": "construction",
+"stage": "archive",
+"work": "Construction of Metro Corridor of Length 10.795 Km which includes: Design and Construction of Elevated Viaduct of Length 9.250 Kms from CH:(-)540 to CH:2600, CH:3600 to CH:6694, CH:7124 to CH:7709, CH:7737 to CH:8604 & C",
+"places": [
+{
+"n": "Chinchwad",
+"la": 18.643,
+"ln": 73.794
+},
+{
+"n": "Range Hill",
+"la": 18.5426,
+"ln": 73.831
+}
+]
+}
+]
+}

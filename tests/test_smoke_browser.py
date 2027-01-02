@@ -293,4 +293,6 @@ def test_future_tab_opens_shows_disclaimer_and_slider(server, city):
         assert n26 > n16 > 0 and not errs and pg.evaluate("!!FU.map.getLayer('fu-pts')")   # a bad paint expression aborts the draw after the source is added
         if city == "pune":
             pg.evaluate("FU.year = 2027; fuDraw(false)"); assert pg.evaluate("FU.plan && FU.plan.items.length >= 5 && FU.map.getSource('fu-pts')._data.features.some(f => f.properties.plan === 1)")
+            assert pg.evaluate("FU.map.getLayer('fu-tp') && FU.map.getSource('fu-tp')._data.features.length >= 20 && FU.map.getSource('fu-tl')._data.features.length >= 5")   # Pune Metro tenders placed by name
+            pg.evaluate("FU.year = 2023; fuDraw(false)"); assert pg.evaluate("FU.map.getSource('fu-tp')._data.features.every(f => f.properties.y <= 2023)")
         b.close()
