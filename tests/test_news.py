@@ -74,3 +74,13 @@ def test_archive_is_append_only(tmp_path):
     b.archive_update({"pune": [it("Metro line two opens in Baner", "2026-12-01"), it("Airport terminal expansion cleared", "2026-12-10")]}, dt.date(2026, 12, 11), tmp_path)
     b.archive_update({"pune": []}, dt.date(2027, 6, 1), tmp_path)   # an empty or capped run never removes anything
     d = json.loads((tmp_path / "pune.json").read_text()); assert d["n"] == 2 and [i["date"] for i in d["items"]] == ["2026-12-10", "2026-12-01"] and d["items"][0]["first_seen"] == "2026-12-11"
+
+
+def test_digest_future_section(tmp_path, monkeypatch):
+    import datetime as dt, news_digest as nd
+    d = tmp_path / "web/data/pune"; d.mkdir(parents=True)
+    (d / "future_planned.json").write_text(json.dumps({"items": [{"name": "Old park", "stage": "approved", "added": "2026-01-01", "sources": []}, {"name": "New park", "stage": "approved", "added": "2027-01-02", "sources": [{"u": "http://x"}]}]}))
+    (d / "future_feed.json").write_text(json.dumps({"items": [{"title": "Tender X", "source": "Pune Metro", "kind": "tender", "link": "http://t", "first_seen": "2027-01-03"}]}))
+    monkeypatch.setattr(nd, "ROOT", tmp_path)
+    fut = nd.future_items(dt.date(2027, 1, 4), 14)
+    assert [r["title"] for r in fut] == ["New park", "Tender X"]

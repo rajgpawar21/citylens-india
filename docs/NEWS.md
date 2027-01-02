@@ -26,3 +26,6 @@ The **News** button opens current development headlines for the open city and a 
 - **Own inbox, HTML email:** add repo secrets `MAIL_HOST`, `MAIL_PORT` (465 or 587), `MAIL_USER`, `MAIL_PASS` (an app password), `MAIL_TO` (comma-separated), optionally `MAIL_FROM`. The same run then sends it by SMTP.
 
 Not run live from the sandbox; the ranking and rendering are unit-tested. Depends on `news.json` being populated by the daily job.
+
+## Future tab section (added 2 Jan 2027)
+The fortnightly digest ends with "Future tab: new announcements, tenders and notices": curated IT parks, SEZs and offices whose `added` date falls in the window (all cities, `web/data/<city>/future_planned.json`) and new Pune Metro/PMRDA/MSRDC notices first seen by the weekly refresh (`web/data/pune/future_feed.json`). Items are unverified public announcements, and tenders are intent, not finished work.

@@ -1,0 +1,42 @@
+name: Future tab weekly refresh
+
+# Collects the open sources (Pune Metro tenders, PMRDA notices, news feeds), rebuilds web/data/pune/future_projects.json,
+# appends new notices to web/data/pune/future_feed.json, commits to main and republishes the explorer (same pattern as news.yml).
+# The curated list of announced IT parks, SEZs and offices (future_planned.json) is updated by hand in a session, not here.
+on:
+  schedule: [{ cron: "45 1 * * 1" }]   # Monday 07:15 IST, before the fortnightly digest (09:00 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages-publish
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -u scripts/collect_future_news.py
+      - run: python scripts/future_refresh.py
+      - name: Check
+        run: |
+          pip install -r requirements.txt pandas scikit-learn
+          python scripts/check_compliance.py
+      - name: Commit if changed
+        run: |
+          git config user.name "citylens-future-bot"; git config user.email "actions@users.noreply.github.com"
+          git add web/data/pune/future_projects.json web/data/pune/future_feed.json
+          git diff --cached --quiet || { git commit -m "future: weekly refresh"; git push origin HEAD:main || echo "push to main refused; publishing only"; }
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: web
+          destination_dir: explorer
+          keep_files: true

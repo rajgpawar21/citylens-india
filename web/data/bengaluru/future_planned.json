@@ -1,0 +1,89 @@
+{
+ "city": "bengaluru",
+ "as_of": "2027-01-02",
+ "note": "Hand-collected from public news and company or government pages (not scraped, not verified on site). Locations are place-level approximations, not plot boundaries. Dates are as reported; 'year_from' is when the item first exists (announcement or approval); nothing here forecasts completion.",
+ "items": [
+  {
+   "id": "tata-doddanekundi",
+   "name": "Tata Doddanekundi Office Park (Tata Realty)",
+   "kind": "office",
+   "stage": "upcoming (developer page); state approved investment",
+   "year_from": 2026,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "25.5-acre IT/ITeS campus, nine towers with retail, Doddanekundi Industrial Area, Whitefield; Karnataka approved an investment of Rs 3,273 crore and about 5,500 jobs. Completion date not stated.",
+   "points": [
+    {
+     "n": "Doddanekundi, Whitefield",
+     "ll": [
+      77.713,
+      12.978
+     ]
+    }
+   ],
+   "loc_quality": "approximate (locality not in our list; placed by hand, about 2 km)",
+   "sources": [
+    {
+     "t": "Tata Realty project page, updated 21 Nov 2026",
+     "u": "https://tatarealtyltd.com/tata-doddanekundi-office-park/"
+    }
+   ]
+  },
+  {
+   "id": "brainz-devanahalli",
+   "name": "BRAINZ: Bengaluru Robotics and AI Innovation Zone, Devanahalli Aerospace Park",
+   "kind": "it_park",
+   "stage": "cabinet approved (4 Dec 2026)",
+   "year_from": 2026,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "Rs 997.50 crore, 9 acres, bringing together ARTPARK, ISRO and KEONICS at Devanahalli Aerospace Park.",
+   "points": [
+    {
+     "n": "Devanahalli Aerospace Park",
+     "ll": [
+      77.7127,
+      13.2483
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Devanahalli)",
+   "sources": [
+    {
+     "t": "Nation Press, Karnataka CMO announcement",
+     "u": "https://www.nationpress.com/national/karnataka-cmo-announces-brainz-approval"
+    }
+   ]
+  },
+  {
+   "id": "datapark-hoskote",
+   "name": "Sustainable data centre park near Hoskote (500 MW)",
+   "kind": "it_park",
+   "stage": "state decision to establish (30 Apr 2026)",
+   "year_from": 2026,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "Karnataka decided to set up data parks in Bengaluru, Mysuru and Mangaluru; the Bengaluru one is a 500 MW park near Hoskote with solar power from Pavagada and 60 MLD of treated water.",
+   "points": [
+    {
+     "n": "near Hoskote",
+     "ll": [
+      77.7922,
+      13.073
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Hoskote)",
+   "sources": [
+    {
+     "t": "ThePrint / PTI, 30 Apr 2026",
+     "u": "https://theprint.in/india/karnataka-approves-data-parks-in-three-cities-to-boost-digital-infrastructure/2918786/"
+    },
+    {
+     "t": "The Hans India, 1 May 2026",
+     "u": "https://www.thehansindia.com/karnataka/state-approves-data-parks-in-three-cities-1070902"
+    }
+   ]
+  }
+ ]
+}
