@@ -15,7 +15,7 @@ def server():
 @pytest.mark.parametrize("city,rent", [("pune", "actual"), ("bengaluru", "gap"), ("hyderabad", "actual"), ("delhi_ncr", "actual"), ("prayagraj", None), ("jhansi", None)])
 def test_city_loads_without_errors(server, city, rent):
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city={city}" + (f"&rent={rent}" if rent else "")); pg.wait_for_timeout(2500)
@@ -33,7 +33,7 @@ def test_rent_surface_survives_smooth_colours(server):
         im = Image.open(io.BytesIO(png)).convert("RGB").crop((380, 80, 1000, 700)); px = list(im.getdata())
         return sum(1 for r, g, b in px if max(r, g, b) - min(r, g, b) > 60) / len(px)
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1100, "height": 760}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune&rent=actual&rb=2&ry=2025&rv=surface"); pg.wait_for_timeout(3000); pg.evaluate("document.getElementById('welcome').hidden = true")
@@ -47,7 +47,7 @@ def test_rent_surface_survives_smooth_colours(server):
 @pytest.mark.parametrize("city", ["pune", "bengaluru", "hyderabad", "delhi_ncr"])
 def test_buildings_tab_opens_and_extrudes(server, city):
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        try: b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         diag = []; pg.on("console", lambda m: diag.append("console:" + m.type + ":" + m.text[:160])); pg.on("crash", lambda: diag.append("PAGE CRASHED")); pg.on("requestfailed", lambda r: diag.append("failed:" + r.url[:140])); pg.on("response", lambda r: diag.append(f"http{r.status}:" + r.url[:140]) if r.status >= 400 else None)
@@ -76,7 +76,7 @@ def test_buildings_tab_opens_and_extrudes(server, city):
 def test_studio_tab_renders_every_family_and_covers_every_tab(server, city):
     """The Studio discovers its measures and highlight layers from the loaded data; every explorer tab must be covered (or explicitly exempt)."""
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        try: b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(3000)
@@ -101,7 +101,7 @@ def test_studio_tab_renders_every_family_and_covers_every_tab(server, city):
 
 def test_compare_tab_two_cities_on_one_ruler(server):
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1200, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(2500)
@@ -119,7 +119,7 @@ def CP_CITIES(pg): return pg.evaluate("Object.keys(CP.data.cities).length")
 @pytest.mark.parametrize("city", ["pune", "hyderabad", "delhi_ncr"])
 def test_four_top_tabs_and_city_specific_data_points(server, city):
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(2500)
@@ -137,7 +137,7 @@ def test_four_top_tabs_and_city_specific_data_points(server, city):
 
 def test_compare_headline_score(server):
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(2500); pg.evaluate("selectTab('compare')"); pg.wait_for_timeout(2000)
@@ -150,7 +150,7 @@ def test_compare_headline_score(server):
 def test_surface_mix_view(server, city):
     """Buildings tab > Surface mix: the map switches to the fabric cells, every metric draws, a locality tap selects a cell, and switching back restores the satellite grid."""
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1200, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(2500); pg.evaluate("document.getElementById('welcome').hidden = true"); pg.evaluate("selectTab('buildings')"); pg.wait_for_timeout(2000)
@@ -167,7 +167,7 @@ def test_surface_mix_view(server, city):
 def test_phone_layout(server, size):
     """Phones: bottom tab bar, draggable bottom sheet that snaps, no sideways scroll, data-points filter works, more menu opens."""
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         ctx = b.new_context(viewport={"width": size[0], "height": size[1]}, is_mobile=True, has_touch=True); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(3000); pg.evaluate("document.getElementById('welcome').hidden = true")
@@ -191,7 +191,7 @@ def test_phone_layout(server, size):
 def test_commercial_property_row(server):
     """Prices > Rent/Buy get a Property row; Office takes over the panel with listing-based figures, Residential restores the old panel; no row for cities without data."""
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1100, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune&rent=actual"); pg.wait_for_timeout(3000)
@@ -211,7 +211,7 @@ def test_commercial_property_row(server):
 def test_explore_commercial_pov(server):
     """Explore has Residential | Commercial POV; Commercial swaps the Overall score for a fundamentals-only commercial one and restores cleanly."""
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1100, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(3000)
@@ -227,7 +227,7 @@ def test_explore_commercial_pov(server):
 def test_explore_insights_tab(server):
     """Explore order is Overall, Corridors, Insights, Jobs, Metro, Living standard, ...; Insights follows the POV with a few measures; POV row only on Overall/Corridors/Insights."""
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         pg = b.new_page(viewport={"width": 1100, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city=pune"); pg.wait_for_timeout(3000)
@@ -266,7 +266,7 @@ def test_app_works_offline_and_updates_itself(tmp_path):
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site)); h.log_message = lambda *a, **k: None
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with pw.sync_playwright() as p:
-        try: b = p.chromium.launch()
+        try: b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
         except Exception as e: pytest.skip(f"no browser: {e}")
         ctx = b.new_context(); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/?city=pune"); pg.wait_for_function("navigator.serviceWorker.controller", timeout=30000); pg.wait_for_timeout(12000)   # worker takes over, then saves the city
