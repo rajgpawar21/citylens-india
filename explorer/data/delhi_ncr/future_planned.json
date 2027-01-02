@@ -1,0 +1,33 @@
+{
+ "city": "delhi_ncr",
+ "as_of": "2027-01-02",
+ "note": "Hand-collected from public news and company or government pages (not scraped, not verified on site). Locations are place-level approximations, not plot boundaries. Dates are as reported; 'year_from' is when the item first exists (announcement or approval); nothing here forecasts completion. Searches found few new IT parks or SEZs for Delhi NCR in 2026; the big announced items are data centres.",
+ "items": [
+  {
+   "id": "amgreen-greater-noida",
+   "name": "AM Green 1 GW AI campus, Greater Noida (non-binding MoU)",
+   "kind": "it_park",
+   "stage": "MoU with Invest UP at Davos (Jan 2026); first phase targeted 2028",
+   "year_from": 2026,
+   "completion": 2028,
+   "added": "2027-01-02",
+   "summary": "A memorandum of understanding, not a binding commitment; the plot is not specified in the text read.",
+   "points": [
+    {
+     "n": "Greater Noida",
+     "ll": [
+      77.4971,
+      28.4622
+     ]
+    }
+   ],
+   "loc_quality": "approximate (Knowledge Park II centre as an anchor for Greater Noida)",
+   "sources": [
+    {
+     "t": "Delhi NCR Properties, data centres in Noida",
+     "u": "https://delhincrproperties.co.in/blog/data-centres-noida-greater-noida-real-estate"
+    }
+   ]
+  }
+ ]
+}

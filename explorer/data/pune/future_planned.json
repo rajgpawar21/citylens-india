@@ -1,15 +1,358 @@
-{"city":"pune","as_of":"2027-01-02","note":"Hand-collected from public news, Gazette and developer pages (not scraped, not verified on site). Locations are place-level approximations (locality centre or village-level from a secondary source), not plot boundaries. Dates are as reported; 'year_from' is when the item first exists (announcement, notification); nothing here is a forecast of completion.","items":[
-{"id":"purandar-it-park","name":"Purandar IT Park (MIDC)","kind":"it_park","stage":"land approved, with MIDC for processing","year_from":2026,"completion":null,"summary":"309.56 ha of government grazing land in Chambli (185.67 ha), Kodit Khurd (97.76 ha) and Kodit Budruk (25.93 ha); state high-power committee approved 20 Dec 2026. First announced 13 Mar 2026 as about 572 ha near the proposed Purandar airport, to relieve Hinjawadi. Completion date not announced.","points":[{"n":"Chambli (185.67 ha)","ll":[74.0276,18.3425]},{"n":"Kodit Khurd (97.76 ha)","ll":[74.0276,18.2985]},{"n":"Kodit Budruk (25.93 ha)","ll":[74.0276,18.3025]}],"loc_quality":"village-level; Chambli from a secondary map site, Kodit villages about 4.4-4.9 km south of it per village distance tables","sources":[{"t":"Punekar News, 21 Dec 2026","u":"https://www.punekarnews.in/pune-purandar-gets-nod-for-310-hectare-it-park-across-three-villages/"},{"t":"UNI, 20 Dec 2026","u":"https://www.uniindia.com/west-india/admin-maha-it-park/284063"},{"t":"Punenow, Mar 2026 (announcement)","u":"https://www.punenow.com/purandar-it-park-near-airport-announcement-2026/"}]},
-{"id":"sez-ndr-marunji","name":"NDR Infrastructure IT/ITES SEZ, Hinjewadi Phase II (Plot 3)","kind":"sez","stage":"SEZ notified (build status not checked)","year_from":2024,"completion":null,"summary":"Centre notified the SEZ on 13 Mar 2024 (S.O. 1356(E)), Rajiv Gandhi Infotech Park Phase II, Marunji, Mulshi.","points":[{"n":"Plot 3, Phase II, Marunji","ll":[73.7156,18.6117]}],"loc_quality":"locality centre (Marunji)","sources":[{"t":"SEZ India notifications list","u":"https://sezindia.gov.in/notifications-for-establishments/59"}]},
-{"id":"sez-biotech-manjri","name":"SEZ Bio-Tech Services, additional area, Manjri Budruk","kind":"sez","stage":"additional area notified","year_from":2024,"completion":null,"summary":"Additional area notified 15 Jul 2024 (S.O. 2767(E)) for a biotechnology SEZ at Manjri Budruk, Haveli.","points":[{"n":"Manjri Budruk","ll":[73.9629,18.5063]}],"loc_quality":"locality centre (Manjri)","sources":[{"t":"SEZ India notifications list","u":"https://sezindia.gov.in/notifications-for-establishments/59"}]},
-{"id":"sez-serum-hadapsar","name":"Serum Bio-Pharma Park SEZ, additional area, Hadapsar","kind":"sez","stage":"additional area notified","year_from":2026,"completion":null,"summary":"Gazette S.O. 3186(E), 16 Jun 2026: additional area in Hadapsar village survey numbers notified (pharma, not IT).","points":[{"n":"Hadapsar","ll":[73.9379,18.5008]}],"loc_quality":"locality centre (Hadapsar)","sources":[{"t":"e-Gazette, 16 Jun 2026","u":"https://egazette.gov.in/WriteReadData/2026/273575.pdf"}]},
-{"id":"sez-qubix-denotified","name":"Qubix Business Park SEZ, Hinjewadi Phase I: part de-notified","kind":"sez","stage":"part of the SEZ de-notified (land leaves SEZ status)","year_from":2024,"completion":null,"summary":"Part de-notification dated 29 Nov 2024 (S.O. 5184(E)). Shown because it changes what can be built there; it is not a new development.","points":[{"n":"Phase I, Hinjewadi","ll":[73.7383,18.5928]}],"loc_quality":"locality centre (Hinjawadi)","sources":[{"t":"SEZ India notifications list","u":"https://sezindia.gov.in/notifications-for-establishments/59"}]},
-{"id":"office-sanas27-balewadi","name":"Sanas 27 West, office project, Balewadi","kind":"office","stage":"new launch (developer listing)","year_from":2026,"completion":2028,"summary":"Bare-shell office space; possession advertised around Dec 2028.","points":[{"n":"Balewadi","ll":[73.7707,18.5792]}],"loc_quality":"locality centre (Balewadi)","sources":[{"t":"99acres new-launch commercial list","u":"https://www.99acres.com/new-launch-commercial-projects-in-pune-ffid"}]},
-{"id":"office-vascon-ascend-kharadi","name":"Vascon Ascend, office project, Kharadi","kind":"office","stage":"new launch (developer listing)","year_from":2026,"completion":2028,"summary":"Bare-shell office space; possession advertised around Mar 2028.","points":[{"n":"Kharadi","ll":[73.9417,18.5513]}],"loc_quality":"locality centre (Kharadi)","sources":[{"t":"99acres new-launch commercial list","u":"https://www.99acres.com/new-launch-commercial-projects-in-pune-ffid"}]},
-{"id":"office-omicron-kharadi","name":"Omicron Business Landmarks, office project, Kharadi","kind":"office","stage":"new launch (developer listing)","year_from":2026,"completion":null,"summary":"Bare-shell office space; possession date not stated in the listing text read.","points":[{"n":"Kharadi","ll":[73.9417,18.5513]}],"loc_quality":"locality centre (Kharadi)","sources":[{"t":"99acres new-launch commercial list","u":"https://www.99acres.com/new-launch-commercial-projects-in-pune-ffid"}]}
-],
-"market":[
-{"t":"About 34.5 million sq ft of new office supply across Pune micro-markets expected 2026 to 2028 (about 11.3 msf in 2027)","s":"Consultant industry report reproduced in Mindspace REIT filing, Mar 2026","u":"https://www.mindspacereit.com/wp-content/uploads/2026/06/CWI_KRC-Commerzone_Final-Industry-Report.pdf"},
-{"t":"About 11.8 msf planned or under construction in SBD West (Baner, Hinjewadi side) until 2028; Kharadi side (SBD East) has the most new supply, 3.9 msf completed in the first nine months of 2026","s":"Cushman & Wakefield figures quoted by Byzbay","u":"https://www.byzbay.com/insights/office-location-pune-hinjewadi-baner-kharadi-pimpri"},
-{"t":"About 13.3 msf of new Grade A supply due over the next 12 months (city-wide)","s":"Cushman & Wakefield figure quoted by Byzbay","u":"https://www.byzbay.com/insights/office-location-pune-hinjewadi-baner-kharadi-pimpri"}
-]}
+{
+ "city": "pune",
+ "as_of": "2027-01-02",
+ "note": "Hand-collected from public news, Gazette and developer pages (not scraped, not verified on site). Locations are place-level approximations (locality centre or village-level from a secondary source), not plot boundaries. Dates are as reported; 'year_from' is when the item first exists (announcement, notification); nothing here is a forecast of completion. SEZ rows were read from the SEZ India page by an automated page reader; the New-Delhi Gazette number and date should be checked on the page before relying on any single row (two earlier readings of the same page disagreed on two rows, which are therefore left out or shown without a date).",
+ "items": [
+  {
+   "id": "purandar-it-park",
+   "name": "Purandar IT Park (MIDC)",
+   "kind": "it_park",
+   "stage": "land approved, with MIDC for processing",
+   "year_from": 2026,
+   "completion": null,
+   "summary": "309.56 ha of government grazing land in Chambli (185.67 ha), Kodit Khurd (97.76 ha) and Kodit Budruk (25.93 ha); state high-power committee approved 20 Dec 2026. First announced 13 Mar 2026 as about 572 ha near the proposed Purandar airport, to relieve Hinjawadi. Completion date not announced.",
+   "points": [
+    {
+     "n": "Chambli (185.67 ha)",
+     "ll": [
+      74.0276,
+      18.3425
+     ]
+    },
+    {
+     "n": "Kodit Khurd (97.76 ha)",
+     "ll": [
+      74.0276,
+      18.2985
+     ]
+    },
+    {
+     "n": "Kodit Budruk (25.93 ha)",
+     "ll": [
+      74.0276,
+      18.3025
+     ]
+    }
+   ],
+   "loc_quality": "village-level; Chambli from a secondary map site, Kodit villages about 4.4-4.9 km south of it per village distance tables",
+   "sources": [
+    {
+     "t": "Punekar News, 21 Dec 2026",
+     "u": "https://www.punekarnews.in/pune-purandar-gets-nod-for-310-hectare-it-park-across-three-villages/"
+    },
+    {
+     "t": "UNI, 20 Dec 2026",
+     "u": "https://www.uniindia.com/west-india/admin-maha-it-park/284063"
+    },
+    {
+     "t": "Punenow, Mar 2026 (announcement)",
+     "u": "https://www.punenow.com/purandar-it-park-near-airport-announcement-2026/"
+    }
+   ],
+   "added": "2027-01-02"
+  },
+  {
+   "id": "sez-serum-hadapsar",
+   "name": "Serum Bio-Pharma Park SEZ, additional area, Hadapsar",
+   "kind": "sez",
+   "stage": "additional area notified (Gazette S.O. 3186(E), Jun 2026)",
+   "year_from": 2026,
+   "completion": null,
+   "summary": "Gazette S.O. 3186(E), 16 Jun 2026: additional area in Hadapsar village survey numbers notified (pharma, not IT).",
+   "points": [
+    {
+     "n": "Hadapsar",
+     "ll": [
+      73.9379,
+      18.5008
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Hadapsar)",
+   "sources": [
+    {
+     "t": "e-Gazette, 16 Jun 2026",
+     "u": "https://egazette.gov.in/WriteReadData/2026/273575.pdf"
+    }
+   ],
+   "added": "2027-01-02"
+  },
+  {
+   "id": "sez-qubix-denotified",
+   "name": "Qubix Business Park SEZ, Hinjewadi Phase I: part de-notified",
+   "kind": "sez",
+   "stage": "part of the SEZ de-notified (land leaves SEZ status)",
+   "year_from": 2024,
+   "completion": null,
+   "summary": "Part de-notification, S.O. 5184(E), 29 Nov 2024. A de-notification means the land leaves SEZ status and can be used more freely; it is not a new building.",
+   "points": [
+    {
+     "n": "Phase I, Hinjewadi",
+     "ll": [
+      73.7383,
+      18.5928
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Hinjawadi)",
+   "sources": [
+    {
+     "t": "SEZ India notifications list",
+     "u": "https://sezindia.gov.in/notifications-for-establishments/59"
+    }
+   ],
+   "added": "2027-01-02"
+  },
+  {
+   "id": "office-sanas27-balewadi",
+   "name": "Sanas 27 West, office project, Balewadi",
+   "kind": "office",
+   "stage": "new launch (developer listing)",
+   "year_from": 2026,
+   "completion": 2028,
+   "summary": "Bare-shell office space; possession advertised around Dec 2028.",
+   "points": [
+    {
+     "n": "Balewadi",
+     "ll": [
+      73.7707,
+      18.5792
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Balewadi)",
+   "sources": [
+    {
+     "t": "99acres new-launch commercial list",
+     "u": "https://www.99acres.com/new-launch-commercial-projects-in-pune-ffid"
+    }
+   ],
+   "added": "2027-01-02"
+  },
+  {
+   "id": "office-vascon-ascend-kharadi",
+   "name": "Vascon Ascend, office project, Kharadi",
+   "kind": "office",
+   "stage": "new launch (developer listing)",
+   "year_from": 2026,
+   "completion": 2028,
+   "summary": "Bare-shell office space; possession advertised around Mar 2028.",
+   "points": [
+    {
+     "n": "Kharadi",
+     "ll": [
+      73.9417,
+      18.5513
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Kharadi)",
+   "sources": [
+    {
+     "t": "99acres new-launch commercial list",
+     "u": "https://www.99acres.com/new-launch-commercial-projects-in-pune-ffid"
+    }
+   ],
+   "added": "2027-01-02"
+  },
+  {
+   "id": "office-omicron-kharadi",
+   "name": "Omicron Business Landmarks, office project, Kharadi",
+   "kind": "office",
+   "stage": "new launch (developer listing)",
+   "year_from": 2026,
+   "completion": null,
+   "summary": "Bare-shell office space; possession date not stated in the listing text read.",
+   "points": [
+    {
+     "n": "Kharadi",
+     "ll": [
+      73.9417,
+      18.5513
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Kharadi)",
+   "sources": [
+    {
+     "t": "99acres new-launch commercial list",
+     "u": "https://www.99acres.com/new-launch-commercial-projects-in-pune-ffid"
+    }
+   ],
+   "added": "2027-01-02"
+  },
+  {
+   "id": "sez-bio-manjri",
+   "name": "SEZ Bio-Tech Services, additional area, Manjri Budruk",
+   "kind": "sez",
+   "stage": "additional area notified (2024, exact date unclear on the source page)",
+   "year_from": 2024,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "Biotechnology SEZ at Manjri Budruk, Haveli. The source page lists the row but the date and notification number could not be read consistently.",
+   "points": [
+    {
+     "n": "Manjri Budruk",
+     "ll": [
+      73.9629,
+      18.5063
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Manjri)",
+   "sources": [
+    {
+     "t": "SEZ India, notifications list (Maharashtra)",
+     "u": "https://sezindia.gov.in/notifications-for-establishments/59"
+    }
+   ]
+  },
+  {
+   "id": "sez-wipro-hinj-denotified",
+   "name": "Wipro SEZ, Hinjewadi Phase I: fully de-notified",
+   "kind": "sez",
+   "stage": "de-notified (S.O. 3918(E), 12 Sep 2024)",
+   "year_from": 2024,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "The whole SEZ lost SEZ status, so the land can be used outside SEZ rules. Not a new building.",
+   "points": [
+    {
+     "n": "Hinjewadi Phase I",
+     "ll": [
+      73.7383,
+      18.5928
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Hinjawadi)",
+   "sources": [
+    {
+     "t": "SEZ India, notifications list (Maharashtra)",
+     "u": "https://sezindia.gov.in/notifications-for-establishments/59"
+    }
+   ]
+  },
+  {
+   "id": "sez-nalanda-hinj-denotified",
+   "name": "Nalanda Shelter SEZ, Hinjewadi: part de-notified",
+   "kind": "sez",
+   "stage": "part de-notified (S.O. 3234(E), 9 Aug 2024)",
+   "year_from": 2024,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "Part of the SEZ left SEZ status. Not a new building.",
+   "points": [
+    {
+     "n": "Hinjewadi",
+     "ll": [
+      73.7383,
+      18.5928
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Hinjawadi)",
+   "sources": [
+    {
+     "t": "SEZ India, notifications list (Maharashtra)",
+     "u": "https://sezindia.gov.in/notifications-for-establishments/59"
+    }
+   ]
+  },
+  {
+   "id": "sez-aigp-wagholi-denotified",
+   "name": "AIGP Developers SEZ, Wagholi and Kharadi: fully de-notified",
+   "kind": "sez",
+   "stage": "de-notified (S.O. 3446(E), 12 Aug 2024)",
+   "year_from": 2024,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "The whole SEZ lost SEZ status. Not a new building.",
+   "points": [
+    {
+     "n": "Kharadi and Wagholi side",
+     "ll": [
+      73.96,
+      18.565
+     ]
+    }
+   ],
+   "loc_quality": "between Kharadi and Wagholi centres (approximate)",
+   "sources": [
+    {
+     "t": "SEZ India, notifications list (Maharashtra)",
+     "u": "https://sezindia.gov.in/notifications-for-establishments/59"
+    }
+   ]
+  },
+  {
+   "id": "sez-magarpatta-part-denotified",
+   "name": "Magarpatta City SEZ: part de-notified",
+   "kind": "sez",
+   "stage": "part de-notified (S.O. 2767(E), 15 Jul 2024)",
+   "year_from": 2024,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "Part of the IT/ITES SEZ left SEZ status. Not a new building.",
+   "points": [
+    {
+     "n": "Magarpatta City",
+     "ll": [
+      73.9281,
+      18.5149
+     ]
+    }
+   ],
+   "loc_quality": "locality centre (Magarpatta City)",
+   "sources": [
+    {
+     "t": "SEZ India, notifications list (Maharashtra)",
+     "u": "https://sezindia.gov.in/notifications-for-establishments/59"
+    }
+   ]
+  },
+  {
+   "id": "sez-syntel-talawade-denotified",
+   "name": "Syntel SEZ, Talawade Software Park: fully de-notified",
+   "kind": "sez",
+   "stage": "de-notified (S.O. 5698(E), 19 Oct 2026)",
+   "year_from": 2026,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "The whole SEZ lost SEZ status. Not a new building.",
+   "points": [
+    {
+     "n": "Talawade",
+     "ll": [
+      73.799,
+      18.647
+     ]
+    }
+   ],
+   "loc_quality": "approximate (Talawade, placed by hand)",
+   "sources": [
+    {
+     "t": "SEZ India, notifications list (Maharashtra)",
+     "u": "https://sezindia.gov.in/notifications-for-establishments/59"
+    }
+   ]
+  }
+ ],
+ "market": [
+  {
+   "t": "About 34.5 million sq ft of new office supply across Pune micro-markets expected 2026 to 2028 (about 11.3 msf in 2027)",
+   "s": "Consultant industry report reproduced in Mindspace REIT filing, Mar 2026",
+   "u": "https://www.mindspacereit.com/wp-content/uploads/2026/06/CWI_KRC-Commerzone_Final-Industry-Report.pdf"
+  },
+  {
+   "t": "About 11.8 msf planned or under construction in SBD West (Baner, Hinjewadi side) until 2028; Kharadi side (SBD East) has the most new supply, 3.9 msf completed in the first nine months of 2026",
+   "s": "Cushman & Wakefield figures quoted by Byzbay",
+   "u": "https://www.byzbay.com/insights/office-location-pune-hinjewadi-baner-kharadi-pimpri"
+  },
+  {
+   "t": "About 13.3 msf of new Grade A supply due over the next 12 months (city-wide)",
+   "s": "Cushman & Wakefield figure quoted by Byzbay",
+   "u": "https://www.byzbay.com/insights/office-location-pune-hinjewadi-baner-kharadi-pimpri"
+  }
+ ]
+}

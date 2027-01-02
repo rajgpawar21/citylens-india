@@ -18,7 +18,8 @@ async function fuLoad() {
   const key = S.meta.key; if (FU.city === key && (FU.doc || FU.doc === false)) return; FU.busy = true; if (typeof uiSync === "function") uiSync();
   try {
     FU.doc = await getJSON("data/" + key + "/future_history.json").catch(() => false); FU.proj = await getJSON("data/" + key + "/future_projects.json").catch(() => null);
-    FU.plan = await getJSON("data/" + key + "/future_planned.json").catch(() => null); FU.vec = await getJSON("data/" + key + "/vector.json").catch(() => null); FU.city = key;
+    FU.plan = await getJSON("data/" + key + "/future_planned.json").catch(() => null); if (!FU.doc && FU.plan) FU.doc = { objects: [], snapshots: [2014], disclaimer: "The development timeline from map history is not built for this city yet; only announced developments are shown. Announced items are news and government notices, not verified on site, and their places are approximate.", planned_only: true };
+    FU.vec = await getJSON("data/" + key + "/vector.json").catch(() => null); FU.city = key;
   } finally { FU.busy = false; }
 }
 function fuVisible(o, y) {
@@ -58,13 +59,13 @@ function fuDraw(fit) {
   const col = ["match", ["get", "g"], ...Object.entries(FU_G).flatMap(([g, v]) => [g, v[1]]), "#ccc"];
   set("fu-sat", fuSat(), { id: "fu-sat", type: "fill", source: "fu-sat", paint: { "fill-color": ["interpolate", ["linear"], ["get", "gr"], 0, "#1b2a3a", 0.5, "#2a7f8e", 1.5, "#f2c14e", 3, "#ff5a36"], "fill-opacity": 0.55 } });
   set("fu-pts", fuFeatures(), { id: "fu-pts", type: "circle", source: "fu-pts", paint: { "circle-color": col, "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "plan"], 1], 6, ["==", ["get", "new"], 1], 3.4, 1.8], 14, ["case", ["==", ["get", "plan"], 1], 12, ["==", ["get", "new"], 1], 7, 4]], "circle-opacity": ["case", ["==", ["get", "new"], 1], 1, ["==", ["get", "plan"], 1], 0.9, 0.5], "circle-stroke-color": ["case", ["==", ["get", "fut"], 1], "#fff", "#0e1116"], "circle-stroke-width": ["case", ["==", ["get", "fut"], 1], 1.6, ["==", ["get", "new"], 1], 1, 0.3] } });
-  if (fit) { const xs = FU.doc.objects.map((o) => o.ln).sort((a, b) => a - b), ys = FU.doc.objects.map((o) => o.la).sort((a, b) => a - b), q = (a, f) => a[Math.floor(f * (a.length - 1))]; if (xs.length) M.fitBounds([[q(xs, 0.03), q(ys, 0.03)], [q(xs, 0.97), q(ys, 0.97)]], { padding: UI.mobile ? { top: 70, bottom: 300, left: 20, right: 20 } : { top: 60, bottom: 40, left: 380, right: 40 }, duration: 0 }); }
+  if (fit) { const pts = FU.doc.objects.length ? FU.doc.objects.map((o) => [o.ln, o.la]) : ((FU.plan && FU.plan.items) || []).flatMap((i) => i.points.map((q) => q.ll)), xs = pts.map((q) => q[0]).sort((a, b) => a - b), ys = pts.map((q) => q[1]).sort((a, b) => a - b), q = (a, f) => a[Math.floor(f * (a.length - 1))]; if (xs.length) M.fitBounds([[q(xs, 0.03) - 0.02, q(ys, 0.03) - 0.02], [q(xs, 0.97) + 0.02, q(ys, 0.97) + 0.02]], { padding: UI.mobile ? { top: 70, bottom: 300, left: 20, right: 20 } : { top: 60, bottom: 40, left: 380, right: 40 }, duration: 0 }); }
 }
 function fuShow(on) { document.body.classList.toggle("fu-on", on); if (!on) return; fuEnsureMap(); if (FU.map) { FU.map.resize(); if (FU.ready) fuDraw(false); } }
 function fuPlanned() {
   const P = FU.plan; if (!P) return ""; const y = FU.year, vis = P.items.filter((i) => y >= i.year_from);
   return `<h3>Announced IT parks, SEZs and offices</h3><p class="note">${fuEsc(P.note)}</p>` + vis.map((i) => `<div style="margin:0 0 8px"><b>${fuEsc(i.name)}</b> <small>${fuEsc(i.stage)}${i.completion ? " · advertised " + i.completion : ""}</small><br>${fuEsc(i.summary)}<br>${i.sources.map((q) => `<a href="${fuEsc(q.u)}" target="_blank" rel="noopener">${fuEsc(q.t)}</a>`).join(" · ")}</div>`).join("") +
-    `<div class="dgrp">Office supply, market reports</div>` + P.market.map((m) => `<p class="note" style="margin:3px 0">${fuEsc(m.t)}. <a href="${fuEsc(m.u)}" target="_blank" rel="noopener">${fuEsc(m.s)}</a></p>`).join("");
+    ((P.market || []).length ? `<div class="dgrp">Office supply, market reports</div>` : "") + (P.market || []).map((m) => `<p class="note" style="margin:3px 0">${fuEsc(m.t)}. <a href="${fuEsc(m.u)}" target="_blank" rel="noopener">${fuEsc(m.s)}</a></p>`).join("");
 }
 function fuPipeline() {
   const P = FU.proj; if (!P) return ""; const rel = P.tenders.filter((t) => t.growth_relevant && t.class !== "operations" && (t.stage === "open" || (t.year >= 2025 && t.stage !== "archive"))).slice(0, 14);

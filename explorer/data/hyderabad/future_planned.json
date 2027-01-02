@@ -1,0 +1,93 @@
+{
+ "city": "hyderabad",
+ "as_of": "2027-01-02",
+ "note": "Hand-collected from public news and company or government pages (not scraped, not verified on site). Locations are place-level approximations, not plot boundaries. Dates are as reported; 'year_from' is when the item first exists (announcement or approval); nothing here forecasts completion. Bharat Future City lies south of the area our map covers; points are placed at Kandukur or Maheshwaram village coordinates from Wikipedia, as an anchor for the wider Future City area.",
+ "items": [
+  {
+   "id": "hypervault-future-city",
+   "name": "TCS HyperVault 1 GW AI data centre campus, Bharat Future City",
+   "kind": "it_park",
+   "stage": "announced, agreement signed Sep 2026",
+   "year_from": 2026,
+   "completion": 2028,
+   "added": "2027-01-02",
+   "summary": "264 acres, up to Rs 70,000 crore, up to 1 GW, phased; Telangana targets an inauguration in June 2028.",
+   "points": [
+    {
+     "n": "Future City (anchor: Kandukur)",
+     "ll": [
+      78.3969,
+      17.2603
+     ]
+    }
+   ],
+   "loc_quality": "area anchor (Kandukur village coordinates), not the plot",
+   "sources": [
+    {
+     "t": "Elets eGov, 8 Sep 2026",
+     "u": "https://egov.eletsonline.com/2026/09/telangana-announces-%E2%82%B970000-crore-ai-data-centre-in-future-city/"
+    },
+    {
+     "t": "Propnewstime, 8 Sep 2026",
+     "u": "https://propnewstime.com/latestnewsstories/MzYzMjk=/tcs-plans-inr-70-000-crore-ai-data-centre-campus-in-hyderabad-s-future-city"
+    }
+   ]
+  },
+  {
+   "id": "fortune-kandukur-ai-park",
+   "name": "Fortune Hospitality and Infra AI data centre park, Kandukur mandal",
+   "kind": "it_park",
+   "stage": "announced (Sep 2026)",
+   "year_from": 2026,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "170 acres, initial investment Rs 60,000 crore, planned links to NH-765, the Outer Ring Road and the airport.",
+   "points": [
+    {
+     "n": "Kandukur mandal",
+     "ll": [
+      78.3969,
+      17.2603
+     ]
+    }
+   ],
+   "loc_quality": "village coordinates (Kandukur), not the plot",
+   "sources": [
+    {
+     "t": "Urbanacres, 10 Sep 2026",
+     "u": "https://urbanacres.in/telangana-ai-data-centre-park-tests-hyderabads-infrastructure-model/"
+    }
+   ]
+  },
+  {
+   "id": "aws-future-city",
+   "name": "AWS hyperscale data centre, Bharat Future City",
+   "kind": "it_park",
+   "stage": "foundation stone laid, construction begun (Jul 2026)",
+   "year_from": 2026,
+   "completion": null,
+   "added": "2027-01-02",
+   "summary": "Phased development; AWS has also been allotted land elsewhere (Chandanvelly).",
+   "points": [
+    {
+     "n": "Future City (anchor: Maheshwaram)",
+     "ll": [
+      78.4367,
+      17.1329
+     ]
+    }
+   ],
+   "loc_quality": "area anchor (Maheshwaram village coordinates), not the plot",
+   "sources": [
+    {
+     "t": "TeluguPeople, 30 Sep 2026",
+     "u": "https://www.telugupeople.com/news/news.asp?newsID=108644"
+    },
+    {
+     "t": "Vainetra, Bharat Future City",
+     "u": "https://vainetra.com/data-centre-news-india/bharat-future-city-telangana-ai-data-centres/"
+    }
+   ]
+  }
+ ]
+}
