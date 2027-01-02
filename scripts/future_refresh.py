@@ -6,7 +6,7 @@
    Pune Metro tenders that are growth-relevant (construction, systems, consultancy, commercial) and PMRDA / MSRDC / MIDC / newspaper items whose headline matched the development keywords.
 The curated list (future_planned.json: announced IT parks, SEZs, offices) is NOT changed here: it is updated in a session with a person checking sources (docs/FUTURE_TAB_PLAN.md section 17).
 usage: future_refresh.py [--live path] [--today YYYY-MM-DD]"""
-import argparse, datetime as dt, hashlib, json, subprocess, sys
+import argparse, datetime as dt, hashlib, json, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ap = argparse.ArgumentParser(); ap.add_argument("--live", default=str(ROOT / "data/raw/scraped/future_live.jsonl")); ap.add_argument("--today", default=dt.date.today().isoformat()); a = ap.parse_args()
@@ -29,10 +29,11 @@ for r in rows:
     if r["source"] in ("pmrda", "msrdc", "midc", "tv9_marathi_pune", "lokmat_pune", "abp_majha_pune", "lokmat_sitemap", "abp_majha_sitemap", "maharashtratimes_sitemap") and r["matched"]:
         add(r["source"], r["title"], r["link"], {"kind": "notice" if r["source"] in ("pmrda", "msrdc", "midc") else "news", "published": r.get("published", "")})
 # other cities: agency pages read by the collector (public, robots honoured). Only link text that matched the development or tender keywords is kept.
+NOISE = re.compile(r"legal|advocate|empanel|audit|insurance|manpower|housekeeping|security service|catering|stationery|recruit", re.I)   # administrative tenders do not show development
 OTHER = {"bmrcl_home": "bengaluru", "ncrtc_tenders": "delhi_ncr", "yeida_home": "delhi_ncr"}; oc = {}
 for r in rows:
     c = OTHER.get(r["source"])
-    if c and r["matched"]: oc.setdefault(c, []).append(r)
+    if c and r["matched"] and not NOISE.search(r["title"]): oc.setdefault(c, []).append(r)
 for c, rs in oc.items():
     fp = ROOT / f"web/data/{c}/future_feed.json"; fd = json.load(open(fp)) if fp.exists() else {"city": c, "items": []}; sn = {i["id"] for i in fd["items"]}; nn = 0
     for r in rs:
