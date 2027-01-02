@@ -31,9 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: {pattern: 'ovh-*', path: gathered, merge-multiple: true}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: ${{ github.event.inputs.from_run != '' }}
         with: {pattern: 'ovh-*', path: gathered, merge-multiple: true, run-id: '${{ github.event.inputs.from_run }}', github-token: '${{ github.token }}'}
       - uses: actions/setup-python@v5
