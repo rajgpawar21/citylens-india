@@ -42,6 +42,21 @@ if t:
         txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " | ", tr))).strip(" |"); hs = re.findall(r'href="([^"]+)"', tr)
         if len(txt) > 25: f.write(json.dumps({"source": "punemetro_tenders", "title": txt[:400], "link": hs[0] if hs else "", "published": "", "summary": "", "matched": ["tender"]}, ensure_ascii=False) + "\n"); k += 1; n += 1
     print("punemetro_tenders table rows", len(rows), "kept", k)
+PAGES = {"lokmat_pune": "https://www.lokmat.com/pune/", "abp_majha_pune": "https://marathi.abplive.com/news/pune", "midc_home": "https://midc.maharashtra.gov.in/"}
+import urllib.parse as up
+for sid, u in PAGES.items():
+    t = get(u)
+    if not t: continue
+    (out / f"{sid}_sample.html").write_text(t[:300000]); seen = set(); k = 0
+    for h, inner in re.findall(r'<a[^>]+href="([^"#][^"]*)"[^>]*>(.*?)</a>', t, re.S | re.I):
+        txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", inner))).strip()
+        if len(txt) < 20 or txt in seen: continue
+        m = sorted(set(x.lower() for x in KW.findall(txt)))
+        if sid == "midc_home" and re.search(r"tender|निविदा|bid|eoi", txt + h, re.I): m = m or ["tender"]
+        if not m: continue
+        seen.add(txt); k += 1; n += 1
+        f.write(json.dumps({"source": sid, "title": txt[:300], "link": up.urljoin(u, html.unescape(h)), "published": "", "summary": "", "matched": m}, ensure_ascii=False) + "\n")
+    print(sid, "bytes", len(t), "matched links", k, flush=True)
 MT = "https://mahatenders.gov.in/nicgep/app?page=FrontEndLatestActiveTenders&service=page"
 import http.cookiejar
 CJ = http.cookiejar.CookieJar(); OP = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CJ))
