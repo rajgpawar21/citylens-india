@@ -57,6 +57,24 @@ for sid, u in PAGES.items():
         seen.add(txt); k += 1; n += 1
         f.write(json.dumps({"source": sid, "title": txt[:300], "link": up.urljoin(u, html.unescape(h)), "published": "", "summary": "", "matched": m}, ensure_ascii=False) + "\n")
     print(sid, "bytes", len(t), "matched links", k, flush=True)
+# news sitemaps (titles and dates of recent articles, published by the papers for search engines); robots.txt lists them
+PUNE = re.compile(r"pune|पुणे|पिंपरी|चिंचवड|हिंजवडी|हडपसर|खराडी|बाणेर|वाघोली", re.I)
+for sid, host in {"lokmat": "https://www.lokmat.com", "abp_majha": "https://marathi.abplive.com", "loksatta": "https://www.loksatta.com", "sakal": "https://www.esakal.com", "pudhari": "https://www.pudhari.news", "maharashtratimes": "https://maharashtratimes.com"}.items():
+    rb = get(host + "/robots.txt")
+    if rb is None: print(sid, "robots.txt not readable"); continue
+    sm = re.findall(r"(?im)^sitemap:\s*(\S+)", rb); cand = [x for x in sm if re.search("news", x, re.I)] or sm[:2]; print(sid, "sitemaps", len(sm), "using", cand[:2], flush=True)
+    k = 0
+    for u in cand[:2]:
+        x = get(u)
+        if not x: continue
+        subs = re.findall(r"<sitemap>.*?<loc>(.*?)</loc>", x, re.S)
+        if subs and "<url>" not in x: x = get(subs[0]) or ""   # sitemap index: the first (newest) child only
+        for blk in re.findall(r"<url>(.*?)</url>", x, re.S)[:400]:
+            loc = re.search(r"<loc>(.*?)</loc>", blk, re.S); ti = re.search(r"<news:title>(.*?)</news:title>", blk, re.S); dt_ = re.search(r"<news:publication_date>(.*?)</news:publication_date>", blk, re.S) or re.search(r"<lastmod>(.*?)</lastmod>", blk, re.S)
+            title = html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", ti.group(1))).strip() if ti else ""; link = html.unescape(loc.group(1)).strip() if loc else ""
+            txt = title or link; m = sorted(set(y.lower() for y in KW.findall(txt)))
+            if m and (PUNE.search(txt) or "/pune" in link): f.write(json.dumps({"source": sid + "_sitemap", "title": title or link, "link": link, "published": dt_.group(1) if dt_ else "", "summary": "", "matched": m}, ensure_ascii=False) + "\n"); k += 1; n += 1
+    print(sid, "pune development items", k, flush=True)
 MT = "https://mahatenders.gov.in/nicgep/app?page=FrontEndLatestActiveTenders&service=page"
 import http.cookiejar
 CJ = http.cookiejar.CookieJar(); OP = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CJ))

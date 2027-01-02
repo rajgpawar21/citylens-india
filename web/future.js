@@ -1,0 +1,92 @@
+"use strict";
+/* Future tab: a year slider over developments. Past years come from OpenStreetMap history snapshots (2014-2026; see the disclaimer: mapped year, not build year) with
+ * a satellite built-up growth layer (Google Open Buildings 2.5D Temporal, 2016-2023) as an independent check; years after 2026 show only what is already in the
+ * pipeline (mapped as under construction or proposed) plus the official tender list where we have one (Pune Metro). It is NOT a forecast and there is no Future Score yet.
+ * Data: web/data/<city>/future_history.json (scripts/build_future_history.py + future_ob_crosscheck.py), web/data/<city>/future_projects.json (scripts/build_future_projects.py). */
+const FU = { tab: false, map: null, ready: false, doc: null, proj: null, city: null, base: { marks: [] }, vec: null, busy: false, year: 2026, on: { work: true, living: true, transport: true, pipe: true }, sat: false, ways: false, pop: null };
+const FU_G = {
+  work: ["Work and industry", "#5fa0ff", ["office_building", "it_park", "industrial_building", "industrial_land", "commercial_land", "retail_land"]],
+  living: ["Living and services", "#f0a35e", ["apartments", "hospital", "university", "mall"]],
+  transport: ["Transport", "#2ec4b6", ["metro_station", "metro_line", "rail_station", "flyover", "airport_terminal"]],
+  pipe: ["Under construction or proposed", "#ff8fab", ["under_construction", "proposed"]],
+};
+const FU_CAT = {}; Object.entries(FU_G).forEach(([g, v]) => v[2].forEach((c) => (FU_CAT[c] = g)));
+const fuEsc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const FU_CAPTION = { office_building: "office building", it_park: "IT park / business park", industrial_building: "industrial building", industrial_land: "industrial land", commercial_land: "commercial land", retail_land: "retail land", apartments: "apartments", hospital: "hospital", university: "university or college", mall: "mall", metro_station: "metro station", metro_line: "metro line", rail_station: "rail station", flyover: "flyover / bridge", airport_terminal: "airport", under_construction: "under construction", proposed: "proposed" };
+async function fuLoad() {
+  const key = S.meta.key; if (FU.city === key && (FU.doc || FU.doc === false)) return; FU.busy = true; if (typeof uiSync === "function") uiSync();
+  try {
+    FU.doc = await getJSON("data/" + key + "/future_history.json").catch(() => false); FU.proj = await getJSON("data/" + key + "/future_projects.json").catch(() => null);
+    FU.vec = await getJSON("data/" + key + "/vector.json").catch(() => null); FU.city = key;
+  } finally { FU.busy = false; }
+}
+function fuVisible(o, y) {
+  const g = FU_CAT[o.c]; if (!g || !FU.on[g]) return null;
+  if (y <= 2026) return o.y0 <= y && o.y1 >= y ? g : null;
+  if (g === "pipe") return o.y1 >= 2026 ? g : null;   // still in the newest snapshot
+  return o.y1 >= 2026 ? g : null;
+}
+function fuFeatures() {
+  const y = FU.year, feats = [];
+  for (const o of FU.doc.objects) { const g = fuVisible(o, y); if (!g) continue; if (!FU.ways && (o.c === "metro_line" || o.c === "expressway")) continue;
+    const isNew = y <= 2026 && o.y0 === y && !o.before, future = y > 2026 && g === "pipe";
+    feats.push({ type: "Feature", properties: { g, c: o.c, new: isNew ? 1 : 0, fut: future ? 1 : 0, tip: `<b>${fuEsc(o.n || FU_CAPTION[o.c])}</b><br>${fuEsc(FU_CAPTION[o.c])}<br>${o.before ? "already on the map in " + FU.doc.snapshots[0] : "first on the map in " + o.y0}${o.sd ? "<br>start date tag: " + fuEsc(o.sd) : ""}` }, geometry: { type: "Point", coordinates: [o.ln, o.la] } }); }
+  return { type: "FeatureCollection", features: feats };
+}
+function fuSat() {
+  const ob = FU.doc && FU.doc.ob; if (!FU.sat || !ob) return { type: "FeatureCollection", features: [] };
+  const yi = Math.max(0, Math.min(ob.years.length - 1, FU.year - ob.years[0])), feats = [];
+  for (const c of ob.cells) { const base = Math.max(c.n[0], 50), gr = (c.n[yi] - c.n[0]) / base, [lo, la] = c.c, h = 0.005;
+    feats.push({ type: "Feature", properties: { gr: Math.max(0, Math.min(3, gr)), tip: `Built-up growth since ${ob.years[0]}: ${(gr * 100).toFixed(0)}%<br>${c.n[0]} to ${c.n[yi]} buildings in this 1 km cell` }, geometry: { type: "Polygon", coordinates: [[[lo - h, la - h], [lo + h, la - h], [lo + h, la + h], [lo - h, la + h], [lo - h, la - h]]] } }); }
+  return { type: "FeatureCollection", features: feats };
+}
+function fuEnsureMap() {
+  if (FU.map || !window.maplibregl) return; const light = document.documentElement.dataset.theme === "light";
+  FU.map = new maplibregl.Map({ container: "fmap", center: S.meta.lonlat0, zoom: 10.3, attributionControl: false, style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": light ? "#f2f0ea" : "#0e1116" } }] } });
+  FU.map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "bottom-right"); FU.map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }), "bottom-left");
+  FU.map.on("load", () => { FU.ready = true; fuDraw(true); }); FU.pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
+  FU.map.on("mousemove", (e) => { const ls = ["fu-pts", "fu-sat"].filter((l) => FU.map.getLayer(l)), f = FU.map.queryRenderedFeatures(e.point, { layers: ls })[0]; FU.map.getCanvas().style.cursor = f ? "pointer" : ""; if (f) FU.pop.setLngLat(e.lngLat).setHTML(f.properties.tip).addTo(FU.map); else FU.pop.remove(); });
+  FU.map.on("click", (e) => { const f = FU.map.queryRenderedFeatures(e.point, { layers: ["fu-pts"].filter((l) => FU.map.getLayer(l)) })[0]; if (f) FU.pop.setLngLat(e.lngLat).setHTML(f.properties.tip).addTo(FU.map); });
+}
+function fuDraw(fit) {
+  const M = FU.map; if (!M || !FU.ready || !FU.doc) return; if (FU.vec) mlBase(M, FU.vec, FU.base, stLL, "fu-sat");
+  const set = (id, data, layer) => { if (M.getSource(id)) M.getSource(id).setData(data); else { M.addSource(id, { type: "geojson", data }); M.addLayer(layer); } };
+  const col = ["match", ["get", "g"], ...Object.entries(FU_G).flatMap(([g, v]) => [g, v[1]]), "#ccc"];
+  set("fu-sat", fuSat(), { id: "fu-sat", type: "fill", source: "fu-sat", paint: { "fill-color": ["interpolate", ["linear"], ["get", "gr"], 0, "#1b2a3a", 0.5, "#2a7f8e", 1.5, "#f2c14e", 3, "#ff5a36"], "fill-opacity": 0.55 } });
+  set("fu-pts", fuFeatures(), { id: "fu-pts", type: "circle", source: "fu-pts", paint: { "circle-color": col, "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "new"], 1], 3.4, 1.8], 14, ["case", ["==", ["get", "new"], 1], 7, 4]], "circle-opacity": ["case", ["==", ["get", "new"], 1], 1, 0.5], "circle-stroke-color": ["case", ["==", ["get", "fut"], 1], "#fff", "#0e1116"], "circle-stroke-width": ["case", ["==", ["get", "fut"], 1], 1.6, ["==", ["get", "new"], 1], 1, 0.3] } });
+  if (fit) { const xs = FU.doc.objects.map((o) => o.ln).sort((a, b) => a - b), ys = FU.doc.objects.map((o) => o.la).sort((a, b) => a - b), q = (a, f) => a[Math.floor(f * (a.length - 1))]; if (xs.length) M.fitBounds([[q(xs, 0.03), q(ys, 0.03)], [q(xs, 0.97), q(ys, 0.97)]], { padding: UI.mobile ? { top: 70, bottom: 300, left: 20, right: 20 } : { top: 60, bottom: 40, left: 380, right: 40 }, duration: 0 }); }
+}
+function fuShow(on) { document.body.classList.toggle("fu-on", on); if (!on) return; fuEnsureMap(); if (FU.map) { FU.map.resize(); if (FU.ready) fuDraw(false); } }
+function fuPipeline() {
+  const P = FU.proj; if (!P) return ""; const rel = P.tenders.filter((t) => t.growth_relevant && t.class !== "operations" && (t.stage === "open" || (t.year >= 2025 && t.stage !== "archive"))).slice(0, 14);
+  const byYear = {}; P.tenders.filter((t) => t.growth_relevant && t.year).forEach((t) => (byYear[t.year] = (byYear[t.year] || 0) + 1));
+  return `<h3>Official pipeline: Pune Metro tenders</h3><p class="note">${P.n} tenders read from the Maha-Metro notices. Growth-relevant tenders by year: ${Object.keys(byYear).sort().map((y) => `${y}: ${byYear[y]}`).join(", ")}. Tenders are intent, not finished lines, and are not on the map yet (the notices do not carry coordinates).</p>` +
+    `<div class="bd-ov" style="max-height:220px;overflow:auto">` + rel.map((t) => `<div style="margin:0 0 7px"><b>${fuEsc(t.no.split(" ")[0])}</b> <small>${fuEsc(t.class)} · ${fuEsc(t.stage)}${t.opening ? " · opens " + fuEsc(t.opening) : ""}</small><br>${fuEsc(t.work.slice(0, 170))}${t.work.length > 170 ? "…" : ""}</div>`).join("") + `</div>`;
+}
+function fuRender() {
+  const p = $("futureSec"); if (!p || p.hidden) return;
+  if (FU.busy) { p.innerHTML = `<p class="note">Loading…</p>`; return; }
+  if (!FU.doc) { p.innerHTML = `<h3>Future</h3><p class="note">The development timeline is not built for this city yet. Pune and Bengaluru have it; the other cities follow.</p>`; return; }
+  const y = FU.year, d = FU.doc, vis = fuFeatures().features, cnt = {}; vis.forEach((f) => (cnt[f.properties.g] = (cnt[f.properties.g] || 0) + 1));
+  const nNew = vis.filter((f) => f.properties.new).length;
+  const note = y <= 2026 ? `Showing what was on the map by ${y}; <b>bright dots appeared in ${y}</b>.` : `Year ${y} is after the data. The map shows only what is already in the pipeline (<b>white-ringed dots</b>: mapped as under construction or proposed). This is not a forecast.`;
+  p.innerHTML = `<h3>Future</h3><div class="lab"><h3>Year</h3><output id="fuYO">${y}</output></div><input id="fuY" type="range" min="2014" max="2032" step="1" value="${y}" style="width:100%"><div class="lgends"><span>2014</span><span>today 2026</span><span>2032</span></div><p class="note" id="fuNote">${note}${nNew ? ` ${nNew} new this year.` : ""}</p>` +
+    `<div class="dgrp">Show</div>` + Object.entries(FU_G).map(([g, v]) => `<label class="dtog"><input type="checkbox" data-g="${g}" ${FU.on[g] ? "checked" : ""}> <i style="background:${v[1]};width:10px;height:10px;border-radius:50%;display:inline-block"></i> ${v[0]} <small data-cnt="${g}">${cnt[g] || 0}</small></label>`).join("") +
+    `<label class="dtog"><input type="checkbox" id="fuWays" ${FU.ways ? "checked" : ""}> Metro lines and expressways (many segments)</label>` +
+    (d.ob ? `<label class="dtog"><input type="checkbox" id="fuSat" ${FU.sat ? "checked" : ""}> Satellite built-up growth since 2016 (colour map, to 2023)</label>${FU.sat ? `<div class="lgbar" style="height:9px;border-radius:5px;background:linear-gradient(90deg,#1b2a3a,#2a7f8e,#f2c14e,#ff5a36);margin:6px 0 2px"></div><div class="lgends"><span>no growth</span><span>+150%</span><span>+300% or more</span></div>` : ""}` : "") +
+    `<div class="note" id="fuDisc" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0"><b>Read this first.</b> ${fuEsc(d.disclaimer || "")}</div>` +
+    (d.crosscheck ? `<p class="note">Check against satellite: where OpenStreetMap shows new hospitals, apartments and offices, the satellite also shows building growth (rank correlation ${["hospital", "apartments", "office_building"].filter((c) => d.crosscheck[c]).map((c) => FU_CAPTION[c] + " " + d.crosscheck[c].spearman_vs_satellite_growth).join(", ")}), but it is a loose match.</p>` : "") +
+    fuPipeline() + `<p class="note">Sources: OpenStreetMap contributors (ODbL), Google Open Buildings 2.5D Temporal (CC BY 4.0), Maha-Metro tender notices. Not yet built: the Future Score and colour-map of score growth.</p>`;
+  $("fuY").oninput = (e) => { FU.year = +e.target.value; $("fuYO").textContent = FU.year; fuDraw(false); fuStatus(); };
+  p.querySelectorAll("input[data-g]").forEach((c) => (c.onchange = () => { FU.on[c.dataset.g] = c.checked; fuDraw(false); fuRender(); }));
+  const w = $("fuWays"); if (w) w.onchange = () => { FU.ways = w.checked; fuDraw(false); fuRender(); };
+  const s = $("fuSat"); if (s) s.onchange = () => { FU.sat = s.checked; fuDraw(false); fuRender(); };
+}
+function fuStatus() {
+  const y = FU.year, vis = fuFeatures().features, cnt = {}; vis.forEach((f) => (cnt[f.properties.g] = (cnt[f.properties.g] || 0) + 1)); const nNew = vis.filter((f) => f.properties.new).length;
+  document.querySelectorAll("#futureSec small[data-cnt]").forEach((e) => (e.textContent = cnt[e.dataset.cnt] || 0));
+  const n = $("fuNote"); if (n) n.innerHTML = (y <= 2026 ? `Showing what was on the map by ${y}; <b>bright dots appeared in ${y}</b>.` : `Year ${y} is after the data. The map shows only what is already in the pipeline (<b>white-ringed dots</b>: mapped as under construction or proposed). This is not a forecast.`) + (nNew ? ` ${nNew} new this year.` : "");
+}
+const fuOrigLoad = loadCity;
+loadCity = async function (key) { await fuOrigLoad(key); FU.doc = null; FU.city = null; FU.proj = null; if (FU.tab) { await fuOpen(); } };
+async function fuOpen() { await fuLoad(); fuShow(true); if (typeof uiSync === "function") uiSync(); if (FU.ready) fuDraw(true); }
