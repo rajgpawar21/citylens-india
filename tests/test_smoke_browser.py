@@ -124,7 +124,7 @@ def test_four_top_tabs_and_city_specific_data_points(server, city):
         pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(2500)
         pg.evaluate("document.getElementById('welcome').hidden = true")
-        assert pg.evaluate("[...document.querySelectorAll('#tabs .tab.grp')].map(b => b.innerText.trim())") == ["Explore", "Prices", "Land", "Tools"]
+        assert pg.evaluate("[...document.querySelectorAll('#tabs .tab.grp')].map(b => b.innerText.trim())") == ["Explore", "Prices", "Land", "Tools", "Future"]
         pg.evaluate("selectTab('rents')"); pg.wait_for_timeout(800)
         assert pg.evaluate("[...document.querySelectorAll('#subtabs button')].map(b => b.innerText)") == ["Rents", "Buy"]
         # Data points lists only this city's own layers (Delhi flood and localities must not leak into other cities)
@@ -277,3 +277,18 @@ def test_app_works_offline_and_updates_itself(tmp_path):
         pg.evaluate("PWA.reg.update()"); pg.wait_for_function("caches.keys().then(k => k.includes('shell-t2') && !k.includes('shell-t1'))", timeout=30000)
         b.close()
     srv.shutdown()
+
+
+@pytest.mark.parametrize("city", ["pune", "bengaluru"])
+def test_future_tab_opens_shows_disclaimer_and_slider(server, city):
+    with pw.sync_playwright() as p:
+        try: b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        except Exception as e: pytest.skip(f"no browser: {e}")
+        pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"{server}/?city={city}"); pg.wait_for_timeout(3000); pg.evaluate("document.getElementById('welcome').hidden = true")
+        pg.evaluate("selectTab('future')"); pg.wait_for_function("FU.doc && document.getElementById('fuDisc')", timeout=60000)
+        assert "Don't read these years as construction dates" in pg.evaluate("document.getElementById('fuDisc').innerText")
+        pg.wait_for_function("FU.ready && FU.map.getSource('fu-pts')", timeout=60000)
+        n26 = pg.evaluate("FU.map.getSource('fu-pts')._data.features.length"); pg.evaluate("FU.year = 2016; fuDraw(false)"); n16 = pg.evaluate("FU.map.getSource('fu-pts')._data.features.length")
+        assert n26 > n16 > 0 and not errs
+        b.close()
