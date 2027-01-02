@@ -169,3 +169,6 @@ Limits: news and developer pages, not verified on site; advertised possession da
 ## 18. Delhi NCR history added (2 Jan 2027)
 OSM attic snapshots 2014-2026: 18,677 objects (2.8 MB). Open Buildings cross-check agrees weakly for most categories (Spearman near 0 to 0.1), so read Delhi NCR years as "on the map by then" even more cautiously than Pune or Bengaluru. Back-test of raw new-development counts vs later price growth: -0.25 (no support for a positive link). No Future Score added.
 Known CI issue: the browser smoke tests that need WebGL (buildings, studio, surface mix) and the Explore insights test fail on shared GitHub runners; they pass locally. CI has had no green run recently, so rely on the local run until that is fixed.
+
+## 19. Internet Archive price history: what exists (2 Jan 2027)
+Housing.com price-trend captures in the Internet Archive, all runs so far, rows by capture year: nothing before 2019; 2019 to 2021 thin (Hyderabad 24, 33, 249); 2023 almost empty (Bengaluru 8, others 0); 2024 to 2026 fuller. So this source cannot fill 2016 to 2018, and the acceleration back-test stays underpowered until another source for those years is found. A new trial of the Bengaluru source on 1 Jan added only 13 rows. No more runs of this source are planned.
