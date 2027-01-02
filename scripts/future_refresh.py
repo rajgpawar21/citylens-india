@@ -28,5 +28,18 @@ for t in proj["tenders"]:
 for r in rows:
     if r["source"] in ("pmrda", "msrdc", "midc", "tv9_marathi_pune", "lokmat_pune", "abp_majha_pune", "lokmat_sitemap", "abp_majha_sitemap", "maharashtratimes_sitemap") and r["matched"]:
         add(r["source"], r["title"], r["link"], {"kind": "notice" if r["source"] in ("pmrda", "msrdc", "midc") else "news", "published": r.get("published", "")})
+# other cities: agency pages read by the collector (public, robots honoured). Only link text that matched the development or tender keywords is kept.
+OTHER = {"bmrcl_home": "bengaluru", "ncrtc_tenders": "delhi_ncr", "yeida_home": "delhi_ncr"}; oc = {}
+for r in rows:
+    c = OTHER.get(r["source"])
+    if c and r["matched"]: oc.setdefault(c, []).append(r)
+for c, rs in oc.items():
+    fp = ROOT / f"web/data/{c}/future_feed.json"; fd = json.load(open(fp)) if fp.exists() else {"city": c, "items": []}; sn = {i["id"] for i in fd["items"]}; nn = 0
+    for r in rs:
+        k = hashlib.sha1((r["source"] + "|" + (r["link"] or r["title"])).encode()).hexdigest()[:12]
+        if k in sn: continue
+        sn.add(k); nn += 1; fd["items"].append({"id": k, "first_seen": a.today, "source": r["source"], "title": r["title"][:300], "link": r["link"], "kind": "notice"})
+    fd["items"] = sorted(fd["items"], key=lambda i: i["first_seen"], reverse=True)[:1500]; fd["updated"] = a.today
+    json.dump(fd, open(fp, "w"), ensure_ascii=False, separators=(",", ":")); print(c, "new feed items", nn)
 feed["items"] = sorted(feed["items"] + new, key=lambda i: i["first_seen"], reverse=True)[:1500]; feed["updated"] = a.today
 json.dump(feed, open(feedp, "w"), ensure_ascii=False, separators=(",", ":")); print("tenders", proj["n"], "| new feed items", len(new), "| feed size", len(feed["items"]))

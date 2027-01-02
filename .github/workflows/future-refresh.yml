@@ -31,7 +31,7 @@ jobs:
       - name: Commit if changed
         run: |
           git config user.name "citylens-future-bot"; git config user.email "actions@users.noreply.github.com"
-          git add web/data/pune/future_projects.json web/data/pune/future_feed.json
+          git add web/data/pune/future_projects.json web/data/pune/future_feed.json web/data/bengaluru/future_feed.json web/data/delhi_ncr/future_feed.json 2>/dev/null || git add web/data/pune/future_projects.json web/data/pune/future_feed.json; git add -A web/data/*/future_feed.json
           git diff --cached --quiet || { git commit -m "future: weekly refresh"; git push origin HEAD:main || echo "push to main refused; publishing only"; }
       - uses: peaceiris/actions-gh-pages@v4
         with:

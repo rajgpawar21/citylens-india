@@ -42,7 +42,7 @@ if t:
         txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " | ", tr))).strip(" |"); hs = re.findall(r'href="([^"]+)"', tr)
         if len(txt) > 25: f.write(json.dumps({"source": "punemetro_tenders", "title": txt[:400], "link": hs[0] if hs else "", "published": "", "summary": "", "matched": ["tender"]}, ensure_ascii=False) + "\n"); k += 1; n += 1
     print("punemetro_tenders table rows", len(rows), "kept", k)
-PAGES = {"lokmat_pune": "https://www.lokmat.com/pune/", "abp_majha_pune": "https://marathi.abplive.com/news/pune", "midc_home": "https://midc.maharashtra.gov.in/"}
+PAGES = {"lokmat_pune": "https://www.lokmat.com/pune/", "abp_majha_pune": "https://marathi.abplive.com/news/pune", "midc_home": "https://midc.maharashtra.gov.in/", "bmrcl_home": "https://english.bmrc.co.in/", "ncrtc_tenders": "https://ncrtc.in/tenders/", "yeida_home": "https://yamunaexpresswayauthority.com/"}
 import urllib.parse as up
 for sid, u in PAGES.items():
     t = get(u)
@@ -52,7 +52,7 @@ for sid, u in PAGES.items():
         txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", inner))).strip()
         if len(txt) < 20 or txt in seen: continue
         m = sorted(set(x.lower() for x in KW.findall(txt)))
-        if sid == "midc_home" and re.search(r"tender|निविदा|bid|eoi", txt + h, re.I): m = m or ["tender"]
+        if sid in ("midc_home", "ncrtc_tenders", "yeida_home", "bmrcl_home") and re.search(r"tender|निविदा|bid|eoi", txt + h, re.I): m = m or ["tender"]
         if not m: continue
         seen.add(txt); k += 1; n += 1
         f.write(json.dumps({"source": sid, "title": txt[:300], "link": up.urljoin(u, html.unescape(h)), "published": "", "summary": "", "matched": m}, ensure_ascii=False) + "\n")
