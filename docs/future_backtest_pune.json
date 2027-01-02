@@ -13,5 +13,28 @@
   "localities": 98,
   "spearman": 0.075,
   "p": 0.462
+ },
+ "acceleration_test": {
+  "developments 2016-2020..2023 vs change in growth rate to 2026": {
+   "localities": 24,
+   "spearman_accel": 0.035,
+   "p": 0.87,
+   "partial_spearman_control_start_price": -0.225,
+   "spearman_vs_growth_after": -0.126
+  },
+  "developments 2017-2020..2022 vs change in growth rate to 2026": {
+   "localities": 24,
+   "spearman_accel": 0.059,
+   "p": 0.784,
+   "partial_spearman_control_start_price": -0.196,
+   "spearman_vs_growth_after": -0.126
+  },
+  "developments 2018-2021..2023 vs change in growth rate to 2026": {
+   "localities": 36,
+   "spearman_accel": -0.171,
+   "p": 0.319,
+   "partial_spearman_control_start_price": -0.168,
+   "spearman_vs_growth_after": -0.158
+  }
  }
 }

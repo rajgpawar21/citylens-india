@@ -148,3 +148,10 @@ Question: do localities that gained many new mapped developments (1.5 km, OSM hi
 | Pune | 2016-21, 2018-22, 2019-23 | 97-98 | +0.06, +0.05, +0.08 (p 0.46-0.65: no signal) |
 | Bengaluru | same | 131-133 | -0.29, -0.30, -0.19 (p 0.001-0.03: **negative**) |
 Reading: a raw count of new developments does not predict later price growth; in Bengaluru the already-developed, crowded localities grew less afterwards. So **no pipeline uplift is added to any score until a better-specified term passes this test** (for example stage-weighted transport access gains rather than counts, or only developments far from existing centres). Caveats: asking prices, ~100 to 130 localities with two usable years, mapping lag in the development counts. The Future Score stays unbuilt on purpose; the tab shows the timeline only.
+
+**Second test, Raj's framing (developments now, growth *rate* rises later, with a lag):** `accel` = price growth per year after the window minus before it; developments counted inside the window; price level at start partialled out.
+| City | Windows tried | Localities with 3 usable price points | Result |
+|---|---|---|---|
+| Pune | 4 | 24-36 | Spearman +0.04, +0.06, -0.17; partial (start price controlled) -0.17 to -0.23: no positive signal |
+| Bengaluru | 4 | 24-65 | +0.15, +0.20, -0.18; partial -0.02 to -0.26: no reliable signal |
+Verdict: **inconclusive, and underpowered**: only 24 to 65 localities have three price points far enough apart (the history before 2021 is thin everywhere). The idea is sound in principle (an infrastructure event should bend dp/dt after a lag), so the test should be re-run as soon as the Internet Archive price history and the rent history fill the 2016-2020 years. Re-run: `python3 scripts/future_backtest.py --city <c>`; results in `docs/future_backtest_<city>.json`.
