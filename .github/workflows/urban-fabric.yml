@@ -16,7 +16,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install duckdb boto3 pandas pyarrow rasterio numpy
       - run: python -u scripts/fetch_urban_fabric.py "${{ matrix.city }}" out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: "uf-${{ matrix.city }}", path: "out/fabric_*.csv", retention-days: 14}
   publish:
     needs: fetch

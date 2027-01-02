@@ -23,7 +23,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install duckdb boto3 pandas pyarrow
       - run: python scripts/fetch_overture_history.py "${{ matrix.release }}" out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: "ovh-${{ matrix.release }}", path: out, retention-days: 14}
   publish:
     needs: fetch
