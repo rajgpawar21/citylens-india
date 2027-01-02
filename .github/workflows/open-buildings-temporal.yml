@@ -12,7 +12,7 @@ jobs:
         year: ${{ fromJSON(github.event.inputs.years) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: '3.12'}
       - run: pip install rasterio pyproj numpy pandas
       - run: python -u scripts/fetch_open_buildings_temporal.py "${{ matrix.year }}" out

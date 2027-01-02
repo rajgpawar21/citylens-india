@@ -18,7 +18,7 @@ jobs:
         site: [housing, nobroker]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - timeout-minutes: 320
         run: python -u scripts/scrape_rent.py ${{ inputs.mode }} --site ${{ matrix.site }} --city ${{ matrix.city }} --from ${{ inputs.years_from }} --to ${{ inputs.years_to }} --limit ${{ inputs.limit }} --startup-jitter 180

@@ -16,7 +16,7 @@ jobs:
         release: ${{ fromJSON(github.event.inputs.releases) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: '3.12'}
       - run: pip install duckdb boto3 pandas pyarrow
       - run: python scripts/fetch_overture_buildings.py "${{ matrix.release }}" out

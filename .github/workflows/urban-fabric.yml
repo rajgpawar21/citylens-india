@@ -12,7 +12,7 @@ jobs:
         city: ${{ fromJSON(github.event.inputs.cities) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: '3.12'}
       - run: pip install duckdb boto3 pandas pyarrow rasterio numpy
       - run: python -u scripts/fetch_urban_fabric.py "${{ matrix.city }}" out
