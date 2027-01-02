@@ -1,0 +1,17 @@
+{
+ "new developments 2016-2021 vs price growth to 2026": {
+  "localities": 131,
+  "spearman": -0.291,
+  "p": 0.001
+ },
+ "new developments 2018-2022 vs price growth to 2026": {
+  "localities": 133,
+  "spearman": -0.297,
+  "p": 0.001
+ },
+ "new developments 2019-2023 vs price growth to 2026": {
+  "localities": 132,
+  "spearman": -0.19,
+  "p": 0.029
+ }
+}

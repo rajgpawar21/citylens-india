@@ -140,3 +140,11 @@ Years after 2026 show only objects already mapped as under construction or propo
 Open Buildings cross-check (`scripts/future_ob_crosscheck.py`): OSM appearances correlate with satellite growth per 1 km cell (Pune: hospitals 0.48, offices 0.26, apartments 0.25; Bengaluru: hospitals 0.54, universities 0.52, apartments 0.39, offices 0.36): a real but loose match, which is why the tab carries the disclaimer.
 
 **Newspaper collectors, trial result (2 Jan 2027):** Lokmat and ABP index pages: 1 development link each. News sitemaps: Lokmat publishes none; ABP Majha has two (0 Pune development titles in the newest batch); Maharashtra Times 48-hour sitemap gave 1; Loksatta, Sakal and Pudhari refuse robots.txt for our bot, so they are skipped. Verdict: regional papers add little through automated index pages; their tender notices are in the print e-paper PDFs, which need OCR and a permission check, and remain the manual/next route.
+
+## 15. Back-test of a pipeline term (2 Jan 2027, `scripts/future_backtest.py`)
+Question: do localities that gained many new mapped developments (1.5 km, OSM history, growth-type categories) in a window see higher asking-price growth afterwards (to 2026)?
+| City | Windows | Localities | Spearman |
+|---|---|---|---|
+| Pune | 2016-21, 2018-22, 2019-23 | 97-98 | +0.06, +0.05, +0.08 (p 0.46-0.65: no signal) |
+| Bengaluru | same | 131-133 | -0.29, -0.30, -0.19 (p 0.001-0.03: **negative**) |
+Reading: a raw count of new developments does not predict later price growth; in Bengaluru the already-developed, crowded localities grew less afterwards. So **no pipeline uplift is added to any score until a better-specified term passes this test** (for example stage-weighted transport access gains rather than counts, or only developments far from existing centres). Caveats: asking prices, ~100 to 130 localities with two usable years, mapping lag in the development counts. The Future Score stays unbuilt on purpose; the tab shows the timeline only.
