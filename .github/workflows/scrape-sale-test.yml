@@ -16,7 +16,7 @@ jobs:
         site: [nobroker_sale, housing_sale, 99acres_sale]
         city: [bengaluru, pune]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - timeout-minutes: 80
