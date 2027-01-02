@@ -165,3 +165,7 @@ Limits: news and developer pages, not verified on site; advertised possession da
 - **Newsletter:** `news_digest.py` adds a Future section (see docs/NEWS.md) from `future_feed.json` and from `future_planned.json` items by `added` date, for all cities.
 - **Curated, done in a session with a person checking sources:** `future_planned.json` per city (Pune, Bengaluru, Hyderabad, Delhi NCR). Add entries with an `added` date and they appear in the next digest.
 - **Manual, yearly:** OSM history snapshots (`collect-osm-history.yml`, then `build_future_history.py`), after each year end.
+
+## 18. Delhi NCR history added (2 Jan 2027)
+OSM attic snapshots 2014-2026: 18,677 objects (2.8 MB). Open Buildings cross-check agrees weakly for most categories (Spearman near 0 to 0.1), so read Delhi NCR years as "on the map by then" even more cautiously than Pune or Bengaluru. Back-test of raw new-development counts vs later price growth: -0.25 (no support for a positive link). No Future Score added.
+Known CI issue: the browser smoke tests that need WebGL (buildings, studio, surface mix) and the Explore insights test fail on shared GitHub runners; they pass locally. CI has had no green run recently, so rely on the local run until that is fixed.
