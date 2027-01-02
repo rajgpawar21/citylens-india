@@ -1,0 +1,58 @@
+{
+ "city": "delhi_ncr",
+ "year_index": 4,
+ "targets": {
+  "office:rent": {
+   "n_areas": 238,
+   "nested_cv_r2_fundamentals": 0.287,
+   "picks": [
+    "blend:base+neighbours",
+    "blend:everything",
+    "hgb:base+neighbours"
+   ],
+   "cv_r2_pov_score_only": 0.007
+  },
+  "shop:rent": {
+   "n_areas": 244,
+   "nested_cv_r2_fundamentals": 0.541,
+   "picks": [
+    "blend:everything"
+   ],
+   "cv_r2_pov_score_only": 0.033
+  },
+  "warehouse:rent": {
+   "n_areas": 111,
+   "nested_cv_r2_fundamentals": 0.201,
+   "picks": [
+    "blend:base",
+    "blend:base+neighbours",
+    "hgb:base+neighbours"
+   ]
+  },
+  "office:sale": {
+   "n_areas": 171,
+   "nested_cv_r2_fundamentals": 0.267,
+   "picks": [
+    "blend:base",
+    "blend:base+neighbours",
+    "blend:everything",
+    "hgb:base+neighbours",
+    "hgb:everything"
+   ],
+   "cv_r2_pov_score_only": 0.014
+  },
+  "shop:sale": {
+   "n_areas": 218,
+   "nested_cv_r2_fundamentals": 0.228,
+   "picks": [
+    "blend:everything",
+    "hgb:base"
+   ],
+   "cv_r2_pov_score_only": 0.08
+  },
+  "warehouse:sale": {
+   "n_areas": 11,
+   "note": "too few areas for a model"
+  }
+ }
+}

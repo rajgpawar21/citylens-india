@@ -1,0 +1,57 @@
+{
+ "city": "bengaluru",
+ "year_index": 4,
+ "targets": {
+  "office:rent": {
+   "n_areas": 354,
+   "nested_cv_r2_fundamentals": 0.454,
+   "picks": [
+    "blend:base+neighbours",
+    "blend:everything",
+    "hgb:base"
+   ],
+   "cv_r2_pov_score_only": 0.04
+  },
+  "shop:rent": {
+   "n_areas": 362,
+   "nested_cv_r2_fundamentals": 0.57,
+   "picks": [
+    "blend:everything"
+   ],
+   "cv_r2_pov_score_only": 0.134
+  },
+  "warehouse:rent": {
+   "n_areas": 258,
+   "nested_cv_r2_fundamentals": 0.302,
+   "picks": [
+    "blend:base",
+    "blend:base+neighbours",
+    "blend:everything",
+    "rr:base+neighbours"
+   ]
+  },
+  "office:sale": {
+   "n_areas": 81,
+   "nested_cv_r2_fundamentals": 0.288,
+   "picks": [
+    "blend:base",
+    "hgb:base"
+   ],
+   "cv_r2_pov_score_only": 0.01
+  },
+  "shop:sale": {
+   "n_areas": 51,
+   "nested_cv_r2_fundamentals": 0.106,
+   "picks": [
+    "blend:base",
+    "blend:base+neighbours",
+    "hgb:everything"
+   ],
+   "cv_r2_pov_score_only": 0.02
+  },
+  "warehouse:sale": {
+   "n_areas": 8,
+   "note": "too few areas for a model"
+  }
+ }
+}

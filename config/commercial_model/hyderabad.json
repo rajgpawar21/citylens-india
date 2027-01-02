@@ -1,0 +1,58 @@
+{
+ "city": "hyderabad",
+ "year_index": 4,
+ "targets": {
+  "office:rent": {
+   "n_areas": 223,
+   "nested_cv_r2_fundamentals": 0.554,
+   "picks": [
+    "blend:base",
+    "blend:everything"
+   ],
+   "cv_r2_pov_score_only": 0.016
+  },
+  "shop:rent": {
+   "n_areas": 223,
+   "nested_cv_r2_fundamentals": 0.538,
+   "picks": [
+    "blend:everything",
+    "hgb:everything",
+    "rr:base"
+   ],
+   "cv_r2_pov_score_only": 0.244
+  },
+  "warehouse:rent": {
+   "n_areas": 177,
+   "nested_cv_r2_fundamentals": 0.357,
+   "picks": [
+    "blend:base",
+    "blend:base+neighbours"
+   ]
+  },
+  "office:sale": {
+   "n_areas": 101,
+   "nested_cv_r2_fundamentals": 0.18,
+   "picks": [
+    "blend:base+neighbours",
+    "blend:everything",
+    "rr:everything"
+   ],
+   "cv_r2_pov_score_only": 0.004
+  },
+  "shop:sale": {
+   "n_areas": 100,
+   "nested_cv_r2_fundamentals": 0.052,
+   "picks": [
+    "blend:base+neighbours",
+    "blend:everything",
+    "rr:base+neighbours",
+    "rr:everything"
+   ],
+   "cv_r2_pov_score_only": 0.028
+  },
+  "warehouse:sale": {
+   "n_areas": 9,
+   "note": "too few areas for a model"
+  }
+ }
+}
