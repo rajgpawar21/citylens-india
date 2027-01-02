@@ -291,6 +291,10 @@ def test_future_tab_opens_shows_disclaimer_and_slider(server, city):
         pg.wait_for_function("FU.ready && FU.map.getSource('fu-pts')", timeout=60000)
         n26 = pg.evaluate("FU.map.getSource('fu-pts')._data.features.length"); pg.evaluate("FU.year = 2016; fuDraw(false)"); n16 = pg.evaluate("FU.map.getSource('fu-pts')._data.features.length")
         assert n26 > n16 > 0 and not errs and pg.evaluate("!!FU.map.getLayer('fu-pts')")   # a bad paint expression aborts the draw after the source is added
+        pg.evaluate("FU.year = 2026; fuDraw(false); fuRender()")
+        if city in ("pune", "bengaluru", "hyderabad"): assert pg.evaluate("document.querySelectorAll('#fuTop li').length === 10 && !!document.getElementById('fuPlay')")   # top-10 growth areas and the play button
+        nmaj = pg.evaluate("FU.map.getSource('fu-pts')._data.features.length"); pg.evaluate("FU.major = false; fuDraw(false)"); assert pg.evaluate("FU.map.getSource('fu-pts')._data.features.length") > nmaj   # major-only is the default
+        pg.evaluate("FU.major = true; fuDraw(false)")
         if city == "pune":
             pg.evaluate("FU.year = 2027; fuDraw(false)"); assert pg.evaluate("FU.plan && FU.plan.items.length >= 5 && FU.map.getSource('fu-pts')._data.features.some(f => f.properties.plan === 1)")
             assert pg.evaluate("FU.map.getLayer('fu-tp') && FU.map.getSource('fu-tp')._data.features.length >= 20 && FU.map.getSource('fu-tl')._data.features.length >= 5")   # Pune Metro tenders placed by name
