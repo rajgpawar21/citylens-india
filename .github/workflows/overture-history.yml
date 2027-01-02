@@ -19,7 +19,7 @@ jobs:
         release: ${{ fromJSON(github.event.inputs.releases || '["2024-02-15-alpha-0","2024-03-12-alpha-0","2024-08-20-0","2024-09-18-0","2024-10-23-0","2024-11-13-0","2024-12-18-0","2025-01-22-0","2025-03-19-1","2025-04-23-0","2025-05-21-0","2025-06-25-0","2025-09-24-0","2025-10-22-0","2025-11-19-0","2025-12-17-0","2026-01-21-0","2026-02-18-0","2026-03-18-0","2026-04-15-0","2026-05-20-0","2026-06-17-0","2026-07-22-0","2026-09-23-1","2026-10-21-0","2026-11-18-0"]') }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: '3.12'}
       - run: pip install duckdb boto3 pandas pyarrow
       - run: python scripts/fetch_overture_history.py "${{ matrix.release }}" out
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/download-artifact@v4
         if: ${{ github.event.inputs.from_run != '' }}
         with: {pattern: 'ovh-*', path: gathered, merge-multiple: true, run-id: '${{ github.event.inputs.from_run }}', github-token: '${{ github.token }}'}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: '3.12'}
       - run: pip install pandas
       - name: Commit to data branch
