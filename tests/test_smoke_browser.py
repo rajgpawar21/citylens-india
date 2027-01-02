@@ -252,9 +252,9 @@ def test_explore_insights_tab(server):
         pg.evaluate("document.querySelector('#povRow button[data-p=com]').click()"); pg.wait_for_timeout(600)
         assert pg.evaluate("[...document.querySelectorAll('#insM button')].map(b => b.dataset.m)") == ["cyield", "cprem", "shopoff", "gap"] and pg.evaluate("document.querySelectorAll('#insList li').length") >= 10
         pg.evaluate("document.querySelector('#subtabs button[data-k=composite]').click()"); pg.wait_for_timeout(500)
-        assert pg.evaluate("document.getElementById('insSec').hidden && !document.getElementById('viewSec').hidden === false") or True
+        assert pg.evaluate("document.getElementById('insSec').hidden && !document.getElementById('viewSec').hidden === false")
         pg.goto(f"{server}/?city=bengaluru"); pg.wait_for_timeout(2500)
-        assert pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').disabled") or True
+        assert pg.evaluate("document.querySelector('#subtabs button[data-k=insights]').disabled")
         b.close(); assert not errs, errs
 
 
@@ -290,5 +290,7 @@ def test_future_tab_opens_shows_disclaimer_and_slider(server, city):
         assert "Don't read these years as construction dates" in pg.evaluate("document.getElementById('fuDisc').innerText")
         pg.wait_for_function("FU.ready && FU.map.getSource('fu-pts')", timeout=60000)
         n26 = pg.evaluate("FU.map.getSource('fu-pts')._data.features.length"); pg.evaluate("FU.year = 2016; fuDraw(false)"); n16 = pg.evaluate("FU.map.getSource('fu-pts')._data.features.length")
-        assert n26 > n16 > 0 and not errs
+        assert n26 > n16 > 0 and not errs and pg.evaluate("!!FU.map.getLayer('fu-pts')")   # a bad paint expression aborts the draw after the source is added
+        if city == "pune":
+            pg.evaluate("FU.year = 2027; fuDraw(false)"); assert pg.evaluate("FU.plan && FU.plan.items.length >= 5 && FU.map.getSource('fu-pts')._data.features.some(f => f.properties.plan === 1)")
         b.close()

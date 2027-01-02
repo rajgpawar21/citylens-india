@@ -3,12 +3,13 @@
  * a satellite built-up growth layer (Google Open Buildings 2.5D Temporal, 2016-2023) as an independent check; years after 2026 show only what is already in the
  * pipeline (mapped as under construction or proposed) plus the official tender list where we have one (Pune Metro). It is NOT a forecast and there is no Future Score yet.
  * Data: web/data/<city>/future_history.json (scripts/build_future_history.py + future_ob_crosscheck.py), web/data/<city>/future_projects.json (scripts/build_future_projects.py). */
-const FU = { tab: false, map: null, ready: false, doc: null, proj: null, city: null, base: { marks: [] }, vec: null, busy: false, year: 2026, on: { work: true, living: true, transport: true, pipe: true }, sat: false, ways: false, pop: null };
+const FU = { tab: false, map: null, ready: false, doc: null, proj: null, city: null, base: { marks: [] }, vec: null, busy: false, year: 2026, plan: null, on: { work: true, living: true, transport: true, pipe: true, plan: true }, sat: false, ways: false, pop: null };
 const FU_G = {
   work: ["Work and industry", "#5fa0ff", ["office_building", "it_park", "industrial_building", "industrial_land", "commercial_land", "retail_land"]],
   living: ["Living and services", "#f0a35e", ["apartments", "hospital", "university", "mall"]],
   transport: ["Transport", "#2ec4b6", ["metro_station", "metro_line", "rail_station", "flyover", "airport_terminal"]],
-  pipe: ["Under construction or proposed", "#ff8fab", ["under_construction", "proposed"]],
+  pipe: ["Under construction or proposed (OpenStreetMap)", "#ff8fab", ["under_construction", "proposed"]],
+  plan: ["Announced IT parks, SEZs and offices (news, Gazette)", "#ffd24a", []],
 };
 const FU_CAT = {}; Object.entries(FU_G).forEach(([g, v]) => v[2].forEach((c) => (FU_CAT[c] = g)));
 const fuEsc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -17,7 +18,7 @@ async function fuLoad() {
   const key = S.meta.key; if (FU.city === key && (FU.doc || FU.doc === false)) return; FU.busy = true; if (typeof uiSync === "function") uiSync();
   try {
     FU.doc = await getJSON("data/" + key + "/future_history.json").catch(() => false); FU.proj = await getJSON("data/" + key + "/future_projects.json").catch(() => null);
-    FU.vec = await getJSON("data/" + key + "/vector.json").catch(() => null); FU.city = key;
+    FU.plan = await getJSON("data/" + key + "/future_planned.json").catch(() => null); FU.vec = await getJSON("data/" + key + "/vector.json").catch(() => null); FU.city = key;
   } finally { FU.busy = false; }
 }
 function fuVisible(o, y) {
@@ -31,6 +32,9 @@ function fuFeatures() {
   for (const o of FU.doc.objects) { const g = fuVisible(o, y); if (!g) continue; if (!FU.ways && (o.c === "metro_line" || o.c === "expressway")) continue;
     const isNew = y <= 2026 && o.y0 === y && !o.before, future = y > 2026 && g === "pipe";
     feats.push({ type: "Feature", properties: { g, c: o.c, new: isNew ? 1 : 0, fut: future ? 1 : 0, tip: `<b>${fuEsc(o.n || FU_CAPTION[o.c])}</b><br>${fuEsc(FU_CAPTION[o.c])}<br>${o.before ? "already on the map in " + FU.doc.snapshots[0] : "first on the map in " + o.y0}${o.sd ? "<br>start date tag: " + fuEsc(o.sd) : ""}` }, geometry: { type: "Point", coordinates: [o.ln, o.la] } }); }
+  if (FU.plan && FU.on.plan) for (const it of FU.plan.items) { if (y < it.year_from) continue;
+    const links = it.sources.map((q) => `<a href="${fuEsc(q.u)}" target="_blank" rel="noopener">${fuEsc(q.t)}</a>`).join("<br>");
+    for (const pt of it.points) feats.push({ type: "Feature", properties: { g: "plan", c: it.kind, new: it.year_from === y ? 1 : 0, fut: 1, plan: 1, tip: `<b>${fuEsc(it.name)}</b><br>${fuEsc(it.stage)}${it.completion ? "<br>advertised completion: " + it.completion : "<br>completion date not announced"}<br><small>${fuEsc(pt.n)} · ${fuEsc(it.loc_quality)}</small><br>${fuEsc(it.summary)}<br>${links}` }, geometry: { type: "Point", coordinates: pt.ll } }); }
   return { type: "FeatureCollection", features: feats };
 }
 function fuSat() {
@@ -45,18 +49,23 @@ function fuEnsureMap() {
   FU.map = new maplibregl.Map({ container: "fmap", center: S.meta.lonlat0, zoom: 10.3, attributionControl: false, style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": light ? "#f2f0ea" : "#0e1116" } }] } });
   FU.map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "bottom-right"); FU.map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }), "bottom-left");
   FU.map.on("load", () => { FU.ready = true; fuDraw(true); }); FU.pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-  FU.map.on("mousemove", (e) => { const ls = ["fu-pts", "fu-sat"].filter((l) => FU.map.getLayer(l)), f = FU.map.queryRenderedFeatures(e.point, { layers: ls })[0]; FU.map.getCanvas().style.cursor = f ? "pointer" : ""; if (f) FU.pop.setLngLat(e.lngLat).setHTML(f.properties.tip).addTo(FU.map); else FU.pop.remove(); });
-  FU.map.on("click", (e) => { const f = FU.map.queryRenderedFeatures(e.point, { layers: ["fu-pts"].filter((l) => FU.map.getLayer(l)) })[0]; if (f) FU.pop.setLngLat(e.lngLat).setHTML(f.properties.tip).addTo(FU.map); });
+  FU.map.on("mousemove", (e) => { const ls = ["fu-pts", "fu-sat"].filter((l) => FU.map.getLayer(l)), f = FU.map.queryRenderedFeatures(e.point, { layers: ls })[0]; FU.map.getCanvas().style.cursor = f ? "pointer" : ""; if (FU.pinned) return; if (f) FU.pop.setLngLat(e.lngLat).setHTML(f.properties.tip).addTo(FU.map); else FU.pop.remove(); });
+  FU.map.on("click", (e) => { const f = FU.map.queryRenderedFeatures(e.point, { layers: ["fu-pts"].filter((l) => FU.map.getLayer(l)) })[0]; if (f) { FU.pinned = true; FU.pop.setLngLat(e.lngLat).setHTML(f.properties.tip).addTo(FU.map); } else { FU.pinned = false; FU.pop.remove(); } });
 }
 function fuDraw(fit) {
   const M = FU.map; if (!M || !FU.ready || !FU.doc) return; if (FU.vec) mlBase(M, FU.vec, FU.base, stLL, "fu-sat");
   const set = (id, data, layer) => { if (M.getSource(id)) M.getSource(id).setData(data); else { M.addSource(id, { type: "geojson", data }); M.addLayer(layer); } };
   const col = ["match", ["get", "g"], ...Object.entries(FU_G).flatMap(([g, v]) => [g, v[1]]), "#ccc"];
   set("fu-sat", fuSat(), { id: "fu-sat", type: "fill", source: "fu-sat", paint: { "fill-color": ["interpolate", ["linear"], ["get", "gr"], 0, "#1b2a3a", 0.5, "#2a7f8e", 1.5, "#f2c14e", 3, "#ff5a36"], "fill-opacity": 0.55 } });
-  set("fu-pts", fuFeatures(), { id: "fu-pts", type: "circle", source: "fu-pts", paint: { "circle-color": col, "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "new"], 1], 3.4, 1.8], 14, ["case", ["==", ["get", "new"], 1], 7, 4]], "circle-opacity": ["case", ["==", ["get", "new"], 1], 1, 0.5], "circle-stroke-color": ["case", ["==", ["get", "fut"], 1], "#fff", "#0e1116"], "circle-stroke-width": ["case", ["==", ["get", "fut"], 1], 1.6, ["==", ["get", "new"], 1], 1, 0.3] } });
+  set("fu-pts", fuFeatures(), { id: "fu-pts", type: "circle", source: "fu-pts", paint: { "circle-color": col, "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "plan"], 1], 6, ["==", ["get", "new"], 1], 3.4, 1.8], 14, ["case", ["==", ["get", "plan"], 1], 12, ["==", ["get", "new"], 1], 7, 4]], "circle-opacity": ["case", ["==", ["get", "new"], 1], 1, ["==", ["get", "plan"], 1], 0.9, 0.5], "circle-stroke-color": ["case", ["==", ["get", "fut"], 1], "#fff", "#0e1116"], "circle-stroke-width": ["case", ["==", ["get", "fut"], 1], 1.6, ["==", ["get", "new"], 1], 1, 0.3] } });
   if (fit) { const xs = FU.doc.objects.map((o) => o.ln).sort((a, b) => a - b), ys = FU.doc.objects.map((o) => o.la).sort((a, b) => a - b), q = (a, f) => a[Math.floor(f * (a.length - 1))]; if (xs.length) M.fitBounds([[q(xs, 0.03), q(ys, 0.03)], [q(xs, 0.97), q(ys, 0.97)]], { padding: UI.mobile ? { top: 70, bottom: 300, left: 20, right: 20 } : { top: 60, bottom: 40, left: 380, right: 40 }, duration: 0 }); }
 }
 function fuShow(on) { document.body.classList.toggle("fu-on", on); if (!on) return; fuEnsureMap(); if (FU.map) { FU.map.resize(); if (FU.ready) fuDraw(false); } }
+function fuPlanned() {
+  const P = FU.plan; if (!P) return ""; const y = FU.year, vis = P.items.filter((i) => y >= i.year_from);
+  return `<h3>Announced IT parks, SEZs and offices</h3><p class="note">${fuEsc(P.note)}</p>` + vis.map((i) => `<div style="margin:0 0 8px"><b>${fuEsc(i.name)}</b> <small>${fuEsc(i.stage)}${i.completion ? " · advertised " + i.completion : ""}</small><br>${fuEsc(i.summary)}<br>${i.sources.map((q) => `<a href="${fuEsc(q.u)}" target="_blank" rel="noopener">${fuEsc(q.t)}</a>`).join(" · ")}</div>`).join("") +
+    `<div class="dgrp">Office supply, market reports</div>` + P.market.map((m) => `<p class="note" style="margin:3px 0">${fuEsc(m.t)}. <a href="${fuEsc(m.u)}" target="_blank" rel="noopener">${fuEsc(m.s)}</a></p>`).join("");
+}
 function fuPipeline() {
   const P = FU.proj; if (!P) return ""; const rel = P.tenders.filter((t) => t.growth_relevant && t.class !== "operations" && (t.stage === "open" || (t.year >= 2025 && t.stage !== "archive"))).slice(0, 14);
   const byYear = {}; P.tenders.filter((t) => t.growth_relevant && t.year).forEach((t) => (byYear[t.year] = (byYear[t.year] || 0) + 1));
@@ -76,7 +85,7 @@ function fuRender() {
     (d.ob ? `<label class="dtog"><input type="checkbox" id="fuSat" ${FU.sat ? "checked" : ""}> Satellite built-up growth since 2016 (colour map, to 2023)</label>${FU.sat ? `<div class="lgbar" style="height:9px;border-radius:5px;background:linear-gradient(90deg,#1b2a3a,#2a7f8e,#f2c14e,#ff5a36);margin:6px 0 2px"></div><div class="lgends"><span>no growth</span><span>+150%</span><span>+300% or more</span></div>` : ""}` : "") +
     `<div class="note" id="fuDisc" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0"><b>Read this first.</b> ${fuEsc(d.disclaimer || "")}</div>` +
     (d.crosscheck ? `<p class="note">Check against satellite: where OpenStreetMap shows new hospitals, apartments and offices, the satellite also shows building growth (rank correlation ${["hospital", "apartments", "office_building"].filter((c) => d.crosscheck[c]).map((c) => FU_CAPTION[c] + " " + d.crosscheck[c].spearman_vs_satellite_growth).join(", ")}), but it is a loose match.</p>` : "") +
-    fuPipeline() + `<p class="note">Sources: OpenStreetMap contributors (ODbL), Google Open Buildings 2.5D Temporal (CC BY 4.0), Maha-Metro tender notices. Not yet built: the Future Score and colour-map of score growth.</p>`;
+    fuPlanned() + fuPipeline() + `<p class="note">Sources: OpenStreetMap contributors (ODbL), Google Open Buildings 2.5D Temporal (CC BY 4.0), Maha-Metro tender notices. Not yet built: the Future Score and colour-map of score growth.</p>`;
   $("fuY").oninput = (e) => { FU.year = +e.target.value; $("fuYO").textContent = FU.year; fuDraw(false); fuStatus(); };
   p.querySelectorAll("input[data-g]").forEach((c) => (c.onchange = () => { FU.on[c.dataset.g] = c.checked; fuDraw(false); fuRender(); }));
   const w = $("fuWays"); if (w) w.onchange = () => { FU.ways = w.checked; fuDraw(false); fuRender(); };
@@ -88,5 +97,5 @@ function fuStatus() {
   const n = $("fuNote"); if (n) n.innerHTML = (y <= 2026 ? `Showing what was on the map by ${y}; <b>bright dots appeared in ${y}</b>.` : `Year ${y} is after the data. The map shows only what is already in the pipeline (<b>white-ringed dots</b>: mapped as under construction or proposed). This is not a forecast.`) + (nNew ? ` ${nNew} new this year.` : "");
 }
 const fuOrigLoad = loadCity;
-loadCity = async function (key) { await fuOrigLoad(key); FU.doc = null; FU.city = null; FU.proj = null; if (FU.tab) { await fuOpen(); } };
+loadCity = async function (key) { await fuOrigLoad(key); FU.doc = null; FU.city = null; FU.proj = null; FU.plan = null; if (FU.tab) { await fuOpen(); } };
 async function fuOpen() { await fuLoad(); fuShow(true); if (typeof uiSync === "function") uiSync(); if (FU.ready) fuDraw(true); }
